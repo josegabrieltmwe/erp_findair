@@ -192,7 +192,7 @@
       "title": "Abholplanung",
       "subtitle": "Abholung planen",
       "help": {
-        "presa_numero": "Abholnummer — Vom gewählten Spediteur mitgeteilte Abholnummer.",
+        "presa_numero": "Abholnummer — Wird vom Spediteur bei Buchung per API bereitgestellt. Bei einem Spediteur ohne Integration hier manuell eingeben (und bei Bedarf bearbeiten); dieses Feld wird dafür nie gesperrt.",
         "presa_stato": "Status der Abholanfrage — Zeigt den Anfragestatus laut Kommunikation mit dem Server des Anbieters. DHL und TNT antworten zeitverzögert (alle 15 Minuten geprüft), UPS in Echtzeit.",
         "presa_dalle": "Zeitfenster vormittags — Uhrzeit, zu der die Abholung des Spediteurs organisiert wurde. Geben Sie einen Bereich von mindestens 3 oder 4 Stunden an.",
         "presa_alle": "Zeitfenster vormittags — Uhrzeit, zu der die Abholung des Spediteurs organisiert wurde. Geben Sie einen Bereich von mindestens 3 oder 4 Stunden an.",
@@ -206,6 +206,7 @@
       "section_supplier": "Lieferant & Versand",
       "section_notes": "Notizen",
       "numero": "Abholnummer",
+      "numero_manual_hint": "Sie können dies manuell eingeben und bearbeiten, wenn der Spediteur keine API-Integration hat",
       "stato": "Abholstatus",
       "stato_options": {
         "N": "An den Frachtführer zu senden",

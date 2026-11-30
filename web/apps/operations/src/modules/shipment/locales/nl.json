@@ -192,7 +192,7 @@
       "title": "Ophaalplanning",
       "subtitle": "Ophaling plannen",
       "help": {
-        "presa_numero": "Ophaalnummer — Ophaalnummer verstrekt door de gekozen vervoerder.",
+        "presa_numero": "Ophaalnummer — Wordt door de vervoerder verstrekt bij boeking via API. Voer dit bij een vervoerder zonder integratie hier handmatig in (en bewerk het indien nodig); dit veld wordt daarvoor nooit vergrendeld.",
         "presa_stato": "Status ophaalverzoek — Toont de status van het verzoek volgens de communicatie met de server van de leverancier. DHL en TNT reageren vertraagd (elke 15 minuten gecontroleerd), terwijl UPS realtime reageert.",
         "presa_dalle": "Ochtendtijdvenster — Tijd waarop de ophaling van de vervoerder is gepland. Geef een bereik van minstens 3 of 4 uur op.",
         "presa_alle": "Ochtendtijdvenster — Tijd waarop de ophaling van de vervoerder is gepland. Geef een bereik van minstens 3 of 4 uur op.",
@@ -206,6 +206,7 @@
       "section_supplier": "Leverancier & verzending",
       "section_notes": "Notities",
       "numero": "Ophaalnummer",
+      "numero_manual_hint": "Je kunt dit handmatig invoeren en bewerken als de vervoerder geen API-integratie heeft",
       "stato": "Ophaalstatus",
       "stato_options": {
         "N": "Te verzenden naar de koerier",

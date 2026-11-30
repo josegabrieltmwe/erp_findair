@@ -20,6 +20,12 @@
               :label="t('shipment.pickup.numero')"
               density="compact"
               :readonly="readonly('presa_numero')"
+              :hint="
+                !readonly('presa_numero')
+                  ? t('shipment.pickup.numero_manual_hint')
+                  : undefined
+              "
+              persistent-hint
               @blur="presaNumero.commit"
             />
           </FieldHelpTooltip>

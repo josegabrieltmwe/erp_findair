@@ -10,6 +10,8 @@
           <v-text-field
             v-model="presaNumero.local"
             :label="t('shipment.pickup.numero')"
+            :hint="t('shipment.pickup.numero_manual_hint')"
+            persistent-hint
             @blur="presaNumero.commit"
           />
         </v-col>

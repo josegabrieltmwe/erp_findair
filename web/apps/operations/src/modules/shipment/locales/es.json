@@ -192,7 +192,7 @@
       "title": "Programación de recogida",
       "subtitle": "Planificación de la recogida",
       "help": {
-        "presa_numero": "Número de recogida — Número de recogida comunicado por el transportista elegido.",
+        "presa_numero": "Número de recogida — Lo da el transportista al reservar por API. Para un transportista sin integración, escríbelo aquí a mano (y edítalo cuando haga falta); este campo nunca se bloquea por eso.",
         "presa_stato": "Estado de la solicitud de recogida — Indica el estado de la solicitud según la comunicación con el servidor del proveedor. DHL y TNT responden en diferido (se comprueba cada 15 minutos) mientras que UPS lo hace en tiempo real.",
         "presa_dalle": "Franja horaria de la mañana — Horario en que se ha organizado la recogida del transportista. Indique un intervalo de al menos 3 o 4 horas.",
         "presa_alle": "Franja horaria de la mañana — Horario en que se ha organizado la recogida del transportista. Indique un intervalo de al menos 3 o 4 horas.",
@@ -206,6 +206,7 @@
       "section_supplier": "Proveedor y envío",
       "section_notes": "Notas",
       "numero": "Número de recogida",
+      "numero_manual_hint": "Puedes escribirlo y editarlo a mano si el transportista no tiene integración API",
       "stato": "Estado de recogida",
       "stato_options": {
         "N": "Por enviar al transportista",

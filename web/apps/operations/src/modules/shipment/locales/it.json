@@ -192,7 +192,7 @@
       "title": "Programmazione presa",
       "subtitle": "Pianificazione del ritiro",
       "help": {
-        "presa_numero": "Numero presa — Numero di presa comunicato dal corriere scelto.",
+        "presa_numero": "Numero presa — Fornito dal corriere al momento della prenotazione via API. Per un corriere senza integrazione, inseriscilo qui manualmente (e modificalo quando serve); questo campo non viene mai bloccato per questo motivo.",
         "presa_stato": "Stato richiesta pick-up — Indica lo stato della richiesta come da comunicazione con il server del fornitore. DHL e TNT danno risposte in differita (controllate ogni 15 minuti) mentre UPS le dà in tempo reale.",
         "presa_dalle": "Fascia oraria mattina — Orario in cui è stato organizzato il pick-up del corriere. Indicare un intervallo di almeno 3 o 4 ore.",
         "presa_alle": "Fascia oraria mattina — Orario in cui è stato organizzato il pick-up del corriere. Indicare un intervallo di almeno 3 o 4 ore.",
@@ -206,6 +206,7 @@
       "section_supplier": "Fornitore e invio",
       "section_notes": "Note",
       "numero": "Numero presa",
+      "numero_manual_hint": "Puoi inserirlo e modificarlo manualmente se il corriere non ha integrazione API",
       "stato": "Stato presa",
       "stato_options": {
         "N": "Da inviare al corriere",

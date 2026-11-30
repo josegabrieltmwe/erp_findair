@@ -192,7 +192,7 @@
       "title": "Pickup scheduling",
       "subtitle": "Pickup scheduling",
       "help": {
-        "presa_numero": "Pickup number — Pickup number provided by the selected courier.",
+        "presa_numero": "Pickup number — Provided by the courier when booked via API. For a courier without integration, type it in (and edit it later) by hand; this field is never locked for that.",
         "presa_stato": "Pickup request status — Shows the request status as reported by the supplier's server. DHL and TNT reply with a delay (checked every 15 minutes) while UPS replies in real time.",
         "presa_dalle": "Morning time window — Time arranged for the courier pickup. Enter a range of at least 3 or 4 hours.",
         "presa_alle": "Morning time window — Time arranged for the courier pickup. Enter a range of at least 3 or 4 hours.",
@@ -206,6 +206,7 @@
       "section_supplier": "Supplier & dispatch",
       "section_notes": "Notes",
       "numero": "Pickup number",
+      "numero_manual_hint": "You can type and edit this by hand if the courier has no API integration",
       "stato": "Pickup status",
       "stato_options": {
         "N": "To be sent to the courier",
