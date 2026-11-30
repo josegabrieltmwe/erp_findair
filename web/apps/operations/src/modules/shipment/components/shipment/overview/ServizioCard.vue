@@ -113,7 +113,17 @@
 
     <!-- AWB / Tracking — clickable to copy + inline actions -->
     <div class="srv-row srv-row--awb">
-      <button type="button" class="srv-row__main" @click="copyAwb">
+      <!-- A div, not a button: it wraps other buttons (copy/edit/tracking
+           actions) below, and a <button> cannot legally contain one. -->
+      <div
+        class="srv-row__main"
+        role="button"
+        tabindex="0"
+        :aria-label="t('shipment.awb.copy_awb')"
+        @click="copyAwb"
+        @keydown.enter="copyAwb"
+        @keydown.space.prevent="copyAwb"
+      >
         <span class="srv-row__icon"
           ><v-icon icon="mdi-barcode" size="15"
         /></span>
@@ -138,6 +148,19 @@
           @click.stop="copyAwb"
         />
 
+        <!-- Manual entry/correction — some couriers have no API integration
+             and the AWB is typed by hand; also covers fixing a typo. Hidden
+             when the field is locked (invoiced shipment / server rule). -->
+        <v-btn
+          v-if="!isReadonly"
+          variant="text"
+          size="x-small"
+          icon="mdi-pencil-outline"
+          class="srv-row__action"
+          :title="t('shipment.awb.edit_awb')"
+          @click.stop="awbEditDialogOpen = true"
+        />
+
         <!-- F1.3: public courier tracking link (legacy: url_real + AWB_forn,
              spedy_form.php:723 / spedy_ajax_array.php:194). Only when both the
              fornitore's tracking URL base and an AWB are present. -->
@@ -150,7 +173,7 @@
           :title="t('shipment.awb.tracking_courier')"
           @click.stop="openCourierTracking"
         />
-      </button>
+      </div>
 
       <!-- Most-used action surfaced inline: print the courier label in one
            click without opening the menu. Only when an AWB exists. -->
@@ -336,6 +359,15 @@
         @reset-done="onResetDone"
       />
 
+      <!-- Manual AWB edit/assign dialog -->
+      <AwbEditDialog
+        v-model="awbEditDialogOpen"
+        :awb="awb"
+        :courier-label="awbHasCourierBooking ? courierLabel : null"
+        :saving="savingAwbEdit"
+        @save="onAwbEditSave"
+      />
+
       <!-- TMWE LDV preview dialog (image inline) -->
       <TmweLabelDialog
         v-model="tmwe.dialogOpen.value"
@@ -503,6 +535,7 @@ import { useExpressOffersStore } from "@shipment/stores/express_offers.store";
 import { usePartnerOffersStore } from "@shipment/stores/partner_offers.store";
 import type { ExpressOffer } from "@shipment/services/express_offers.service";
 import AwbResetDialog from "@shipment/components/shipment/overview/dialogs/AwbResetDialog.vue";
+import AwbEditDialog from "@shipment/components/shipment/overview/dialogs/AwbEditDialog.vue";
 import TmweLabelDialog from "@shipment/components/shipment/overview/dialogs/TmweLabelDialog.vue";
 import { useTmweLabels } from "@shipment/composables/useTmweLabels";
 import AwbSuccessDialog from "@shipment/components/shipment/overview/dialogs/AwbSuccessDialog.vue";
@@ -944,6 +977,36 @@ function onResetDone(): void {
   // and re-fires every card's watchers). The reset already persisted it.
   store.mergeLocal({ AWB_forn: "" } as Record<string, unknown>);
 }
+
+// ─── Edit AWB manually ──────────────────────────────────────
+// Plain store.update, not a dedicated endpoint: Shipment_Management_Service
+// already applies the AWB_form_old history on any change, same as a reset.
+// AWB_id_forn (which courier owns this AWB) is backend-only and never
+// touched here — it's only zeroed server-side when the field is cleared,
+// so overwriting a courier-booked AWB with a manual value leaves AWB_id_forn
+// stale; the dialog warns about that case via awbHasCourierBooking.
+const awbEditDialogOpen = ref(false);
+const savingAwbEdit = ref(false);
+const awbHasCourierBooking = computed<boolean>(() => {
+  const v = get<string>("AWB_id_forn");
+  return !!v && v !== "0";
+});
+
+async function onAwbEditSave(newValue: string): Promise<void> {
+  if (savingAwbEdit.value) return;
+  savingAwbEdit.value = true;
+  try {
+    const ok = await store.update({ AWB_forn: newValue });
+    if (ok) {
+      toasts.push("success", t("shipment.awb.toast_awb_edited"));
+      awbEditDialogOpen.value = false;
+    } else {
+      toasts.push("error", t("shipment.awb.toast_edit_failed"));
+    }
+  } finally {
+    savingAwbEdit.value = false;
+  }
+}
 </script>
 
 <style scoped>
@@ -1134,6 +1197,13 @@ function onResetDone(): void {
 }
 .srv-row__main:hover .srv-row__value {
   color: rgb(var(--v-theme-primary));
+}
+/* Native buttons get a default focus ring; a div[role=button] does not
+   reliably across browsers, so it's set explicitly here. */
+.srv-row__main:focus-visible {
+  outline: 2px solid rgb(var(--v-theme-primary));
+  outline-offset: 2px;
+  border-radius: 6px;
 }
 .srv-row__print {
   flex: 0 0 auto;
