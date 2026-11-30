@@ -1924,6 +1924,10 @@
       "foreign_dropped": "{count} ausgewählte Elemente sind nicht in der aktuellen Liste und wurden verworfen.",
       "denied": "Du hast auf einige der ausgewählten Elemente keinen Zugriff. Es wurde nichts geändert: Liste aktualisieren und erneut versuchen.",
       "and_more": "… und {count} weitere",
+      "skip_reason": {
+        "TRANSITION_NOT_ALLOWED": "Statusänderung vom aktuellen Status nicht erlaubt",
+        "NOT_SUPPLIER_PICKUP": "Keine Abholung durch den Lieferanten"
+      },
       "actions": "Aktionen ({count})",
       "done": "{count} aktualisiert",
       "done_skipped": "{done} angewendet; {skipped} lassen diese Änderung in ihrem aktuellen Status nicht zu",
@@ -1943,8 +1947,19 @@
         "cod_collected": "Nachnahme eingezogen",
         "cod_bank": "Nachnahme per Überweisung eingezogen",
         "cod_annul": "Nachnahme storniert",
-        "delete": "Löschen"
-      }
+        "delete": "Löschen",
+        "add_supplement": "Zuschlag hinzufügen"
+      },
+      "add_supplement_dialog_title": "Zuschlag hinzufügen",
+      "add_supplement_dialog_sub": "Gilt für {count} ausgewählte Sendungen",
+      "add_supplement_pick": "Zuschlag",
+      "add_supplement_axis": "Belastet an",
+      "add_supplement_axis_client": "Kunde (abrechenbar)",
+      "add_supplement_axis_supplier": "Lieferant",
+      "add_supplement_fixed_price_toggle": "Festen Betrag für das gesamte Paket verwenden",
+      "add_supplement_fixed_price_client": "Fester Kundenpreis",
+      "add_supplement_fixed_price_supplier": "Fester Lieferantenpreis",
+      "add_supplement_fixed_price_hint": "Deaktiviert lassen, damit jede Sendung ihren eigenen Listino-Preis berechnet"
     },
     "toast": {
       "archived": "{count} Sendung archiviert | {count} Sendungen archiviert",

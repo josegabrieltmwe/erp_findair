@@ -2,9 +2,11 @@ import { ref, type Ref } from "vue";
 import {
   BULK_MAX,
   classifyBulkError,
+  formatSkippedDetail,
   sanitizeBulkIds,
   summarizeBulk,
   type BulkApiResult,
+  type BulkSkipped,
 } from "./bulkRun";
 
 type Translate = (key: string, params?: Record<string, unknown>) => string;
@@ -40,6 +42,13 @@ export interface UseBulkRunOptions<TRow extends { id: number }> {
   toast: (kind: "success" | "warning" | "error", message: string) => void;
   /** Nombre corto de una fila para el diálogo («#123 · Cliente»). */
   describe?: (row: TRow) => string;
+  /**
+   * Traduce un motivo en código corto (p.ej. "TRANSITION_NOT_ALLOWED") a
+   * texto legible, para el detalle de omitidas. Por defecto se muestra el
+   * motivo tal cual — ya es una frase legible en varias acciones (borrado,
+   * cancelación de cargo).
+   */
+  reasonLabel?: (reason: string) => string;
   /** Tras aplicar: quitar de la vista lo que sale de la cola, recargar, refrescar contadores. */
   afterApplied: (applied: number[]) => void | Promise<void>;
   max?: number;
@@ -60,6 +69,23 @@ export function useBulkRun<TRow extends { id: number }>(
   /** Omitidas del último lote (id → motivo), para pintarlas o filtrarlas. */
   const lastSkipped = ref<Array<{ id: number; reason: string }>>([]);
   const max = opts.max ?? BULK_MAX;
+
+  /** Etiqueta de fila para el detalle de omitidas; "#<id>" si ya no está cargada. */
+  function labelFor(byId: Map<number, TRow>, id: number): string {
+    const row = byId.get(id);
+    return row && opts.describe ? opts.describe(row) : `#${id}`;
+  }
+
+  /** Bloque "• etiqueta — motivo" (y "… y N más") para pegar bajo el mensaje de resumen. */
+  function skippedDetail(byId: Map<number, TRow>, skipped: readonly BulkSkipped[]): string {
+    const detail = formatSkippedDetail(
+      skipped,
+      (id) => labelFor(byId, id),
+      opts.reasonLabel,
+      (count) => opts.t("listing.bulk.and_more", { count }),
+    );
+    return detail ? `\n\n${detail}` : "";
+  }
 
   async function execute(spec: BulkActionSpec): Promise<void> {
     if (busy.value) return;
@@ -118,7 +144,8 @@ export function useBulkRun<TRow extends { id: number }>(
       opts.toast(
         skipped.length ? "warning" : "success",
         skipped.length
-          ? spec.skippedMessage(applied.length, skipped.length)
+          ? spec.skippedMessage(applied.length, skipped.length) +
+            skippedDetail(byId, skipped)
           : spec.successMessage(applied.length),
       );
       await opts.afterApplied(applied);
@@ -133,7 +160,8 @@ export function useBulkRun<TRow extends { id: number }>(
         lastSkipped.value = f.skipped;
         opts.toast(
           "warning",
-          spec.skippedMessage(0, f.skipped.length || ids.length),
+          spec.skippedMessage(0, f.skipped.length || ids.length) +
+            skippedDetail(byId, f.skipped),
         );
       } else {
         opts.toast("error", f.message || spec.failedMessage);

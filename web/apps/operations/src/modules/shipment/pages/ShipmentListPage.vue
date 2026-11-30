@@ -410,6 +410,12 @@
       :view-id="viewId"
       @update:model-value="setDrawerOpen"
     />
+
+    <BulkAddSupplementDialog
+      v-model="addSupplementDialogOpen"
+      :count="selectedIds.length"
+      @pick="onSupplementPicked"
+    />
   </div>
 </template>
 
@@ -443,6 +449,7 @@ import { useUiStore } from "@shipment/stores/ui.store";
 import ShipmentFilterPanel from "@shipment/components/shipment/ShipmentFilterPanel.vue";
 import ShipmentExportMenu from "@shipment/components/shipment/ShipmentExportMenu.vue";
 import ShipmentDetailOverlay from "@shipment/components/shipment/ShipmentDetailOverlay.vue";
+import BulkAddSupplementDialog from "@shipment/components/shipment/listing/BulkAddSupplementDialog.vue";
 import DashboardShell from "@shared/listing/DashboardShell.vue";
 import OperationsNav from "@shared/platform/OperationsNav.vue";
 import ListingDataView from "@shared/listing/ListingDataView.vue";
@@ -486,7 +493,7 @@ import {
   type ShipmentBulkActionId,
 } from "@shipment/listing/shipment-work-views";
 
-const { t } = useI18n();
+const { t, te } = useI18n();
 const router = useRouter();
 const route = useRoute();
 const store = useShipmentListStore();
@@ -1005,6 +1012,12 @@ const bulkRun = useBulkRun<ShipmentListRow>({
   confirm: (o) => confirmStore.ask(o),
   toast: (kind, message) => toasts.push(kind, message),
   describe: (r) => `#${r.id} · ${r.cliente ?? ""}`.trim(),
+  // Códigos cortos (TRANSITION_NOT_ALLOWED, NOT_SUPPLIER_PICKUP) se traducen;
+  // el resto (borrado, etc.) ya llega como frase legible del backend.
+  reasonLabel: (reason) => {
+    const key = `listing.bulk.skip_reason.${reason}`;
+    return te(key) ? (t(key) as string) : reason;
+  },
   afterApplied: afterBulk,
 });
 
@@ -1046,6 +1059,7 @@ const BULK_ACTION_META: Record<
   cod_bank: { icon: "mdi-bank-transfer" },
   cod_annul: { icon: "mdi-cash-remove", danger: true },
   delete: { icon: "mdi-delete-outline", danger: true },
+  add_supplement: { icon: "mdi-tag-plus-outline" },
 };
 
 const availableBulkActions = computed<readonly ShipmentBulkActionId[]>(() =>
@@ -1095,6 +1109,10 @@ let currentActionLeaves = false;
 
 function runBulkAction(action: ShipmentBulkActionId): Promise<void> {
   if (action === "tracking") return onBulkTracking();
+  if (action === "add_supplement") {
+    addSupplementDialogOpen.value = true;
+    return Promise.resolve();
+  }
   const run = bulkRunner(action);
   if (!run) return Promise.resolve();
   currentActionLeaves = actionLeavesQueue(state.value.type, action);
@@ -1102,6 +1120,38 @@ function runBulkAction(action: ShipmentBulkActionId): Promise<void> {
     label: t(`listing.bulk.act.${action}`) as string,
     run,
     danger: BULK_ACTION_META[action].danger,
+    successMessage: (n) => t("listing.bulk.done", { count: n }) as string,
+    skippedMessage: (done, skipped) =>
+      t("listing.bulk.done_skipped", { done, skipped }) as string,
+    failedMessage: t("listing.bulk.failed") as string,
+  });
+}
+
+/**
+ * add_supplement necesita elegir QUÉ suplemento y a qué eje antes de poder
+ * "ejecutar": el picker (BulkAddSupplementDialog) recoge esos datos y solo
+ * entonces se entra al flujo estándar de useBulkRun (confirmación con el
+ * recuento, aplicar, resumen de aplicadas/omitidas).
+ */
+const addSupplementDialogOpen = ref(false);
+
+function onSupplementPicked(payload: {
+  supplementId: number;
+  delta: "N" | "S";
+  fixPrice?: number;
+}): Promise<void> {
+  addSupplementDialogOpen.value = false;
+  currentActionLeaves = false;
+  return bulkRun.execute({
+    label: t("listing.bulk.act.add_supplement") as string,
+    run: (ids) =>
+      shipmentService.bulkAddSupplement(
+        ids,
+        payload.supplementId,
+        payload.delta,
+        payload.delta === "N" ? payload.fixPrice : undefined,
+        payload.delta === "S" ? payload.fixPrice : undefined,
+      ),
     successMessage: (n) => t("listing.bulk.done", { count: n }) as string,
     skippedMessage: (done, skipped) =>
       t("listing.bulk.done_skipped", { done, skipped }) as string,

@@ -199,6 +199,34 @@ export const shipmentService = {
     });
   },
 
+  /**
+   * Anade el MISMO suplemento a un lote de expediciones (`op: "add_supplement"`
+   * de api_shipment_bulk). Sin `fixPriceC`/`fixPriceF`, cada fila calcula su
+   * propio importe por listino (igual que el alta individual); con ellos, se
+   * fuerza el mismo importe en todo el lote. `delta`: 'N' (cliente, factura) o
+   * 'S' (proveedor). Omitidas por guarda de negocio (facturada) devueltas en
+   * `skipped` con el motivo, sin via de "forzar".
+   */
+  bulkAddSupplement(
+    ids: number[],
+    supplementId: number,
+    delta: "N" | "S" = "N",
+    fixPriceC?: number,
+    fixPriceF?: number,
+  ): Promise<SetFlagResult> {
+    return http<SetFlagResult>("/api_shipment_bulk", {
+      method: "POST",
+      body: {
+        id: ids,
+        op: "add_supplement",
+        supplement_id: supplementId,
+        delta,
+        fix_priceC: fixPriceC,
+        fix_priceF: fixPriceF,
+      },
+    });
+  },
+
   bulkControl(ids: number[]): Promise<SetFlagResult> {
     return http<SetFlagResult>("/api_shipment_review", {
       method: "POST",

@@ -9,8 +9,16 @@
     multi-line
     @update:model-value="(v) => !v && toasts.dismiss(toast.id)"
   >
-    <!-- Announce to assistive tech: errors interrupt (assertive), the rest wait (polite). -->
-    <span :role="ariaRole(toast.kind)" :aria-live="ariaLive(toast.kind)">{{ toast.message }}</span>
+    <!-- Announce to assistive tech: errors interrupt (assertive), the rest wait (polite).
+         pre-line: a bulk-action toast can carry a per-row skip detail with real
+         "\n" line breaks (see useBulkRun/formatSkippedDetail) — without this the
+         browser collapses them and the detail reads as one run-on line. -->
+    <span
+      :role="ariaRole(toast.kind)"
+      :aria-live="ariaLive(toast.kind)"
+      style="white-space: pre-line"
+      >{{ toast.message }}</span
+    >
     <template #actions>
       <v-btn variant="text" @click="toasts.dismiss(toast.id)">{{ t('common.close') }}</v-btn>
     </template>

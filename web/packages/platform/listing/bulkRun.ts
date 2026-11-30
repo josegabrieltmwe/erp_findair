@@ -88,6 +88,38 @@ export function summarizeBulk(
   return { applied, skipped };
 }
 
+/** Cuántas filas omitidas se detallan por nombre antes de resumir el resto como «y N más». */
+const SKIPPED_DETAIL_SHOWN = 12;
+
+/**
+ * Detalle legible de lo omitido: una línea por fila («• etiqueta — motivo»),
+ * para que el operador sepa QUÉ expedición no se aplicó y POR QUÉ, no solo
+ * un recuento. El llamador decide cómo se pinta (toast, diálogo…); esta
+ * función solo construye el texto, con saltos de línea reales (`\n`) — el
+ * contenedor que lo muestre necesita `white-space: pre-line` para que se
+ * vean como líneas separadas en vez de corrido.
+ *
+ * `labelFor` resuelve el id a una etiqueta (p.ej. "#123 · Cliente"); sin
+ * fila cargada para ese id, cae a "#<id>". `reasonLabel` traduce un motivo
+ * en código corto (p.ej. "TRANSITION_NOT_ALLOWED") a texto legible; por
+ * defecto se muestra el motivo tal cual (ya es una frase legible en varias
+ * acciones, p.ej. el borrado o la cancelación de cargo).
+ */
+export function formatSkippedDetail(
+  skipped: readonly BulkSkipped[],
+  labelFor: (id: number) => string,
+  reasonLabel: (reason: string) => string = (r) => r,
+  andMore: (count: number) => string = (count) => `… and ${count} more`,
+): string {
+  if (skipped.length === 0) return "";
+  const lines = skipped
+    .slice(0, SKIPPED_DETAIL_SHOWN)
+    .map((s) => `• ${labelFor(s.id)} — ${reasonLabel(s.reason)}`);
+  const rest = skipped.length - SKIPPED_DETAIL_SHOWN;
+  if (rest > 0) lines.push(andMore(rest));
+  return lines.join("\n");
+}
+
 export type BulkFailureKind = "denied" | "not_applicable" | "other";
 
 export interface BulkFailure {

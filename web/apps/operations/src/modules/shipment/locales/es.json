@@ -1924,6 +1924,10 @@
       "foreign_dropped": "{count} elementos seleccionados no están en la lista actual y se han descartado.",
       "denied": "No tienes acceso a alguno de los elementos seleccionados. No se ha cambiado nada: actualiza el listado e inténtalo de nuevo.",
       "and_more": "… y {count} más",
+      "skip_reason": {
+        "TRANSITION_NOT_ALLOWED": "Cambio de estado no permitido desde su estado actual",
+        "NOT_SUPPLIER_PICKUP": "No es una recogida del fornitore"
+      },
       "actions": "Acciones ({count})",
       "done": "{count} actualizadas",
       "done_skipped": "{done} aplicadas; {skipped} no admiten este cambio en su estado actual",
@@ -1943,8 +1947,19 @@
         "cod_collected": "COD cobrado",
         "cod_bank": "COD cobrado por transferencia",
         "cod_annul": "COD anulado",
-        "delete": "Eliminar"
-      }
+        "delete": "Eliminar",
+        "add_supplement": "Añadir suplemento"
+      },
+      "add_supplement_dialog_title": "Añadir suplemento",
+      "add_supplement_dialog_sub": "Se aplica a {count} expediciones seleccionadas",
+      "add_supplement_pick": "Suplemento",
+      "add_supplement_axis": "Cargar a",
+      "add_supplement_axis_client": "Cliente (se factura)",
+      "add_supplement_axis_supplier": "Proveedor",
+      "add_supplement_fixed_price_toggle": "Usar un importe fijo para todo el lote",
+      "add_supplement_fixed_price_client": "Importe fijo al cliente",
+      "add_supplement_fixed_price_supplier": "Importe fijo al proveedor",
+      "add_supplement_fixed_price_hint": "Déjalo sin marcar para que cada expedición lo calcule por su propio listino"
     },
     "toast": {
       "archived": "Archivada {count} expedición | Archivadas {count} expediciones",

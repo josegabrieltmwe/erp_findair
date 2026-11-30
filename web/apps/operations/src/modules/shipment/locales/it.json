@@ -1924,6 +1924,10 @@
       "foreign_dropped": "{count} elementi selezionati non sono nella lista attuale e sono stati scartati.",
       "denied": "Non hai accesso ad alcuni degli elementi selezionati. Non è stato cambiato nulla: aggiorna la lista e riprova.",
       "and_more": "… e altri {count}",
+      "skip_reason": {
+        "TRANSITION_NOT_ALLOWED": "Cambio di stato non consentito dallo stato attuale",
+        "NOT_SUPPLIER_PICKUP": "Non è un ritiro del fornitore"
+      },
       "actions": "Azioni ({count})",
       "done": "{count} aggiornate",
       "done_skipped": "{done} applicate; {skipped} non ammettono questa modifica nel loro stato attuale",
@@ -1943,8 +1947,19 @@
         "cod_collected": "COD incassato",
         "cod_bank": "COD incassato con bonifico",
         "cod_annul": "COD annullato",
-        "delete": "Elimina"
-      }
+        "delete": "Elimina",
+        "add_supplement": "Aggiungi supplemento"
+      },
+      "add_supplement_dialog_title": "Aggiungi supplemento",
+      "add_supplement_dialog_sub": "Si applica a {count} spedizioni selezionate",
+      "add_supplement_pick": "Supplemento",
+      "add_supplement_axis": "A carico di",
+      "add_supplement_axis_client": "Cliente (fatturabile)",
+      "add_supplement_axis_supplier": "Fornitore",
+      "add_supplement_fixed_price_toggle": "Usa un importo fisso per tutto il lotto",
+      "add_supplement_fixed_price_client": "Importo fisso cliente",
+      "add_supplement_fixed_price_supplier": "Importo fisso fornitore",
+      "add_supplement_fixed_price_hint": "Lascialo deselezionato perché ogni spedizione lo calcoli con il proprio listino"
     },
     "toast": {
       "archived": "Archiviata {count} spedizione | Archiviate {count} spedizioni",

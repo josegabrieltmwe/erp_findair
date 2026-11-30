@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   BULK_MAX,
   classifyBulkError,
+  formatSkippedDetail,
   sanitizeBulkIds,
   summarizeBulk,
 } from "@shared/listing/bulkRun";
@@ -96,5 +97,49 @@ describe("classifyBulkError", () => {
       kind: "other",
       message: "boom",
     });
+  });
+});
+
+describe("formatSkippedDetail (qué expedición se omitió y por qué)", () => {
+  const labelFor = (id: number) => `#${id} · Cliente ${id}`;
+
+  it("sin omitidas, no hay detalle", () => {
+    expect(formatSkippedDetail([], labelFor)).toBe("");
+  });
+
+  it("una línea por omitida, con la etiqueta y el motivo", () => {
+    const detail = formatSkippedDetail(
+      [
+        { id: 1, reason: "Spedizione già fatturata al cliente" },
+        { id: 2, reason: "AWB già generato e inviato al corriere" },
+      ],
+      labelFor,
+    );
+    expect(detail).toBe(
+      "• #1 · Cliente 1 — Spedizione già fatturata al cliente\n" +
+        "• #2 · Cliente 2 — AWB già generato e inviato al corriere",
+    );
+  });
+
+  it("traduce el motivo cuando se pasa reasonLabel", () => {
+    const detail = formatSkippedDetail(
+      [{ id: 1, reason: "TRANSITION_NOT_ALLOWED" }],
+      labelFor,
+      (r) => (r === "TRANSITION_NOT_ALLOWED" ? "Transición no permitida" : r),
+    );
+    expect(detail).toBe("• #1 · Cliente 1 — Transición no permitida");
+  });
+
+  it("recorta a 12 y resume el resto con and_more", () => {
+    const skipped = Array.from({ length: 14 }, (_, i) => ({
+      id: i + 1,
+      reason: "x",
+    }));
+    const detail = formatSkippedDetail(skipped, labelFor, undefined, (n) =>
+      `y ${n} más`,
+    );
+    const lines = detail.split("\n");
+    expect(lines).toHaveLength(13);
+    expect(lines[12]).toBe("y 2 más");
   });
 });

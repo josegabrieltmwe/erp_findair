@@ -14,12 +14,17 @@ describe("acciones por lote según la cola (paridad con bulkOptionsFor del legad
   });
 
   it("una oferta no se «controla» ni se marca salida en bloque", () => {
-    expect(shipmentBulkActionsFor("offert")).toEqual(["archive", "delete"]);
+    expect(shipmentBulkActionsFor("offert")).toEqual([
+      "archive",
+      "delete",
+      "add_supplement",
+    ]);
   });
 
-  it("eliminar (borrado lógico) se ofrece en todas las colas", () => {
+  it("eliminar (borrado lógico) y añadir suplemento se ofrecen en todas las colas", () => {
     for (const t of ["all", "dacontr", "offert", "presefornW", "codcliprnt", "indelay", "contrnopart"]) {
       expect(shipmentBulkActionsFor(t)).toContain("delete");
+      expect(shipmentBulkActionsFor(t)).toContain("add_supplement");
     }
   });
 

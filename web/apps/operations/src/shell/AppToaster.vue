@@ -16,7 +16,10 @@
         class="app-toast"
         @click:close="toastStore.dismiss(item.id)"
       >
-        {{ item.message }}
+        <!-- pre-line: a bulk-action message can carry a per-row skip detail
+             with real "\n" line breaks (useBulkRun/formatSkippedDetail) —
+             without this the browser collapses them into one run-on line. -->
+        <span style="white-space: pre-line">{{ item.message }}</span>
       </v-alert>
     </TransitionGroup>
   </div>

@@ -82,7 +82,8 @@ export type ShipmentBulkActionId =
   | "cod_collected"
   | "cod_bank"
   | "cod_annul"
-  | "delete";
+  | "delete"
+  | "add_supplement";
 
 const PICKUP_ACTIONS: readonly ShipmentBulkActionId[] = [
   "pickup_send",
@@ -133,18 +134,20 @@ const OUT_QUEUES: ReadonlySet<string> = new Set([
 export function shipmentBulkActionsFor(
   type: string,
 ): readonly ShipmentBulkActionId[] {
-  // "delete" se ofrece en todas las colas; el backend decide fila a fila si
-  // procede (facturado, AWB enviado o entregado se omiten con el motivo).
-  if (type === "offert") return ["archive", "delete"]; // una oferta se confirma desde su ficha, no se «controla» en bloque
-  if (PICKUP_QUEUES.has(type)) return [...PICKUP_ACTIONS, "tracking", "delete"];
+  // "delete" y "add_supplement" se ofrecen en todas las colas; el backend
+  // decide fila a fila si procede (facturado, AWB enviado o entregado se
+  // omiten con el motivo).
+  const EXTRA: readonly ShipmentBulkActionId[] = ["delete", "add_supplement"];
+  if (type === "offert") return ["archive", ...EXTRA]; // una oferta se confirma desde su ficha, no se «controla» en bloque
+  if (PICKUP_QUEUES.has(type)) return [...PICKUP_ACTIONS, "tracking", ...EXTRA];
   if (type === "preseint")
-    return ["control", ...PICKUP_ACTIONS, "tracking", "delete"];
-  if (COD_QUEUES.has(type)) return [...COD_ACTIONS, "tracking", "delete"];
+    return ["control", ...PICKUP_ACTIONS, "tracking", ...EXTRA];
+  if (COD_QUEUES.has(type)) return [...COD_ACTIONS, "tracking", ...EXTRA];
   if (DEPART_QUEUES.has(type))
-    return ["depart", "transit", "archive", "tracking", "delete"];
+    return ["depart", "transit", "archive", "tracking", ...EXTRA];
   if (OUT_QUEUES.has(type))
-    return ["transit", "deliver", "archive", "tracking", "delete"];
-  return ["control", "depart", "archive", "tracking", "delete"]; // IN / resto: ricezione y control
+    return ["transit", "deliver", "archive", "tracking", ...EXTRA];
+  return ["control", "depart", "archive", "tracking", ...EXTRA]; // IN / resto: ricezione y control
 }
 
 /**

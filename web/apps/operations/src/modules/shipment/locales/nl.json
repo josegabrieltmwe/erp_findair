@@ -1924,6 +1924,10 @@
       "foreign_dropped": "{count} geselecteerde items staan niet in de huidige lijst en zijn genegeerd.",
       "denied": "Je hebt geen toegang tot enkele van de geselecteerde items. Er is niets gewijzigd: ververs de lijst en probeer opnieuw.",
       "and_more": "… en {count} meer",
+      "skip_reason": {
+        "TRANSITION_NOT_ALLOWED": "Statuswijziging vanuit de huidige status niet toegestaan",
+        "NOT_SUPPLIER_PICKUP": "Geen ophaling door de leverancier"
+      },
       "actions": "Acties ({count})",
       "done": "{count} bijgewerkt",
       "done_skipped": "{done} toegepast; {skipped} kunnen deze wijziging in hun huidige status niet aan",
@@ -1943,8 +1947,19 @@
         "cod_collected": "Rembours geïnd",
         "cod_bank": "Rembours geïnd via overschrijving",
         "cod_annul": "Rembours geannuleerd",
-        "delete": "Verwijderen"
-      }
+        "delete": "Verwijderen",
+        "add_supplement": "Toeslag toevoegen"
+      },
+      "add_supplement_dialog_title": "Toeslag toevoegen",
+      "add_supplement_dialog_sub": "Geldt voor {count} geselecteerde zendingen",
+      "add_supplement_pick": "Toeslag",
+      "add_supplement_axis": "In rekening brengen bij",
+      "add_supplement_axis_client": "Klant (factureerbaar)",
+      "add_supplement_axis_supplier": "Vervoerder",
+      "add_supplement_fixed_price_toggle": "Vast bedrag gebruiken voor de hele batch",
+      "add_supplement_fixed_price_client": "Vaste klantprijs",
+      "add_supplement_fixed_price_supplier": "Vaste vervoerdersprijs",
+      "add_supplement_fixed_price_hint": "Laat dit uit zodat elke zending zijn eigen listino-prijs berekent"
     },
     "toast": {
       "archived": "{count} zending gearchiveerd | {count} zendingen gearchiveerd",

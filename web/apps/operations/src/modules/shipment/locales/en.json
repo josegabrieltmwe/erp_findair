@@ -1924,6 +1924,10 @@
       "foreign_dropped": "{count} selected items are not in the current list and were discarded.",
       "denied": "You don't have access to some of the selected items. Nothing was changed: refresh the list and try again.",
       "and_more": "… and {count} more",
+      "skip_reason": {
+        "TRANSITION_NOT_ALLOWED": "Status change not allowed from its current state",
+        "NOT_SUPPLIER_PICKUP": "Not a supplier pickup"
+      },
       "actions": "Actions ({count})",
       "done": "{count} updated",
       "done_skipped": "{done} applied; {skipped} cannot take this change in their current state",
@@ -1943,8 +1947,19 @@
         "cod_collected": "COD collected",
         "cod_bank": "COD collected by bank transfer",
         "cod_annul": "COD annulled",
-        "delete": "Delete"
-      }
+        "delete": "Delete",
+        "add_supplement": "Add supplement"
+      },
+      "add_supplement_dialog_title": "Add supplement",
+      "add_supplement_dialog_sub": "Applies to {count} selected shipments",
+      "add_supplement_pick": "Supplement",
+      "add_supplement_axis": "Charge to",
+      "add_supplement_axis_client": "Client (billable)",
+      "add_supplement_axis_supplier": "Supplier",
+      "add_supplement_fixed_price_toggle": "Use a fixed amount for the whole batch",
+      "add_supplement_fixed_price_client": "Fixed client price",
+      "add_supplement_fixed_price_supplier": "Fixed supplier price",
+      "add_supplement_fixed_price_hint": "Leave it off to let each shipment price it by its own listino"
     },
     "toast": {
       "archived": "Archived {count} shipment | Archived {count} shipments",
