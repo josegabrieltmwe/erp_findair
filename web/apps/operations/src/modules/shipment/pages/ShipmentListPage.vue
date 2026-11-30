@@ -1045,6 +1045,7 @@ const BULK_ACTION_META: Record<
   cod_collected: { icon: "mdi-cash-check" },
   cod_bank: { icon: "mdi-bank-transfer" },
   cod_annul: { icon: "mdi-cash-remove", danger: true },
+  delete: { icon: "mdi-delete-outline", danger: true },
 };
 
 const availableBulkActions = computed<readonly ShipmentBulkActionId[]>(() =>
@@ -1082,6 +1083,8 @@ function bulkRunner(
       return (ids) => shipmentService.bulkCod(ids, "B");
     case "cod_annul":
       return (ids) => shipmentService.bulkCod(ids, "CLC");
+    case "delete":
+      return (ids) => shipmentService.bulkDelete(ids);
     default:
       return null;
   }

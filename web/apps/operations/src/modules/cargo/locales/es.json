@@ -256,6 +256,7 @@
     "bulk": {
       "mark_controlled": "Marcar controlada ({count})",
       "archive": "Archivar",
+      "cancel": "Cancelar",
       "mark_controlled_short": "Marcar controladas",
       "confirm_title": "Confirmar acción en lote",
       "confirm_message": "¿Aplicar «{action}» a {count} elementos?",
@@ -271,7 +272,10 @@
       "archive_skipped": "{archived} archivada(s); {skipped} no se archivan porque están controladas o anuladas",
       "marked_controlled": "Marcada {count} expedición como controlada | Marcadas {count} expediciones como controladas",
       "control_failed": "Fallo al controlar en masa",
-      "control_skipped": "{done} marcada(s) como controlada(s); {skipped} no se pueden controlar (por ejemplo, sin país de destino)"
+      "control_skipped": "{done} marcada(s) como controlada(s); {skipped} no se pueden controlar (por ejemplo, sin país de destino)",
+      "cancelled": "Cancelada {count} expedición | Canceladas {count} expediciones",
+      "cancel_failed": "Fallo al cancelar en masa",
+      "cancel_skipped": "{done} cancelada(s); {skipped} no se pueden cancelar (p. ej. facturadas, con reserva activa, o con AWB emitido)"
     },
     "cargo": {
       "title": "Expediciones cargo",

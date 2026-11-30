@@ -81,7 +81,8 @@ export type ShipmentBulkActionId =
   | "pickup_reset"
   | "cod_collected"
   | "cod_bank"
-  | "cod_annul";
+  | "cod_annul"
+  | "delete";
 
 const PICKUP_ACTIONS: readonly ShipmentBulkActionId[] = [
   "pickup_send",
@@ -132,14 +133,18 @@ const OUT_QUEUES: ReadonlySet<string> = new Set([
 export function shipmentBulkActionsFor(
   type: string,
 ): readonly ShipmentBulkActionId[] {
-  if (type === "offert") return ["archive"]; // una oferta se confirma desde su ficha, no se «controla» en bloque
-  if (PICKUP_QUEUES.has(type)) return [...PICKUP_ACTIONS, "tracking"];
-  if (type === "preseint") return ["control", ...PICKUP_ACTIONS, "tracking"];
-  if (COD_QUEUES.has(type)) return [...COD_ACTIONS, "tracking"];
+  // "delete" se ofrece en todas las colas; el backend decide fila a fila si
+  // procede (facturado, AWB enviado o entregado se omiten con el motivo).
+  if (type === "offert") return ["archive", "delete"]; // una oferta se confirma desde su ficha, no se «controla» en bloque
+  if (PICKUP_QUEUES.has(type)) return [...PICKUP_ACTIONS, "tracking", "delete"];
+  if (type === "preseint")
+    return ["control", ...PICKUP_ACTIONS, "tracking", "delete"];
+  if (COD_QUEUES.has(type)) return [...COD_ACTIONS, "tracking", "delete"];
   if (DEPART_QUEUES.has(type))
-    return ["depart", "transit", "archive", "tracking"];
-  if (OUT_QUEUES.has(type)) return ["transit", "deliver", "archive", "tracking"];
-  return ["control", "depart", "archive", "tracking"]; // IN / resto: ricezione y control
+    return ["depart", "transit", "archive", "tracking", "delete"];
+  if (OUT_QUEUES.has(type))
+    return ["transit", "deliver", "archive", "tracking", "delete"];
+  return ["control", "depart", "archive", "tracking", "delete"]; // IN / resto: ricezione y control
 }
 
 /**
@@ -158,5 +163,6 @@ export function actionLeavesQueue(
   if (action === "pickup_failed")
     return type === "presefornN" || type === "presefornW";
   if (action === "pickup_reset") return type === "presefornF";
+  if (action === "delete") return true;
   return false;
 }

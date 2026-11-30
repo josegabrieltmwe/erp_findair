@@ -325,6 +325,8 @@
       "generate_awb_sub_assign": "Weisen Sie zuerst einen Lieferanten zu",
       "reset_awb": "AWB zurücksetzen",
       "reset_awb_sub": "Verschiebt den aktuellen AWB in das Archiv",
+      "delete_shipment": "Sendung löschen",
+      "delete_shipment_sub": "Logisches Löschen der gesamten Sendung (wird als gelöscht markiert)",
       "cancel_courier": "Beim Kurier stornieren",
       "cancel_courier_sub": "Storniert die Sendung {awb} beim Kurier und archiviert die AWB",
       "cancel_courier_confirm": "Sendung {awb} beim Kurier stornieren? Sie wird beim Kurier storniert (samt Abholung, falls vorhanden) und die AWB wandert in den Verlauf, damit ein neues Etikett erzeugt werden kann.",
@@ -336,6 +338,12 @@
       "reset_dialog_body": "Der aktuelle AWB wird in das Archiv (AWB_form_old) verschoben und das Feld AWB_forn bleibt leer.",
       "reset_dialog_note": "Anschließend können Sie ein neues AWB-Kontingent beim Frachtführer anfordern, ohne die Sendung neu zu erstellen.",
       "reset_confirm": "Zurücksetzen bestätigen",
+      "delete_dialog_title": "Diese Sendung löschen?",
+      "delete_dialog_body": "Die Sendung wird als gelöscht markiert und verschwindet aus allen Listen. Dies kann von hier aus nicht rückgängig gemacht werden.",
+      "delete_dialog_note": "Falls dies blockiert ist (fakturiert, AWB bereits an den Kurier gesendet, oder bereits zugestellt), wird der Grund angezeigt.",
+      "delete_confirm": "Sendung löschen",
+      "toast_shipment_deleted": "Sendung gelöscht",
+      "toast_delete_failed": "Sendung konnte nicht gelöscht werden",
       "edit_dialog_title": "AWB bearbeiten",
       "edit_dialog_label": "AWB / Trackingnummer",
       "edit_dialog_hint": "AWB manuell eingeben — für Kurierdienste ohne API-Integration oder zur Korrektur.",
@@ -1934,7 +1942,8 @@
         "pickup_reset": "Abholung: zurück auf «zu senden»",
         "cod_collected": "Nachnahme eingezogen",
         "cod_bank": "Nachnahme per Überweisung eingezogen",
-        "cod_annul": "Nachnahme storniert"
+        "cod_annul": "Nachnahme storniert",
+        "delete": "Löschen"
       }
     },
     "toast": {

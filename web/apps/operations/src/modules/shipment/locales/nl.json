@@ -325,6 +325,8 @@
       "generate_awb_sub_assign": "Wijs eerst een leverancier toe",
       "reset_awb": "AWB resetten",
       "reset_awb_sub": "Verplaats de huidige AWB naar de historie",
+      "delete_shipment": "Zending verwijderen",
+      "delete_shipment_sub": "Logisch verwijderen van de hele zending (wordt als verwijderd gemarkeerd)",
       "cancel_courier": "Annuleren bij koerier",
       "cancel_courier_sub": "Annuleert zending {awb} bij de koerier en archiveert de AWB",
       "cancel_courier_confirm": "Zending {awb} bij de koerier annuleren? Ze wordt bij de koerier geannuleerd (en de ophaling, indien aanwezig) en de AWB gaat naar de historiek zodat een nieuw label kan worden gemaakt.",
@@ -336,6 +338,12 @@
       "reset_dialog_body": "De huidige AWB wordt naar de historie verplaatst (AWB_form_old) en het veld AWB_forn blijft leeg.",
       "reset_dialog_note": "Daarna kun je een nieuwe AWB-batch bij de koerier aanvragen zonder de zending opnieuw aan te maken.",
       "reset_confirm": "Reset bevestigen",
+      "delete_dialog_title": "Deze zending verwijderen?",
+      "delete_dialog_body": "De zending wordt als verwijderd gemarkeerd en verdwijnt uit alle lijsten. Dit kan hier niet ongedaan worden gemaakt.",
+      "delete_dialog_note": "Als dit geblokkeerd is (gefactureerd, AWB al naar de vervoerder verzonden, of al afgeleverd), wordt de reden getoond.",
+      "delete_confirm": "Zending verwijderen",
+      "toast_shipment_deleted": "Zending verwijderd",
+      "toast_delete_failed": "Kon de zending niet verwijderen",
       "edit_dialog_title": "AWB bewerken",
       "edit_dialog_label": "AWB / trackingnummer",
       "edit_dialog_hint": "Voer de AWB handmatig in — voor vervoerders zonder API-integratie, of om te corrigeren.",
@@ -1934,7 +1942,8 @@
         "pickup_reset": "Ophaling: terug naar «te verzenden»",
         "cod_collected": "Rembours geïnd",
         "cod_bank": "Rembours geïnd via overschrijving",
-        "cod_annul": "Rembours geannuleerd"
+        "cod_annul": "Rembours geannuleerd",
+        "delete": "Verwijderen"
       }
     },
     "toast": {

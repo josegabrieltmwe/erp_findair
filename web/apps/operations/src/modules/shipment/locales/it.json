@@ -325,6 +325,8 @@
       "generate_awb_sub_assign": "Assegna prima un fornitore",
       "reset_awb": "Reset AWB",
       "reset_awb_sub": "Sposta l'AWB attuale nello storico",
+      "delete_shipment": "Elimina spedizione",
+      "delete_shipment_sub": "Eliminazione logica di tutta la spedizione (viene segnata come eliminata)",
       "cancel_courier": "Annulla presso il corriere",
       "cancel_courier_sub": "Annulla la spedizione {awb} presso il corriere e archivia l'AWB",
       "cancel_courier_confirm": "Annullare la spedizione {awb} presso il corriere? Viene annullata presso il corriere (e il ritiro, se c'è) e l'AWB passa allo storico per poter generare un'altra etichetta.",
@@ -336,6 +338,12 @@
       "reset_dialog_body": "L'AWB corrente verrà spostato nello storico (AWB_form_old) e il campo AWB_forn resterà vuoto.",
       "reset_dialog_note": "Dopodiché potrai richiedere un nuovo lotto AWB al corriere senza ricreare la spedizione.",
       "reset_confirm": "Conferma reset",
+      "delete_dialog_title": "Eliminare questa spedizione?",
+      "delete_dialog_body": "La spedizione verrà segnata come eliminata e scomparirà da tutti gli elenchi. Non è possibile annullarlo da qui.",
+      "delete_dialog_note": "Se è bloccata (fatturata, con AWB già inviato al corriere, o già consegnata), verrà mostrato il motivo.",
+      "delete_confirm": "Elimina spedizione",
+      "toast_shipment_deleted": "Spedizione eliminata",
+      "toast_delete_failed": "Impossibile eliminare la spedizione",
       "edit_dialog_title": "Modifica AWB",
       "edit_dialog_label": "AWB / numero di tracciamento",
       "edit_dialog_hint": "Inserisci l'AWB manualmente — per corrieri senza integrazione API, o per correggerlo.",
@@ -1934,7 +1942,8 @@
         "pickup_reset": "Presa: riporta a «da inviare»",
         "cod_collected": "COD incassato",
         "cod_bank": "COD incassato con bonifico",
-        "cod_annul": "COD annullato"
+        "cod_annul": "COD annullato",
+        "delete": "Elimina"
       }
     },
     "toast": {

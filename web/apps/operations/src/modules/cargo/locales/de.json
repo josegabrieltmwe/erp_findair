@@ -256,6 +256,7 @@
     "bulk": {
       "mark_controlled": "Als kontrolliert markieren ({count})",
       "archive": "Archivieren",
+      "cancel": "Stornieren",
       "mark_controlled_short": "Als geprüft markieren",
       "confirm_title": "Sammelaktion bestätigen",
       "confirm_message": "«{action}» auf {count} Elemente anwenden?",
@@ -271,7 +272,10 @@
       "archive_skipped": "{archived} archiviert; {skipped} nicht archiviert, da kontrolliert oder storniert",
       "marked_controlled": "{count} Sendung als kontrolliert markiert | {count} Sendungen als kontrolliert markiert",
       "control_failed": "Massenkontrolle fehlgeschlagen",
-      "control_skipped": "{done} als geprüft markiert; {skipped} können nicht geprüft werden (z. B. ohne Zielland)"
+      "control_skipped": "{done} als geprüft markiert; {skipped} können nicht geprüft werden (z. B. ohne Zielland)",
+      "cancelled": "{count} Sendung storniert | {count} Sendungen storniert",
+      "cancel_failed": "Massenstornierung fehlgeschlagen",
+      "cancel_skipped": "{done} storniert; {skipped} können nicht storniert werden (z. B. fakturiert, mit aktiver Buchung, oder mit ausgestellter AWB)"
     },
     "cargo": {
       "title": "Cargo-Sendungen",

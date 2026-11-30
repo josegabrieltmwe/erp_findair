@@ -325,6 +325,8 @@
       "generate_awb_sub_assign": "Asigna primero un proveedor",
       "reset_awb": "Reset AWB",
       "reset_awb_sub": "Mueve el AWB actual al histórico",
+      "delete_shipment": "Eliminar expedición",
+      "delete_shipment_sub": "Borrado lógico de toda la expedición (queda marcada como eliminada)",
       "cancel_courier": "Anular en el courier",
       "cancel_courier_sub": "Anula el envío {awb} en el courier y archiva el AWB",
       "cancel_courier_confirm": "¿Anular el envío {awb} en el courier? Se anula en el courier (y su recogida, si la hay) y el AWB pasa al histórico para poder generar otra etiqueta.",
@@ -336,6 +338,12 @@
       "reset_dialog_body": "El AWB actual se moverá al histórico (AWB_form_old) y el campo AWB_forn quedará vacío.",
       "reset_dialog_note": "Después podrás solicitar un nuevo lote de AWB al transportista sin recrear el envío.",
       "reset_confirm": "Confirmar reset",
+      "delete_dialog_title": "¿Eliminar esta expedición?",
+      "delete_dialog_body": "La expedición quedará marcada como eliminada y desaparecerá de todos los listados. Esto no se puede deshacer desde aquí.",
+      "delete_dialog_note": "Si está bloqueada (facturada, con AWB ya enviado al courier, o ya entregada), se mostrará el motivo.",
+      "delete_confirm": "Eliminar expedición",
+      "toast_shipment_deleted": "Expedición eliminada",
+      "toast_delete_failed": "No se pudo eliminar la expedición",
       "edit_dialog_title": "Editar AWB",
       "edit_dialog_label": "AWB / número de seguimiento",
       "edit_dialog_hint": "Escribe el AWB a mano — para couriers sin integración API, o para corregirlo.",
@@ -1934,7 +1942,8 @@
         "pickup_reset": "Recogida: volver a «por enviar»",
         "cod_collected": "COD cobrado",
         "cod_bank": "COD cobrado por transferencia",
-        "cod_annul": "COD anulado"
+        "cod_annul": "COD anulado",
+        "delete": "Eliminar"
       }
     },
     "toast": {

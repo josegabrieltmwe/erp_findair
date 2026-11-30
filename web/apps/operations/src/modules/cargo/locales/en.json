@@ -256,6 +256,7 @@
     "bulk": {
       "mark_controlled": "Mark controlled ({count})",
       "archive": "Archive",
+      "cancel": "Cancel",
       "mark_controlled_short": "Mark as checked",
       "confirm_title": "Confirm bulk action",
       "confirm_message": "Apply “{action}” to {count} items?",
@@ -271,7 +272,10 @@
       "archive_skipped": "{archived} archived; {skipped} not archived because they are controlled or cancelled",
       "marked_controlled": "Marked {count} shipment as controlled | Marked {count} shipments as controlled",
       "control_failed": "Bulk control failed",
-      "control_skipped": "{done} marked as checked; {skipped} cannot be checked (e.g. no destination country)"
+      "control_skipped": "{done} marked as checked; {skipped} cannot be checked (e.g. no destination country)",
+      "cancelled": "Cancelled {count} cargo shipment | Cancelled {count} cargo shipments",
+      "cancel_failed": "Bulk cancel failed",
+      "cancel_skipped": "{done} cancelled; {skipped} cannot be cancelled (e.g. invoiced, with an active booking, or AWB issued)"
     },
     "cargo": {
       "title": "Cargo shipments",

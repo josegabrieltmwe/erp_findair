@@ -17,7 +17,7 @@ export const CARGO_WORK_VIEWS = [
       "status",
       "actions",
     ],
-    bulkActions: ["control", "archive"],
+    bulkActions: ["control", "archive", "delete"],
   },
   {
     id: "tracking",
@@ -32,7 +32,7 @@ export const CARGO_WORK_VIEWS = [
       "status",
       "actions",
     ],
-    bulkActions: ["control", "archive"],
+    bulkActions: ["control", "archive", "delete"],
   },
   {
     id: "control",
@@ -47,7 +47,7 @@ export const CARGO_WORK_VIEWS = [
       "status",
       "actions",
     ],
-    bulkActions: ["control", "archive"],
+    bulkActions: ["control", "archive", "delete"],
     suggestedBulkAction: "control",
   },
 ] as const satisfies readonly ListingWorkView[];

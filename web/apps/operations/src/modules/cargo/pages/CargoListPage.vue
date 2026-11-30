@@ -208,6 +208,16 @@
           >
             {{ t("listing.bulk.archive") }}
           </v-btn>
+          <v-btn
+            v-if="hasBulkAction('delete')"
+            variant="text"
+            color="error"
+            prepend-icon="mdi-delete-outline"
+            :loading="bulkRun.busy.value"
+            @click="onBulkDelete"
+          >
+            {{ t("listing.bulk.cancel") }}
+          </v-btn>
         </template>
 
         <!-- Solo el número: "abrir en modern" vive en la columna de acciones,
@@ -1094,6 +1104,18 @@ function onBulkControl(): Promise<void> {
     skippedMessage: (done, skipped) =>
       t("listing.toast.control_skipped", { done, skipped }) as string,
     failedMessage: t("listing.toast.control_failed") as string,
+  });
+}
+
+function onBulkDelete(): Promise<void> {
+  return bulkRun.execute({
+    label: t("listing.bulk.cancel") as string,
+    run: (ids) => cargoListService.bulkCancel(ids),
+    danger: true,
+    successMessage: (n) => t("listing.toast.cancelled", n) as string,
+    skippedMessage: (done, skipped) =>
+      t("listing.toast.cancel_skipped", { done, skipped }) as string,
+    failedMessage: t("listing.toast.cancel_failed") as string,
   });
 }
 

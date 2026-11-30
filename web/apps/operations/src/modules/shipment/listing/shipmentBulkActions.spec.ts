@@ -14,7 +14,18 @@ describe("acciones por lote según la cola (paridad con bulkOptionsFor del legad
   });
 
   it("una oferta no se «controla» ni se marca salida en bloque", () => {
-    expect(shipmentBulkActionsFor("offert")).toEqual(["archive"]);
+    expect(shipmentBulkActionsFor("offert")).toEqual(["archive", "delete"]);
+  });
+
+  it("eliminar (borrado lógico) se ofrece en todas las colas", () => {
+    for (const t of ["all", "dacontr", "offert", "presefornW", "codcliprnt", "indelay", "contrnopart"]) {
+      expect(shipmentBulkActionsFor(t)).toContain("delete");
+    }
+  });
+
+  it("eliminar siempre saca el registro de la cola", () => {
+    expect(actionLeavesQueue("dacontr", "delete")).toBe(true);
+    expect(actionLeavesQueue("all", "delete")).toBe(true);
   });
 
   it("recogida del fornitore: los cinco estados de presa", () => {

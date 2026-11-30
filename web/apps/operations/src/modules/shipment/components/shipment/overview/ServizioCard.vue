@@ -348,6 +348,14 @@
             base-color="error"
             @click="confirmResetAwb"
           />
+          <v-divider class="my-1" />
+          <v-list-item
+            prepend-icon="mdi-delete-outline"
+            :title="t('shipment.awb.delete_shipment')"
+            :subtitle="t('shipment.awb.delete_shipment_sub')"
+            base-color="error"
+            @click="deleteDialogOpen = true"
+          />
         </v-list>
       </v-menu>
 
@@ -357,6 +365,12 @@
         :awb="awb"
         :shipment-id="Number(shipment?.id ?? 0)"
         @reset-done="onResetDone"
+      />
+
+      <!-- Delete whole shipment (soft-delete, stato='O') confirmation dialog -->
+      <ShipmentDeleteDialog
+        v-model="deleteDialogOpen"
+        :shipment-id="Number(shipment?.id ?? 0)"
       />
 
       <!-- Manual AWB edit/assign dialog -->
@@ -536,6 +550,7 @@ import { usePartnerOffersStore } from "@shipment/stores/partner_offers.store";
 import type { ExpressOffer } from "@shipment/services/express_offers.service";
 import AwbResetDialog from "@shipment/components/shipment/overview/dialogs/AwbResetDialog.vue";
 import AwbEditDialog from "@shipment/components/shipment/overview/dialogs/AwbEditDialog.vue";
+import ShipmentDeleteDialog from "@shipment/components/shipment/overview/dialogs/ShipmentDeleteDialog.vue";
 import TmweLabelDialog from "@shipment/components/shipment/overview/dialogs/TmweLabelDialog.vue";
 import { useTmweLabels } from "@shipment/composables/useTmweLabels";
 import AwbSuccessDialog from "@shipment/components/shipment/overview/dialogs/AwbSuccessDialog.vue";
@@ -967,6 +982,7 @@ async function cancelAtCourier(): Promise<void> {
 // The confirmation dialog + its awbService.reset call live in AwbResetDialog.
 // This card only owns the open state and applies the local clear on success.
 const resetDialogOpen = ref(false);
+const deleteDialogOpen = ref(false);
 
 function confirmResetAwb(): void {
   resetDialogOpen.value = true;

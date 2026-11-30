@@ -588,4 +588,47 @@ export const cargoListService = {
       body: { id: ids },
     });
   },
+
+  /**
+   * Borrado logico por lote. No hay un endpoint de bulk en el API para esto
+   * (a diferencia de archive/review): reusa el endpoint individual ya guardado
+   * (/api_cargo_cancel, Cargo_Cancel_Guard) una vez por id, nunca con `force`
+   * — eso solo tiene sentido registro a registro, desde el detalle. Se agrega
+   * el resultado en la misma forma {applied, skipped} que useBulkRun espera,
+   * para no duplicar las reglas de negocio del guard en el frontend.
+   */
+  async bulkCancel(ids: number[]): Promise<{
+    success: boolean;
+    error?: string;
+    applied?: number[];
+    skipped?: Array<{ id: number; reason: string }>;
+  }> {
+    const CONCURRENCY = 5;
+    const applied: number[] = [];
+    const skipped: Array<{ id: number; reason: string }> = [];
+    for (let i = 0; i < ids.length; i += CONCURRENCY) {
+      const batch = ids.slice(i, i + CONCURRENCY);
+      const results = await Promise.allSettled(
+        batch.map((id) =>
+          http<{ success: boolean }>("/api_cargo_cancel", {
+            method: "POST",
+            body: { cargo_id: id },
+          }),
+        ),
+      );
+      results.forEach((r, idx) => {
+        const id = batch[idx];
+        if (r.status === "fulfilled" && r.value?.success) {
+          applied.push(id);
+        } else {
+          const reason =
+            r.status === "rejected"
+              ? (r.reason as { message?: string } | null)?.message
+              : undefined;
+          skipped.push({ id, reason: reason || "CANCEL_FAILED" });
+        }
+      });
+    }
+    return { success: true, applied, skipped };
+  },
 };

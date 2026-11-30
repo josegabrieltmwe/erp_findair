@@ -256,6 +256,7 @@
     "bulk": {
       "mark_controlled": "Markeer als gecontroleerd ({count})",
       "archive": "Archiveren",
+      "cancel": "Annuleren",
       "mark_controlled_short": "Markeer als gecontroleerd",
       "confirm_title": "Bevestig groepsactie",
       "confirm_message": "«{action}» toepassen op {count} items?",
@@ -271,7 +272,10 @@
       "archive_skipped": "{archived} gearchiveerd; {skipped} niet gearchiveerd omdat ze gecontroleerd of geannuleerd zijn",
       "marked_controlled": "{count} zending als gecontroleerd gemarkeerd | {count} zendingen als gecontroleerd gemarkeerd",
       "control_failed": "Bulk controle mislukt",
-      "control_skipped": "{done} als gecontroleerd gemarkeerd; {skipped} kunnen niet worden gecontroleerd (bijv. geen bestemmingsland)"
+      "control_skipped": "{done} als gecontroleerd gemarkeerd; {skipped} kunnen niet worden gecontroleerd (bijv. geen bestemmingsland)",
+      "cancelled": "{count} zending geannuleerd | {count} zendingen geannuleerd",
+      "cancel_failed": "Bulk annuleren mislukt",
+      "cancel_skipped": "{done} geannuleerd; {skipped} kunnen niet worden geannuleerd (bijv. gefactureerd, met actieve boeking, of met uitgegeven AWB)"
     },
     "cargo": {
       "title": "Cargozendingen",

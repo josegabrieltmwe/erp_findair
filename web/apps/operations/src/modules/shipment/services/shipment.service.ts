@@ -51,6 +51,22 @@ export const shipmentService = {
   },
 
   /**
+   * Borrado logico (stato='O') de un envio individual. El backend rechaza con
+   * `DELETE_NOT_ALLOWED` (y el motivo exacto, en `error`) si esta facturado, ya
+   * tiene AWB enviado al courier, o ya fue entregado — ver can_delete_shipment.
+   */
+  delete(id: number): Promise<{
+    success: boolean;
+    error?: string;
+    data?: { deleted: boolean; id: number };
+  }> {
+    return http("/ajax_shipment_crud", {
+      method: "POST",
+      body: { action: "delete", id },
+    });
+  },
+
+  /**
    * Anula en el courier recogida y envio (api_shipment_cancel). data.status: 'cancelled' | 'local_only' (el courier
    * no permite anular el envio: AWB archivado solo en el ERP); data.pickup: 'none' | 'cancelled' | 'not_supported'.
    * Los fallos llegan como 422 con codigo CANCEL_BLOCKED_BY_PICKUP | CANCEL_FAILED_PICKUP_CANCELLED | CANCEL_FAILED.
@@ -168,6 +184,18 @@ export const shipmentService = {
     return http<SetFlagResult>("/api_shipment_archive", {
       method: "POST",
       body: { id: ids },
+    });
+  },
+
+  /**
+   * Borrado logico por lote (`op: "delete"` de api_shipment_bulk). Sin via de
+   * "forzar": lo que la guarda de negocio bloquea (facturado, AWB enviado,
+   * entregado) se omite y vuelve en `skipped` con el motivo; el resto se aplica.
+   */
+  bulkDelete(ids: number[]): Promise<SetFlagResult> {
+    return http<SetFlagResult>("/api_shipment_bulk", {
+      method: "POST",
+      body: { id: ids, op: "delete" },
     });
   },
 
