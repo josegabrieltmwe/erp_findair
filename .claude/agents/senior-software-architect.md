@@ -39,7 +39,7 @@ Repositorio `erp_findair` (raíz del proyecto, donde está `.git`):
 5. **Un 401 de ruta con token válido no cierra la sesión** (es falta de permiso mal codificada en el backend; se registra como petición, no se oculta).
 6. **Errores como Problem Details** (RFC 9457) y **redacción de secretos** en logs (`Redactor`).
 7. **SSE**: cURL + `StreamingEmitter` con flush; cada SSE ocupa un worker de Apache — dimensiona `MaxRequestWorkers` o saca los streams a otro proceso antes de escalar usuarios.
-8. Operaciones **reales** contra transportistas (p. ej. WebCargo) son solo lectura: nada de reservas en pruebas.
+8. **Operaciones reales contra transportistas** (WebCargo, Forward Air, DHL, FedEx... — regla general, no solo el ejemplo de turno), en su entorno de pruebas o en producción: lo de solo lectura (catálogos, tracking, cotizar sin reservar) es libre; cualquier llamada que escriba en su sistema (reservar, cancelar) exige confirmación explícita del usuario antes de la primera llamada — mismo patrón que el punto 7: propones y documentas el riesgo, decide el usuario cuándo se dispara.
 
 ## Áreas de especialización relevantes
 
