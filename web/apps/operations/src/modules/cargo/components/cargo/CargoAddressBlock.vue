@@ -114,8 +114,10 @@
     </v-card-text>
 
     <v-card-text v-else>
-      <!-- Rubrica picker — paridad legacy `anagr_cerca_*` de spedyc_form
-           (L489 destino, L517 presa, L541 agenzia doganale). -->
+      <!-- Picker rubrica/Google — paridad legacy `anagr_cerca_*` de
+           spedyc_form (L489 destino, L517 presa, L541 agenzia doganale),
+           más el buscador de Google Places que ya tiene findair
+           (SearchPlaceComponent) para no depender solo de la libreta. -->
       <v-autocomplete
         v-model="pickerSel"
         :items="pickerItems"
@@ -127,15 +129,41 @@
         variant="outlined"
         no-filter
         hide-details
-        :placeholder="t('cargo.addr.search_rubrica')"
-        prepend-inner-icon="mdi-account-search"
+        :placeholder="
+          searchFromPlace
+            ? t('cargo.addr.search_google')
+            : t('cargo.addr.search_rubrica')
+        "
+        :prepend-inner-icon="
+          searchFromPlace ? 'mdi-google-maps' : 'mdi-account-search'
+        "
         class="mb-4"
         :disabled="isReadonly"
         :menu-props="{ maxHeight: 340 }"
-        @update:search="onRubricaSearch"
-        @update:model-value="onRubricaPick"
-        @focus="onRubricaFocus"
+        @update:search="onPickerSearch"
+        @update:model-value="onPickerPick"
+        @focus="onPickerFocus"
       >
+        <template #append-inner>
+          <v-btn
+            icon
+            size="small"
+            variant="text"
+            density="compact"
+            :disabled="isReadonly"
+            :title="
+              searchFromPlace
+                ? t('cargo.addr.source_book')
+                : t('cargo.addr.source_google')
+            "
+            @click.stop="toggleSource"
+          >
+            <v-icon
+              :icon="searchFromPlace ? 'mdi-book-account-outline' : 'mdi-google-maps'"
+              size="18"
+            />
+          </v-btn>
+        </template>
         <template #item="{ props: itemProps, item }">
           <v-list-item v-bind="itemProps">
             <template #title>
@@ -338,6 +366,10 @@ import {
   rubricaService,
   type RubricaRow,
 } from "@cargo/services/rubrica.service";
+import {
+  placesService,
+  type PlaceSuggestion,
+} from "@cargo/services/places.service";
 import RouteStatsPanel from "@cargo/components/cargo/RouteStatsPanel.vue";
 import FormSection from "@shared/ui/FormSection.vue";
 import CmProvinciaSelect from "@shared/anagrafiche/components/CmProvinciaSelect.vue";
@@ -619,13 +651,45 @@ function onCountryChange(v: string | null): void {
   markDirty();
 }
 
-// ─── Rubrica picker ───────────────────────────────────────────
-// Debounced full-text search against the modern Rubrica_Search_Controller.
-// Selecting a row fills the buffer; the user still confirms with "Salva".
-const pickerSel = ref<RubricaRow | null>(null);
-const pickerItems = ref<RubricaRow[]>([]);
+// ─── Picker rubrica / Google Places ──────────────────────────
+// Debounced full-text search, contra la rúbrica (Rubrica_Search_Controller)
+// o contra Google (Place_Search_Controller, igual que el SearchPlaceComponent
+// de findair) según `searchFromPlace`. Selecting a row fills the buffer; the
+// user still confirms with "Salva".
+type PlacePickerRow = {
+  name: string;
+  adress: string;
+  cap: string;
+  city: string;
+  country: string;
+  place_id: string;
+  // Nunca presente — solo para que la plantilla pueda leer `item.raw.preferred`
+  // sin un guard extra en el union con RubricaRow.
+  preferred?: never;
+};
+type PickerRow = RubricaRow | PlacePickerRow;
+
+const searchFromPlace = ref(false);
+const pickerSel = ref<PickerRow | null>(null);
+const pickerItems = ref<PickerRow[]>([]);
 const pickerLoading = ref(false);
 let pickerTimer: ReturnType<typeof setTimeout> | null = null;
+
+function isPlaceRow(row: PickerRow): row is PlacePickerRow {
+  return "place_id" in row;
+}
+
+/** Mapea una sugerencia de Google (sin dirección resuelta aún) a fila de la lista. */
+function toPlaceRow(s: PlaceSuggestion): PlacePickerRow {
+  return {
+    name: s.displayName?.text || s.formattedAddress || "",
+    adress: s.secondaryText || s.formattedAddress || "",
+    cap: "",
+    city: "",
+    country: "",
+    place_id: s.id,
+  };
+}
 
 /**
  * Ejecuta la búsqueda de rúbrica. Con texto vacío devuelve el listado por
@@ -650,17 +714,51 @@ async function runRubricaSearch(text: string): Promise<void> {
   }
 }
 
-function onRubricaSearch(q: string): void {
-  if (pickerTimer) clearTimeout(pickerTimer);
-  const trimmed = (q ?? "").trim();
-  pickerTimer = setTimeout(() => void runRubricaSearch(trimmed), 250);
+/** Autocompletado de Google — paridad SearchPlaceComponent (findair), sin el mínimo de 5 caracteres: aquí el texto corto solo da pocos/ningún resultado, no dispara una llamada de pago extra. */
+async function runPlaceSearch(text: string): Promise<void> {
+  if (!text) {
+    pickerItems.value = [];
+    return;
+  }
+  pickerLoading.value = true;
+  try {
+    const suggestions = await placesService.autocomplete(text);
+    pickerItems.value = suggestions.map(toPlaceRow);
+  } catch {
+    pickerItems.value = [];
+  } finally {
+    pickerLoading.value = false;
+  }
 }
 
-/** Precarga el listado por defecto al abrir el menú (si aún no hay items). */
-function onRubricaFocus(): void {
-  if (pickerItems.value.length === 0 && !pickerLoading.value) {
+function onPickerSearch(q: string): void {
+  if (pickerTimer) clearTimeout(pickerTimer);
+  const trimmed = (q ?? "").trim();
+  pickerTimer = setTimeout(
+    () =>
+      void (searchFromPlace.value
+        ? runPlaceSearch(trimmed)
+        : runRubricaSearch(trimmed)),
+    250,
+  );
+}
+
+/** Precarga el listado por defecto al abrir el menú (solo rúbrica: Google no tiene "listado sin texto"). */
+function onPickerFocus(): void {
+  if (
+    !searchFromPlace.value &&
+    pickerItems.value.length === 0 &&
+    !pickerLoading.value
+  ) {
     void runRubricaSearch("");
   }
+}
+
+function toggleSource(): void {
+  searchFromPlace.value = !searchFromPlace.value;
+  pickerItems.value = [];
+  pickerSel.value = null;
+  if (!searchFromPlace.value) void runRubricaSearch("");
 }
 
 /**
@@ -668,8 +766,7 @@ function onRubricaFocus(): void {
  * direcciones de cargo usan directamente los nombres de columna legacy
  * (citta/id_paese_iso/attenzione), de ahí el mapeo explícito.
  */
-function onRubricaPick(row: RubricaRow | null): void {
-  if (!row) return;
+function applyRubricaRow(row: RubricaRow): void {
   local.value = {
     ...local.value,
     nome: row.name ?? "",
@@ -681,6 +778,46 @@ function onRubricaPick(row: RubricaRow | null): void {
     attenzione: row.contact_name ?? "",
     tel: row.tel ?? "",
   };
+}
+
+/**
+ * La sugerencia de Google solo trae nombre/dirección resumida: hay que pedir
+ * el detalle (place_id) para resolver país/ciudad/provincia/CAP, igual que
+ * `request_place_details` en el AddressPlaceMapComponent de findair. No toca
+ * contacto (attenzione/tel): Google no lo tiene.
+ */
+async function applyPlaceRow(row: PlacePickerRow): Promise<void> {
+  local.value = { ...local.value, nome: row.name ?? "" };
+  pickerLoading.value = true;
+  try {
+    const detail = await placesService.detail(row.place_id);
+    if (!detail) return;
+    local.value = {
+      ...local.value,
+      adress: detail.address ?? "",
+      cap: detail.cap ?? "",
+      citta: (detail.city && "long_name" in detail.city
+        ? detail.city.long_name
+        : "") as string,
+      prov: (detail.prov && "short_name" in detail.prov
+        ? detail.prov.short_name
+        : "") as string,
+      id_paese_iso: (detail.country && "short_name" in detail.country
+        ? detail.country.short_name
+        : "") as string,
+    };
+  } finally {
+    pickerLoading.value = false;
+  }
+}
+
+async function onPickerPick(row: PickerRow | null): Promise<void> {
+  if (!row) return;
+  if (isPlaceRow(row)) {
+    await applyPlaceRow(row);
+  } else {
+    applyRubricaRow(row);
+  }
   markDirty();
   // Clear the autocomplete value so the same entry can be re-picked later.
   pickerSel.value = null;

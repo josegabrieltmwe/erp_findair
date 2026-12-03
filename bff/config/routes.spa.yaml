@@ -5246,6 +5246,13 @@ routes:
       body: 1m
       timeout: 30
   -
+    id: get.api_places_search
+    method: GET
+    path: /api_places_search
+    upstream:
+      action: api_places_search
+      forward_query: '*'
+  -
     id: get.api_platform_search
     method: GET
     path: /api_platform_search
