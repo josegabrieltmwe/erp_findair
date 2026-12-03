@@ -120,6 +120,7 @@
            (SearchPlaceComponent) para no depender solo de la libreta. -->
       <v-autocomplete
         v-model="pickerSel"
+        v-model:menu="pickerMenuOpen"
         :items="pickerItems"
         :loading="pickerLoading"
         item-title="name"
@@ -145,6 +146,10 @@
         @focus="onPickerFocus"
       >
         <template #append-inner>
+          <!-- El icono muestra el origen ACTIVO (igual que
+               SearchSourceSelectorComponent en findair), no el destino al
+               que cambiaría: pin de Google mientras se busca en Google,
+               libreta mientras se busca en la rúbrica. -->
           <v-btn
             icon
             size="small"
@@ -153,13 +158,13 @@
             :disabled="isReadonly"
             :title="
               searchFromPlace
-                ? t('cargo.addr.source_book')
-                : t('cargo.addr.source_google')
+                ? t('cargo.addr.source_google')
+                : t('cargo.addr.source_book')
             "
             @click.stop="toggleSource"
           >
             <v-icon
-              :icon="searchFromPlace ? 'mdi-book-account-outline' : 'mdi-google-maps'"
+              :icon="searchFromPlace ? 'mdi-google-maps' : 'mdi-book-account-outline'"
               size="18"
             />
           </v-btn>
@@ -673,6 +678,7 @@ const searchFromPlace = ref(false);
 const pickerSel = ref<PickerRow | null>(null);
 const pickerItems = ref<PickerRow[]>([]);
 const pickerLoading = ref(false);
+const pickerMenuOpen = ref(false);
 let pickerTimer: ReturnType<typeof setTimeout> | null = null;
 
 function isPlaceRow(row: PickerRow): row is PlacePickerRow {
@@ -711,6 +717,10 @@ async function runRubricaSearch(text: string): Promise<void> {
     pickerItems.value = [];
   } finally {
     pickerLoading.value = false;
+    // Paridad SearchPlaceComponent (findair): el menú se abre junto con los
+    // resultados, no solo con el foco — un click en el botón de origen (que
+    // quita el foco del input) no debe dejar la lista cargada pero oculta.
+    pickerMenuOpen.value = pickerItems.value.length > 0;
   }
 }
 
@@ -728,6 +738,7 @@ async function runPlaceSearch(text: string): Promise<void> {
     pickerItems.value = [];
   } finally {
     pickerLoading.value = false;
+    pickerMenuOpen.value = pickerItems.value.length > 0;
   }
 }
 
@@ -745,12 +756,13 @@ function onPickerSearch(q: string): void {
 
 /** Precarga el listado por defecto al abrir el menú (solo rúbrica: Google no tiene "listado sin texto"). */
 function onPickerFocus(): void {
-  if (
-    !searchFromPlace.value &&
-    pickerItems.value.length === 0 &&
-    !pickerLoading.value
-  ) {
+  if (searchFromPlace.value) return;
+  if (pickerItems.value.length === 0 && !pickerLoading.value) {
     void runRubricaSearch("");
+  } else if (pickerItems.value.length > 0) {
+    // Ya hay resultados (p. ej. tras cambiar de origen con el foco fuera del
+    // input): reabre el menú sin repetir la llamada.
+    pickerMenuOpen.value = true;
   }
 }
 
@@ -758,6 +770,7 @@ function toggleSource(): void {
   searchFromPlace.value = !searchFromPlace.value;
   pickerItems.value = [];
   pickerSel.value = null;
+  pickerMenuOpen.value = false;
   if (!searchFromPlace.value) void runRubricaSearch("");
 }
 
