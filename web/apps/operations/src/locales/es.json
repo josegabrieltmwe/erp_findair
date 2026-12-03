@@ -82,6 +82,7 @@
     "load": "Error al cargar",
     "action": "Operación fallida",
     "api": {
+      "CUSTOMS_VALUE_REQUIRED": "Falta el valor de aduana: el envío pasa aduana y el courier lo rechazaría.",
       "COD_STATE_INVALID": "El estado de cobro del contrareembolso no es válido.",
       "COD_DATE_INVALID": "Indica una fecha de cobro válida.",
       "COD_DATE_FUTURE": "La fecha de cobro no puede ser futura.",
@@ -123,6 +124,7 @@
       "HASHED_CREDENTIAL": "Este contacto tiene credencial segura (solo FindAir): su contraseña no se puede ver, regenerar ni enviar. Envíale el enlace de acceso para que la cambie."
     },
     "hint": {
+      "CUSTOMS_VALUE_REQUIRED": "Rellena Valor declarado y Divisa en el panel Aduana del envío y vuelve a generar la etiqueta.",
       "COURIER_PACKAGE_OVERWEIGHT": "Divídelo en más bultos o elige un servicio de carga.",
       "COURIER_REJECTED": "Corrige el dato que indica el courier y vuelve a intentarlo.",
       "COURIER_UNAVAILABLE": "Vuelve a intentarlo en unos minutos.",

@@ -82,6 +82,7 @@
     "load": "Laden mislukt",
     "action": "Handeling mislukt",
     "api": {
+      "CUSTOMS_VALUE_REQUIRED": "De douanewaarde ontbreekt: deze zending gaat door de douane en de koerier zou haar weigeren.",
       "COD_STATE_INVALID": "De incassostatus van de rembours is ongeldig.",
       "COD_DATE_INVALID": "Geef een geldige incassodatum op.",
       "COD_DATE_FUTURE": "De incassodatum mag niet in de toekomst liggen.",
@@ -123,6 +124,7 @@
       "HASHED_CREDENTIAL": "Dit contact heeft veilige inloggegevens (alleen FindAir): het wachtwoord kan niet worden bekeken, opnieuw gegenereerd of verzonden. Stuur de toegangslink om het te wijzigen."
     },
     "hint": {
+      "CUSTOMS_VALUE_REQUIRED": "Vul Aangegeven waarde en Valuta in het paneel Douane van de zending in en maak het label opnieuw.",
       "COURIER_PACKAGE_OVERWEIGHT": "Verdeel het over meer colli of kies een vrachtdienst.",
       "COURIER_REJECTED": "Corrigeer het gegeven dat de koerier aangeeft en probeer opnieuw.",
       "COURIER_UNAVAILABLE": "Probeer het over een paar minuten opnieuw.",

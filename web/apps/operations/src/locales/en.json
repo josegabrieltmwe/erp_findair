@@ -82,6 +82,7 @@
     "load": "Failed to load",
     "action": "Action failed",
     "api": {
+      "CUSTOMS_VALUE_REQUIRED": "The customs value is missing: this shipment goes through customs and the courier would reject it.",
       "COD_STATE_INVALID": "The cash-on-delivery collection status is not valid.",
       "COD_DATE_INVALID": "Enter a valid collection date.",
       "COD_DATE_FUTURE": "The collection date cannot be in the future.",
@@ -123,6 +124,7 @@
       "HASHED_CREDENTIAL": "This contact has a secure credential (FindAir only): the password cannot be viewed, regenerated or sent. Send them the access link to change it."
     },
     "hint": {
+      "CUSTOMS_VALUE_REQUIRED": "Fill in Declared value and Currency in the Customs panel of the shipment, then generate the label again.",
       "COURIER_PACKAGE_OVERWEIGHT": "Split it into more packages or choose a freight service.",
       "COURIER_REJECTED": "Fix the data the courier points out and try again.",
       "COURIER_UNAVAILABLE": "Try again in a few minutes.",
