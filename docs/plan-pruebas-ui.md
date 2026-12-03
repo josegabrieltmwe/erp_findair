@@ -1,6 +1,6 @@
 # Plan de pruebas de la UI
 
-> **Estado:** borrador · **Última modificación:** 2026-11-13
+> **Estado:** borrador · **Última modificación:** 2026-11-27
 
 Cómo comprobar, perfil por perfil y pantalla por pantalla, que la SPA (`web/apps/operations`) funciona sobre el BFF y respeta los permisos del API. Sale de la lectura de `docs/`, del router y de los tests existentes. **No se arrancó la aplicación ni se ejecutó ninguna prueba al redactarlo.**
 ## 1. Punto de partida
@@ -239,6 +239,7 @@ Las pruebas de navegador viven en `web/e2e/` (Playwright, fuera del workspace pn
 | Pieza | URL / ruta local | Notas |
 |---|---|---|
 | SPA + BFF | `https://erp-findair.php8` | Vhost `deploy/apache/erp-findair.php8.conf` (activo y idéntico a la plantilla). Sirve `web/dist` y publica `bff/public` bajo `/bff` |
+| SPA con HMR + BFF | `https://erp-findair-dev.php8` | Vhost `deploy/apache/erp-findair-dev.php8.conf` (instalar con `sudo bash deploy/apache/install-dev.sh`). Reenvía todo salvo `/bff` a Vite (`127.0.0.1:5190`); arrancar con `VITE_DEV_PUBLIC_HOST=erp-findair-dev.php8 pnpm dev` en `web/apps/operations`. El login OAuth vuelve a `OAUTH_REDIRECT_URI`, así que para usarlo hay que apuntarlo a este host |
 | Backend | `https://api.php8` | Vhost `api.php8.conf`, raíz `/var/www/dev/api`, solo `app.php`. Aloja también la pantalla de login (`#oauth-login-username`, `#oauth-login-password`) |
 | Callback OAuth | `https://erp-findair.php8/bff/auth/callback` | Es `OAUTH_REDIRECT_URI` de `bff/.env` y el cliente 527 debe tenerlo registrado |
 | Sesión del BFF | Valkey/Redis en `127.0.0.1:6379` | `REDIS_DSN` de `bff/.env` |
