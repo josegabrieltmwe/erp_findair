@@ -120,8 +120,7 @@
            (SearchPlaceComponent) para no depender solo de la libreta. -->
       <v-autocomplete
         v-model="pickerSel"
-        :menu="pickerMenuOpen"
-        @update:menu="onPickerMenuUpdate"
+        v-model:menu="pickerMenuOpen"
         :items="pickerItems"
         :loading="pickerLoading"
         item-title="name"
@@ -130,6 +129,7 @@
         density="compact"
         variant="outlined"
         no-filter
+        hide-no-data
         hide-details
         :placeholder="
           searchFromPlace
@@ -707,19 +707,18 @@ function toPlaceRow(s: PlaceSuggestion): PlacePickerRow {
 }
 
 /**
- * `:menu` NO es `v-model:menu`: es de solo lectura desde Vuetify, que debe
- * pedir permiso vía `@update:menu` para abrirlo. Sin esto, Vuetify abre el
- * menú (vacío, con el `#no-data`) en cuanto el input recibe el foco —ANTES
- * de que responda el AJAX— y lo vuelve a cerrar/reabrir al llegar los
- * resultados: el "salto" que obligaba a hacer click dos veces. Con el guard,
- * el menú se abre en un único momento: cuando `pickerItems` ya tiene lo que
- * va a mostrar (ver el `finally` de runRubricaSearch/runPlaceSearch), igual
- * que `menu_open.value = items.value.length > 0` en SearchPlaceComponent.
+ * `hide-no-data` (en la plantilla) es lo que de verdad evita el dropdown
+ * vacío: el código fuente de VAutocomplete abre el menú en CUALQUIER
+ * mousedown dentro del campo (`onMousedownControl`) — incluido el botón de
+ * origen, que vive dentro de esa misma área, y el mousedown llega ANTES que
+ * su propio `click` — mostrando lo que haya en `pickerItems` en ese
+ * instante (vacío, o del origen anterior). Con `hide-no-data`, Vuetify se
+ * niega a abrir el menú mientras `pickerItems` esté vacío (su propio
+ * `menuDisabled`), y en cuanto llegan resultados lo abre solo (su propio
+ * `watch(items, …)`) SI el campo sigue con el foco. No hace falta forzar
+ * `pickerMenuOpen` en cada búsqueda — solo donde el foco se pierde: el
+ * click del botón de origen (ver `forceOpen` en runRubricaSearch).
  */
-function onPickerMenuUpdate(open: boolean): void {
-  if (open && (pickerLoading.value || pickerItems.value.length === 0)) return;
-  pickerMenuOpen.value = open;
-}
 
 /**
  * Ejecuta la búsqueda de rúbrica. Con texto vacío devuelve el listado por
@@ -727,13 +726,16 @@ function onPickerMenuUpdate(open: boolean): void {
  * rubrica.php hace `LIMIT 0,50` ordenado por preferito) — para que el
  * autocomplete muestre opciones al abrirlo, sin escribir.
  */
-async function runRubricaSearch(text: string): Promise<void> {
+async function runRubricaSearch(
+  text: string,
+  forceOpen = false,
+): Promise<void> {
   if (
     lastQuery?.google === false &&
     lastQuery.text === text &&
     pickerItems.value.length > 0
   ) {
-    pickerMenuOpen.value = true;
+    if (forceOpen) pickerMenuOpen.value = true;
     return;
   }
   pickerLoading.value = true;
@@ -749,7 +751,7 @@ async function runRubricaSearch(text: string): Promise<void> {
     pickerItems.value = [];
   } finally {
     pickerLoading.value = false;
-    pickerMenuOpen.value = pickerItems.value.length > 0;
+    if (forceOpen && pickerItems.value.length > 0) pickerMenuOpen.value = true;
     lastQuery = { google: false, text };
   }
 }
@@ -758,7 +760,6 @@ async function runRubricaSearch(text: string): Promise<void> {
 async function runPlaceSearch(text: string): Promise<void> {
   if (!text) {
     pickerItems.value = [];
-    pickerMenuOpen.value = false;
     return;
   }
   if (
@@ -766,7 +767,6 @@ async function runPlaceSearch(text: string): Promise<void> {
     lastQuery.text === text &&
     pickerItems.value.length > 0
   ) {
-    pickerMenuOpen.value = true;
     return;
   }
   pickerLoading.value = true;
@@ -777,7 +777,6 @@ async function runPlaceSearch(text: string): Promise<void> {
     pickerItems.value = [];
   } finally {
     pickerLoading.value = false;
-    pickerMenuOpen.value = pickerItems.value.length > 0;
     lastQuery = { google: true, text };
   }
 }
@@ -799,9 +798,9 @@ function onPickerFocus(): void {
   if (searchFromPlace.value) return;
   if (pickerItems.value.length === 0 && !pickerLoading.value) {
     void runRubricaSearch("");
-  } else if (pickerItems.value.length > 0) {
-    pickerMenuOpen.value = true;
   }
+  // Si ya hay items, Vuetify reabre el menú solo al recibir el foco
+  // (hide-no-data + su propio onMousedownControl) — no hace falta tocarlo.
 }
 
 function toggleSource(): void {
@@ -810,7 +809,7 @@ function toggleSource(): void {
   pickerSel.value = null;
   pickerMenuOpen.value = false;
   lastQuery = null;
-  if (!searchFromPlace.value) void runRubricaSearch("");
+  if (!searchFromPlace.value) void runRubricaSearch("", true);
 }
 
 /**
