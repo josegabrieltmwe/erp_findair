@@ -82,6 +82,7 @@
     "load": "Laden fehlgeschlagen",
     "action": "Vorgang fehlgeschlagen",
     "api": {
+      "CUSTOMS_VALUE_REQUIRED": "Der Zollwert fehlt: Die Sendung durchläuft den Zoll und der Kurier würde sie ablehnen.",
       "COD_STATE_INVALID": "Der Einzugsstatus der Nachnahme ist ungültig.",
       "COD_DATE_INVALID": "Geben Sie ein gültiges Einzugsdatum an.",
       "COD_DATE_FUTURE": "Das Einzugsdatum darf nicht in der Zukunft liegen.",
@@ -123,6 +124,7 @@
       "HASHED_CREDENTIAL": "Dieser Kontakt hat sichere Zugangsdaten (nur FindAir): Das Passwort kann weder angezeigt noch neu erzeugt oder gesendet werden. Sende den Zugangslink, um es zu ändern."
     },
     "hint": {
+      "CUSTOMS_VALUE_REQUIRED": "Trage Deklarierter Wert und Währung im Bereich Zoll der Sendung ein und erstelle das Etikett erneut.",
       "COURIER_PACKAGE_OVERWEIGHT": "Teile es auf mehrere Packstücke auf oder wähle einen Frachtservice.",
       "COURIER_REJECTED": "Korrigiere die vom Kurier genannte Angabe und versuche es erneut.",
       "COURIER_UNAVAILABLE": "Versuche es in ein paar Minuten erneut.",
