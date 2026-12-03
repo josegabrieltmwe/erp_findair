@@ -330,6 +330,21 @@
         }
     },
     "kpi": {
+        "group": {
+            "tracking": "Tracking",
+            "in_transit": "Onderweg",
+            "quoting": "Quoting",
+            "in_viaggio": "Onderweg",
+            "pratiche": "Dossiers",
+            "giacenze": "Opslag",
+            "pagamenti": "Betalingen",
+            "comunicazioni": "Communicatie",
+            "morning_priorities": "Ochtendprioriteiten",
+            "ricezione_controllo": "Ontvangst en controle",
+            "pickup": "Ophalingen",
+            "pronte_partenze": "Gereed en vertrek",
+            "partner": "Partners"
+        },
         "section": {
             "morning": {
                 "title": "Ochtendprioriteiten",

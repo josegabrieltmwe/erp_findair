@@ -4,7 +4,7 @@
       "subtitle": "Customer, partner & supplier management",
       "partners_subtitle": "Partner management",
       "clients_subtitle": "Customer management",
-      "new_anagrafica": "New anagrafica",
+      "new_anagrafica": "New client",
       "quick_view_label": "Quick view",
       "quick_view": {
         "all": "All",
@@ -32,13 +32,13 @@
       "col_vies": "VIES",
       "col_bloccato": "Blk",
       "col_actions": "Actions",
-      "empty_title": "No anagrafiche",
+      "empty_title": "No clients",
       "empty_hint": "Adjust filters or create a new one.",
-      "created": "Anagrafica created",
+      "created": "Client created",
       "updated": "Changes saved",
-      "deleted": "Anagrafica deleted",
-      "delete_title": "Delete anagrafica",
-      "delete_message": "This will soft-delete the anagrafica {name}. Continue?",
+      "deleted": "Client deleted",
+      "delete_title": "Delete client",
+      "delete_message": "This will soft-delete the client {name}. Continue?",
       "delete_blocked_active_shipments": "Cannot delete: there are active shipments.",
       "tabs": {
         "dati_base": "Base data",
@@ -394,7 +394,7 @@
         "roles_label": "Assigned roles"
       },
       "notifications": "Notifications",
-      "not_found": "Anagrafica not found",
+      "not_found": "Client not found",
       "iso_hint": "ISO 2 chars",
       "type": {
         "CV": "CV — Customer to verify",
@@ -495,13 +495,13 @@
       "default_bank": "Default",
       "set_default_bank": "Set as default bank",
       "create": {
-        "title": "New anagrafica",
+        "title": "New client",
         "subtitle": "Base data",
         "hint": "Enter the basic data to create the record. You can add addresses, contacts, banks, price lists and the rest once it is created.",
         "submit": "Create and continue"
       },
       "empty_filtered_title": "No results",
-      "empty_filtered_hint": "No anagrafiche match the current filters. Try adjusting or clearing them.",
+      "empty_filtered_hint": "No clients match the current filters. Try adjusting or clearing them.",
       "filter_click": {
         "by_id": "Filter by this ID",
         "by_rag_soc": "Filter by this name",
@@ -774,7 +774,7 @@
       "tracking_email_logs": "Tracking Email Logs",
       "tracking": "Tracking",
       "contacts": "Contacts",
-      "anagrafiche": "Anagrafiche",
+      "anagrafiche": "Clients",
       "authz_explain": "Authz Explain",
       "permission_audit": "Permission Audit",
       "mfa_setup": "MFA (Two-Factor Auth)"

@@ -21,7 +21,7 @@
                 "invoicing": "Invoicing",
                 "invoicing_sub": "Issue and manage invoices",
                 "clients": "Clients",
-                "clients_sub": "Manage anagrafiche and users"
+                "clients_sub": "Manage clients and users"
             },
             "recent": {
                 "cargo_title": "Latest cargo",
@@ -330,6 +330,21 @@
         }
     },
     "kpi": {
+        "group": {
+            "tracking": "Tracking",
+            "in_transit": "In transit",
+            "quoting": "Quoting",
+            "in_viaggio": "En route",
+            "pratiche": "Cases",
+            "giacenze": "Storage",
+            "pagamenti": "Payments",
+            "comunicazioni": "Communications",
+            "morning_priorities": "Morning priorities",
+            "ricezione_controllo": "Reception and checks",
+            "pickup": "Pickups",
+            "pronte_partenze": "Ready and departures",
+            "partner": "Partners"
+        },
         "section": {
             "morning": {
                 "title": "Morning priorities",

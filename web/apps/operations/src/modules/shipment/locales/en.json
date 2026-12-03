@@ -774,7 +774,7 @@
         "box_title": "Partner visibility",
         "visible_count": "{count} visible",
         "add_partner": "Add partner",
-        "anagrafica_n": "Anagrafica #{id}",
+        "anagrafica_n": "Client #{id}",
         "empty": "No partner visibility set on this shipment.",
         "add_title": "Add partner visibility",
         "add_hint": "Search the partner by name and add it to this shipment's visibility (show1/show2).",
