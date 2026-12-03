@@ -72,7 +72,14 @@ export function createRubricaService(http: RubricaHttp): RubricaService {
           text: p.text,
           limit: p.limit ?? 20,
           offset: p.offset ?? 0,
-          order_by: p.order_by ?? "r.preferito DESC, r.nome",
+          // `order_by` es el nombre de UNA columna (segundo criterio de orden,
+          // tras `r.preferito` que el backend fija siempre primero) — no una
+          // claúsula ORDER BY completa: Spedizioni_Rubrica::search_rubrica()
+          // la usa literal como clave de columna ('ORDER' => [$order_by =>
+          // $order]). Enviar "r.preferito DESC, r.nome" aquí rompía el ORDER
+          // BY ("nombre de columna no valido") y la búsqueda devolvía siempre
+          // 0 filas.
+          order_by: p.order_by ?? "r.nome",
           order: p.order ?? "ASC",
           ...(p.id_cliente ? { id_cliente: p.id_cliente } : {}),
         },
