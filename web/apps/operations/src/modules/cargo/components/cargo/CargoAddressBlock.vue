@@ -120,7 +120,8 @@
            (SearchPlaceComponent) para no depender solo de la libreta. -->
       <v-autocomplete
         v-model="pickerSel"
-        v-model:menu="pickerMenuOpen"
+        :menu="pickerMenuOpen"
+        @update:menu="onPickerMenuUpdate"
         :items="pickerItems"
         :loading="pickerLoading"
         item-title="name"
@@ -706,29 +707,33 @@ function toPlaceRow(s: PlaceSuggestion): PlacePickerRow {
 }
 
 /**
+ * `:menu` NO es `v-model:menu`: es de solo lectura desde Vuetify, que debe
+ * pedir permiso vía `@update:menu` para abrirlo. Sin esto, Vuetify abre el
+ * menú (vacío, con el `#no-data`) en cuanto el input recibe el foco —ANTES
+ * de que responda el AJAX— y lo vuelve a cerrar/reabrir al llegar los
+ * resultados: el "salto" que obligaba a hacer click dos veces. Con el guard,
+ * el menú se abre en un único momento: cuando `pickerItems` ya tiene lo que
+ * va a mostrar (ver el `finally` de runRubricaSearch/runPlaceSearch), igual
+ * que `menu_open.value = items.value.length > 0` en SearchPlaceComponent.
+ */
+function onPickerMenuUpdate(open: boolean): void {
+  if (open && (pickerLoading.value || pickerItems.value.length === 0)) return;
+  pickerMenuOpen.value = open;
+}
+
+/**
  * Ejecuta la búsqueda de rúbrica. Con texto vacío devuelve el listado por
  * defecto (preferidos primero, hasta `limit`) — paridad legacy (sin `keyI`,
  * rubrica.php hace `LIMIT 0,50` ordenado por preferito) — para que el
  * autocomplete muestre opciones al abrirlo, sin escribir.
  */
-/**
- * `forceOpen`: solo lo necesita `toggleSource` — el click en el botón de
- * origen quita el foco del input, así que Vuetify no reabre el menú por su
- * cuenta cuando llegan los resultados. En foco/tecleo normal, Vuetify YA
- * escribe en el mismo `v-model:menu`; forzarlo ahí también competía con su
- * propia escritura y causaba el "salto" (doble render, hay que hacer click
- * dos veces).
- */
-async function runRubricaSearch(
-  text: string,
-  forceOpen = false,
-): Promise<void> {
+async function runRubricaSearch(text: string): Promise<void> {
   if (
     lastQuery?.google === false &&
     lastQuery.text === text &&
     pickerItems.value.length > 0
   ) {
-    if (forceOpen && !pickerMenuOpen.value) pickerMenuOpen.value = true;
+    pickerMenuOpen.value = true;
     return;
   }
   pickerLoading.value = true;
@@ -744,9 +749,7 @@ async function runRubricaSearch(
     pickerItems.value = [];
   } finally {
     pickerLoading.value = false;
-    if (forceOpen && pickerItems.value.length > 0 && !pickerMenuOpen.value) {
-      pickerMenuOpen.value = true;
-    }
+    pickerMenuOpen.value = pickerItems.value.length > 0;
     lastQuery = { google: false, text };
   }
 }
@@ -755,6 +758,7 @@ async function runRubricaSearch(
 async function runPlaceSearch(text: string): Promise<void> {
   if (!text) {
     pickerItems.value = [];
+    pickerMenuOpen.value = false;
     return;
   }
   if (
@@ -762,6 +766,7 @@ async function runPlaceSearch(text: string): Promise<void> {
     lastQuery.text === text &&
     pickerItems.value.length > 0
   ) {
+    pickerMenuOpen.value = true;
     return;
   }
   pickerLoading.value = true;
@@ -772,6 +777,7 @@ async function runPlaceSearch(text: string): Promise<void> {
     pickerItems.value = [];
   } finally {
     pickerLoading.value = false;
+    pickerMenuOpen.value = pickerItems.value.length > 0;
     lastQuery = { google: true, text };
   }
 }
@@ -793,9 +799,9 @@ function onPickerFocus(): void {
   if (searchFromPlace.value) return;
   if (pickerItems.value.length === 0 && !pickerLoading.value) {
     void runRubricaSearch("");
+  } else if (pickerItems.value.length > 0) {
+    pickerMenuOpen.value = true;
   }
-  // Si ya hay items, Vuetify reabre el menú solo al recibir el foco — no se
-  // toca `pickerMenuOpen` aquí (ver nota en runRubricaSearch).
 }
 
 function toggleSource(): void {
@@ -804,7 +810,7 @@ function toggleSource(): void {
   pickerSel.value = null;
   pickerMenuOpen.value = false;
   lastQuery = null;
-  if (!searchFromPlace.value) void runRubricaSearch("", true);
+  if (!searchFromPlace.value) void runRubricaSearch("");
 }
 
 /**
