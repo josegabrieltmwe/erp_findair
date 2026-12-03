@@ -396,10 +396,36 @@ export const useCargoStore = defineStore("cargo", () => {
     }
   }
 
+  /** Cargo-level fields the backend recalculates from the package rows on
+   *  every add/update/delete (Cargo_Packages_Controller: `peso` is summed
+   *  across packages server-side; `colli`/`pesor` follow the same recalc). */
+  const PACKAGE_DERIVED_FIELDS = ["peso", "colli", "pesor"] as const;
+
   async function refreshPackages(): Promise<void> {
-    if (!id.value) return;
-    const r = await packagesService.list(id.value);
+    const cargoId = id.value;
+    if (!cargoId) return;
+    const r = await packagesService.list(cargoId);
     if (r.success && r.data) packages.value = r.data.packages;
+
+    // Packages changed server-side ⇒ the shipment-level totals above are
+    // stale in `cargo.value` until the page is fully reloaded. Re-fetch just
+    // those fields so cards reading them (e.g. CargoMisureCard's `peso`)
+    // update without a reload.
+    const res = await cargoService.load(cargoId);
+    if (!res.success || !res.data || id.value !== cargoId || !cargo.value) {
+      return;
+    }
+    const fresh = res.data as unknown as Record<string, unknown>;
+    const picked = Object.fromEntries(
+      PACKAGE_DERIVED_FIELDS.filter((k) => k in fresh).map((k) => [
+        k,
+        fresh[k],
+      ]),
+    );
+    cargo.value = { ...cargo.value, ...picked } as Cargo;
+    if (draftActive.value && draftSnapshot.value) {
+      draftSnapshot.value = { ...draftSnapshot.value, ...picked } as Cargo;
+    }
   }
 
   /**

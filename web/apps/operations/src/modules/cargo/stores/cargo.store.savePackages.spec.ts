@@ -9,9 +9,10 @@ const svc = vi.hoisted(() => ({
   update: vi.fn(),
   remove: vi.fn(),
 }));
+const cargoSvc = vi.hoisted(() => ({ load: vi.fn() }));
 // vitest.config.ts no define el alias @cargo: se simulan los módulos que el store importa con él.
 vi.mock("@cargo/services/cargo.service", () => ({
-  cargoService: {},
+  cargoService: cargoSvc,
   cargoAddressesService: {},
   packagesService: svc,
 }));
@@ -62,6 +63,9 @@ beforeEach(() => {
   svc.remove
     .mockReset()
     .mockImplementation(async () => (calls.push("remove"), { success: true }));
+  cargoSvc.load
+    .mockReset()
+    .mockResolvedValue({ success: true, data: { id: 10, peso: "8", colli: "2" } });
 });
 
 describe("savePackages", () => {
@@ -71,6 +75,11 @@ describe("savePackages", () => {
     expect(ok).toBe(true);
     expect(calls).toEqual(["add", "update", "remove"]);
     expect(svc.list).toHaveBeenCalled();
+    // El backend recalcula peso/colli a partir de los bultos: refreshPackages
+    // debe releer el cargo para que la card de medidas no se quede obsoleta.
+    expect(cargoSvc.load).toHaveBeenCalledWith(10);
+    expect(store.cargo?.peso).toBe("8");
+    expect(store.cargo?.colli).toBe("2");
   });
 
   it("fallo en la 2.ª llamada: no se ha borrado nada y se recarga", async () => {
