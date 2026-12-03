@@ -680,6 +680,14 @@ const pickerItems = ref<PickerRow[]>([]);
 const pickerLoading = ref(false);
 const pickerMenuOpen = ref(false);
 let pickerTimer: ReturnType<typeof setTimeout> | null = null;
+/**
+ * Última (origen, texto) ya resuelta. Vuetify reemite `update:search` con el
+ * mismo texto en varios casos que no son "el usuario escribió algo nuevo"
+ * (al abrir el menú, al perder/recuperar el foco al togglear origen…): sin
+ * este guard cada reemisión repetía la misma petición a `rubrica_search`
+ * (vista en Network: mismo body una y otra vez).
+ */
+let lastQuery: { google: boolean; text: string } | null = null;
 
 function isPlaceRow(row: PickerRow): row is PlacePickerRow {
   return "place_id" in row;
@@ -704,6 +712,17 @@ function toPlaceRow(s: PlaceSuggestion): PlacePickerRow {
  * autocomplete muestre opciones al abrirlo, sin escribir.
  */
 async function runRubricaSearch(text: string): Promise<void> {
+  if (
+    lastQuery?.google === false &&
+    lastQuery.text === text &&
+    pickerItems.value.length > 0
+  ) {
+    // No reasignar si ya estaba en true: Vuetify puede re-emitir
+    // `update:search` al abrir el menú y una reasignación "igual a sí misma"
+    // seguiría disparando el watcher de Vue, repitiendo este ciclo sin fin.
+    if (!pickerMenuOpen.value) pickerMenuOpen.value = true;
+    return;
+  }
   pickerLoading.value = true;
   try {
     pickerItems.value = await rubricaService.search({
@@ -721,6 +740,7 @@ async function runRubricaSearch(text: string): Promise<void> {
     // resultados, no solo con el foco — un click en el botón de origen (que
     // quita el foco del input) no debe dejar la lista cargada pero oculta.
     pickerMenuOpen.value = pickerItems.value.length > 0;
+    lastQuery = { google: false, text };
   }
 }
 
@@ -728,6 +748,14 @@ async function runRubricaSearch(text: string): Promise<void> {
 async function runPlaceSearch(text: string): Promise<void> {
   if (!text) {
     pickerItems.value = [];
+    return;
+  }
+  if (
+    lastQuery?.google === true &&
+    lastQuery.text === text &&
+    pickerItems.value.length > 0
+  ) {
+    if (!pickerMenuOpen.value) pickerMenuOpen.value = true;
     return;
   }
   pickerLoading.value = true;
@@ -739,6 +767,7 @@ async function runPlaceSearch(text: string): Promise<void> {
   } finally {
     pickerLoading.value = false;
     pickerMenuOpen.value = pickerItems.value.length > 0;
+    lastQuery = { google: true, text };
   }
 }
 
@@ -771,6 +800,7 @@ function toggleSource(): void {
   pickerItems.value = [];
   pickerSel.value = null;
   pickerMenuOpen.value = false;
+  lastQuery = null;
   if (!searchFromPlace.value) void runRubricaSearch("");
 }
 
