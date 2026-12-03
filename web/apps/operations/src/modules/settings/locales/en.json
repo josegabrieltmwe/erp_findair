@@ -952,7 +952,7 @@
     "primary": "primary",
     "primary_hint": "Marking this as primary will unset the previous primary account for that country.",
     "form_country": "Country (ISO)",
-    "form_agent": "Anagrafica ID",
+    "form_agent": "Client ID",
     "form_key1": "Key 1",
     "form_key2": "Key 2",
     "form_key_keep": "(unchanged)",
@@ -994,7 +994,7 @@
     "confirm_delete_message": "Delete the delegation for {country}?"
   },
   "fornitori_accnt": {
-    "partner_tab_hint": "Courier credentials (DHL, UPS, FedEx, TNT W, Palletways, MRW, DTDC) owned by this anagrafica — parity with the legacy supplier accounts screen. KLM/AF and WebCargo have their own tabs.",
+    "partner_tab_hint": "Courier credentials (DHL, UPS, FedEx, TNT W, Palletways, MRW, DTDC) owned by this client — parity with the legacy supplier accounts screen. KLM/AF and WebCargo have their own tabs.",
     "new_account": "New credential",
     "empty_title": "No courier credentials",
     "col_courier": "Courier",
@@ -1640,7 +1640,7 @@
     "filter_profile": "Filter by slot",
     "empty_title": "No ElevenLabs credentials",
     "empty_title_partner": "This partner has no credentials of its own — falls back to TMWE",
-    "partner_tab_hint": "ElevenLabs credentials owned by this anagrafica, per profile (Customer assistant / Staff assistant). No rows here is normal and just means this partner uses the global TMWE credential.",
+    "partner_tab_hint": "ElevenLabs credentials owned by this client, per profile (Customer assistant / Staff assistant). No rows here is normal and just means this partner uses the global TMWE credential.",
     "shared": "Standard agent (TMWE)",
     "key_set": "Key set",
     "key_none": "No key (uses fallback)",

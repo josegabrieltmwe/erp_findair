@@ -330,6 +330,21 @@
         }
     },
     "kpi": {
+        "group": {
+            "tracking": "Tracking",
+            "in_transit": "Unterwegs",
+            "quoting": "Quoting",
+            "in_viaggio": "Unterwegs",
+            "pratiche": "Vorgänge",
+            "giacenze": "Lagerfälle",
+            "pagamenti": "Zahlungen",
+            "comunicazioni": "Kommunikation",
+            "morning_priorities": "Prioritäten am Morgen",
+            "ricezione_controllo": "Eingang und Kontrolle",
+            "pickup": "Abholungen",
+            "pronte_partenze": "Bereit und Abfahrten",
+            "partner": "Partner"
+        },
         "section": {
             "morning": {
                 "title": "Morgenprioritäten",
