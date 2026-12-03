@@ -330,6 +330,21 @@
         }
     },
     "kpi": {
+        "group": {
+            "tracking": "Tracking",
+            "in_transit": "In transit",
+            "quoting": "Quoting",
+            "in_viaggio": "In viaggio",
+            "pratiche": "Pratiche",
+            "giacenze": "Giacenze",
+            "pagamenti": "Pagamenti",
+            "comunicazioni": "Comunicazioni",
+            "morning_priorities": "Priorità del mattino",
+            "ricezione_controllo": "Ricezione e controllo",
+            "pickup": "Pickup",
+            "pronte_partenze": "Pronte e partenze",
+            "partner": "Partner"
+        },
         "section": {
             "morning": {
                 "title": "Priorità del mattino",

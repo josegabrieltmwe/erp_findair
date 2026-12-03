@@ -19,7 +19,7 @@
         "geography": "Zonas y geografía",
         "rates_capacity": "Tarifas y capacidad",
         "carriers_tracking": "Transportistas y tracking",
-        "anagrafica": "Anagráfica",
+        "anagrafica": "Fichas",
         "payments_banking": "Cobros y bancos",
         "fiscal_it": "Fiscalidad IT",
         "carrier_credentials": "Credenciales de transportista",
@@ -78,7 +78,7 @@
           "description": "Sub-categoría comercial del cliente, ligada al sector fiscal"
         },
         "anagrafica": {
-          "title": "Anagráfica",
+          "title": "Fichas",
           "description": "Buscar y operar sobre partners y clientes propios — con vistas Todos/Partners/Clientes y filtro por dueño"
         },
         "partners": {
@@ -966,11 +966,11 @@
     "deleted": "Credencial desactivada",
     "confirm_delete": "Desactivar la credencial de {country}?",
     "confirm_delete_primary": "Es la cuenta PRINCIPAL de {country}. Al desactivarla, ese origen pasara a cotizar con la cuenta de Italia. Continuar?",
-    "partner_tab_hint": "Muestra solo las claves donde esta anagrafica es el agente IATA dueño del pais. WebCargo funciona por pais, no por partner: es normal que la mayoria de anagrafiche no tengan ninguna fila aqui.",
+    "partner_tab_hint": "Muestra solo las claves donde este cliente es el agente IATA dueño del pais. WebCargo funciona por pais, no por partner: es normal que la mayoria de clientes no tengan ninguna fila aqui.",
     "terminals_too_many": "Máximo {max} terminales: quita los que sobren para guardar."
   },
   "webcargo_delegation": {
-    "partner_tab_hint": "Delegación WebCargo Realtime (par AV/DQ) — sistema distinto de WebCargo Published (claves por país, tab «WebCargo Published»). Cada fila representa un país en el que esta anagrafica cotiza con la identidad de otro agente.",
+    "partner_tab_hint": "Delegación WebCargo Realtime (par AV/DQ) — sistema distinto de WebCargo Published (claves por país, tab «WebCargo Published»). Cada fila representa un país en el que este cliente cotiza con la identidad de otro agente.",
     "partner_tab_default_hint": "Sin ninguna fila aquí, este partner cotiza en modo DIRECTO con la cuenta principal de la casa (Italia) — es el comportamiento normal, no requiere ninguna fila.",
     "new_delegation": "Nueva delegación",
     "empty_title": "Sin delegaciones",
@@ -994,7 +994,7 @@
     "confirm_delete_message": "¿Eliminar la delegación de {country}?"
   },
   "fornitori_accnt": {
-    "partner_tab_hint": "Credenciales de courier (DHL, UPS, FedEx, TNT W, Palletways, MRW, DTDC) propias de esta anagrafica — paridad con la pantalla legacy de gestión de accounts de fornitori. KLM/AF y WebCargo tienen sus propios tabs.",
+    "partner_tab_hint": "Credenciales de courier (DHL, UPS, FedEx, TNT W, Palletways, MRW, DTDC) propias de este cliente — paridad con la pantalla legacy de gestión de accounts de fornitori. KLM/AF y WebCargo tienen sus propios tabs.",
     "new_account": "Nueva credencial",
     "empty_title": "Sin credenciales de courier",
     "col_courier": "Courier",
@@ -1541,7 +1541,7 @@
     "env_needs_production_credential": "Necesita una credencial de producción con OAuth Key y Secret guardados antes de poder activarla."
   },
   "service_credentials": {
-    "partner_tab_hint": "Credenciales de courier genérico (DHL, TNT, UPS, FedEx, Agora, TACT) propias de esta anagrafica. KLM y WebCargo no se gestionan aquí — tienen sus propios tabs.",
+    "partner_tab_hint": "Credenciales de courier genérico (DHL, TNT, UPS, FedEx, Agora, TACT) propias de este cliente. KLM y WebCargo no se gestionan aquí — tienen sus propios tabs.",
     "new_credential": "Nueva credencial",
     "empty_title": "Sin credenciales",
     "col_courier": "Courier",
@@ -1640,7 +1640,7 @@
     "filter_profile": "Filtrar por slot",
     "empty_title": "Sin credenciales ElevenLabs",
     "empty_title_partner": "Este partner no tiene credenciales propias — usa el fallback de TMWE",
-    "partner_tab_hint": "Credenciales ElevenLabs propias de esta anagrafica, por perfil (Asistente de clientes / Asistente del personal). Si no hay ninguna aquí, este partner usa la credencial global de TMWE — es normal y no es un error.",
+    "partner_tab_hint": "Credenciales ElevenLabs propias de este cliente, por perfil (Asistente de clientes / Asistente del personal). Si no hay ninguna aquí, este partner usa la credencial global de TMWE — es normal y no es un error.",
     "shared": "Agente estándar (TMWE)",
     "key_set": "Key configurada",
     "key_none": "Sin key (usa fallback)",

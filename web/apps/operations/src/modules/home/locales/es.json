@@ -21,7 +21,7 @@
                 "invoicing": "Facturación",
                 "invoicing_sub": "Emitir y gestionar facturas",
                 "clients": "Clientes",
-                "clients_sub": "Gestionar anagrafiche y usuarios"
+                "clients_sub": "Gestionar clientes y usuarios"
             },
             "recent": {
                 "cargo_title": "Últimos cargos",
@@ -330,6 +330,21 @@
         }
     },
     "kpi": {
+        "group": {
+            "tracking": "Seguimiento",
+            "in_transit": "En tránsito",
+            "quoting": "Cotización",
+            "in_viaggio": "En ruta",
+            "pratiche": "Expedientes",
+            "giacenze": "Almacenajes",
+            "pagamenti": "Pagos",
+            "comunicazioni": "Comunicaciones",
+            "morning_priorities": "Prioridades de la mañana",
+            "ricezione_controllo": "Recepción y control",
+            "pickup": "Recogidas",
+            "pronte_partenze": "Listas y salidas",
+            "partner": "Socios"
+        },
         "section": {
             "morning": {
                 "title": "Prioridades de la mañana",
