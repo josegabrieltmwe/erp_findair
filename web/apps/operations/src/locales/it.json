@@ -82,6 +82,7 @@
     "load": "Caricamento fallito",
     "action": "Operazione fallita",
     "api": {
+      "CUSTOMS_VALUE_REQUIRED": "Manca il valore doganale: la spedizione passa la dogana e il corriere la rifiuterebbe.",
       "COD_STATE_INVALID": "Lo stato di incasso del contrassegno non è valido.",
       "COD_DATE_INVALID": "Indica una data di incasso valida.",
       "COD_DATE_FUTURE": "La data di incasso non può essere futura.",
@@ -123,6 +124,7 @@
       "HASHED_CREDENTIAL": "Questo contatto ha una credenziale sicura (solo FindAir): la password non si può vedere, rigenerare né inviare. Invia il link di accesso per cambiarla."
     },
     "hint": {
+      "CUSTOMS_VALUE_REQUIRED": "Compila Valore dichiarato e Valuta nel pannello Dogana della spedizione e genera di nuovo l'etichetta.",
       "COURIER_PACKAGE_OVERWEIGHT": "Dividilo in più colli o scegli un servizio cargo.",
       "COURIER_REJECTED": "Correggi il dato indicato dal corriere e riprova.",
       "COURIER_UNAVAILABLE": "Riprova tra qualche minuto.",
