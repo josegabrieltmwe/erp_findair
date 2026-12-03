@@ -711,16 +711,24 @@ function toPlaceRow(s: PlaceSuggestion): PlacePickerRow {
  * rubrica.php hace `LIMIT 0,50` ordenado por preferito) — para que el
  * autocomplete muestre opciones al abrirlo, sin escribir.
  */
-async function runRubricaSearch(text: string): Promise<void> {
+/**
+ * `forceOpen`: solo lo necesita `toggleSource` — el click en el botón de
+ * origen quita el foco del input, así que Vuetify no reabre el menú por su
+ * cuenta cuando llegan los resultados. En foco/tecleo normal, Vuetify YA
+ * escribe en el mismo `v-model:menu`; forzarlo ahí también competía con su
+ * propia escritura y causaba el "salto" (doble render, hay que hacer click
+ * dos veces).
+ */
+async function runRubricaSearch(
+  text: string,
+  forceOpen = false,
+): Promise<void> {
   if (
     lastQuery?.google === false &&
     lastQuery.text === text &&
     pickerItems.value.length > 0
   ) {
-    // No reasignar si ya estaba en true: Vuetify puede re-emitir
-    // `update:search` al abrir el menú y una reasignación "igual a sí misma"
-    // seguiría disparando el watcher de Vue, repitiendo este ciclo sin fin.
-    if (!pickerMenuOpen.value) pickerMenuOpen.value = true;
+    if (forceOpen && !pickerMenuOpen.value) pickerMenuOpen.value = true;
     return;
   }
   pickerLoading.value = true;
@@ -736,10 +744,9 @@ async function runRubricaSearch(text: string): Promise<void> {
     pickerItems.value = [];
   } finally {
     pickerLoading.value = false;
-    // Paridad SearchPlaceComponent (findair): el menú se abre junto con los
-    // resultados, no solo con el foco — un click en el botón de origen (que
-    // quita el foco del input) no debe dejar la lista cargada pero oculta.
-    pickerMenuOpen.value = pickerItems.value.length > 0;
+    if (forceOpen && pickerItems.value.length > 0 && !pickerMenuOpen.value) {
+      pickerMenuOpen.value = true;
+    }
     lastQuery = { google: false, text };
   }
 }
@@ -755,7 +762,6 @@ async function runPlaceSearch(text: string): Promise<void> {
     lastQuery.text === text &&
     pickerItems.value.length > 0
   ) {
-    if (!pickerMenuOpen.value) pickerMenuOpen.value = true;
     return;
   }
   pickerLoading.value = true;
@@ -766,7 +772,6 @@ async function runPlaceSearch(text: string): Promise<void> {
     pickerItems.value = [];
   } finally {
     pickerLoading.value = false;
-    pickerMenuOpen.value = pickerItems.value.length > 0;
     lastQuery = { google: true, text };
   }
 }
@@ -788,11 +793,9 @@ function onPickerFocus(): void {
   if (searchFromPlace.value) return;
   if (pickerItems.value.length === 0 && !pickerLoading.value) {
     void runRubricaSearch("");
-  } else if (pickerItems.value.length > 0) {
-    // Ya hay resultados (p. ej. tras cambiar de origen con el foco fuera del
-    // input): reabre el menú sin repetir la llamada.
-    pickerMenuOpen.value = true;
   }
+  // Si ya hay items, Vuetify reabre el menú solo al recibir el foco — no se
+  // toca `pickerMenuOpen` aquí (ver nota en runRubricaSearch).
 }
 
 function toggleSource(): void {
@@ -801,7 +804,7 @@ function toggleSource(): void {
   pickerSel.value = null;
   pickerMenuOpen.value = false;
   lastQuery = null;
-  if (!searchFromPlace.value) void runRubricaSearch("");
+  if (!searchFromPlace.value) void runRubricaSearch("", true);
 }
 
 /**
