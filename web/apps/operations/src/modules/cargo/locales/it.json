@@ -1328,7 +1328,9 @@
       "presa_fissa": "Presa fissa",
       "presa_ora": "Ora",
       "presa_limite": "Limite",
-      "clear": "Svuota"
+      "clear": "Svuota",
+      "search_no_results": "Nessun risultato",
+      "search_error": "Ricerca non riuscita. Riprova."
     },
     "handler": {
       "copy_default_tooltip": "Copia l'handler predefinito del vettore",
@@ -2186,6 +2188,13 @@
         "data_sped1": "Data spedizione",
         "carico_extra": "Carico extra"
       }
+    },
+    "header": {
+      "client": "Cliente",
+      "ref": "rif {ref}",
+      "date_of": "del {date}",
+      "chat": "Chat partner",
+      "chat_new": "Chat partner · {n} nuovo | Chat partner · {n} nuovi"
     }
   },
   "shell": {

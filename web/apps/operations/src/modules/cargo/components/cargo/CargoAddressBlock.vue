@@ -124,6 +124,7 @@
         :items="pickerItems"
         :loading="pickerLoading"
         item-title="name"
+        :item-value="pickerKey"
         return-object
         clearable
         density="compact"
@@ -199,6 +200,15 @@
           </v-list-item>
         </template>
       </v-autocomplete>
+      <!-- Fuera del menú: con `hide-no-data` el desplegable no puede decirlo. -->
+      <p
+        v-if="pickerStatus"
+        class="text-caption mt-n3 mb-3"
+        :class="pickerError ? 'text-error' : 'text-medium-emphasis'"
+        role="status"
+      >
+        {{ pickerStatus }}
+      </p>
 
       <!-- Anagrafica: chi (paese, ragione sociale) -->
       <FormSection
@@ -368,6 +378,9 @@ import { useCargoStore } from "@cargo/stores/cargo.store";
 import { useCargoState } from "@cargo/composables/useCargoState";
 import { useRemoteAreaCheck } from "@cargo/composables/useRemoteAreaCheck";
 import { geoService } from "@cargo/services/geo.service";
+import { toOneLine } from "@shared/utils/html";
+import { latestOnly } from "@shared/utils/latestOnly";
+import { pickedAddress } from "@cargo/composables/addressPick";
 import {
   rubricaService,
   type RubricaRow,
@@ -689,6 +702,29 @@ let pickerTimer: ReturnType<typeof setTimeout> | null = null;
  * (vista en Network: mismo body una y otra vez).
  */
 let lastQuery: { google: boolean; text: string } | null = null;
+/** Descarta respuestas que llegan después de una búsqueda más reciente. */
+const startSearch = latestOnly();
+const pickerText = ref("");
+const pickerError = ref(false);
+const pickerStatus = computed(() => {
+  if (pickerLoading.value) return "";
+  if (pickerError.value) return t("cargo.addr.search_error");
+  const searched =
+    pickerText.value !== "" &&
+    lastQuery?.text === pickerText.value &&
+    lastQuery.google === searchFromPlace.value;
+  return searched && pickerItems.value.length === 0
+    ? t("cargo.addr.search_no_results")
+    : "";
+});
+
+/**
+ * Clave única por fila. Sin ella Vuetify usa `value` (que no existe), todas
+ * comparten clave y al cambiar los resultados quedan filas viejas pintadas.
+ */
+function pickerKey(row: PickerRow): string {
+  return "place_id" in row ? `g${row.place_id}` : `r${row.id}`;
+}
 
 function isPlaceRow(row: PickerRow): row is PlacePickerRow {
   return "place_id" in row;
@@ -735,30 +771,45 @@ async function runRubricaSearch(
     lastQuery.text === text &&
     pickerItems.value.length > 0
   ) {
+    startSearch();
+    pickerLoading.value = false;
     if (forceOpen) pickerMenuOpen.value = true;
     return;
   }
+  const isLatest = startSearch();
   pickerLoading.value = true;
+  pickerError.value = false;
   try {
-    pickerItems.value = await rubricaService.search({
+    const rows = await rubricaService.search({
       text,
       limit: text ? 12 : 50,
       // Paridad legacy: la rúbrica es la del CLIENTE de la expedición
       // (rubrica.php?idcli=<id_cliente>), no la del operador de sesión.
       id_cliente: Number(cargo.value?.id_cliente) || undefined,
     });
-  } catch {
-    pickerItems.value = [];
-  } finally {
-    pickerLoading.value = false;
-    if (forceOpen && pickerItems.value.length > 0) pickerMenuOpen.value = true;
+    if (!isLatest()) return;
     lastQuery = { google: false, text };
+    pickerItems.value = rows;
+    if (forceOpen && rows.length > 0) pickerMenuOpen.value = true;
+  } catch {
+    if (!isLatest()) return;
+    lastQuery = null;
+    pickerItems.value = [];
+    pickerError.value = true;
+  } finally {
+    if (isLatest()) pickerLoading.value = false;
   }
 }
 
 /** Autocompletado de Google — paridad SearchPlaceComponent (findair), sin el mínimo de 5 caracteres: aquí el texto corto solo da pocos/ningún resultado, no dispara una llamada de pago extra. */
-async function runPlaceSearch(text: string): Promise<void> {
+async function runPlaceSearch(
+  text: string,
+  forceOpen = false,
+): Promise<void> {
   if (!text) {
+    startSearch();
+    pickerLoading.value = false;
+    pickerError.value = false;
     pickerItems.value = [];
     return;
   }
@@ -767,23 +818,33 @@ async function runPlaceSearch(text: string): Promise<void> {
     lastQuery.text === text &&
     pickerItems.value.length > 0
   ) {
+    startSearch();
+    pickerLoading.value = false;
     return;
   }
+  const isLatest = startSearch();
   pickerLoading.value = true;
+  pickerError.value = false;
   try {
     const suggestions = await placesService.autocomplete(text);
-    pickerItems.value = suggestions.map(toPlaceRow);
-  } catch {
-    pickerItems.value = [];
-  } finally {
-    pickerLoading.value = false;
+    if (!isLatest()) return;
     lastQuery = { google: true, text };
+    pickerItems.value = suggestions.map(toPlaceRow);
+    if (forceOpen && suggestions.length > 0) pickerMenuOpen.value = true;
+  } catch {
+    if (!isLatest()) return;
+    lastQuery = null;
+    pickerItems.value = [];
+    pickerError.value = true;
+  } finally {
+    if (isLatest()) pickerLoading.value = false;
   }
 }
 
 function onPickerSearch(q: string): void {
   if (pickerTimer) clearTimeout(pickerTimer);
   const trimmed = (q ?? "").trim();
+  pickerText.value = trimmed;
   pickerTimer = setTimeout(
     () =>
       void (searchFromPlace.value
@@ -809,7 +870,12 @@ function toggleSource(): void {
   pickerSel.value = null;
   pickerMenuOpen.value = false;
   lastQuery = null;
-  if (!searchFromPlace.value) void runRubricaSearch("", true);
+  pickerError.value = false;
+  if (pickerTimer) clearTimeout(pickerTimer);
+  // Repite lo escrito en el nuevo origen.
+  void (searchFromPlace.value
+    ? runPlaceSearch(pickerText.value, true)
+    : runRubricaSearch(pickerText.value, true));
 }
 
 /**
@@ -818,33 +884,35 @@ function toggleSource(): void {
  * (citta/id_paese_iso/attenzione), de ahí el mapeo explícito.
  */
 function applyRubricaRow(row: RubricaRow): void {
-  local.value = {
-    ...local.value,
+  local.value = pickedAddress(local.value, {
     nome: row.name ?? "",
-    adress: row.adress ?? row.address ?? "",
+    adress: toOneLine(row.adress ?? row.address),
     cap: row.cap ?? "",
     citta: row.city ?? "",
     prov: row.prov ?? "",
     id_paese_iso: row.country ?? "",
     attenzione: row.contact_name ?? "",
     tel: row.tel ?? "",
-  };
+  });
 }
 
 /**
  * La sugerencia de Google solo trae nombre/dirección resumida: hay que pedir
  * el detalle (place_id) para resolver país/ciudad/provincia/CAP, igual que
- * `request_place_details` en el AddressPlaceMapComponent de findair. No toca
- * contacto (attenzione/tel): Google no lo tiene.
+ * `request_place_details` en el AddressPlaceMapComponent de findair. Google no
+ * da contacto, así que queda vacío. Sin detalle no se toca nada.
  */
-async function applyPlaceRow(row: PlacePickerRow): Promise<void> {
-  local.value = { ...local.value, nome: row.name ?? "" };
+async function applyPlaceRow(row: PlacePickerRow): Promise<boolean> {
   pickerLoading.value = true;
+  pickerError.value = false;
   try {
     const detail = await placesService.detail(row.place_id);
-    if (!detail) return;
-    local.value = {
-      ...local.value,
+    if (!detail) {
+      pickerError.value = true;
+      return false;
+    }
+    local.value = pickedAddress(local.value, {
+      nome: row.name ?? "",
       adress: detail.address ?? "",
       cap: detail.cap ?? "",
       citta: (detail.city && "long_name" in detail.city
@@ -856,7 +924,11 @@ async function applyPlaceRow(row: PlacePickerRow): Promise<void> {
       id_paese_iso: (detail.country && "short_name" in detail.country
         ? detail.country.short_name
         : "") as string,
-    };
+    });
+    return true;
+  } catch {
+    pickerError.value = true;
+    return false;
   } finally {
     pickerLoading.value = false;
   }
@@ -864,13 +936,25 @@ async function applyPlaceRow(row: PlacePickerRow): Promise<void> {
 
 async function onPickerPick(row: PickerRow | null): Promise<void> {
   if (!row) return;
+  // Clear the autocomplete value so the same entry can be re-picked later.
+  pickerSel.value = null;
   if (isPlaceRow(row)) {
-    await applyPlaceRow(row);
+    if (!(await applyPlaceRow(row))) return;
   } else {
     applyRubricaRow(row);
   }
+  citySuggestions.value = [];
   markDirty();
-  // Clear the autocomplete value so the same entry can be re-picked later.
-  pickerSel.value = null;
+  // Zona remota, como al teclear. Sin lookupCap: pisaría la ciudad/provincia elegidas.
+  const country = String(local.value.id_paese_iso ?? "").toUpperCase();
+  const cap = String(local.value.cap ?? "");
+  if (country && cap) {
+    await check(
+      country,
+      cap,
+      String(local.value.citta ?? ""),
+      props.tipo === "D" ? "x1" : "x2",
+    );
+  }
 }
 </script>

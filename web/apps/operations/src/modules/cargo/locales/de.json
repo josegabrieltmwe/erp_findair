@@ -1328,7 +1328,9 @@
       "presa_fissa": "Feste Abholung",
       "presa_ora": "Uhrzeit",
       "presa_limite": "Annahmeschluss",
-      "clear": "Leeren"
+      "clear": "Leeren",
+      "search_no_results": "Keine Ergebnisse",
+      "search_error": "Suche fehlgeschlagen. Bitte erneut versuchen."
     },
     "handler": {
       "copy_default_tooltip": "Standard-Handler des Frachtführers kopieren",
@@ -2186,6 +2188,13 @@
         "data_sped1": "Versanddatum",
         "carico_extra": "Zusatzkosten"
       }
+    },
+    "header": {
+      "client": "Kunde",
+      "ref": "Ref. {ref}",
+      "date_of": "vom {date}",
+      "chat": "Partner-Chat",
+      "chat_new": "Partner-Chat · {n} neu | Partner-Chat · {n} neu"
     }
   },
   "shell": {

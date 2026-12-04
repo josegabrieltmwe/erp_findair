@@ -1328,7 +1328,9 @@
       "presa_fissa": "Recogida fija",
       "presa_ora": "Hora",
       "presa_limite": "Límite",
-      "clear": "Vaciar"
+      "clear": "Vaciar",
+      "search_no_results": "Sin resultados",
+      "search_error": "La búsqueda ha fallado. Inténtalo de nuevo."
     },
     "handler": {
       "copy_default_tooltip": "Copiar el handler predeterminado del transportista",
@@ -2186,6 +2188,13 @@
         "data_sped1": "Fecha de envío",
         "carico_extra": "Cargo extra"
       }
+    },
+    "header": {
+      "client": "Cliente",
+      "ref": "ref. {ref}",
+      "date_of": "del {date}",
+      "chat": "Chat con partner",
+      "chat_new": "Chat con partner · {n} nuevo | Chat con partner · {n} nuevos"
     }
   },
   "shell": {

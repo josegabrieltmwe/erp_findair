@@ -723,6 +723,8 @@
         "section_indirizzo": "Adres",
         "section_contatti": "Contacten",
         "search_rubrica": "Zoek in adresboek…",
+        "search_no_results": "Geen resultaten",
+        "search_error": "Zoeken mislukt. Probeer het opnieuw.",
         "country": "Land (ISO)",
         "name": "Naam / Bedrijf",
         "address": "Adres",

@@ -723,6 +723,8 @@
         "section_indirizzo": "Dirección",
         "section_contatti": "Contactos",
         "search_rubrica": "Buscar en la agenda…",
+        "search_no_results": "Sin resultados",
+        "search_error": "La búsqueda ha fallado. Inténtalo de nuevo.",
         "country": "País (ISO)",
         "name": "Nombre / Empresa",
         "address": "Dirección",

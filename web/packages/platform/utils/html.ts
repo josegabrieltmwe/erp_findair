@@ -15,6 +15,14 @@ export function plainToHtml(s: string): string {
   return escapeHtml(s).replace(/\r\n|\r|\n/g, "<br>");
 }
 
+/** Direcciones heredadas con `<br>` o saltos de línea → una sola línea para un campo de texto. */
+export function toOneLine(s: string | null | undefined): string {
+  return String(s ?? "")
+    .replace(/<br\s*\/?>/gi, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 export function htmlToPlain(s: string): string {
   return s
     .replace(/<br\s*\/?>/gi, "\n")

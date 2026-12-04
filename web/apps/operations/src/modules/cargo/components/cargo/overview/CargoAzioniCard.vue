@@ -109,6 +109,7 @@
 </template>
 
 <script setup lang="ts">
+import { hasDate } from "@cargo/composables/cargoDates";
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { storeToRefs } from "pinia";
@@ -224,11 +225,11 @@ async function sendEwb(): Promise<void> {
 }
 
 const deliveryValue = computed<string>(() =>
-  cargo.value?.consegna_data ? "✓" : "—",
+  hasDate(cargo.value?.consegna_data) ? "✓" : "—",
 );
 const deliverySubtitle = computed<string>(() => {
   const s = cargo.value?.consegna_data as string | undefined;
-  if (!s) return t("cargo.azioni.not_delivered");
+  if (!hasDate(s)) return t("cargo.azioni.not_delivered");
   return String(s).slice(0, 16);
 });
 

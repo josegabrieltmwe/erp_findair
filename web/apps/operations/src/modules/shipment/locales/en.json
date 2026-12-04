@@ -723,6 +723,8 @@
         "section_indirizzo": "Address",
         "section_contatti": "Contacts",
         "search_rubrica": "Search address book…",
+        "search_no_results": "No results",
+        "search_error": "The search failed. Try again.",
         "country": "Country (ISO)",
         "name": "Name / Company",
         "address": "Address",

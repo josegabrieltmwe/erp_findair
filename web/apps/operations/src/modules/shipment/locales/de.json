@@ -723,6 +723,8 @@
         "section_indirizzo": "Adresse",
         "section_contatti": "Kontakte",
         "search_rubrica": "Im Adressbuch suchen…",
+        "search_no_results": "Keine Ergebnisse",
+        "search_error": "Suche fehlgeschlagen. Bitte erneut versuchen.",
         "country": "Land (ISO)",
         "name": "Name / Unternehmen",
         "address": "Adresse",

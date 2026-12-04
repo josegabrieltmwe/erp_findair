@@ -132,6 +132,7 @@
 
 <script setup lang="ts">
 import { useI18n } from "vue-i18n";
+import { cargoDateLabel } from "@cargo/composables/cargoDates";
 import CargoLegButtons from "@cargo/components/cargo/legs/CargoLegButtons.vue";
 import { computed, ref, onMounted, onBeforeUnmount } from "vue";
 import { storeToRefs } from "pinia";
@@ -156,7 +157,7 @@ import {
   kpiLabel,
 } from "@shared/dashboard/home_kpi_catalog";
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const ui = useUiStore();
 const chat = useChatStore();
 const theme = useTheme();
@@ -274,16 +275,16 @@ const hasSharedPartners = computed<boolean>(() => {
 });
 
 const chatButtonTitle = computed<string>(() => {
-  if (!chat.hasUnread) return "Chat partner";
+  if (!chat.hasUnread) return t("cargo.header.chat");
   const total = chat.counter?.total ?? 0;
-  return `Chat partner · ${total} ${total === 1 ? "nuovo" : "nuovi"}`;
+  return t("cargo.header.chat_new", { n: total }, total);
 });
 
 const clientName = computed<string>(
   () =>
     clientNameRef.value ||
     (cargo.value?.cliente as string | undefined) ||
-    "Cliente —",
+    `${t("cargo.header.client")} —`,
 );
 
 const clientSubtitle = computed<string>(() => {
@@ -291,16 +292,15 @@ const clientSubtitle = computed<string>(() => {
   const paese = cargo.value?.paese_sed as string | undefined;
   if (paese) parts.push(paese);
   const rif = cargo.value?.RIF_cliente || cargo.value?.rif_cliente;
-  if (rif) parts.push(`rif ${rif}`);
-  return parts.length ? `Cliente · ${parts.join(" · ")}` : "Cliente";
+  if (rif) parts.push(t("cargo.header.ref", { ref: rif }));
+  return [t("cargo.header.client"), ...parts].join(" · ");
 });
 
 const subtitle = computed<string>(() => {
   const date = cargo.value?.data_sped0 || cargo.value?.data_sped1;
   if (!date) return "";
-  const m = String(date).match(/^(\d{4})-(\d{2})-(\d{2})/);
-  if (!m) return "";
-  return `del ${m[3]}/${m[2]}/${m[1]}`;
+  const label = cargoDateLabel(date, locale.value);
+  return label ? t("cargo.header.date_of", { date: label }) : "";
 });
 
 onMounted(() => {

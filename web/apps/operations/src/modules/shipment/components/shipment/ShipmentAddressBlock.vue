@@ -78,10 +78,12 @@
         :items="pickerItems"
         :loading="pickerLoading"
         item-title="name"
+        :item-value="(row: RubricaRow) => row.id"
         return-object
         clearable
         density="compact"
         variant="outlined"
+        no-filter
         hide-no-data
         hide-details
         :placeholder="t('shipment.modals.address.search_rubrica')"
@@ -120,6 +122,15 @@
           </v-list-item>
         </template>
       </v-autocomplete>
+      <!-- Fuera del menú: con `hide-no-data` el desplegable no puede decirlo. -->
+      <p
+        v-if="pickerStatus"
+        class="text-caption mt-n3 mb-3"
+        :class="pickerError ? 'text-error' : 'text-medium-emphasis'"
+        role="status"
+      >
+        {{ pickerStatus }}
+      </p>
 
       <!-- Anagrafica: chi (paese, ragione sociale, contatto) -->
       <FormSection
@@ -317,6 +328,8 @@
 </template>
 
 <script setup lang="ts">
+import { latestOnly } from "@shared/utils/latestOnly";
+import { pickedShipmentAddress } from "@shipment/utils/pickedAddress";
 import { ref, watch, computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { storeToRefs } from "pinia";
@@ -806,45 +819,66 @@ const pickerItems = ref<RubricaRow[]>([]);
 const pickerLoading = ref(false);
 let pickerTimer: ReturnType<typeof setTimeout> | null = null;
 
+const startSearch = latestOnly();
+const pickerError = ref(false);
+/** Texto de la última búsqueda resuelta sin resultados. */
+const pickerEmpty = ref(false);
+const pickerStatus = computed(() => {
+  if (pickerLoading.value) return "";
+  if (pickerError.value) return t("shipment.modals.address.search_error");
+  return pickerEmpty.value ? t("shipment.modals.address.search_no_results") : "";
+});
+
 function onRubricaSearch(q: string): void {
   if (pickerTimer) clearTimeout(pickerTimer);
   pickerTimer = setTimeout(async () => {
     const trimmed = (q ?? "").trim();
+    const isLatest = startSearch();
+    pickerError.value = false;
+    pickerEmpty.value = false;
     if (trimmed.length < 2) {
+      pickerLoading.value = false;
       pickerItems.value = [];
       return;
     }
     pickerLoading.value = true;
     try {
-      pickerItems.value = await rubricaService.search({
+      const rows = await rubricaService.search({
         text: trimmed,
         limit: 12,
+        // La rúbrica es la del CLIENTE de la expedición (como en cargo), no la del operador.
+        id_cliente: Number(shipment.value?.id_cliente) || undefined,
       });
+      if (!isLatest()) return;
+      pickerItems.value = rows;
+      pickerEmpty.value = rows.length === 0;
     } catch {
+      if (!isLatest()) return;
       pickerItems.value = [];
+      pickerError.value = true;
     } finally {
-      pickerLoading.value = false;
+      if (isLatest()) pickerLoading.value = false;
     }
   }, 250);
 }
 
 async function onRubricaPick(row: RubricaRow | null): Promise<void> {
   if (!row) return;
-  local.value = {
-    ...local.value,
-    name: row.name ?? "",
-    address: row.adress ?? row.address ?? "",
-    cap: row.cap ?? "",
-    city: row.city ?? "",
-    prov: row.prov ?? "",
-    country: row.country ?? "",
-    attention: row.contact_name ?? "",
-    tel: row.tel ?? "",
-  };
+  local.value = pickedShipmentAddress(local.value, row);
+  citySuggestions.value = [];
   // Buffer only — persisted on "Salva". Picking a row from the rubrica fills
   // the fields; the user still confirms with the button.
   markDirty();
   // Clear the autocomplete value so the same entry can be re-picked later.
   pickerSel.value = null;
+  const country = String(local.value.country ?? "").toUpperCase();
+  const cap = String(local.value.cap ?? "");
+  // Opciones de aeropuerto del nuevo país y zona remota. Sin lookupCap: pisaría ciudad/provincia.
+  await Promise.all([
+    loadAirports(country),
+    country && cap
+      ? check(country, cap, local.value.city ?? "", props.tipo === "D" ? "x1" : "x2")
+      : Promise.resolve(),
+  ]);
 }
 </script>

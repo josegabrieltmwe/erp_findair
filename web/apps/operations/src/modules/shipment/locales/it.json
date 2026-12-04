@@ -723,6 +723,8 @@
         "section_indirizzo": "Indirizzo",
         "section_contatti": "Contatti",
         "search_rubrica": "Cerca in rubrica…",
+        "search_no_results": "Nessun risultato",
+        "search_error": "Ricerca non riuscita. Riprova.",
         "country": "Paese (ISO)",
         "name": "Nome / Azienda",
         "address": "Indirizzo",

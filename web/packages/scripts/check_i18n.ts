@@ -57,6 +57,8 @@ const INTERNATIONAL = new Set(
     'express', 'freight', 'assistance', 'warehouse', 'administrative',
     'commercial', 'settings', 'mailing list', 'sistema', 'status', 'stop',
     'pallet', 'container', 'hub', 'gateway', 'hold', 'label', 'report',
+    // Castellano e italiano coinciden de verdad.
+    'cliente', 'del {date}',
   ].map((s) => s.toLowerCase()),
 );
 

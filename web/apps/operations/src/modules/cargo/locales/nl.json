@@ -1328,7 +1328,9 @@
       "presa_fissa": "Vaste afhaling",
       "presa_ora": "Tijd",
       "presa_limite": "Deadline",
-      "clear": "Wissen"
+      "clear": "Wissen",
+      "search_no_results": "Geen resultaten",
+      "search_error": "Zoeken mislukt. Probeer het opnieuw."
     },
     "handler": {
       "copy_default_tooltip": "Kopieer de standaardhandler van de vervoerder",
@@ -2186,6 +2188,13 @@
         "data_sped1": "Verzenddatum",
         "carico_extra": "Extra kosten"
       }
+    },
+    "header": {
+      "client": "Klant",
+      "ref": "ref. {ref}",
+      "date_of": "van {date}",
+      "chat": "Partnerchat",
+      "chat_new": "Partnerchat · {n} nieuw | Partnerchat · {n} nieuw"
     }
   },
   "shell": {

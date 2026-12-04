@@ -1328,7 +1328,9 @@
       "presa_fissa": "Fixed pickup",
       "presa_ora": "Time",
       "presa_limite": "Cut-off",
-      "clear": "Clear"
+      "clear": "Clear",
+      "search_no_results": "No results",
+      "search_error": "The search failed. Try again."
     },
     "handler": {
       "copy_default_tooltip": "Copy the carrier's default handler",
@@ -2186,6 +2188,13 @@
         "data_sped1": "Shipping date",
         "carico_extra": "Extra charge"
       }
+    },
+    "header": {
+      "client": "Customer",
+      "ref": "ref {ref}",
+      "date_of": "of {date}",
+      "chat": "Partner chat",
+      "chat_new": "Partner chat · {n} new | Partner chat · {n} new"
     }
   },
   "shell": {

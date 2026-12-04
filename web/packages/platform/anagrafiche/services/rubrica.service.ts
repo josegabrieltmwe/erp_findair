@@ -22,7 +22,11 @@
  */
 export type RubricaHttp = <T>(
   url: string,
-  options: { method: string; body?: Record<string, unknown> },
+  options: {
+    method: string;
+    body?: Record<string, unknown>;
+    headers?: Record<string, string>;
+  },
 ) => Promise<T>;
 
 export interface RubricaRow {
@@ -68,6 +72,10 @@ export function createRubricaService(http: RubricaHttp): RubricaService {
     search(p: RubricaSearchParams): Promise<RubricaRow[]> {
       return http<RubricaRow[]>("/rubrica_search", {
         method: "POST",
+        // Es una lectura que se lanza mientras se teclea: sin esto, el modal
+        // global «Procesando…» (activado por cualquier POST) roba el foco,
+        // cierra el desplegable y borra lo escrito.
+        headers: { "X-Busy": "off" },
         body: {
           text: p.text,
           limit: p.limit ?? 20,
