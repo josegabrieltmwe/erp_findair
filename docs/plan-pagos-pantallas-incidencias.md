@@ -77,6 +77,8 @@ Hecha en `sandbox` de `tmwe_api`, pendiente de despliegue. Sin migración.
 
 ## Fase 1 bis — Nota de crédito del reembolso (API)
 
+**Escrita el 2026-12-05** (job `payment_gateways`; migración `20261205_pay_refund_credit_note.sql`, sin aplicar). Detalle en `docs/05-operacion/pasarelas_pago/` del API.
+
 - Cuando un reembolso de un cobro con factura queda confirmado, se emite la nota de crédito con `Credit_Note_Service`, una sola vez por reembolso.
 - Reembolso total: abono de todas las líneas. Parcial: importe repartido con el IVA de la factura original.
 - Si no se puede emitir (partner con facturación en el sistema antiguo, ejercicio cerrado, varios tipos de IVA en un parcial): práctica CRM para el personal, sin deshacer el reembolso.

@@ -541,7 +541,7 @@
       "no_refunds": "Geen terugbetalingen.",
       "refundable": "Nog terug te betalen: {amount}",
       "reason": "Reden",
-      "credit_note_manual": "De creditnota wordt nog niet automatisch gemaakt: meld het aan de boekhouding.",
+      "credit_note_auto": "De creditnota wordt automatisch gemaakt. Lukt dat niet, dan wordt een dossier geopend om dit handmatig te doen.",
       "close": "Sluiten",
       "request_refund": "Terugbetaling aanvragen",
       "purpose": {

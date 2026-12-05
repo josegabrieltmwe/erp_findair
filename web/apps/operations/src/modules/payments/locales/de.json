@@ -541,7 +541,7 @@
       "no_refunds": "Keine Erstattungen.",
       "refundable": "Noch erstattbar: {amount}",
       "reason": "Grund",
-      "credit_note_manual": "Die Rechnungskorrektur wird noch nicht automatisch erstellt: Bitte die Buchhaltung informieren.",
+      "credit_note_auto": "Die Rechnungskorrektur wird automatisch erstellt. Falls das nicht möglich ist, wird ein Vorgang zur manuellen Erstellung eröffnet.",
       "close": "Schließen",
       "request_refund": "Erstattung anfordern",
       "purpose": {

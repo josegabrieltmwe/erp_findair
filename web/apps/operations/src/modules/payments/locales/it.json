@@ -541,7 +541,7 @@
       "no_refunds": "Nessun rimborso.",
       "refundable": "Si possono ancora rimborsare {amount}",
       "reason": "Motivo",
-      "credit_note_manual": "La nota di credito non viene ancora emessa da sola: avvisa la contabilità.",
+      "credit_note_auto": "La nota di credito viene emessa automaticamente. Se non è possibile, si apre una pratica per farla a mano.",
       "close": "Chiudi",
       "request_refund": "Richiedi rimborso",
       "purpose": {

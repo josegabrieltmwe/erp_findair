@@ -541,7 +541,7 @@
       "no_refunds": "Sin reembolsos.",
       "refundable": "Aún se pueden reembolsar {amount}",
       "reason": "Motivo",
-      "credit_note_manual": "La nota de crédito todavía no se emite sola: avisa a contabilidad.",
+      "credit_note_auto": "La nota de crédito se emite sola. Si no es posible, se abre una práctica para hacerla a mano.",
       "close": "Cerrar",
       "request_refund": "Pedir reembolso",
       "purpose": {

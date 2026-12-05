@@ -31,7 +31,7 @@
               @blur="touched = true"
             />
             <v-select v-model="reason" :items="reasons" :label="t('payments.online_list.reason')" density="compact" />
-            <v-alert type="warning" variant="tonal" density="compact">{{ t("payments.online_list.credit_note_manual") }}</v-alert>
+            <v-alert type="info" variant="tonal" density="compact">{{ t("payments.online_list.credit_note_auto") }}</v-alert>
           </template>
           <v-alert v-if="submitError" type="error" variant="tonal" density="compact">{{ submitError }}</v-alert>
           <v-alert v-if="outcome" :type="outcome === 'done' ? 'success' : 'info'" variant="tonal" density="compact">

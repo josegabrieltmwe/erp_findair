@@ -541,7 +541,7 @@
       "no_refunds": "No refunds.",
       "refundable": "{amount} can still be refunded",
       "reason": "Reason",
-      "credit_note_manual": "The credit note is not issued automatically yet: tell accounting.",
+      "credit_note_auto": "The credit note is issued automatically. If that is not possible, a case is opened to do it by hand.",
       "close": "Close",
       "request_refund": "Request refund",
       "purpose": {
