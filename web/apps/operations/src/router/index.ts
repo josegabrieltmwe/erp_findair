@@ -556,11 +556,7 @@ const routes: RouteRecordRaw[] = [
     props: { scope: "admin" },
     meta: { requiresAdmin: true },
   },
-  {
-    path: "/settings/payment-refunds",
-    name: "settings-pay-refunds",
-    component: () => import("@shared/payment_gateways/feature/PayRefundsPage.vue"),
-  },
+  { path: "/settings/payment-refunds", redirect: { name: "payments-refunds" } },
   {
     path: "/settings/elevenlabs-agent-review",
     redirect: { name: "settings-elevenlabs-agents-admin", query: { tab: "review" } },
@@ -1147,6 +1143,21 @@ const routes: RouteRecordRaw[] = [
     component: () => import("@/modules/payments/pages/AuthorizationsPage.vue"),
     meta: { title: "Autorizaciones de cobro", icon: "mdi-credit-card-check-outline" },
     beforeEnter: () => (paymentsCan.read() ? true : { name: "home" }),
+  },
+  {
+    // Cobros con tarjeta del partner (api_pay_payments) y sus reembolsos. Ver: payment_gateways:read; pedir: :write.
+    path: "/payments/online",
+    name: "payments-online",
+    component: () => import("@/modules/payments/pages/OnlinePaymentsPage.vue"),
+    meta: { title: "Cobros con tarjeta", icon: "mdi-credit-card-outline" },
+    beforeEnter: () => (paymentsCan.read() ? true : { name: "home" }),
+  },
+  {
+    // Reembolsos que esperan la aprobación de otra persona (api_pay_refunds).
+    path: "/payments/refunds",
+    name: "payments-refunds",
+    component: () => import("@shared/payment_gateways/feature/PayRefundsPage.vue"),
+    meta: { title: "Reembolsos", icon: "mdi-cash-refund" },
   },
   {
     // Recargos (api_pay_surcharges): listar, proponer, avisar, perdonar, rechazar impugnación y cobrar. Ver exige

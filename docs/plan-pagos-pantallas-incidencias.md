@@ -20,6 +20,8 @@ repositorio (`86b0f5e`).
 
 ### Fase 1 — Cobros y solicitud de reembolso
 
+**Hecha el 2026-12-05** (en `sandbox`; sin probar en navegador ni contra el API desplegado).
+
 **API** (`api_pay_payments`, `api_pay_refunds`):
 - Añadir al cobro del personal `customer_id`, nombre del cliente y, si es una reserva, el envío. La respuesta del cliente final no cambia.
 - Filtro `purpose` en el listado.

@@ -41,7 +41,8 @@ export const MODULE_ROUTE_SCOPES: Readonly<Record<string, readonly string[]>> = 
   "payments-reminders": ["payments:read"], // api_dunning
   "payments-reconciliation": ["payments:read"],
   "settings-pay-gateways": ["payment_gateways:read"], // api_pay_gateway_accounts → módulo payment_gateways
-  "settings-pay-refunds": ["payment_gateways:read"], // api_pay_refunds → módulo payment_gateways
+  "payments-refunds": ["payment_gateways:read"], // api_pay_refunds → módulo payment_gateways
+  "payments-online": ["payment_gateways:read"], // api_pay_payments (cobros del partner)
   // Recargos y autorizaciones de cobro (Ola 3 / F-C): leer exige payment_gateways:read (api_pay_surcharges y
   // api_pay_authorizations → módulo payment_gateways). Proponer/avisar/alta/revocar (:write) y perdonar/rechazar/cobrar
   // (:admin) NO cierran la ruta: se ocultan sus botones, porque quien solo lee sigue pudiendo ver el estado.

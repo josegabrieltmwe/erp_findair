@@ -32,6 +32,22 @@
       <v-btn
         v-if="canSeeSurcharges"
         variant="tonal"
+        prepend-icon="mdi-credit-card-outline"
+        :to="{ name: 'payments-online' }"
+      >
+        {{ t("payments.nav.online_payments") }}
+      </v-btn>
+      <v-btn
+        v-if="canSeeSurcharges"
+        variant="tonal"
+        prepend-icon="mdi-cash-refund"
+        :to="{ name: 'payments-refunds' }"
+      >
+        {{ t("payments.nav.refunds") }}
+      </v-btn>
+      <v-btn
+        v-if="canSeeSurcharges"
+        variant="tonal"
         prepend-icon="mdi-scale-balance"
         :to="{ name: 'payments-surcharges' }"
       >

@@ -6,7 +6,9 @@
       "reminders": "Betalingsherinneringen",
       "pending_invoices": "Openstaande facturen",
       "surcharges": "Toeslagen",
-      "authorizations": "Incassomachtigingen"
+      "authorizations": "Incassomachtigingen",
+      "online_payments": "Kaartbetalingen",
+      "refunds": "Terugbetalingen"
     },
     "list": {
       "view_credit": "Te ontvangen",
@@ -522,6 +524,62 @@
         "not_found": "De zending is niet gevonden of hoort niet bij je bedrijf.",
         "conflict": "De status van de zending staat deze bewerking niet toe. Vernieuw en probeer het opnieuw.",
         "other": "De nafacturering kon niet worden geladen of gestart. Probeer het opnieuw."
+      }
+    },
+    "online_list": {
+      "title": "Kaartbetalingen",
+      "type": "Type",
+      "status": "Status",
+      "date": "Datum",
+      "customer": "Klant",
+      "amount": "Bedrag",
+      "refunded": "Terugbetaald",
+      "refunds": "Terugbetalingen",
+      "empty": "Geen betalingen met deze filters.",
+      "error": "De bewerking kon niet worden voltooid.",
+      "refunds_of": "Terugbetalingen van betaling {id}",
+      "no_refunds": "Geen terugbetalingen.",
+      "refundable": "Nog terug te betalen: {amount}",
+      "reason": "Reden",
+      "credit_note_manual": "De creditnota wordt nog niet automatisch gemaakt: meld het aan de boekhouding.",
+      "close": "Sluiten",
+      "request_refund": "Terugbetaling aanvragen",
+      "purpose": {
+        "invoice": "Factuur",
+        "booking": "Boeking",
+        "surcharge": "Toeslag",
+        "proforma": "Pro forma",
+        "prepaid": "Vooruitbetaling"
+      },
+      "payment_status": {
+        "created": "Aangemaakt",
+        "requires_action": "Wacht op klant",
+        "processing": "In behandeling",
+        "succeeded": "Betaald",
+        "failed": "Mislukt",
+        "canceled": "Geannuleerd",
+        "partially_refunded": "Deels terugbetaald",
+        "refunded": "Terugbetaald",
+        "disputed": "Betwist",
+        "charged_back": "Chargeback",
+        "unknown": "Onbevestigd"
+      },
+      "refund_status": {
+        "awaiting_approval": "Wacht op goedkeuring",
+        "pending": "In behandeling",
+        "succeeded": "Uitgevoerd",
+        "failed": "Mislukt",
+        "canceled": "Geannuleerd"
+      },
+      "amount_error": {
+        "required": "Voer het bedrag in",
+        "invalid": "Ongeldig bedrag",
+        "not_positive": "Moet groter zijn dan nul",
+        "exceeds": "Hoger dan het terug te betalen bedrag"
+      },
+      "outcome": {
+        "done": "Terugbetaling verzonden.",
+        "awaiting": "Een andere persoon moet deze goedkeuren onder ‘Terugbetalingen’."
       }
     }
   }

@@ -133,6 +133,24 @@ export interface PayPayment {
   currency?: string | null;
   created_at?: string | null;
   updated_at?: string | null;
+  purpose?: PayPaymentPurpose | null;
+  method?: string | null;
+  refunded_minor?: number | null;
+  succeeded_at?: string | null;
+  /** Solo para el vendedor (personal / partner). */
+  customer_id?: number | null;
+  customer_name?: string | null;
+  /** Envío de una reserva pagada. */
+  shipment_id?: number | null;
+}
+
+export const PAY_PAYMENT_PURPOSES = ['invoice', 'booking', 'surcharge', 'proforma', 'prepaid'] as const;
+export type PayPaymentPurpose = (typeof PAY_PAYMENT_PURPOSES)[number];
+
+export interface PayPaymentsPage {
+  rows: PayPayment[];
+  total: number;
+  perPage: number;
 }
 
 /** Alta de un cobro con tarjeta en modo alojado. `return_to` y `flow` los fija el servicio, no la pantalla. */
@@ -325,6 +343,12 @@ export const payRefunds = {
     return unwrap(raw, 'No se pudo cargar el reembolso');
   },
 
+  /** Reembolsos de un cobro del propio partner. */
+  async listForPayment(paymentId: string): Promise<PayRefund[]> {
+    const raw = await http<Envelope<PayRefund[]>>(REFUNDS, { query: { payment_id: paymentId } });
+    return unwrap(raw, 'No se pudieron cargar los reembolsos') ?? [];
+  },
+
   async installmentsReview(): Promise<PayInstallmentReview[]> {
     const raw = await http<Envelope<PayInstallmentReview[]>>(REFUNDS, { query: { view: 'installments_review' } });
     return unwrap(raw, 'No se pudieron cargar las cuotas') ?? [];
@@ -358,6 +382,16 @@ export const payRefunds = {
  * 503 `PAYMENT_GATEWAYS_NOT_ACTIVE` llegan como `ApiError` con su estado; `classifyPayError` (payOnlineModel) los agrupa.
  */
 export const payPayments = {
+  /** Una página de todos los cobros del partner del token (pantalla «Cobros con tarjeta»). */
+  async page(filters: { status?: string; purpose?: string; page?: number; perPage?: number } = {}): Promise<PayPaymentsPage> {
+    const query: Record<string, string | number> = { page: filters.page ?? 1, per_page: filters.perPage ?? 25 };
+    if (filters.status) query.status = filters.status;
+    if (filters.purpose) query.purpose = filters.purpose;
+    const raw = await http<Envelope<PayPayment[]> & { total?: number; per_page?: number }>(PAYMENTS, { query });
+    const rows = unwrap(raw, 'No se pudieron cargar los cobros') ?? [];
+    return { rows, total: Number(raw?.total ?? rows.length), perPage: Number(raw?.per_page ?? query.per_page) };
+  },
+
   /** Listado paginado de cobros, por factura y/o estado. */
   async list(filters: PayPaymentFilters = {}): Promise<PayPayment[]> {
     const query: Record<string, string | number> = {};

@@ -6,7 +6,9 @@
       "reminders": "Zahlungserinnerungen",
       "pending_invoices": "Offene Rechnungen zum Einzug",
       "surcharges": "Zuschläge",
-      "authorizations": "Einzugsermächtigungen"
+      "authorizations": "Einzugsermächtigungen",
+      "online_payments": "Kartenzahlungen",
+      "refunds": "Erstattungen"
     },
     "list": {
       "view_credit": "Zu erhalten",
@@ -522,6 +524,62 @@
         "not_found": "Die Sendung wurde nicht gefunden oder gehört nicht zu Ihrem Unternehmen.",
         "conflict": "Der Status der Sendung erlaubt diesen Vorgang nicht. Aktualisieren und erneut versuchen.",
         "other": "Die Nachberechnung konnte nicht geladen oder gestartet werden. Versuchen Sie es erneut."
+      }
+    },
+    "online_list": {
+      "title": "Kartenzahlungen",
+      "type": "Art",
+      "status": "Status",
+      "date": "Datum",
+      "customer": "Kunde",
+      "amount": "Betrag",
+      "refunded": "Erstattet",
+      "refunds": "Erstattungen",
+      "empty": "Keine Zahlungen mit diesen Filtern.",
+      "error": "Der Vorgang konnte nicht abgeschlossen werden.",
+      "refunds_of": "Erstattungen der Zahlung {id}",
+      "no_refunds": "Keine Erstattungen.",
+      "refundable": "Noch erstattbar: {amount}",
+      "reason": "Grund",
+      "credit_note_manual": "Die Rechnungskorrektur wird noch nicht automatisch erstellt: Bitte die Buchhaltung informieren.",
+      "close": "Schließen",
+      "request_refund": "Erstattung anfordern",
+      "purpose": {
+        "invoice": "Rechnung",
+        "booking": "Buchung",
+        "surcharge": "Zuschlag",
+        "proforma": "Proforma",
+        "prepaid": "Vorauszahlung"
+      },
+      "payment_status": {
+        "created": "Erstellt",
+        "requires_action": "Wartet auf Kunden",
+        "processing": "In Bearbeitung",
+        "succeeded": "Bezahlt",
+        "failed": "Fehlgeschlagen",
+        "canceled": "Storniert",
+        "partially_refunded": "Teilweise erstattet",
+        "refunded": "Erstattet",
+        "disputed": "Angefochten",
+        "charged_back": "Rückbelastet",
+        "unknown": "Unbestätigt"
+      },
+      "refund_status": {
+        "awaiting_approval": "Wartet auf Freigabe",
+        "pending": "In Bearbeitung",
+        "succeeded": "Ausgeführt",
+        "failed": "Fehlgeschlagen",
+        "canceled": "Abgebrochen"
+      },
+      "amount_error": {
+        "required": "Betrag eingeben",
+        "invalid": "Ungültiger Betrag",
+        "not_positive": "Muss größer als null sein",
+        "exceeds": "Übersteigt den erstattbaren Betrag"
+      },
+      "outcome": {
+        "done": "Erstattung gesendet.",
+        "awaiting": "Eine andere Person muss sie unter „Erstattungen“ freigeben."
       }
     }
   }

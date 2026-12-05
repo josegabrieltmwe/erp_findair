@@ -6,7 +6,9 @@
       "reminders": "Solleciti di pagamento",
       "pending_invoices": "Fatture da incassare",
       "surcharges": "Supplementi",
-      "authorizations": "Autorizzazioni di addebito"
+      "authorizations": "Autorizzazioni di addebito",
+      "online_payments": "Pagamenti con carta",
+      "refunds": "Rimborsi"
     },
     "list": {
       "view_credit": "Da incassare",
@@ -522,6 +524,62 @@
         "not_found": "Spedizione non trovata o non appartiene alla tua azienda.",
         "conflict": "Lo stato della spedizione non consente questa operazione. Aggiorna e riprova.",
         "other": "Impossibile consultare o avviare la postfatturazione. Riprova."
+      }
+    },
+    "online_list": {
+      "title": "Pagamenti con carta",
+      "type": "Tipo",
+      "status": "Stato",
+      "date": "Data",
+      "customer": "Cliente",
+      "amount": "Importo",
+      "refunded": "Rimborsato",
+      "refunds": "Rimborsi",
+      "empty": "Nessun pagamento con questi filtri.",
+      "error": "Impossibile completare l’operazione.",
+      "refunds_of": "Rimborsi del pagamento {id}",
+      "no_refunds": "Nessun rimborso.",
+      "refundable": "Si possono ancora rimborsare {amount}",
+      "reason": "Motivo",
+      "credit_note_manual": "La nota di credito non viene ancora emessa da sola: avvisa la contabilità.",
+      "close": "Chiudi",
+      "request_refund": "Richiedi rimborso",
+      "purpose": {
+        "invoice": "Fattura",
+        "booking": "Prenotazione",
+        "surcharge": "Supplemento",
+        "proforma": "Proforma",
+        "prepaid": "Prepagato"
+      },
+      "payment_status": {
+        "created": "Creato",
+        "requires_action": "In attesa del cliente",
+        "processing": "In elaborazione",
+        "succeeded": "Incassato",
+        "failed": "Fallito",
+        "canceled": "Annullato",
+        "partially_refunded": "Rimborsato in parte",
+        "refunded": "Rimborsato",
+        "disputed": "Contestato",
+        "charged_back": "Chargeback",
+        "unknown": "Non confermato"
+      },
+      "refund_status": {
+        "awaiting_approval": "In attesa di approvazione",
+        "pending": "In corso",
+        "succeeded": "Eseguito",
+        "failed": "Fallito",
+        "canceled": "Annullato"
+      },
+      "amount_error": {
+        "required": "Inserisci l’importo",
+        "invalid": "Importo non valido",
+        "not_positive": "Deve essere maggiore di zero",
+        "exceeds": "Supera l’importo rimborsabile"
+      },
+      "outcome": {
+        "done": "Rimborso inviato.",
+        "awaiting": "Deve approvarlo un’altra persona, in «Rimborsi»."
       }
     }
   }

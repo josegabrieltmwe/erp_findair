@@ -6,7 +6,9 @@
       "reminders": "Recordatorios de cobro",
       "pending_invoices": "Facturas pendientes de cobro",
       "surcharges": "Recargos",
-      "authorizations": "Autorizaciones de cobro"
+      "authorizations": "Autorizaciones de cobro",
+      "online_payments": "Cobros con tarjeta",
+      "refunds": "Reembolsos"
     },
     "list": {
       "view_credit": "Por cobrar",
@@ -522,6 +524,62 @@
         "not_found": "No se encuentra el envío o no pertenece a tu empresa.",
         "conflict": "El estado del envío no permite esta operación. Actualiza e inténtalo de nuevo.",
         "other": "No se pudo consultar ni iniciar la postfacturación. Inténtalo de nuevo."
+      }
+    },
+    "online_list": {
+      "title": "Cobros con tarjeta",
+      "type": "Tipo",
+      "status": "Estado",
+      "date": "Fecha",
+      "customer": "Cliente",
+      "amount": "Importe",
+      "refunded": "Reembolsado",
+      "refunds": "Reembolsos",
+      "empty": "No hay cobros con estos filtros.",
+      "error": "No se pudo completar la operación.",
+      "refunds_of": "Reembolsos del cobro {id}",
+      "no_refunds": "Sin reembolsos.",
+      "refundable": "Aún se pueden reembolsar {amount}",
+      "reason": "Motivo",
+      "credit_note_manual": "La nota de crédito todavía no se emite sola: avisa a contabilidad.",
+      "close": "Cerrar",
+      "request_refund": "Pedir reembolso",
+      "purpose": {
+        "invoice": "Factura",
+        "booking": "Reserva",
+        "surcharge": "Recargo",
+        "proforma": "Proforma",
+        "prepaid": "Prepago"
+      },
+      "payment_status": {
+        "created": "Creado",
+        "requires_action": "Pendiente del cliente",
+        "processing": "En curso",
+        "succeeded": "Cobrado",
+        "failed": "Fallido",
+        "canceled": "Cancelado",
+        "partially_refunded": "Reembolsado en parte",
+        "refunded": "Reembolsado",
+        "disputed": "En disputa",
+        "charged_back": "Contracargo",
+        "unknown": "Sin confirmar"
+      },
+      "refund_status": {
+        "awaiting_approval": "Pendiente de aprobación",
+        "pending": "En curso",
+        "succeeded": "Hecho",
+        "failed": "Fallido",
+        "canceled": "Cancelado"
+      },
+      "amount_error": {
+        "required": "Indica el importe",
+        "invalid": "Importe no válido",
+        "not_positive": "Debe ser mayor que cero",
+        "exceeds": "Supera lo reembolsable"
+      },
+      "outcome": {
+        "done": "Reembolso enviado.",
+        "awaiting": "Pendiente de que lo apruebe otra persona, en «Reembolsos»."
       }
     }
   }

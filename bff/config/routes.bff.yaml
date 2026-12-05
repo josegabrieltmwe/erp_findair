@@ -881,7 +881,7 @@ routes:
     path: /api_pay_refunds
     upstream:
       action: api_pay_refunds
-      forward_query: [id, view]
+      forward_query: [id, view, payment_id]
 
   - id: pay_refunds.post
     method: POST
@@ -895,7 +895,7 @@ routes:
     path: /api_pay_payments
     upstream:
       action: api_pay_payments
-      forward_query: [id, invoice_id, status]
+      forward_query: [id, invoice_id, status, purpose, page, per_page]
 
   - id: pay_payments.post
     method: POST

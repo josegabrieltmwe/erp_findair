@@ -6,7 +6,9 @@
       "reminders": "Payment reminders",
       "pending_invoices": "Invoices awaiting payment",
       "surcharges": "Surcharges",
-      "authorizations": "Charge authorizations"
+      "authorizations": "Charge authorizations",
+      "online_payments": "Card payments",
+      "refunds": "Refunds"
     },
     "list": {
       "view_credit": "To collect",
@@ -522,6 +524,62 @@
         "not_found": "The shipment was not found or does not belong to your company.",
         "conflict": "The shipment status does not allow this operation. Refresh and try again.",
         "other": "The post-invoicing could not be loaded or started. Try again."
+      }
+    },
+    "online_list": {
+      "title": "Card payments",
+      "type": "Type",
+      "status": "Status",
+      "date": "Date",
+      "customer": "Customer",
+      "amount": "Amount",
+      "refunded": "Refunded",
+      "refunds": "Refunds",
+      "empty": "No payments match these filters.",
+      "error": "The operation could not be completed.",
+      "refunds_of": "Refunds of payment {id}",
+      "no_refunds": "No refunds.",
+      "refundable": "{amount} can still be refunded",
+      "reason": "Reason",
+      "credit_note_manual": "The credit note is not issued automatically yet: tell accounting.",
+      "close": "Close",
+      "request_refund": "Request refund",
+      "purpose": {
+        "invoice": "Invoice",
+        "booking": "Booking",
+        "surcharge": "Surcharge",
+        "proforma": "Pro forma",
+        "prepaid": "Prepayment"
+      },
+      "payment_status": {
+        "created": "Created",
+        "requires_action": "Waiting for customer",
+        "processing": "Processing",
+        "succeeded": "Paid",
+        "failed": "Failed",
+        "canceled": "Canceled",
+        "partially_refunded": "Partially refunded",
+        "refunded": "Refunded",
+        "disputed": "Disputed",
+        "charged_back": "Charged back",
+        "unknown": "Unconfirmed"
+      },
+      "refund_status": {
+        "awaiting_approval": "Awaiting approval",
+        "pending": "Processing",
+        "succeeded": "Done",
+        "failed": "Failed",
+        "canceled": "Canceled"
+      },
+      "amount_error": {
+        "required": "Enter the amount",
+        "invalid": "Invalid amount",
+        "not_positive": "Must be greater than zero",
+        "exceeds": "Exceeds the refundable amount"
+      },
+      "outcome": {
+        "done": "Refund sent.",
+        "awaiting": "Another person must approve it, under “Refunds”."
       }
     }
   }

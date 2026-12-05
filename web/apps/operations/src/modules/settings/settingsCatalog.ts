@@ -379,7 +379,7 @@ export const SETTINGS_CATALOG: SettingsGroupDef[] = [
         aliases: ['Bank management'],
       },
       // Pasarelas de pago (Stripe…): cada partner gestiona SUS cuentas y credenciales (de solo escritura); TMWE las
-      // consulta sin secretos. Los reembolsos grandes los aprueba una segunda persona.
+      // consulta sin secretos. Los reembolsos están en el menú de Cobros.
       // Backend: api_pay_gateway_accounts / api_admin_pay_gateway_accounts / api_pay_refunds.
       {
         key: 'pay_gateways',
@@ -396,14 +396,6 @@ export const SETTINGS_CATALOG: SettingsGroupDef[] = [
         routeName: 'settings-pay-gateways-admin',
         subgroup: 'payments_banking',
         aliases: ['Pasarelas por partner', 'Partner gateways'],
-      },
-      {
-        key: 'pay_refunds',
-        i18nKey: 'pay_refunds',
-        icon: 'mdi-cash-refund',
-        routeName: 'settings-pay-refunds',
-        subgroup: 'payments_banking',
-        aliases: ['Reembolsos', 'Refunds', 'Rimborsi'],
       },
       {
         key: 'payment_config',
