@@ -30,6 +30,9 @@ export interface PlaceDetail {
   city: { long_name: string; short_name: string } | false;
   prov: { long_name: string; short_name: string } | false;
   country: { long_name: string; short_name: string } | [];
+  /** Coordenadas del punto (el backend las devuelve en `detail` y `reverse`). */
+  location?: { lat: number; lng: number };
+  place_id?: string;
 }
 
 interface AutocompleteResponse {
@@ -40,6 +43,16 @@ interface AutocompleteResponse {
 export interface PlacesService {
   autocomplete(input: string, language?: string): Promise<PlaceSuggestion[]>;
   detail(placeId: string, language?: string): Promise<PlaceDetail | null>;
+  /**
+   * GET /api_places_search?op=reverse — dirección postal más cercana a unas
+   * coordenadas (GPS o pin del mapa), con la misma forma que `detail`. `null`
+   * si el backend no encuentra dirección en ese punto.
+   */
+  reverse(
+    lat: number,
+    lng: number,
+    language?: string,
+  ): Promise<PlaceDetail | null>;
 }
 
 export function createPlacesService(http: PlacesHttp): PlacesService {
@@ -68,6 +81,26 @@ export function createPlacesService(http: PlacesHttp): PlacesService {
         },
       });
       return res ?? null;
+    },
+
+    async reverse(
+      lat: number,
+      lng: number,
+      language?: string,
+    ): Promise<PlaceDetail | null> {
+      const res = await http<PlaceDetail & { error?: boolean }>(
+        "/api_places_search",
+        {
+          query: {
+            op: "reverse",
+            lat,
+            lng,
+            ...(language ? { language } : {}),
+          },
+        },
+      );
+      // El backend responde 200 con {error:true, code} cuando no hay dirección.
+      return res && !res.error ? res : null;
     },
   };
 }

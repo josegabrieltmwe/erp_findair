@@ -22,6 +22,17 @@ final class PublicCatalogRoutesTest extends AppTestCase
         }
     }
 
+    public function testMapsKeyRouteIsGetOnlyAndReadOnly(): void
+    {
+        $manifest = RouteManifest::fromFile(__DIR__ . '/../config/routes.bff.yaml');
+        $hit = $manifest->match('GET', '/maps_javascript_api_key');
+        self::assertNotNull($hit, 'el selector de mapa necesita la clave de Maps JS');
+        self::assertSame('maps_javascript_api_key', $hit['route']->action);
+        foreach (['POST', 'PUT', 'PATCH', 'DELETE'] as $method) {
+            self::assertNull($manifest->match($method, '/maps_javascript_api_key'));
+        }
+    }
+
     public function testSoloElCatalogoPublicoDePaisesNoExigeElPartnerEfectivo(): void
     {
         // Country_Controller no autentica (no emite X-Effective-Partner-Id): suplantando daba 502 en /clients.

@@ -148,6 +148,20 @@
         @focus="onPickerFocus"
       >
         <template #append-inner>
+          <!-- Elegir la dirección en el mapa (buscar, tocar un punto o GPS). -->
+          <v-btn
+            icon
+            size="small"
+            variant="text"
+            density="compact"
+            class="address-map-open"
+            :disabled="isReadonly"
+            :title="t('cargo.addr.map_open')"
+            :aria-label="t('cargo.addr.map_open')"
+            @click.stop="mapOpen = true"
+          >
+            <v-icon icon="mdi-map-marker-radius-outline" size="18" />
+          </v-btn>
           <!-- El icono muestra el origen ACTIVO (igual que
                SearchSourceSelectorComponent en findair), no el destino al
                que cambiaría: pin de Google mientras se busca en Google,
@@ -200,6 +214,11 @@
           </v-list-item>
         </template>
       </v-autocomplete>
+      <AddressMapPickerDialog
+        v-model="mapOpen"
+        :country="String(local.id_paese_iso ?? '')"
+        @select="onMapSelect"
+      />
       <!-- Fuera del menú: con `hide-no-data` el desplegable no puede decirlo. -->
       <p
         v-if="pickerStatus"
@@ -387,6 +406,7 @@ import {
 } from "@cargo/services/rubrica.service";
 import {
   placesService,
+  type PlaceDetail,
   type PlaceSuggestion,
 } from "@cargo/services/places.service";
 import RouteStatsPanel from "@cargo/components/cargo/RouteStatsPanel.vue";
@@ -394,6 +414,7 @@ import FormSection from "@shared/ui/FormSection.vue";
 import CmProvinciaSelect from "@shared/anagrafiche/components/CmProvinciaSelect.vue";
 import CmCountrySelect from "@shared/anagrafiche/components/CmCountrySelect.vue";
 import CmAddressAirport from "@shared/anagrafiche/components/CmAddressAirport.vue";
+import AddressMapPickerDialog from "@cargo/components/cargo/AddressMapPickerDialog.vue";
 import type {
   CargoAddress,
   CargoAddressTipo,
@@ -902,6 +923,23 @@ function applyRubricaRow(row: RubricaRow): void {
  * `request_place_details` en el AddressPlaceMapComponent de findair. Google no
  * da contacto, así que queda vacío. Sin detalle no se toca nada.
  */
+function applyPlaceDetail(detail: PlaceDetail, name: string): void {
+  local.value = pickedAddress(local.value, {
+    nome: name,
+    adress: detail.address ?? "",
+    cap: detail.cap ?? "",
+    citta: (detail.city && "long_name" in detail.city
+      ? detail.city.long_name
+      : "") as string,
+    prov: (detail.prov && "short_name" in detail.prov
+      ? detail.prov.short_name
+      : "") as string,
+    id_paese_iso: (detail.country && "short_name" in detail.country
+      ? detail.country.short_name
+      : "") as string,
+  });
+}
+
 async function applyPlaceRow(row: PlacePickerRow): Promise<boolean> {
   pickerLoading.value = true;
   pickerError.value = false;
@@ -911,20 +949,7 @@ async function applyPlaceRow(row: PlacePickerRow): Promise<boolean> {
       pickerError.value = true;
       return false;
     }
-    local.value = pickedAddress(local.value, {
-      nome: row.name ?? "",
-      adress: detail.address ?? "",
-      cap: detail.cap ?? "",
-      citta: (detail.city && "long_name" in detail.city
-        ? detail.city.long_name
-        : "") as string,
-      prov: (detail.prov && "short_name" in detail.prov
-        ? detail.prov.short_name
-        : "") as string,
-      id_paese_iso: (detail.country && "short_name" in detail.country
-        ? detail.country.short_name
-        : "") as string,
-    });
+    applyPlaceDetail(detail, row.name ?? "");
     return true;
   } catch {
     pickerError.value = true;
@@ -943,6 +968,14 @@ async function onPickerPick(row: PickerRow | null): Promise<void> {
   } else {
     applyRubricaRow(row);
   }
+  await afterPick();
+}
+
+/**
+ * Elegida una dirección (rúbrica, Google o mapa): limpia sugerencias, marca
+ * el formulario como modificado y comprueba la zona remota.
+ */
+async function afterPick(): Promise<void> {
   citySuggestions.value = [];
   markDirty();
   // Zona remota, como al teclear. Sin lookupCap: pisaría la ciudad/provincia elegidas.
@@ -956,5 +989,14 @@ async function onPickerPick(row: PickerRow | null): Promise<void> {
       props.tipo === "D" ? "x1" : "x2",
     );
   }
+}
+
+// ─── Selector en el mapa ─────────────────────────────────────
+const mapOpen = ref(false);
+
+/** Dirección resuelta desde el mapa: sustituye la actual, como al elegir de Google. */
+async function onMapSelect(detail: PlaceDetail): Promise<void> {
+  applyPlaceDetail(detail, "");
+  await afterPick();
 }
 </script>

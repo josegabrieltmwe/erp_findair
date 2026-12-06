@@ -72,6 +72,14 @@ exclude:
   - PUT /web_chat_unread_counter
 
 routes:
+  # Clave de la Maps JavaScript API para el selector de dirección en el mapa (AddressMapPickerDialog). Maps_Javascript_Api_Key_Controller
+  # exige sesión y la clave está restringida por referrer en Google Cloud; solo lectura, sin query.
+  - id: get.maps_javascript_api_key
+    method: GET
+    path: /maps_javascript_api_key
+    upstream:
+      action: maps_javascript_api_key
+
   # PDF de MAWB/HAWB: el generador tarda 10-14 s en local y con el límite por defecto (15 s) daba 504 (P62).
   # Sustituye a la ruta generada de routes.spa.yaml (misma id).
   - id: get.api_awb_documents
