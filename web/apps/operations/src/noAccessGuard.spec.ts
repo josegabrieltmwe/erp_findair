@@ -74,6 +74,41 @@ describe("bootstrapBff + hasErpAccess", () => {
   });
 });
 
+describe("bootstrapBff: idioma del perfil como reserva real", () => {
+  afterEach(() => {
+    delete (globalThis as unknown as { window?: unknown }).window;
+  });
+
+  // Mismo arranque que boot() arriba, pero sin elección explícita en localStorage (login nuevo,
+  // incógnito, caché borrada): es el caso donde el bug se notaba (navigator.language ganaba
+  // siempre, ignorando lingua_web del usuario).
+  async function bootSinEleccionPrevia(extra: unknown) {
+    const session = { authenticated: true, csrf_token: "t", ...(extra as object) };
+    const fetchMock = async () => ({ json: async () => session }) as unknown as Response;
+    (globalThis as unknown as { window: unknown }).window = {
+      location: { search: "", pathname: "/", hash: "", origin: "https://x", assign: () => {} },
+      fetch: fetchMock,
+    };
+    (globalThis as unknown as { fetch: unknown }).fetch = fetchMock;
+    (globalThis as unknown as { localStorage: unknown }).localStorage = { getItem: () => null };
+    expect(await bootstrapBff()).toBe(true);
+  }
+
+  it("sin localStorage, __TMWE_OPERATIONS__.language refleja el idioma del perfil (no navigator.language)", async () => {
+    await bootSinEleccionPrevia({ user: { is_tmwe: false, language: "SPA" } });
+    const ops = (globalThis as unknown as { window: { __TMWE_OPERATIONS__?: { language?: unknown } } }).window
+      .__TMWE_OPERATIONS__;
+    expect(ops?.language).toBe("SPA");
+  });
+
+  it("sin idioma en el perfil, __TMWE_OPERATIONS__.language es null (no un eco de localStorage)", async () => {
+    await bootSinEleccionPrevia({ user: { is_tmwe: false } });
+    const ops = (globalThis as unknown as { window: { __TMWE_OPERATIONS__?: { language?: unknown } } }).window
+      .__TMWE_OPERATIONS__;
+    expect(ops?.language ?? null).toBeNull();
+  });
+});
+
 describe("textos de la pantalla", () => {
   it("por idioma, con ingles por defecto, sin nombrar scopes ni endpoints", () => {
     expect(noAccessMessage("es-ES").logout).toBe("Cerrar sesión");

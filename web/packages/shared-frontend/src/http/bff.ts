@@ -202,6 +202,13 @@ export interface BffUser {
   capabilities_source?: string;
   /** `false` solo cuando el API denegó la entrada al ERP (ERP_ACCESS_DENIED, sin erp_operator). */
   erp_access?: boolean;
+  /**
+   * Idioma del perfil (lingua_web), ISO-3 (ITA/ENG/SPA/OLA/TED). Reserva real cuando el navegador
+   * no tiene todavía una elección explícita en `localStorage['tmwe.locale']` (ver
+   * resolveInitialLocale() en plugins/i18n.ts) — antes de esto, un login nuevo sin esa clave caía
+   * directo a `navigator.language`, ignorando el idioma que el usuario tiene guardado en su cuenta.
+   */
+  language?: string | null;
   /** Capacidades de facturación/almacén/cobros/COD que calcula el backend (solo booleanos). */
   invoicing?: {
     can_read?: boolean;
@@ -322,7 +329,12 @@ export async function bootstrapBff(): Promise<boolean> {
   }
   setCsrfToken(session.csrf_token);
 
-  const language = safeLocale();
+  // Idioma del PERFIL del usuario (lingua_web), no el eco de localStorage: resolveInitialLocale()
+  // en plugins/i18n.ts ya mira localStorage ANTES de __TMWE_OPERATIONS__.language, así que una
+  // elección explícita previa sigue ganando igual. Esto solo arregla la reserva cuando no hay
+  // ninguna (login nuevo, incógnito, caché borrada): antes caía a navigator.language (idioma del
+  // sistema/navegador del equipo), ignorando el idioma guardado en la cuenta del usuario.
+  const language = session.user?.language ?? null;
 
   const w = window as unknown as Record<string, unknown>;
   w.__TMWE_NAV__ = { basePath: BFF_BASE_PATH };

@@ -25,6 +25,9 @@ final class UserContextProvider
 {
     private const TMWE_PARTNER_ID = 1;
 
+    /** Codigos ISO-3 que la SPA sabe cargar (ver ISO3_TO_ISO2 en apps/operations/src/plugins/i18n.ts). */
+    private const KNOWN_LANGUAGES = ['ITA', 'ENG', 'SPA', 'OLA', 'TED'];
+
     public function __construct(
         private readonly ClientInterface $http,
         private readonly UpstreamUrl $urls,
@@ -94,6 +97,11 @@ final class UserContextProvider
                 'is_admin' => ($profile['is_admin'] ?? false) === true,
                 'is_tmwe' => $isTmwe,
                 'access' => self::access($profile['access'] ?? null),
+                // lingua_web del perfil (get_my_profile.language); reserva real de idioma de la
+                // SPA cuando el navegador no tiene una eleccion explicita en localStorage (ver
+                // resolveInitialLocale() en plugins/i18n.ts). null si el upstream no la trae o
+                // manda basura -- la SPA ya sabe caer a navigator.language/'en' en ese caso.
+                'language' => self::language($profile['language'] ?? null),
             ],
             // Conservador: mostrar de menos es seguro, cada pantalla sigue autorizando en el backend.
             'capabilities' => $isTmwe ? ['tmwe', 'clients'] : [],
@@ -195,6 +203,17 @@ final class UserContextProvider
             'scopes' => array_slice(array_values(array_unique($scopes)), 0, 300),
             'is_root' => ($access['is_root'] ?? false) === true,
         ];
+    }
+
+    /**
+     * Saneado del idioma del perfil contra la lista cerrada que la SPA sabe cargar: ni confiamos
+     * en texto libre del upstream ni dejamos pasar un codigo que vue-i18n no tiene bundle para.
+     */
+    private static function language(mixed $value): ?string
+    {
+        $upper = is_string($value) ? strtoupper(trim($value)) : '';
+
+        return in_array($upper, self::KNOWN_LANGUAGES, true) ? $upper : null;
     }
 
     private static function text(mixed $value): string

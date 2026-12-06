@@ -204,6 +204,31 @@ final class UnitTest extends TestCase
         self::assertFalse($ctx['user']['access']['is_root'], 'is_root solo es verdadero si es booleano true');
     }
 
+    public function testProfileLanguageIsForwardedWhenKnown(): void
+    {
+        $ctx = \Findair\Bff\Auth\UserContextProvider::fromProfile(['idanagfrc' => 77, 'language' => 'SPA']);
+
+        self::assertSame('SPA', $ctx['user']['language']);
+    }
+
+    public function testProfileLanguageFallsBackToNullWhenMissingOrUnknown(): void
+    {
+        $sinCampo = \Findair\Bff\Auth\UserContextProvider::fromProfile(['idanagfrc' => 77]);
+        self::assertNull($sinCampo['user']['language']);
+
+        $basura = \Findair\Bff\Auth\UserContextProvider::fromProfile(['idanagfrc' => 77, 'language' => '<script>']);
+        self::assertNull($basura['user']['language']);
+    }
+
+    public function testBackendContextForwardsLanguageThroughProfile(): void
+    {
+        $ctx = \Findair\Bff\Auth\UserContextProvider::fromBackendContext([
+            'user' => ['idanagfrc' => 5, 'language' => 'OLA'],
+        ]);
+
+        self::assertSame('OLA', $ctx['user']['language']);
+    }
+
     public function testBackendContextCapabilitiesAreSanitized(): void
     {
         $ctx = \Findair\Bff\Auth\UserContextProvider::fromBackendContext([
