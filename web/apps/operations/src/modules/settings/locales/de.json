@@ -2791,7 +2791,8 @@
       "unknown_payment_method": "Zahlungsart für diesen Inhaber nicht verfügbar",
       "out_of_range": "Außerhalb des Bereichs (0-10000)",
       "turnstile_not_configured_on_server": "Turnstile ist auf dem Server nicht eingerichtet",
-      "unknown_payment_schedule": "Zahlungsziel für diesen Inhaber nicht verfügbar"
+      "unknown_payment_schedule": "Zahlungsziel für diesen Inhaber nicht verfügbar",
+      "no_card_gateway": "Dieser Verkäufer braucht zuerst ein aktives Stripe-Konto mit Kartenzahlung"
     },
     "errors": {
       "generic": "Der Vorgang konnte nicht abgeschlossen werden.",

@@ -2791,7 +2791,8 @@
       "unknown_payment_method": "Método de pago no disponible para este titular",
       "out_of_range": "Fuera de rango (0-10000)",
       "turnstile_not_configured_on_server": "Turnstile no está configurado en el servidor",
-      "unknown_payment_schedule": "Vencimiento no disponible para este titular"
+      "unknown_payment_schedule": "Vencimiento no disponible para este titular",
+      "no_card_gateway": "Este titular necesita antes una cuenta de Stripe activa que acepte tarjeta"
     },
     "errors": {
       "generic": "No se pudo completar la operación.",

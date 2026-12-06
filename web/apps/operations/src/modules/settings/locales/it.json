@@ -2791,7 +2791,8 @@
       "unknown_payment_method": "Metodo di pagamento non disponibile per questo titolare",
       "out_of_range": "Fuori intervallo (0-10000)",
       "turnstile_not_configured_on_server": "Turnstile non è configurato sul server",
-      "unknown_payment_schedule": "Scadenza non disponibile per questo titolare"
+      "unknown_payment_schedule": "Scadenza non disponibile per questo titolare",
+      "no_card_gateway": "Prima serve un account Stripe attivo con pagamento con carta per questo titolare"
     },
     "errors": {
       "generic": "Impossibile completare l'operazione.",

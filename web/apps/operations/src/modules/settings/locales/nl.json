@@ -2791,7 +2791,8 @@
       "unknown_payment_method": "Betaalmethode niet beschikbaar voor deze eigenaar",
       "out_of_range": "Buiten bereik (0-10000)",
       "turnstile_not_configured_on_server": "Turnstile is niet ingesteld op de server",
-      "unknown_payment_schedule": "Betalingstermijn niet beschikbaar voor deze houder"
+      "unknown_payment_schedule": "Betalingstermijn niet beschikbaar voor deze houder",
+      "no_card_gateway": "Deze verkoper heeft eerst een actief Stripe-account nodig dat kaartbetalingen accepteert"
     },
     "errors": {
       "generic": "De bewerking kon niet worden voltooid.",

@@ -18,6 +18,7 @@
         :label="t('self_registration.config.enabled')"
         :hint="t('self_registration.config.enabled_hint')"
         persistent-hint
+        :error-messages="errors.enabled"
         color="primary"
         density="compact"
         class="mb-4"

@@ -2791,7 +2791,8 @@
       "unknown_payment_method": "Payment method not available for this owner",
       "out_of_range": "Out of range (0-10000)",
       "turnstile_not_configured_on_server": "Turnstile is not configured on the server",
-      "unknown_payment_schedule": "Payment terms not available for this titular"
+      "unknown_payment_schedule": "Payment terms not available for this titular",
+      "no_card_gateway": "This seller needs an active Stripe account that accepts card payments first"
     },
     "errors": {
       "generic": "The operation could not be completed.",
