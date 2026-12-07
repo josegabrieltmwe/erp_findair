@@ -39,6 +39,8 @@
 
         <ShipmentOwnerChip class="ms-2" />
         <ConsolidataProjectChip :shipment-id="currentId" class="ms-2" />
+        <!-- Tramo de un cargo: enlace siempre a la vista, no solo en la card Relaciones. -->
+        <CargoParentChip placement="header" class="ms-2" />
         <!-- Mini-estado (barra de progreso + etiqueta de estado) en la barra de
              título, junto al cliente/owner — misma posición que en el detalle
              de cargo (CargoDetailLayoutV2). Antes vivía en una fila de tabs
@@ -172,6 +174,7 @@ import { useExpressOffersStore } from "@shipment/stores/express_offers.store";
 import { usePartnerOffersStore } from "@shipment/stores/partner_offers.store";
 import { useRecordNavigator } from "@shipment/composables/useRecordNavigator";
 import MiniStatusBar from "@shipment/components/shell/MiniStatusBar.vue";
+import CargoParentChip from "@shipment/components/shipment/relations/CargoParentChip.vue";
 import RecordNavigator from "@shipment/components/shell/RecordNavigator.vue";
 import ShipmentOwnerChip from "@shipment/components/shipment/owner/ShipmentOwnerChip.vue";
 import ConsolidataProjectChip from "@/modules/consolidata/components/ConsolidataProjectChip.vue";

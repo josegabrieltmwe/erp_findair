@@ -46,6 +46,12 @@
     "field_history_empty": "Keine Änderungen für dieses Feld erfasst."
   },
   "shipment": {
+    "cargo_parent": {
+      "pickup": "Abholung für Cargo #{id}",
+      "delivery": "Zustellung für Cargo #{id}",
+      "handler": "Handler für Cargo #{id}",
+      "open": "Cargo-Sendung #{id} öffnen"
+    },
     "courierOffer": {
       "title": "Angebotsanfrage {id}",
       "requested_on": "angefragt am {date}",

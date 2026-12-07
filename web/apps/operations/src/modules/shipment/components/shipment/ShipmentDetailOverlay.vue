@@ -61,6 +61,9 @@
           >
         </span>
 
+        <!-- Mientras carga el siguiente registro, el store aún tiene el anterior: no se pinta su cargo. -->
+        <CargoParentChip v-if="Number(store.shipment?.id) === viewId" placement="header" />
+
         <v-spacer />
 
         <v-btn
@@ -117,6 +120,7 @@ import { useUiStore } from "@shipment/stores/ui.store";
 import { useRecordNavigator } from "@shipment/composables/useRecordNavigator";
 import ShipmentOverviewV2 from "@shipment/components/shipment/overview/ShipmentOverviewV2.vue";
 import ShipmentModals from "@shipment/components/shipment/modals/ShipmentModals.vue";
+import CargoParentChip from "@shipment/components/shipment/relations/CargoParentChip.vue";
 
 const props = defineProps<{
   modelValue: boolean;

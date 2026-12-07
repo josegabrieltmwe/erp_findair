@@ -46,6 +46,12 @@
     "field_history_empty": "No changes recorded for this field."
   },
   "shipment": {
+    "cargo_parent": {
+      "pickup": "Pickup for cargo #{id}",
+      "delivery": "Delivery for cargo #{id}",
+      "handler": "Handler for cargo #{id}",
+      "open": "Open cargo shipment #{id}"
+    },
     "courierOffer": {
       "title": "Quotation request {id}",
       "requested_on": "requested on {date}",

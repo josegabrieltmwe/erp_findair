@@ -46,6 +46,12 @@
     "field_history_empty": "Geen wijzigingen geregistreerd voor dit veld."
   },
   "shipment": {
+    "cargo_parent": {
+      "pickup": "Ophaling voor cargo #{id}",
+      "delivery": "Aflevering voor cargo #{id}",
+      "handler": "Handler voor cargo #{id}",
+      "open": "Cargozending #{id} openen"
+    },
     "courierOffer": {
       "title": "Offerteaanvraag {id}",
       "requested_on": "aangevraagd op {date}",

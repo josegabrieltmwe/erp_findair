@@ -1,6 +1,6 @@
 # Contrato con el API (`tmwe_api`)
 
-> **Estado:** vigente · **Generado:** 2026-10-31 · **Última modificación:** 2026-12-06 · **Clasificación:** automática, pendiente de revisión humana
+> **Estado:** vigente · **Generado:** 2026-10-31 · **Última modificación:** 2026-12-07 · **Clasificación:** automática, pendiente de revisión humana
 
 Lista única de lo que el BFF y la SPA piden a `tmwe_api`, fusión de `peticiones-backend.md` (detalle técnico y evidencia) y `prompt-agente-tmwe-json.md` (lista priorizada, ya obsoleta como prompt). Numeración unificada P01–P41; el detalle de cada una sigue en el `§` indicado de `peticiones-backend.md`.
 
@@ -496,3 +496,11 @@ Origen: pedido directo — incorporar el mapa de Google a los bloques de direcci
 | P157 | Geocodificación inversa: coordenadas (GPS o punto del mapa) → dirección con la misma forma que `detail` | **API (`tmwe_api`, rama `sandbox`):** `GET /api_places_search?op=reverse&lat=<-90..90>&lng=<-180..180>[&language=xx]` (`Place_Search_Controller::handle_reverse`). Resuelve con Geocoding (`result_type` de dirección postal) el `place_id` más cercano y reutiliza `detail` (caché de 30 días, niveles administrativos, `location`, aeropuerto más cercano). Errores con 200 y `{error:true, code}`: `INVALID_COORDINATES`, `REVERSE_NOT_FOUND`, `REVERSE_ERROR`. Usa `google.geocoding_api_key` (cae a `google.maps_api_key`). **BFF:** sin ruta nueva, `get.api_places_search` ya reenvía la query. **SPA:** `placesService.reverse()` (`packages/platform/anagrafiche/services/places.service.ts`). | Hecho en código; pendiente de desplegar el API en producción (migración a `migracion-php83` y a `main`). |
 | P158 | Clave de la Maps JavaScript API para el navegador del ERP | Ya existía `GET /maps_javascript_api_key` (`Maps_Javascript_Api_Key_Controller`, con sesión). **BFF:** no estaba en la lista blanca; añadida a mano en `bff/config/routes.bff.yaml` (`get.maps_javascript_api_key`, solo GET) con test en `PublicCatalogRoutesTest`. La clave debe estar restringida por referrer a `erp.findair.it` en Google Cloud (la de findair.it ya lo está). | Hecho en código; comprobar la restricción por referrer del dominio del ERP antes de activar. |
 | P159 | Un titular sin cuenta de pasarela con tarjeta no puede habilitar el auto-registro | **API (`tmwe_api`, `sandbox`):** `PUT /api_self_registration_config` con `enabled=true` responde 422 `VALIDATION_ERROR` con `details.fields.enabled = no_card_gateway` si el titular no tiene una cuenta de pasarela activa que ofrezca `card` en el entorno (`Gateway_Account_Resolver`, sin respaldo a TMWE); deshabilitar siempre se puede. Si la cuenta desaparece después, el alta pública responde `SELF_REGISTRATION_DISABLED`. **SPA:** `SelfRegistrationConfigPage.vue` muestra el error en el interruptor (`self_registration.field_error.no_card_gateway`, 5 idiomas). | Hecho en código; pendiente de desplegar el API. |
+
+## AC. Enlace visible de la courier a su cargo (2026-12-07)
+
+Origen: queja de usuario — desde la courier de recogida o entrega no se veía bien a qué cargo pertenece.
+
+| ID | Petición | Contrato | Estado |
+|---|---|---|---|
+| P160 | El detalle courier dice qué tramo ocupa en su cargo | **API (`tmwe_api`, `sandbox`):** `GET /ajax_shipment_crud` añade `data.cargo_leg_role` (`pickup`\|`delivery`\|`handler`\|`null`), calculado con los punteros de la cargo, no con `cargo_pickup`. **BFF:** sin cambios. **SPA:** `CargoParentChip.vue` en la barra de la ficha courier, bajo la dirección de la terminal y en la vista rápida del listado; con `null` (o un API anterior) muestra solo «Cargo #id». | Hecho en código; pendiente de desplegar API y ERP. |

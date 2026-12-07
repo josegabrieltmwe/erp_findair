@@ -46,6 +46,12 @@
     "field_history_empty": "Ningún cambio registrado para este campo."
   },
   "shipment": {
+    "cargo_parent": {
+      "pickup": "Recogida del cargo #{id}",
+      "delivery": "Entrega del cargo #{id}",
+      "handler": "Tramo handler del cargo #{id}",
+      "open": "Abrir la expedición cargo #{id}"
+    },
     "courierOffer": {
       "title": "Solicitud de cotización {id}",
       "requested_on": "solicitada el {date}",

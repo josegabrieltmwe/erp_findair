@@ -20,7 +20,7 @@
 </template>
 
 <script setup lang="ts">
-import { defineAsyncComponent, watch } from "vue";
+import { computed, defineAsyncComponent, provide, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useCargoStore } from "@cargo/stores/cargo.store";
 import { useUiStore } from "@cargo/stores/ui.store";
@@ -30,6 +30,7 @@ import {
   type CargoLegRole,
 } from "@cargo/stores/leg_panels.store";
 import { legShipmentId } from "@cargo/composables/cargoLegs";
+import { HOST_CARGO_ID } from "@shipment/components/shipment/relations/cargoParent";
 
 // El detalle de expedición pesa: no entra en el bundle de la ficha hasta que se abre un tramo.
 const ShipmentDetailDrawer = defineAsyncComponent(
@@ -41,6 +42,9 @@ const cargo = useCargoStore();
 const panels = useLegPanelsStore();
 const ui = useUiStore();
 const roles: CargoLegRole[] = ["pickup", "delivery"];
+
+// Dentro de estos paneles la expedición no necesita enlazar con el cargo que ya se está viendo.
+provide(HOST_CARGO_ID, computed(() => Number(cargo.id) || 0));
 
 function legId(role: CargoLegRole): number | null {
   return legShipmentId(cargo.cargo, role);

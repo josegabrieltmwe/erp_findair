@@ -285,6 +285,8 @@ export interface Shipment {
   // Cargo linkage
   id_cargo?: string;
   cargo_pickup?: "S" | "N";
+  /** Solo en el detalle: tramo que ocupa en su cargo según los punteros de éste; `null` si ninguno la señala. */
+  cargo_leg_role?: "pickup" | "delivery" | "handler" | null;
   cargo_to_handler?: "S" | "N";
 
   // Partner show

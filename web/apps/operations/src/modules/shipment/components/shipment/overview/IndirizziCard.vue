@@ -44,15 +44,19 @@
           <v-icon icon="mdi-clock-time-eight-outline" size="12" />
           {{ pickupScheduleValue }}
         </button>
+        <CargoParentChip placement="origin" />
       </div>
-      <AddressRow
-        icon="mdi-map-marker-outline"
-        :caption="t('shipment.cards.indirizzi.dest')"
-        :main="destMain"
-        :sub="destSub"
-        :sub2="destSub2"
-        @click="ui.openModal('dest')"
-      />
+      <div class="addr-cell">
+        <AddressRow
+          icon="mdi-map-marker-outline"
+          :caption="t('shipment.cards.indirizzi.dest')"
+          :main="destMain"
+          :sub="destSub"
+          :sub2="destSub2"
+          @click="ui.openModal('dest')"
+        />
+        <CargoParentChip placement="destination" />
+      </div>
     </div>
     <!-- Addresses are edited in their modal (buffer + Salva). The old
          inline-expand editors were removed: they had no Save button, which
@@ -68,6 +72,7 @@ import { useShipmentStore } from "@shipment/stores/shipment.store";
 import { useUiStore } from "@shipment/stores/ui.store";
 import CardHeader from "@shipment/components/shell/CardHeader.vue";
 import AddressRow from "@shipment/components/shell/AddressRow.vue";
+import CargoParentChip from "@shipment/components/shipment/relations/CargoParentChip.vue";
 import { countryFlagEmoji, iataFlagEmoji } from "@shipment/utils/country";
 
 const { t } = useI18n();
