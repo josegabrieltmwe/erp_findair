@@ -181,7 +181,8 @@ function extractErrorKey(e: unknown): string {
  * Conversation state for the Copilot. Keeps the rendered transcript (bubbles)
  * and the canonical history (user/assistant) sent back to the backend so the
  * server-side tool loop has context. History is session-only (not persisted)
- * and only ever holds plain user/assistant text (the server re-sanitizes it).
+ * and holds plain user/assistant text plus the tool names of each answer (the
+ * server re-sanitizes it).
  */
 export const useChatStore = defineStore("copilotChat", () => {
   const bubbles = ref<ChatBubble[]>([]);
@@ -251,9 +252,15 @@ export const useChatStore = defineStore("copilotChat", () => {
 
       lastProvider.value = res.provider || "";
 
-      // Keep canonical history compact (user + final assistant text).
+      // Keep canonical history compact (user + final assistant text). Los nombres de las tools van con la
+      // respuesta: sin ellos el modelo la imita después sin consultar nada (cifras o botones inventados).
       history.value.push({ role: "user", content: backendMessage });
-      history.value.push({ role: "assistant", content: bubble?.text ?? "" });
+      const tools = [...new Set((res.tools_used ?? []).map((t) => t.name))];
+      history.value.push({
+        role: "assistant",
+        content: bubble?.text ?? "",
+        ...(tools.length ? { tools } : {}),
+      });
 
       // Materialize any UI actions the backend emitted (navigation by SPA route name).
       if (res.actions?.length && ctx.router) {

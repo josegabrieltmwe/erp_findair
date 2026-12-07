@@ -2,6 +2,8 @@
 export interface ChatMessage {
   role: "user" | "assistant";
   content: string;
+  /** Solo en `assistant`: nombres de las tools que usó el servidor para esa respuesta. */
+  tools?: string[];
 }
 
 /** A tool the backend reported having executed for a turn. */

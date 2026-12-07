@@ -73,6 +73,25 @@ describe("contexto de copilot_chat", () => {
     expect(seen[1].map((m) => m.role)).toEqual(["user", "assistant"]);
   });
 
+  it("cada respuesta lleva en el historial los nombres de sus tools", async () => {
+    const seen: Array<Array<{ tools?: string[] }>> = [];
+    httpMock.mockImplementation(
+      (_u: string, o: { body: { history: Array<{ tools?: string[] }> } }) => {
+        seen.push(JSON.parse(JSON.stringify(o.body.history)));
+        const call = { name: "getInvoice", arguments: { invoice_id: 1 } };
+        return Promise.resolve(
+          ok({ tools_used: seen.length === 1 ? [call, call] : [] }),
+        );
+      },
+    );
+    const store = useChatStore();
+    await store.send("uno");
+    await store.send("dos");
+    await store.send("tres");
+    expect(seen[1][1].tools).toEqual(["getInvoice"]);
+    expect(seen[2][3]).not.toHaveProperty("tools");
+  });
+
   it("el texto de la respuesta se guarda como cadena plana", async () => {
     httpMock.mockResolvedValue(
       ok({ answer: "<img src=x onerror=alert(1)> [x](http://evil)" }),
