@@ -5,15 +5,54 @@
         {{ message.sender.name }}
       </div>
       <div class="bubble-text">{{ message.body }}</div>
+      <div v-if="ready && visible" class="bubble-translation">
+        {{ message.translation?.text }}
+      </div>
+      <button
+        v-if="ready"
+        type="button"
+        class="bubble-action"
+        @click="visible = !visible"
+      >
+        {{
+          visible
+            ? t("communication.thread.show_original")
+            : t("communication.thread.show_translation")
+        }}
+      </button>
+      <div
+        v-else-if="message.translation?.status === 'pending'"
+        class="bubble-pending"
+      >
+        {{ t("communication.thread.translating") }}
+      </div>
+      <button
+        v-else-if="
+          !message.sender.is_me && message.translation?.status !== 'skipped'
+        "
+        type="button"
+        class="bubble-action"
+        @click="emit('translate')"
+      >
+        {{ t("communication.thread.translate") }}
+      </button>
       <div class="bubble-time">{{ fmtTime(message.sent_at) }}</div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
+import { computed, ref } from "vue";
+import { useI18n } from "vue-i18n";
+
 import type { CommMessage } from "../types";
 
-defineProps<{ message: CommMessage }>();
+const props = defineProps<{ message: CommMessage }>();
+const emit = defineEmits<{ translate: [] }>();
+const { t } = useI18n();
+
+const visible = ref(true);
+const ready = computed(() => props.message.translation?.status === "ready");
 
 function fmtTime(iso: string): string {
   const d = new Date(iso);
@@ -59,6 +98,26 @@ function fmtTime(iso: string): string {
   font-weight: 600;
   opacity: 0.75;
   margin-bottom: 2px;
+}
+.bubble-translation {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed currentColor;
+  font-style: italic;
+  opacity: 0.9;
+}
+.bubble-action {
+  display: block;
+  margin-top: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: underline;
+  opacity: 0.8;
+}
+.bubble-pending {
+  margin-top: 4px;
+  font-size: 11px;
+  opacity: 0.7;
 }
 .bubble-time {
   font-size: 10px;

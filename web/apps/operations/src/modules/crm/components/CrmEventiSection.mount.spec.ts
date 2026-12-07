@@ -36,6 +36,13 @@ vi.mock("../stores/crm.store", () => ({
   }),
 }));
 
+vi.mock("../../communication/services/communication.service", () => ({
+  communicationService: {
+    listMessages: vi.fn().mockResolvedValue({ items: [] }),
+    translate: vi.fn(),
+  },
+}));
+
 import CrmEventiSection from "./CrmEventiSection.vue";
 
 const vuetify = createVuetify({ components, directives });

@@ -9,6 +9,7 @@ import type {
   CommConversationClosedEvent,
   CommMessage,
   CommMessageCreatedEvent,
+  CommTranslationReadyEvent,
   CommUnreadChangedEvent,
   Conversation,
   ConversationStatusFilter,
@@ -31,6 +32,8 @@ export const useCommunicationStore = defineStore("communication", () => {
   const messages = ref<CommMessage[]>([]);
   const loadingThread = ref(false);
   const sending = ref(false);
+  /** Idioma (ISO-3) en el que se leen las traducciones del hilo. */
+  const translationLang = ref<string | undefined>(undefined);
 
   /** `silent`: refresco de fondo (polling sin tiempo real), sin spinner. */
   async function fetchList(opts: { silent?: boolean } = {}): Promise<void> {
@@ -94,7 +97,11 @@ export const useCommunicationStore = defineStore("communication", () => {
       currentConversation.value = findItem(conversationId) ?? null;
     }
     try {
-      const res = await communicationService.listMessages(conversationId);
+      const res = await communicationService.listMessages(
+        conversationId,
+        100,
+        translationLang.value,
+      );
       if (currentId.value !== conversationId) return; // navegó a otro hilo mientras cargaba
       messages.value = res.items ?? [];
       if (currentConversation.value) {
@@ -117,16 +124,77 @@ export const useCommunicationStore = defineStore("communication", () => {
   async function refreshThread(): Promise<void> {
     const conversationId = currentId.value;
     if (!conversationId || loadingThread.value) return;
-    const res = await communicationService.listMessages(conversationId);
+    const res = await communicationService.listMessages(
+      conversationId,
+      100,
+      translationLang.value,
+    );
     if (currentId.value !== conversationId) return;
     const known = new Set(messages.value.map((m) => m.id));
     const fresh = (res.items ?? []).filter((m) => !known.has(m.id));
     if (fresh.length > 0) messages.value.push(...fresh);
+    // Respaldo si se perdió el evento translation.ready.
+    mergeTranslations(res.items ?? []);
     if (currentConversation.value && res.conversation?.is_open !== undefined) {
       currentConversation.value = { ...currentConversation.value, is_open: res.conversation.is_open };
     }
     const lastOthers = [...fresh].reverse().find((m) => m.from === "others");
     if (lastOthers) await communicationService.markRead(conversationId, lastOthers.id).catch(() => {});
+  }
+
+  // ─── Traducción ─────────────────────────────────────────────
+  function setTranslation(
+    messageId: number,
+    translation: CommMessage["translation"],
+  ): void {
+    const message = messages.value.find((m) => m.id === messageId);
+    if (message) message.translation = translation;
+  }
+
+  function mergeTranslations(list: CommMessage[]): void {
+    for (const m of list) {
+      if (m.translation) setTranslation(m.id, m.translation);
+    }
+  }
+
+  /** Cambia el idioma de lectura y trae las traducciones ya guardadas. */
+  async function setTranslationLang(lang: string): Promise<void> {
+    if (translationLang.value === lang) return;
+    translationLang.value = lang;
+    messages.value.forEach((m) => (m.translation = null));
+    const conversationId = currentId.value;
+    if (!conversationId || loadingThread.value) return;
+    const res = await communicationService.listMessages(
+      conversationId,
+      100,
+      lang,
+    );
+    if (currentId.value === conversationId && translationLang.value === lang) {
+      mergeTranslations(res.items ?? []);
+    }
+  }
+
+  async function translateMessage(messageId: number): Promise<void> {
+    const conversationId = currentId.value;
+    const lang = translationLang.value;
+    if (!conversationId || !lang) return;
+    const translation = await communicationService.translate(
+      conversationId,
+      messageId,
+      lang,
+    );
+    if (currentId.value === conversationId && translationLang.value === lang) {
+      setTranslation(messageId, translation);
+    }
+  }
+
+  function applyTranslationReady(event: CommTranslationReadyEvent): void {
+    if (
+      event.conversation_id === currentId.value &&
+      event.translation.lang === translationLang.value
+    ) {
+      setTranslation(event.message_id, event.translation);
+    }
   }
 
   function leaveThread(): void {
@@ -223,5 +291,9 @@ export const useCommunicationStore = defineStore("communication", () => {
     applyMessageCreated,
     applyUnreadChanged,
     applyConversationClosed,
+    translationLang,
+    setTranslationLang,
+    translateMessage,
+    applyTranslationReady,
   };
 });

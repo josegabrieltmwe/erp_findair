@@ -329,6 +329,15 @@ routes:
       forward_query: '*'
     limits: { body: 8k, timeout: 30 } # llamada sincrona al LLM; mismo orden de magnitud que el POST de web_chat_messages
     throttle: web_chat
+  # Traducción de un mensaje de ticket/CRM: solo encarga (la respuesta llega por api_communication_poll). El permiso sobre
+  # la conversación lo comprueba tmwe_api (Comm_Conversation_Access), no este fichero.
+  - id: post.api_communication_translate
+    method: POST
+    path: /api_communication_translate
+    upstream:
+      action: api_communication_translate
+    limits: { body: 8k, timeout: 30 }
+    throttle: web_chat
 
   # Sondeo de comunicación/CRM (collaudo 16/11 N57): mismo motivo, sin throttle propio hoy.
   - id: get.api_communication_poll

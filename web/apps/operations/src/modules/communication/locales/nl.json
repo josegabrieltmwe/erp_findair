@@ -28,7 +28,14 @@
       "placeholder": "Schrijf een antwoord…",
       "empty": "Nog geen berichten",
       "send_error": "Kon het bericht niet verzenden",
-      "untitled": "Ticket #{id}"
+      "untitled": "Ticket #{id}",
+      "translate_to": "Vertalen naar",
+      "translate": "Vertalen",
+      "translating": "Bezig met vertalen…",
+      "show_original": "Origineel tonen",
+      "show_translation": "Vertaling tonen",
+      "translate_failed": "Het bericht kon niet worden vertaald",
+      "translate_opening": "Eerste bericht vertalen"
     }
   }
 }

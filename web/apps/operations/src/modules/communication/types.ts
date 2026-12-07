@@ -52,7 +52,7 @@ export interface MessageTranslation {
   lang: string;
   text: string;
   source_lang: string;
-  status: "ready" | "pending" | "skipped";
+  status: "ready" | "pending" | "failed" | "skipped";
   auto: boolean;
 }
 
@@ -143,6 +143,12 @@ export interface CommUnreadChangedEvent {
   conversation_id: string;
   unread_count: number;
   unread_total: number;
+}
+
+export interface CommTranslationReadyEvent {
+  conversation_id: string;
+  message_id: number;
+  translation: MessageTranslation;
 }
 
 export interface CommConversationClosedEvent {

@@ -18,6 +18,7 @@ import { communicationService } from "../services/communication.service";
 import type {
   CommConversationClosedEvent,
   CommMessageCreatedEvent,
+  CommTranslationReadyEvent,
   CommUnreadChangedEvent,
   PollEvent,
 } from "../types";
@@ -26,6 +27,7 @@ export interface CommStreamHandlers {
   onMessageCreated?: (event: CommMessageCreatedEvent) => void;
   onUnreadChanged?: (event: CommUnreadChangedEvent) => void;
   onConversationClosed?: (event: CommConversationClosedEvent) => void;
+  onTranslationReady?: (event: CommTranslationReadyEvent) => void;
   /** Red de seguridad: refresco completo cada POLL_FALLBACK_MS, y también tras un `reset`. */
   poll?: () => unknown;
 }
@@ -49,6 +51,9 @@ function dispatch(handlers: CommStreamHandlers, e: PollEvent): void {
       break;
     case "conversation.closed":
       handlers.onConversationClosed?.(e.data as CommConversationClosedEvent);
+      break;
+    case "translation.ready":
+      handlers.onTranslationReady?.(e.data as CommTranslationReadyEvent);
       break;
     default:
     // Tipo desconocido (p. ej. uno nuevo del contrato que este cliente aún no entiende): se

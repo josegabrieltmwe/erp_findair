@@ -3,6 +3,12 @@ import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 
+import {
+  CHAT_TRANSLATION_LANGS,
+  preferredTranslationLang,
+  rememberTranslationLang,
+} from "@shared/composables/useChatTranslation";
+
 import { useCommunicationStore } from "../stores/communication.store";
 import { useCommStream } from "../composables/useCommStream";
 import TicketMessageBubble from "../components/TicketMessageBubble.vue";
@@ -11,7 +17,7 @@ const props = defineProps<{ id: string }>();
 
 const store = useCommunicationStore();
 const router = useRouter();
-const { t } = useI18n();
+const { t, locale } = useI18n();
 
 const conversationId = computed(() => `ticket:${props.id}`);
 // Fallback legible cuando se entra directo por URL y la lista no trae el resumen completo
@@ -24,7 +30,37 @@ const draft = ref("");
 const sendError = ref("");
 const scroller = ref<HTMLElement | null>(null);
 
+/** ISO-2 del selector -> ISO-3 del API de comunicación. */
+const ISO3: Record<string, string> = {
+  en: "ENG",
+  it: "ITA",
+  es: "SPA",
+  de: "TED",
+  nl: "OLA",
+};
+const targetLang = ref(preferredTranslationLang(String(locale.value)));
+const translateError = ref("");
+
+watch(
+  targetLang,
+  (code) => {
+    rememberTranslationLang(code);
+    void store.setTranslationLang(ISO3[code]).catch(() => {});
+  },
+  { immediate: true },
+);
+
+async function translate(messageId: number): Promise<void> {
+  translateError.value = "";
+  try {
+    await store.translateMessage(messageId);
+  } catch {
+    translateError.value = t("communication.thread.translate_failed");
+  }
+}
+
 const { start, stop } = useCommStream({
+  onTranslationReady: store.applyTranslationReady,
   onMessageCreated: store.applyMessageCreated,
   onUnreadChanged: store.applyUnreadChanged,
   onConversationClosed: store.applyConversationClosed,
@@ -94,6 +130,18 @@ onUnmounted(() => {
           {{ store.currentConversation?.contact?.name ?? "" }}
         </div>
       </div>
+      <v-select
+        v-model="targetLang"
+        :items="CHAT_TRANSLATION_LANGS"
+        item-title="label"
+        item-value="code"
+        :label="t('communication.thread.translate_to')"
+        density="compact"
+        variant="outlined"
+        hide-details
+        class="mr-2 flex-grow-0"
+        style="width: 170px"
+      />
       <v-chip
         v-if="store.currentConversation"
         :color="store.currentConversation.is_open ? 'success' : 'grey'"
@@ -130,12 +178,18 @@ onUnmounted(() => {
           v-for="m in store.messages"
           :key="m.id"
           :message="m"
+          @translate="translate(m.id)"
         />
       </template>
     </div>
 
     <div class="pa-3 border-t">
-      <div v-if="sendError" class="text-error text-caption mb-1">{{ sendError }}</div>
+      <div v-if="translateError" class="text-error text-caption mb-1">
+        {{ translateError }}
+      </div>
+      <div v-if="sendError" class="text-error text-caption mb-1">
+        {{ sendError }}
+      </div>
       <div class="d-flex ga-2 align-end">
         <v-textarea
           v-model="draft"

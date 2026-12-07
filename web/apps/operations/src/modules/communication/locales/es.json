@@ -28,7 +28,14 @@
       "placeholder": "Escribe una respuesta…",
       "empty": "Todavía no hay mensajes",
       "send_error": "No se pudo enviar el mensaje",
-      "untitled": "Ticket #{id}"
+      "untitled": "Ticket #{id}",
+      "translate_to": "Traducir a",
+      "translate": "Traducir",
+      "translating": "Traduciendo…",
+      "show_original": "Ver original",
+      "show_translation": "Ver traducción",
+      "translate_failed": "No se pudo traducir el mensaje",
+      "translate_opening": "Traducir el mensaje inicial"
     }
   }
 }

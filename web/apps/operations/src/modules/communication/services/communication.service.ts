@@ -16,6 +16,7 @@ import type {
   ConversationStatusFilter,
   Envelope,
   MessagesListResult,
+  MessageTranslation,
   OpenTicketPayload,
   OpenTicketResult,
   PollResult,
@@ -82,10 +83,18 @@ export const communicationService = {
   async listMessages(
     conversationId: string,
     limit = 100,
+    lang?: string,
   ): Promise<MessagesListResult> {
     const res = await http<Envelope<MessagesListResult>>(
       "/api_communication_messages",
-      { method: "GET", query: { conversation_id: conversationId, limit: String(limit) } },
+      {
+        method: "GET",
+        query: {
+          conversation_id: conversationId,
+          limit: String(limit),
+          ...(lang ? { lang } : {}),
+        },
+      },
     );
     return res.data;
   },
@@ -107,6 +116,23 @@ export const communicationService = {
       },
     );
     return res.data;
+  },
+
+  /** Pide la traducción de un mensaje (`lang` ISO-3). Si no estaba guardada responde `pending`. */
+  async translate(
+    conversationId: string,
+    messageId: number,
+    lang: string,
+  ): Promise<MessageTranslation> {
+    const res = await http<Envelope<{ translation: MessageTranslation }>>(
+      "/api_communication_translate",
+      {
+        method: "POST",
+        headers: { "X-Busy": "off" },
+        body: { conversation_id: conversationId, message_id: messageId, lang },
+      },
+    );
+    return res.data.translation;
   },
 
   async markRead(conversationId: string, upToMessageId: number): Promise<void> {

@@ -2,6 +2,14 @@
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 
+import { CHAT_TRANSLATION_LANGS } from "@shared/composables/useChatTranslation";
+import {
+  OPENING_MESSAGE_ID,
+  eventMessageId,
+  useCrmTranslation,
+} from "../composables/useCrmTranslation";
+import CrmTranslation from "./CrmTranslation.vue";
+
 import { useConfirmStore } from "@shared/anagrafiche/stores/confirm.store";
 import { useToastStore } from "@shared/anagrafiche/stores/toast.store";
 import { useCrmStore } from "../stores/crm.store";
@@ -41,6 +49,12 @@ const statoColor: Record<StatoPratica, string> = {
 };
 
 const events = computed(() => store.events);
+
+const { targetLang, translatable, translations, translate } = useCrmTranslation(
+  () => props.idCrm,
+  () => store.events.length,
+  () => toast.error(t("communication.thread.translate_failed")),
+);
 
 // Fecha legible a partir del valor crudo del backend ('YYYY-MM-DD HH:mm:ss').
 // Sin dependencias: parseo tolerante + toLocale. Devuelve el original si no
@@ -135,6 +149,20 @@ async function deleteSelected(): Promise<void> {
     >
       <v-icon icon="mdi-timeline-text-outline" size="18" class="me-2" />
       {{ t("crm.eventi.title") }}
+      <v-spacer />
+      <v-select
+        v-if="translatable.size"
+        v-model="targetLang"
+        :items="CHAT_TRANSLATION_LANGS"
+        item-title="label"
+        item-value="code"
+        :label="t('communication.thread.translate_to')"
+        density="compact"
+        variant="outlined"
+        hide-details
+        class="flex-grow-0"
+        style="width: 170px"
+      />
     </v-card-title>
     <v-divider />
     <v-card-text>
@@ -185,6 +213,15 @@ async function deleteSelected(): Promise<void> {
       />
 
       <v-divider class="mb-2" />
+
+      <CrmTranslation
+        v-if="translatable.has(OPENING_MESSAGE_ID)"
+        :key="targetLang"
+        class="mb-2"
+        :translation="translations[OPENING_MESSAGE_ID]"
+        :label="t('communication.thread.translate_opening')"
+        @translate="translate(OPENING_MESSAGE_ID)"
+      />
 
       <div v-if="!events.length" class="text-medium-emphasis text-center py-4">
         {{ t("crm.eventi.empty") }}
@@ -251,6 +288,12 @@ async function deleteSelected(): Promise<void> {
             <div class="ev-descriz text-body-2" @dblclick="openDetail(ev)">
               {{ ev.descriz }}
             </div>
+            <CrmTranslation
+              v-if="translatable.has(eventMessageId(ev.id))"
+              :key="targetLang"
+              :translation="translations[eventMessageId(ev.id)]"
+              @translate="translate(eventMessageId(ev.id))"
+            />
           </div>
         </v-timeline-item>
       </v-timeline>

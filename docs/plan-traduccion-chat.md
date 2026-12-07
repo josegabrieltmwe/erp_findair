@@ -1,6 +1,10 @@
 # Plan: traducción a demanda de mensajes del chat de expedición
 
-> **Estado:** borrador · **Última modificación:** 2026-11-24
+> **Estado:** obsoleto · **Última modificación:** 2026-12-07
+
+> Sustituido por `docs/03-diseno/comunicacion/PLAN_UNIFICACION_TRADUCCION.md` del repositorio `tmwe_api`: el chat del ERP
+> y FindAir comparten las traducciones (se paga una vez por mensaje e idioma), los idiomas son una lista cerrada, las
+> guardadas llegan con la lista (`translation_lang`) y los tickets y la cronología del CRM también se traducen.
 
 Es la petición **P146** de [contrato-con-api.md](contrato-con-api.md) (sección X). Decisión con el usuario (2026-11-24):
 la traducción **no es automática** — la pide el propio usuario mensaje a mensaje — y el **idioma de destino es variable**,

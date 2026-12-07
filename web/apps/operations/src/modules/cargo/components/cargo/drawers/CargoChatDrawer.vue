@@ -21,7 +21,11 @@
             class="chat-lang-select"
             :title="t('cargo.chat.translate_to')"
           >
-            <option v-for="l in SUPPORTED_LANGS" :key="l.code" :value="l.code">
+            <option
+              v-for="l in CHAT_TRANSLATION_LANGS"
+              :key="l.code"
+              :value="l.code"
+            >
               {{ l.label }}
             </option>
           </select>
@@ -50,6 +54,10 @@
           >
             <div class="cfrom">{{ author(m) }}</div>
             {{ m.body }}
+            <div v-if="m.has_attachment && m.attachment" class="cattach">
+              <v-icon icon="mdi-paperclip" size="12" />
+              {{ m.attachment.file_name }}
+            </div>
             <div v-if="translations[m.id]?.visible" class="ctranslated">
               {{ translations[m.id]!.text }}
             </div>
@@ -58,7 +66,7 @@
                 type="button"
                 class="ctranslate-btn"
                 :disabled="translations[m.id]?.loading"
-                @click="onTranslate(m)"
+                @click="translate(m)"
               >
                 <v-progress-circular
                   v-if="translations[m.id]?.loading"
@@ -78,10 +86,6 @@
               <div class="ctime">{{ formatWhen(m.sent_at) }}</div>
             </div>
           </div>
-          <div v-if="remoteTyping" class="cmsg them chat-typing">
-            <span class="chat-typing-dots"><i /><i /><i /></span>
-            <span class="chat-typing-lbl">{{ t("cargo.chat.typing") }}</span>
-          </div>
         </div>
 
         <form class="chat-input" @submit.prevent="onSubmit">
@@ -91,7 +95,6 @@
             :placeholder="t('cargo.chat.write_message')"
             :disabled="sending || !cargoId"
             maxlength="4000"
-            @input="onTyping"
           />
           <button
             type="submit"
@@ -110,24 +113,26 @@
 
 <script setup lang="ts">
 import { useI18n } from "vue-i18n";
-import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
+import { computed, nextTick, ref, watch } from "vue";
 import { storeToRefs } from "pinia";
 import { useTheme } from "vuetify";
 import { useCargoStore } from "@cargo/stores/cargo.store";
 import { useUiStore } from "@cargo/stores/ui.store";
 import { useToastStore } from "@cargo/stores/toast.store";
-import { useChatStore } from "@cargo/stores/chat.store";
+import {
+  CHAT_TRANSLATION_LANGS,
+  useChatTranslation,
+} from "@shared/composables/useChatTranslation";
 import {
   chatService,
   type ChatMessage,
   type ShipmentType,
 } from "@cargo/services/chat.service";
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const ui = useUiStore();
 const store = useCargoStore();
 const toasts = useToastStore();
-const chatStore = useChatStore();
 const theme = useTheme();
 const activeTheme = computed(() => theme.global.name.value);
 const { id } = storeToRefs(store);
@@ -144,76 +149,17 @@ const cargoId = computed<number | null>(() =>
 );
 const shipmentType: ShipmentType = "cargo";
 
-const remoteTyping = computed<boolean>(() => chatStore.isTyping(cargoId.value));
-
 const messages = ref<ChatMessage[]>([]);
 const draft = ref("");
 const sending = ref(false);
 const loading = ref(false);
 const msgsRef = ref<HTMLDivElement | null>(null);
 
-/** Punto de partida práctico, no un límite: el backend (P146) acepta
- *  cualquier idioma, esta lista es solo la del selector de la UI. */
-const SUPPORTED_LANGS = [
-  { code: "en", label: "English" },
-  { code: "it", label: "Italiano" },
-  { code: "es", label: "Español" },
-  { code: "de", label: "Deutsch" },
-  { code: "nl", label: "Nederlands" },
-];
-const targetLang = ref(SUPPORTED_LANGS[0].code);
-
-interface MessageTranslation {
-  lang: string;
-  text: string;
-  loading: boolean;
-  visible: boolean;
-}
-/** Traducción a demanda por mensaje — no viaja en ChatMessage, es puro
- *  estado local del drawer (ver docs/plan-traduccion-chat.md §3.3). */
-const translations = ref<Record<number, MessageTranslation>>({});
-
-async function onTranslate(m: ChatMessage): Promise<void> {
-  const existing = translations.value[m.id];
-  if (existing?.loading) return;
-  if (existing && existing.lang === targetLang.value) {
-    translations.value = {
-      ...translations.value,
-      [m.id]: { ...existing, visible: !existing.visible },
-    };
-    return;
-  }
-  translations.value = {
-    ...translations.value,
-    [m.id]: { lang: targetLang.value, text: "", loading: true, visible: true },
-  };
-  try {
-    const r = await chatService.translate(
-      m.id,
-      m.shipment_id,
-      targetLang.value,
-      shipmentType,
-    );
-    if (!r.success) throw new Error();
-    translations.value = {
-      ...translations.value,
-      [m.id]: {
-        lang: r.data.target_lang,
-        text: r.data.translated_body,
-        loading: false,
-        visible: true,
-      },
-    };
-  } catch {
-    const rest = { ...translations.value };
-    delete rest[m.id];
-    translations.value = rest;
-    toasts.push("error", t("cargo.chat.translate_failed"));
-  }
-}
-
-const TYPING_DEBOUNCE_MS = 2000;
-let typingTimer: number | null = null;
+const { targetLang, translations, translate, seed } = useChatTranslation(
+  shipmentType,
+  messages,
+  () => toasts.push("error", t("cargo.chat.translate_failed")),
+);
 
 function author(m: ChatMessage): string {
   return (
@@ -228,33 +174,28 @@ function formatWhen(iso: string | null): string {
   if (!iso) return "";
   const dt = new Date(iso);
   if (Number.isNaN(dt.getTime())) return iso;
-  const months = [
-    "gen",
-    "feb",
-    "mar",
-    "apr",
-    "mag",
-    "giu",
-    "lug",
-    "ago",
-    "set",
-    "ott",
-    "nov",
-    "dic",
-  ];
-  const d = dt.getDate();
-  const mo = months[dt.getMonth()];
-  const hh = String(dt.getHours()).padStart(2, "0");
-  const mm = String(dt.getMinutes()).padStart(2, "0");
-  return `${d} ${mo} · ${hh}:${mm}`;
+  return new Intl.DateTimeFormat(String(locale.value), {
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).format(dt);
 }
 
 async function loadMessages(): Promise<void> {
   if (!cargoId.value) return;
   loading.value = true;
   try {
-    const r = await chatService.list(cargoId.value, shipmentType);
+    const lang = targetLang.value;
+    const r = await chatService.list(
+      cargoId.value,
+      shipmentType,
+      undefined,
+      lang,
+    );
     if (!r.success) return;
+    seed(r.data.messages, lang);
     messages.value = [...r.data.messages].reverse();
     await nextTick();
     scrollToBottom();
@@ -304,24 +245,6 @@ async function onSubmit(): Promise<void> {
   }
 }
 
-function onTyping(): void {
-  if (!cargoId.value) return;
-  if (typingTimer !== null) return;
-  void chatService.typing(cargoId.value, shipmentType).catch(() => {
-    /* best-effort */
-  });
-  typingTimer = window.setTimeout(() => {
-    typingTimer = null;
-  }, TYPING_DEBOUNCE_MS);
-}
-
-onBeforeUnmount(() => {
-  if (typingTimer !== null) {
-    window.clearTimeout(typingTimer);
-    typingTimer = null;
-  }
-});
-
 watch(
   [() => ui.chatOpen, cargoId],
   ([open, cid]) => {
@@ -335,8 +258,10 @@ async function appendLiveMessage(): Promise<void> {
   const latest = messages.value[messages.value.length - 1];
   const since = latest ? latest.sent_at : undefined;
   try {
-    const r = await chatService.list(cargoId.value, shipmentType, since);
+    const lang = targetLang.value;
+    const r = await chatService.list(cargoId.value, shipmentType, since, lang);
     if (!r.success || !r.data.messages.length) return;
+    seed(r.data.messages, lang);
     const known = new Set(messages.value.map((m) => m.id));
     const fresh = [...r.data.messages]
       .reverse()

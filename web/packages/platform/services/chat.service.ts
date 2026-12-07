@@ -34,6 +34,8 @@ export interface ChatMessage {
   read_by_me: boolean;
   has_attachment: boolean;
   attachment: ChatAttachment | null;
+  /** Traducción ya guardada al `translation_lang` pedido en la lista. */
+  translated_body?: string;
 }
 
 export interface ChatListData {
@@ -89,9 +91,11 @@ export const chatService = {
     shipment_id: number,
     shipment_type: ShipmentType = 'express',
     created_after?: string,
+    translation_lang?: string,
   ): Promise<ChatListResponse> {
     const query: Record<string, string | number> = { shipment_id, shipment_type };
     if (created_after) query.created_after = created_after;
+    if (translation_lang) query.translation_lang = translation_lang;
     return http('/web_chat_messages', { query });
   },
 
@@ -163,10 +167,8 @@ export const chatService = {
   /**
    * Translate a single message on demand. `target_lang` is whatever the
    * caller picked in the UI (not tied to session/interface language) —
-   * see docs/contrato-con-api.md §X (P146). Pending backend: this calls
-   * an action that doesn't exist in tmwe_api/the BFF manifest yet, so it
-   * 404s until P146 ships; the caller's error handling already surfaces
-   * that as a toast.
+   * see docs/contrato-con-api.md §X (P146). The backend stores the result
+   * and shares it with FindAir: a message is paid once per language.
    *
    * `X-Busy: off`: this is a per-message action with its own local
    * spinner (same reasoning as `typing()`/`send()`) — not worth the
