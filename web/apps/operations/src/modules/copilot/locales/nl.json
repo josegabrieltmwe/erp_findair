@@ -61,6 +61,18 @@
       "proposeEditCargoShipment": "voorstel cargo-wijziging",
       "proposeCancelCargoShipment": "voorstel cargo-annulering",
       "proposeCancelExpressShipment": "voorstel express-annulering",
+      "getShipmentLabelStatus": "status van de vrachtbrief",
+      "offerShipmentDownload": "document downloaden",
+      "proposeCompleteLdvRecipient": "voorstel ontvangergegevens",
+      "proposeSendShipmentLabel": "e-mailvoorstel",
+      "getInvoice": "factuur",
+      "findInvoices": "facturen zoeken",
+      "listPendingInvoices": "openstaande facturen",
+      "getShipmentBillingStatus": "facturatie van de zending",
+      "openInvoicePdf": "factuur-PDF",
+      "quoteExpress": "expressofferte",
+      "startCargoQuote": "cargo-offerte",
+      "getCargoQuote": "resultaat van de cargo-offerte",
       "unknown": "overige gegevens"
     },
     "proposal": {
@@ -68,7 +80,9 @@
         "create_shipment": "Expresszending aanmaken (concept)",
         "edit_cargo": "Cargozending bewerken",
         "cancel_cargo": "Cargozending annuleren",
-        "cancel_express": "Expresszending annuleren"
+        "cancel_express": "Expresszending annuleren",
+        "complete_ldv_recipient": "Ontvanger van de vrachtbrief aanvullen",
+        "send_shipment_label": "Document per e-mail verzenden"
       },
       "risk": {
         "medium": "Gemiddeld risico",
@@ -98,7 +112,8 @@
         "weight": "Gewicht",
         "pickup_date": "Ophaaldatum",
         "note": "Opmerking",
-        "cost": "Kosten"
+        "cost": "Kosten",
+        "document": "Document"
       },
       "reinforced_ack": "Ik begrijp dat {target} wordt geannuleerd en dat dit vanaf hier niet ongedaan kan worden gemaakt",
       "expires_in": "Verloopt over {time}",
@@ -130,6 +145,13 @@
         "forbidden": "NIET uitgevoerd: je hebt geen toestemming voor deze bewerking.",
         "unknown": "NIET uitgevoerd door een onverwachte fout. Vraag het voorstel opnieuw."
       }
+    },
+    "files": {
+      "ldv_tmwe": "Vrachtbrief (LDV) van zending {id}",
+      "courier_label": "Koerierslabel {id}",
+      "awb_mawb": "MAWB van cargo {id}",
+      "awb_hawb": "HAWB van cargo {id}",
+      "invoice_pdf": "Factuur als PDF"
     }
   }
 }

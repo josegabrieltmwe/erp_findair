@@ -21,9 +21,25 @@ export type ProposalAction =
   | "create_shipment"
   | "edit_cargo"
   | "cancel_cargo"
-  | "cancel_express";
+  | "cancel_express"
+  | "complete_ldv_recipient"
+  | "send_shipment_label";
 
 export type ProposalRisk = "medium" | "high";
+
+export type CopilotFileDoc =
+  | "ldv_tmwe"
+  | "courier_label"
+  | "awb_mawb"
+  | "awb_hawb"
+  | "invoice_pdf";
+
+/** A download button under an assistant turn (URL built by the SPA, see services/files.ts). */
+export interface CopilotFile {
+  doc: CopilotFileDoc;
+  id: number;
+  url: string;
+}
 
 /** Optional cost line. The current backend payloads carry no costs; shown if they ever do (partners see costs). */
 export interface ProposalCost {
@@ -104,6 +120,8 @@ export interface ChatBubble {
   pending?: boolean;
   /** i18n key for the "pending" label; defaults to copilot.chat.thinking (see ChatBubble.vue). */
   pendingLabelKey?: string;
+  /** Download buttons offered in this turn. */
+  files?: CopilotFile[];
   /** Confirmation card state for this assistant turn. */
   proposal?: ProposalView;
   /** Metadata of the file this turn attached (AI Extract, docs/plan-extraccion-ia-erp.md §2.3). Content is never kept here. */

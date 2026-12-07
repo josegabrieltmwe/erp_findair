@@ -22,6 +22,8 @@ const ACTIONS: readonly ProposalAction[] = [
   "edit_cargo",
   "cancel_cargo",
   "cancel_express",
+  "complete_ldv_recipient",
+  "send_shipment_label",
 ];
 
 /** Maximum token life in seconds according to the contract (used to cap a bogus `expires_in`). */
@@ -314,12 +316,22 @@ const KNOWN_LABELS: Record<string, string> = {
   "fields.peso": "weight",
   "fields.colli": "parcels",
   "fields.note": "note",
+  "recipient.nome": "name",
+  "recipient.adress": "address",
+  "recipient.cap": "postal_code",
+  "recipient.citta": "city",
+  "recipient.id_paese_iso": "country",
+  "recipient.tel": "phone",
+  recipients: "email",
+  doc_type: "document",
 };
 
 function leafString(v: unknown): string {
   if (typeof v === "string") return v;
   if (typeof v === "number" || typeof v === "boolean") return String(v);
   if (v === null) return "";
+  if (Array.isArray(v) && v.every((x) => typeof x === "string"))
+    return v.join(", ");
   return JSON.stringify(v);
 }
 
@@ -352,7 +364,7 @@ export function describeProposal(p: CopilotProposal): DescribedRow[] {
   const leaves: Array<[string, string]> = [];
   flatten(p.payload, "", leaves);
   for (const [path, value] of leaves) {
-    if (path === "id") continue; // already shown as target
+    if (path === "id" || path === "shipment_id") continue; // already shown as target
     if (path === "options.auto_route") continue; // expressed by the draft badge
     if (value === "") continue;
     const key = KNOWN_LABELS[path];

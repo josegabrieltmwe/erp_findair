@@ -61,6 +61,18 @@
       "proposeEditCargoShipment": "cargo edit proposal",
       "proposeCancelCargoShipment": "cargo cancellation proposal",
       "proposeCancelExpressShipment": "express cancellation proposal",
+      "getShipmentLabelStatus": "waybill status",
+      "offerShipmentDownload": "document download",
+      "proposeCompleteLdvRecipient": "recipient data proposal",
+      "proposeSendShipmentLabel": "email proposal",
+      "getInvoice": "invoice",
+      "findInvoices": "invoice search",
+      "listPendingInvoices": "pending invoices",
+      "getShipmentBillingStatus": "shipment billing",
+      "openInvoicePdf": "invoice PDF",
+      "quoteExpress": "express quote",
+      "startCargoQuote": "cargo quote",
+      "getCargoQuote": "cargo quote result",
       "unknown": "other data"
     },
     "proposal": {
@@ -68,7 +80,9 @@
         "create_shipment": "Create express shipment (draft)",
         "edit_cargo": "Edit cargo shipment",
         "cancel_cargo": "Cancel cargo shipment",
-        "cancel_express": "Cancel express shipment"
+        "cancel_express": "Cancel express shipment",
+        "complete_ldv_recipient": "Complete the waybill recipient",
+        "send_shipment_label": "Email the document"
       },
       "risk": {
         "medium": "Medium risk",
@@ -98,7 +112,8 @@
         "weight": "Weight",
         "pickup_date": "Pickup date",
         "note": "Note",
-        "cost": "Cost"
+        "cost": "Cost",
+        "document": "Document"
       },
       "reinforced_ack": "I understand that {target} will be cancelled and this cannot be undone from here",
       "expires_in": "Expires in {time}",
@@ -130,6 +145,13 @@
         "forbidden": "NOT done: you do not have permission for this operation.",
         "unknown": "NOT done because of an unexpected error. Ask for the proposal again."
       }
+    },
+    "files": {
+      "ldv_tmwe": "Waybill (LDV) of shipment {id}",
+      "courier_label": "Courier label {id}",
+      "awb_mawb": "MAWB of cargo {id}",
+      "awb_hawb": "HAWB of cargo {id}",
+      "invoice_pdf": "Invoice PDF"
     }
   }
 }

@@ -61,6 +61,18 @@
       "proposeEditCargoShipment": "propuesta de edición de cargo",
       "proposeCancelCargoShipment": "propuesta de cancelación de cargo",
       "proposeCancelExpressShipment": "propuesta de cancelación de envío express",
+      "getShipmentLabelStatus": "estado de la LDV",
+      "offerShipmentDownload": "descarga de documento",
+      "proposeCompleteLdvRecipient": "propuesta de datos del destinatario",
+      "proposeSendShipmentLabel": "propuesta de envío por email",
+      "getInvoice": "factura",
+      "findInvoices": "búsqueda de facturas",
+      "listPendingInvoices": "facturas pendientes",
+      "getShipmentBillingStatus": "facturación del envío",
+      "openInvoicePdf": "PDF de factura",
+      "quoteExpress": "cotización express",
+      "startCargoQuote": "cotización cargo",
+      "getCargoQuote": "resultado de cotización cargo",
       "unknown": "otros datos"
     },
     "proposal": {
@@ -68,7 +80,9 @@
         "create_shipment": "Crear expedición express (borrador)",
         "edit_cargo": "Editar expedición cargo",
         "cancel_cargo": "Cancelar expedición cargo",
-        "cancel_express": "Cancelar expedición express"
+        "cancel_express": "Cancelar expedición express",
+        "complete_ldv_recipient": "Completar destinatario de la LDV",
+        "send_shipment_label": "Enviar documento por email"
       },
       "risk": {
         "medium": "Riesgo medio",
@@ -98,7 +112,8 @@
         "weight": "Peso",
         "pickup_date": "Fecha de recogida",
         "note": "Nota",
-        "cost": "Coste"
+        "cost": "Coste",
+        "document": "Tipo de documento"
       },
       "reinforced_ack": "Entiendo que se cancelará {target} y que no se puede deshacer desde aquí",
       "expires_in": "Caduca en {time}",
@@ -130,6 +145,13 @@
         "forbidden": "NO se ha realizado: no tienes permiso para esta operación.",
         "unknown": "NO se ha realizado por un error inesperado. Pide la propuesta de nuevo."
       }
+    },
+    "files": {
+      "ldv_tmwe": "LDV del envío {id}",
+      "courier_label": "Etiqueta del courier {id}",
+      "awb_mawb": "MAWB de la expedición cargo {id}",
+      "awb_hawb": "HAWB de la expedición cargo {id}",
+      "invoice_pdf": "Factura en PDF"
     }
   }
 }
