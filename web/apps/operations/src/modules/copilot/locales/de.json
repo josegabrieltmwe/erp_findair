@@ -61,6 +61,18 @@
       "proposeEditCargoShipment": "Vorschlag Cargo-Änderung",
       "proposeCancelCargoShipment": "Vorschlag Cargo-Stornierung",
       "proposeCancelExpressShipment": "Vorschlag Express-Stornierung",
+      "getShipmentLabelStatus": "Status des Frachtbriefs",
+      "offerShipmentDownload": "Dokument-Download",
+      "proposeCompleteLdvRecipient": "Vorschlag Empfängerdaten",
+      "proposeSendShipmentLabel": "E-Mail-Vorschlag",
+      "getInvoice": "Rechnung",
+      "findInvoices": "Rechnungssuche",
+      "listPendingInvoices": "offene Rechnungen",
+      "getShipmentBillingStatus": "Abrechnung der Sendung",
+      "openInvoicePdf": "Rechnungs-PDF",
+      "quoteExpress": "Express-Angebot",
+      "startCargoQuote": "Cargo-Angebot",
+      "getCargoQuote": "Ergebnis des Cargo-Angebots",
       "unknown": "weitere Daten"
     },
     "proposal": {
@@ -68,7 +80,9 @@
         "create_shipment": "Express-Sendung anlegen (Entwurf)",
         "edit_cargo": "Cargo-Sendung bearbeiten",
         "cancel_cargo": "Cargo-Sendung stornieren",
-        "cancel_express": "Express-Sendung stornieren"
+        "cancel_express": "Express-Sendung stornieren",
+        "complete_ldv_recipient": "Empfänger des Frachtbriefs ergänzen",
+        "send_shipment_label": "Dokument per E-Mail senden"
       },
       "risk": {
         "medium": "Mittleres Risiko",
@@ -98,7 +112,8 @@
         "weight": "Gewicht",
         "pickup_date": "Abholdatum",
         "note": "Hinweis",
-        "cost": "Kosten"
+        "cost": "Kosten",
+        "document": "Dokument"
       },
       "reinforced_ack": "Ich verstehe, dass {target} storniert wird und dies von hier aus nicht rückgängig gemacht werden kann",
       "expires_in": "Läuft ab in {time}",
@@ -130,6 +145,13 @@
         "forbidden": "NICHT ausgeführt: Du hast keine Berechtigung für diesen Vorgang.",
         "unknown": "NICHT ausgeführt wegen eines unerwarteten Fehlers. Fordere den Vorschlag erneut an."
       }
+    },
+    "files": {
+      "ldv_tmwe": "Frachtbrief (LDV) der Sendung {id}",
+      "courier_label": "Kurieretikett {id}",
+      "awb_mawb": "MAWB der Fracht {id}",
+      "awb_hawb": "HAWB der Fracht {id}",
+      "invoice_pdf": "Rechnung als PDF"
     }
   }
 }

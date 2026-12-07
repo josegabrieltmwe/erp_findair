@@ -13,6 +13,18 @@ const KNOWN_TOOLS = [
   "proposeEditCargoShipment",
   "proposeCancelCargoShipment",
   "proposeCancelExpressShipment",
+  "getShipmentLabelStatus",
+  "offerShipmentDownload",
+  "proposeCompleteLdvRecipient",
+  "proposeSendShipmentLabel",
+  "getInvoice",
+  "findInvoices",
+  "listPendingInvoices",
+  "getShipmentBillingStatus",
+  "openInvoicePdf",
+  "quoteExpress",
+  "startCargoQuote",
+  "getCargoQuote",
 ] as const;
 
 const KNOWN = new Set<string>(KNOWN_TOOLS);

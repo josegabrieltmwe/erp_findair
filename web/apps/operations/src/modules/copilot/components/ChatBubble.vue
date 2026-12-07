@@ -36,6 +36,22 @@
         />
         <div v-else-if="bubble.text" class="bubble-text" v-text="bubble.text" />
 
+        <div v-if="bubble.files?.length" class="files">
+          <v-btn
+            v-for="file in bubble.files"
+            :key="file.url"
+            :href="file.url"
+            target="_blank"
+            rel="noopener"
+            size="small"
+            variant="tonal"
+            color="primary"
+            prepend-icon="mdi-download"
+          >
+            {{ t(`copilot.files.${file.doc}`, { id: file.id }) }}
+          </v-btn>
+        </div>
+
         <ProposalCard
           v-if="bubble.proposal"
           :bubble-id="bubble.id"
@@ -115,6 +131,12 @@ const toolNames = computed(() =>
   font-size: 12px;
   opacity: 0.85;
   margin-bottom: 4px;
+}
+.files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
 }
 .tools {
   margin-top: 8px;

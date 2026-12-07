@@ -7,6 +7,7 @@ import {
 } from "@shared/ai-extract/aiExtract.service";
 import { fileToBase64 } from "@tmwe/shared-frontend/files/fileToBase64";
 import { runActions, type ActionRouter } from "../services/actions";
+import { parseFiles } from "../services/files";
 import { summarizeExtraction } from "../services/attachmentSummary";
 import {
   backendCode,
@@ -239,6 +240,9 @@ export const useChatStore = defineStore("copilotChat", () => {
         // Plain text only: rendered with textContent (v-text), never as HTML/markdown.
         bubble.text = typeof res.answer === "string" ? res.answer : "";
         bubble.toolsUsed = res.tools_used?.length ? res.tools_used : undefined;
+
+        const files = parseFiles(res.actions ?? []);
+        if (files.length) bubble.files = files;
 
         // At most one proposal per turn; an invalid one is dropped (no card from partial data).
         const proposal = parseProposal(res.proposals?.[0]);

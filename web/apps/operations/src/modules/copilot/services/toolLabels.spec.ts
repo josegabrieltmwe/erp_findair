@@ -20,6 +20,18 @@ const CONTRACT_TOOLS = [
   "proposeEditCargoShipment",
   "proposeCancelCargoShipment",
   "proposeCancelExpressShipment",
+  "getShipmentLabelStatus",
+  "offerShipmentDownload",
+  "proposeCompleteLdvRecipient",
+  "proposeSendShipmentLabel",
+  "getInvoice",
+  "findInvoices",
+  "listPendingInvoices",
+  "getShipmentBillingStatus",
+  "openInvoicePdf",
+  "quoteExpress",
+  "startCargoQuote",
+  "getCargoQuote",
 ];
 const LOCALES = { es, en, it: it_, de, nl } as Record<
   string,
