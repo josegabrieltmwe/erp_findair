@@ -114,8 +114,9 @@
  * Solo tiene sentido para facturas EMITIDAS (fatt_f_list.php, recibidas,
  * nunca tuvo esto en el legacy); el padre decide cuándo montarlo.
  *
- * Colapsable, abierto por defecto (a diferencia del legacy, que no podía
- * ocultarse): `aggregates` llega ya calculado del store
+ * Colapsable, cerrado al entrar (el título ya da los totales) y con altura
+ * limitada al abrirlo: el desglose puede tener miles de filas y no debe
+ * quitarle sitio al listado. `aggregates` llega ya calculado del store
  * (`useInvoiceListStore().aggregates`), una vez por cambio de filtro, no por
  * página.
  */
@@ -132,7 +133,7 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
-const open = ref([0]);
+const open = ref<number[]>([]);
 
 const summary = computed(() => props.aggregates?.summary ?? []);
 const byClient = computed(() => props.aggregates?.by_client ?? []);
@@ -147,6 +148,13 @@ function money(v: number, cur: string): string {
 </script>
 
 <style scoped>
+.invoice-summary {
+  flex: 0 0 auto;
+}
+.invoice-summary :deep(.v-expansion-panel-text__wrapper) {
+  max-height: 35vh;
+  overflow-y: auto;
+}
 .invoice-summary__client-row {
   cursor: pointer;
 }
