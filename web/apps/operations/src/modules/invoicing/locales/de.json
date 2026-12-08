@@ -13,7 +13,20 @@
       "BILLING_NO_PARTNER": "Der Partner konnte nicht identifiziert werden.",
       "BILLING_PAYMENT_METHOD_EXPIRED": "Die Zahlungsmethode des Kunden ist abgelaufen: Bitte vor der Rechnungsstellung aktualisieren.",
       "CLIENT_NOT_OWNED": "Einer der ausgewählten Kunden gehört nicht zu diesem Aussteller.",
-      "INVOICE_DATE_NOT_CHRONOLOGICAL": "Das Rechnungsdatum verletzt die chronologische Reihenfolge bereits ausgestellter Rechnungen."
+      "INVOICE_DATE_NOT_CHRONOLOGICAL": "Das Rechnungsdatum verletzt die chronologische Reihenfolge bereits ausgestellter Rechnungen.",
+      "PRICE_CHECK_REQUIRED": "Vor dem Ausstellen müssen die Preise geprüft werden.",
+      "PRICE_CHECK_NOT_FOUND": "Die Preisprüfung existiert nicht.",
+      "PRICE_CHECK_EXPIRED": "Die Preisprüfung ist abgelaufen: erneut prüfen.",
+      "PRICE_CHECK_OTHER_PERIOD": "Die Prüfung gehört zu einem anderen Zeitraum: erneut prüfen.",
+      "PRICE_CHECK_NEW_SHIPMENT": "Einige Sendungen waren nicht in der Prüfung: erneut prüfen.",
+      "PRICE_CHECK_RUNNING": "Die Prüfung dieses Kunden ist noch nicht abgeschlossen.",
+      "PRICE_CHECK_STALE": "Sendungen wurden nach der Prüfung geändert: erneut prüfen.",
+      "PRICE_CHECK_UNDECIDED": "Es gibt offene Preisabweichungen.",
+      "PRICE_CHECK_UNAVAILABLE": "Die Preisprüfung ist gerade nicht verfügbar.",
+      "PRICE_CHECK_DISABLED": "Die Preisprüfung ist ausgeschaltet.",
+      "PRICE_CHECK_NOTHING_TO_BILL": "In diesem Zeitraum gibt es nichts zu prüfen.",
+      "PRICE_CHECK_STORE_FAILED": "Die Prüfung konnte nicht gespeichert werden.",
+      "PRICE_CHECK_NO_SELECTION": "Nichts ausgewählt."
     },
     "invoice": {
       "title": "Rechnung",
@@ -1205,7 +1218,8 @@
       "confirm_title": "Rechnungen ausstellen?",
       "confirm_text": "Es werden Rechnungen für {n} Kunde(n) über insgesamt {total} mit Datum {date} ausgestellt.",
       "irreversible": "Ausgestellte Rechnungen sind Steuerdokumente und können nicht rückgängig gemacht werden.",
-      "confirm_emit": "Ja, ausstellen"
+      "confirm_emit": "Ja, ausstellen",
+      "zero_amount": "{n} Sendungen mit 0 €"
     },
     "carrier": {
       "title": "Frachtführer-Abgleich",
@@ -1326,6 +1340,58 @@
       "format": "Format",
       "download": "Herunterladen",
       "empty": "Der Server hat für diesen Zeitraum keine Datei geliefert."
+    },
+    "price_check": {
+      "start": "Preise prüfen",
+      "again": "Erneut prüfen",
+      "required": "Vor dem Ausstellen müssen die Preise geprüft werden.",
+      "reviewed": "{n} Sendungen geprüft.",
+      "progress": "{done} von {total} Sendungen geprüft",
+      "stalled": "Die Berechnung kommt nicht voran. Bitte die IT informieren, falls sie nicht weiterläuft.",
+      "gave_up_errors": "Der Fortschritt konnte mehrmals hintereinander nicht gelesen werden.",
+      "gave_up_timeout": "Die Prüfung dauert länger als üblich; sie läuft auf dem Server weiter.",
+      "check_again": "Erneut abfragen",
+      "variations": "{n} Sendungen mit abweichendem Preis: {up} höher, {down} niedriger. Offen: {pending}.",
+      "review": "Ansehen und entscheiden",
+      "no_variations": "Kein Preis hat sich geändert.",
+      "column": "Preise",
+      "blocks_emit": "Bei markierten Kunden sind Preise ungeprüft oder Abweichungen offen.",
+      "stale_after_decision": "{n} Sendungen haben sich inzwischen geändert: erneut prüfen.",
+      "shipment": "Sendung",
+      "service": "Dienst",
+      "current": "Aktuell",
+      "new": "Neu",
+      "difference": "Differenz",
+      "weight": "Frachtpflichtiges Gewicht: {from} → {to}",
+      "for_all": "Für alle:",
+      "action": {
+        "APPLY": "Übernehmen",
+        "KEEP": "Beibehalten",
+        "KEEP_AND_LOCK": "Beibehalten und sperren"
+      },
+      "decision": {
+        "APPLY": "Übernommen",
+        "KEEP": "Beibehalten",
+        "KEEP_AND_LOCK": "Gesperrt"
+      },
+      "status": {
+        "PENDING": "Wird berechnet",
+        "SAME": "Unverändert",
+        "CHANGED": "Abweichender Preis",
+        "LOCKED": "Gesperrt",
+        "EXCLUDED": "Nicht neu berechnet",
+        "NO_PRICE": "Kein Preis vom Rechner",
+        "LIVE_QUOTE": "Live-Angebot",
+        "ZERO_AMOUNT": "Betrag 0",
+        "STALE": "Nachträglich geändert"
+      },
+      "customer": {
+        "ok": "Geprüft",
+        "running": "Wird berechnet",
+        "undecided": "Zu entscheiden",
+        "stale": "Geändert",
+        "missing": "Nicht geprüft"
+      }
     }
   }
 }

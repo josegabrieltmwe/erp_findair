@@ -13,7 +13,20 @@
       "BILLING_NO_PARTNER": "No se ha podido identificar el partner.",
       "BILLING_PAYMENT_METHOD_EXPIRED": "El método de pago del cliente está caducado: actualízalo antes de facturar.",
       "CLIENT_NOT_OWNED": "Alguno de los clientes seleccionados no pertenece a este emisor.",
-      "INVOICE_DATE_NOT_CHRONOLOGICAL": "La fecha de la factura no respeta el orden cronológico de las facturas ya emitidas."
+      "INVOICE_DATE_NOT_CHRONOLOGICAL": "La fecha de la factura no respeta el orden cronológico de las facturas ya emitidas.",
+      "PRICE_CHECK_REQUIRED": "Antes de emitir hay que revisar los precios.",
+      "PRICE_CHECK_NOT_FOUND": "La revisión de precios no existe.",
+      "PRICE_CHECK_EXPIRED": "La revisión de precios ha caducado: vuelve a revisar.",
+      "PRICE_CHECK_OTHER_PERIOD": "La revisión es de otro periodo: vuelve a revisar.",
+      "PRICE_CHECK_NEW_SHIPMENT": "Hay envíos que no estaban en la revisión: vuelve a revisar.",
+      "PRICE_CHECK_RUNNING": "La revisión de este cliente no ha terminado.",
+      "PRICE_CHECK_STALE": "Los envíos cambiaron después de revisarlos: vuelve a revisar.",
+      "PRICE_CHECK_UNDECIDED": "Hay variaciones de precio sin decidir.",
+      "PRICE_CHECK_UNAVAILABLE": "La revisión de precios no está disponible ahora.",
+      "PRICE_CHECK_DISABLED": "La revisión de precios está desactivada.",
+      "PRICE_CHECK_NOTHING_TO_BILL": "No hay nada que revisar en este periodo.",
+      "PRICE_CHECK_STORE_FAILED": "No se pudo guardar la revisión.",
+      "PRICE_CHECK_NO_SELECTION": "No hay nada seleccionado."
     },
     "invoice": {
       "title": "Factura",
@@ -1205,7 +1218,8 @@
       "confirm_title": "¿Emitir las facturas?",
       "confirm_text": "Se emitirán facturas para {n} cliente(s), por un total de {total}, con fecha {date}.",
       "irreversible": "Las facturas emitidas son documentos fiscales y no se pueden deshacer.",
-      "confirm_emit": "Sí, emitir"
+      "confirm_emit": "Sí, emitir",
+      "zero_amount": "{n} envíos a 0 €"
     },
     "carrier": {
       "title": "Conciliación de transportistas",
@@ -1326,6 +1340,58 @@
       "format": "Formato",
       "download": "Descargar",
       "empty": "El servidor no devolvió ningún fichero para este periodo."
+    },
+    "price_check": {
+      "start": "Revisar precios",
+      "again": "Revisar de nuevo",
+      "required": "Antes de emitir hay que revisar los precios.",
+      "reviewed": "{n} envíos revisados.",
+      "progress": "{done} de {total} envíos revisados",
+      "stalled": "El cálculo no avanza. Avisa a sistemas si no se reanuda.",
+      "gave_up_errors": "No se ha podido consultar el avance varias veces seguidas.",
+      "gave_up_timeout": "La revisión tarda más de lo habitual; sigue en el servidor.",
+      "check_again": "Consultar de nuevo",
+      "variations": "{n} envíos con precio distinto: suben {up}, bajan {down}. Sin decidir: {pending}.",
+      "review": "Ver y decidir",
+      "no_variations": "Ningún precio ha cambiado.",
+      "column": "Precios",
+      "blocks_emit": "Hay clientes marcados sin precios revisados o con variaciones sin decidir.",
+      "stale_after_decision": "{n} envíos cambiaron mientras tanto: revisa de nuevo.",
+      "shipment": "Envío",
+      "service": "Servicio",
+      "current": "Actual",
+      "new": "Nuevo",
+      "difference": "Diferencia",
+      "weight": "Peso tasable: {from} → {to}",
+      "for_all": "Para todos:",
+      "action": {
+        "APPLY": "Aplicar",
+        "KEEP": "Mantener",
+        "KEEP_AND_LOCK": "Mantener y bloquear"
+      },
+      "decision": {
+        "APPLY": "Aplicado",
+        "KEEP": "Mantenido",
+        "KEEP_AND_LOCK": "Bloqueado"
+      },
+      "status": {
+        "PENDING": "Calculando",
+        "SAME": "Sin cambios",
+        "CHANGED": "Precio distinto",
+        "LOCKED": "Con candado",
+        "EXCLUDED": "No se recalculan",
+        "NO_PRICE": "Sin precio del motor",
+        "LIVE_QUOTE": "Cotización en vivo",
+        "ZERO_AMOUNT": "Importe 0",
+        "STALE": "Cambiados después"
+      },
+      "customer": {
+        "ok": "Revisado",
+        "running": "Calculando",
+        "undecided": "Por decidir",
+        "stale": "Cambió",
+        "missing": "Sin revisar"
+      }
     }
   }
 }

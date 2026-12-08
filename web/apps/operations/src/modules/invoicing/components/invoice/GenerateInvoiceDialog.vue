@@ -114,6 +114,15 @@
         >
           {{ t("common.loading") }}
         </div>
+
+        <PriceCheckPanel
+          v-if="clientId && priceCheck.enabled.value && billableCount > 0"
+          class="mt-3"
+          :check="priceCheck"
+          :body="priceCheckBody"
+          :disabled="generating"
+          @decided="clientId && loadPreview(clientId, true)"
+        />
       </v-card-text>
 
       <v-card-actions>
@@ -122,7 +131,7 @@
         <v-btn
           color="primary"
           :loading="generating"
-          :disabled="!clientId || billableCount === 0"
+          :disabled="!clientId || billableCount === 0 || priceBlocked"
           @click="generate"
         >
           {{ t("invoicing.actions.generate_batch") }}
@@ -133,6 +142,10 @@
 </template>
 
 <script setup lang="ts">
+import PriceCheckPanel from "../price_check/PriceCheckPanel.vue";
+import { usePriceCheck } from "../../composables/usePriceCheck";
+import { canEmitWith } from "../../services/priceCheck.logic";
+import { apiErrorText } from "../../services/apiErrorText";
 import { todayLocal } from "@shared/utils/date";
 import { ref, computed, watch } from "vue";
 import { useRouter } from "vue-router";
@@ -200,6 +213,29 @@ const billableCount = ref(0);
 const billableTotal = ref(0);
 
 const generating = ref(false);
+
+const priceCheck = usePriceCheck();
+const priceCheckBody = computed(() => {
+  const body: Record<string, unknown> = {
+    date_from: dal.value,
+    date_to: al.value,
+    id_cliente: clientId.value,
+  };
+  if (props.prefillShipment) {
+    if (props.prefillShipmentTipo)
+      body.shipment_refs = [
+        { tipo: props.prefillShipmentTipo, id: props.prefillShipment },
+      ];
+    else body.id_spediz = props.prefillShipment;
+  }
+  return body;
+});
+const priceBlocked = computed(
+  () =>
+    priceCheck.enabled.value &&
+    !!clientId.value &&
+    !canEmitWith(priceCheck.run.value, [clientId.value]),
+);
 
 /** Motivo concreto por el que la expedición pedida no se puede facturar. */
 function reasonText(list: BillableDiagnostic[]): string {
@@ -288,7 +324,9 @@ function onPick(id: number | null): void {
   }
 }
 
-async function loadPreview(id: number): Promise<void> {
+/** `keepCheck`: tras decidir sobre un precio cambian los importes, no la revisión. */
+async function loadPreview(id: number, keepCheck = false): Promise<void> {
+  if (!keepCheck) void priceCheck.resume(dal.value, al.value, false);
   previewLoading.value = true;
   previewLoaded.value = false;
   previewError.value = false;
@@ -325,6 +363,7 @@ async function loadPreview(id: number): Promise<void> {
 }
 
 function resetPreview(): void {
+  priceCheck.reset();
   previewLoaded.value = false;
   previewError.value = false;
   diagnostics.value = [];
@@ -342,6 +381,7 @@ async function generate(): Promise<void> {
       dal: dal.value,
       al: al.value,
     };
+    if (priceCheck.run.value) body.price_check_id = priceCheck.run.value.run_id;
     // Facturar SOLO esta expedición si venimos del botón del detalle (fattsw3).
     if (props.prefillShipment) {
       if (props.prefillShipmentTipo) {
@@ -360,7 +400,13 @@ async function generate(): Promise<void> {
       diagnostics.value = res.diagnostics;
       const reason = reasonText(res.diagnostics);
       const failure = res.errors
-        .map((e) => (e as { error?: string })?.error)
+        .map((e) => {
+          const row = e as { error?: string; error_code?: string };
+          return apiErrorText({
+            errorCode: row?.error_code,
+            message: row?.error,
+          });
+        })
         .find((m): m is string => !!m);
       if (reason) {
         toasts.push("warning", reason);
@@ -388,7 +434,10 @@ async function generate(): Promise<void> {
       router.push({ name: "invoicing-detail", params: { id: String(first) } });
     }
   } catch (e) {
-    toasts.push("error", String(e));
+    toasts.push(
+      "error",
+      apiErrorText(e as { errorCode?: string }) || String(e),
+    );
   } finally {
     generating.value = false;
   }

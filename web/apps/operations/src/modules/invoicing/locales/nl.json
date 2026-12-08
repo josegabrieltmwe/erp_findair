@@ -13,7 +13,20 @@
       "BILLING_NO_PARTNER": "De partner kon niet worden geïdentificeerd.",
       "BILLING_PAYMENT_METHOD_EXPIRED": "De betaalmethode van de klant is verlopen: werk deze bij voordat u factureert.",
       "CLIENT_NOT_OWNED": "Een van de geselecteerde klanten behoort niet tot deze uitgever.",
-      "INVOICE_DATE_NOT_CHRONOLOGICAL": "De factuurdatum doorbreekt de chronologische volgorde van reeds uitgegeven facturen."
+      "INVOICE_DATE_NOT_CHRONOLOGICAL": "De factuurdatum doorbreekt de chronologische volgorde van reeds uitgegeven facturen.",
+      "PRICE_CHECK_REQUIRED": "Vóór het factureren moeten de prijzen worden gecontroleerd.",
+      "PRICE_CHECK_NOT_FOUND": "De prijscontrole bestaat niet.",
+      "PRICE_CHECK_EXPIRED": "De prijscontrole is verlopen: controleer opnieuw.",
+      "PRICE_CHECK_OTHER_PERIOD": "De controle hoort bij een andere periode: controleer opnieuw.",
+      "PRICE_CHECK_NEW_SHIPMENT": "Sommige zendingen zaten niet in de controle: controleer opnieuw.",
+      "PRICE_CHECK_RUNNING": "De controle van deze klant is nog niet klaar.",
+      "PRICE_CHECK_STALE": "Zendingen zijn na de controle gewijzigd: controleer opnieuw.",
+      "PRICE_CHECK_UNDECIDED": "Er zijn prijswijzigingen waarover nog niet is beslist.",
+      "PRICE_CHECK_UNAVAILABLE": "De prijscontrole is nu niet beschikbaar.",
+      "PRICE_CHECK_DISABLED": "De prijscontrole staat uit.",
+      "PRICE_CHECK_NOTHING_TO_BILL": "In deze periode valt niets te controleren.",
+      "PRICE_CHECK_STORE_FAILED": "De controle kon niet worden opgeslagen.",
+      "PRICE_CHECK_NO_SELECTION": "Er is niets geselecteerd."
     },
     "invoice": {
       "title": "Factuur",
@@ -1205,7 +1218,8 @@
       "confirm_title": "Facturen uitgeven?",
       "confirm_text": "Er worden facturen uitgegeven voor {n} klant(en), samen {total}, gedateerd {date}.",
       "irreversible": "Uitgegeven facturen zijn fiscale documenten en kunnen niet ongedaan worden gemaakt.",
-      "confirm_emit": "Ja, uitgeven"
+      "confirm_emit": "Ja, uitgeven",
+      "zero_amount": "{n} zendingen van € 0"
     },
     "carrier": {
       "title": "Koerierscontrole",
@@ -1326,6 +1340,58 @@
       "format": "Formaat",
       "download": "Downloaden",
       "empty": "De server heeft voor deze periode geen bestand teruggegeven."
+    },
+    "price_check": {
+      "start": "Prijzen controleren",
+      "again": "Opnieuw controleren",
+      "required": "Vóór het factureren moeten de prijzen worden gecontroleerd.",
+      "reviewed": "{n} zendingen gecontroleerd.",
+      "progress": "{done} van {total} zendingen gecontroleerd",
+      "stalled": "De berekening vordert niet. Meld het aan IT als ze niet hervat.",
+      "gave_up_errors": "De voortgang kon meerdere keren na elkaar niet worden gelezen.",
+      "gave_up_timeout": "De controle duurt langer dan normaal; ze loopt door op de server.",
+      "check_again": "Opnieuw opvragen",
+      "variations": "{n} zendingen met een andere prijs: {up} hoger, {down} lager. Nog te beslissen: {pending}.",
+      "review": "Bekijken en beslissen",
+      "no_variations": "Geen enkele prijs is gewijzigd.",
+      "column": "Prijzen",
+      "blocks_emit": "Sommige geselecteerde klanten hebben niet-gecontroleerde prijzen of openstaande wijzigingen.",
+      "stale_after_decision": "{n} zendingen zijn intussen gewijzigd: controleer opnieuw.",
+      "shipment": "Zending",
+      "service": "Dienst",
+      "current": "Huidig",
+      "new": "Nieuw",
+      "difference": "Verschil",
+      "weight": "Belastbaar gewicht: {from} → {to}",
+      "for_all": "Voor alle:",
+      "action": {
+        "APPLY": "Toepassen",
+        "KEEP": "Behouden",
+        "KEEP_AND_LOCK": "Behouden en vergrendelen"
+      },
+      "decision": {
+        "APPLY": "Toegepast",
+        "KEEP": "Behouden",
+        "KEEP_AND_LOCK": "Vergrendeld"
+      },
+      "status": {
+        "PENDING": "Bezig",
+        "SAME": "Ongewijzigd",
+        "CHANGED": "Andere prijs",
+        "LOCKED": "Vergrendeld",
+        "EXCLUDED": "Niet herberekend",
+        "NO_PRICE": "Geen prijs van de motor",
+        "LIVE_QUOTE": "Live offerte",
+        "ZERO_AMOUNT": "Bedrag 0",
+        "STALE": "Achteraf gewijzigd"
+      },
+      "customer": {
+        "ok": "Gecontroleerd",
+        "running": "Bezig",
+        "undecided": "Te beslissen",
+        "stale": "Gewijzigd",
+        "missing": "Niet gecontroleerd"
+      }
     }
   }
 }

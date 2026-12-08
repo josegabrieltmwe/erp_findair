@@ -1,6 +1,6 @@
 # Contrato con el API (`tmwe_api`)
 
-> **Estado:** vigente · **Generado:** 2026-10-31 · **Última modificación:** 2026-12-07 · **Clasificación:** automática, pendiente de revisión humana
+> **Estado:** vigente · **Generado:** 2026-10-31 · **Última modificación:** 2026-12-08 · **Clasificación:** automática, pendiente de revisión humana
 
 Lista única de lo que el BFF y la SPA piden a `tmwe_api`, fusión de `peticiones-backend.md` (detalle técnico y evidencia) y `prompt-agente-tmwe-json.md` (lista priorizada, ya obsoleta como prompt). Numeración unificada P01–P41; el detalle de cada una sigue en el `§` indicado de `peticiones-backend.md`.
 
@@ -504,3 +504,13 @@ Origen: queja de usuario — desde la courier de recogida o entrega no se veía 
 | ID | Petición | Contrato | Estado |
 |---|---|---|---|
 | P160 | El detalle courier dice qué tramo ocupa en su cargo | **API (`tmwe_api`, `sandbox`):** `GET /ajax_shipment_crud` añade `data.cargo_leg_role` (`pickup`\|`delivery`\|`handler`\|`null`), calculado con los punteros de la cargo, no con `cargo_pickup`. **BFF:** sin cambios. **SPA:** `CargoParentChip.vue` en la barra de la ficha courier, bajo la dirección de la terminal y en la vista rápida del listado; con `null` (o un API anterior) muestra solo «Cargo #id». | Hecho en código; pendiente de desplegar API y ERP. |
+
+## AD. Revisión de precios antes de facturar (2026-12-08)
+
+Resuelta en el API (rama `sandbox`), apagada con `PRICE_CHECK_ENABLED=0`. Diseño: `docs/03-diseno/PLAN_RECALCULO_PREVIO_FACTURACION.md` del API.
+
+- `api_invoice_price_check`: `GET ?latest=1&date_from&date_to` → `{enabled, run}`; `POST {date_from, date_to, filtros}` crea la revisión (con `id_cliente`, `id_spediz` o `shipment_refs` es individual); `GET ?run_id` se sondea cada `poll_after_ms`.
+- `api_invoice_price_check_items` (detalle) y `api_invoice_price_check_decision` (`APPLY`, `KEEP`, `KEEP_AND_LOCK`).
+- Con la revisión encendida `api_invoice_generate` exige `price_check_id`; los clientes sin revisión al día vuelven en `errors` con `error_code` `PRICE_CHECK_*`.
+- En la SPA: facturación mensual y los dos diálogos de factura individual. Con la revisión apagada no cambia nada.
+- BFF: las cuatro rutas se añadieron a `bff/config/routes.spa.yaml` sin regenerar el resto del manifiesto.

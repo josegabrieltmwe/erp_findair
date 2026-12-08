@@ -242,11 +242,14 @@
               <th class="text-end">{{ t("invoicing.monthly.shipments") }}</th>
               <th class="text-end">{{ t("invoicing.monthly.amount") }}</th>
               <th>{{ t("invoicing.monthly.data_status") }}</th>
+              <th v-if="priceCheck.run.value">
+                {{ t("invoicing.price_check.column") }}
+              </th>
             </tr>
           </thead>
           <tbody>
             <tr v-if="clients.length === 0">
-              <td colspan="5" class="text-center text-medium-emphasis pa-6">
+              <td colspan="6" class="text-center text-medium-emphasis pa-6">
                 {{ t("invoicing.monthly.nothing") }}
               </td>
             </tr>
@@ -271,7 +274,25 @@
                   {{ t("invoicing.monthly.ready") }}
                 </v-chip>
                 <template v-else-if="isBillable(c)">
-                  <v-chip v-if="c.manual" size="small" color="info" variant="tonal">
+                  <v-chip
+                    v-if="c.zero_amount_count"
+                    size="small"
+                    color="warning"
+                    variant="tonal"
+                    class="me-1"
+                  >
+                    {{
+                      t("invoicing.monthly.zero_amount", {
+                        n: c.zero_amount_count,
+                      })
+                    }}
+                  </v-chip>
+                  <v-chip
+                    v-if="c.manual"
+                    size="small"
+                    color="info"
+                    variant="tonal"
+                  >
                     {{ t("invoicing.monthly.manual_billing") }}
                   </v-chip>
                   <v-chip
@@ -304,9 +325,27 @@
                   </div>
                 </template>
               </td>
+              <td v-if="priceCheck.run.value">
+                <v-chip size="small" variant="tonal" :color="checkColor(c)">
+                  {{ t(`invoicing.price_check.customer.${checkState(c)}`) }}
+                </v-chip>
+              </td>
             </tr>
           </tbody>
         </v-table>
+        <v-divider />
+
+        <div
+          v-if="caps.canWrite && priceCheck.enabled.value && clients.length"
+          class="pa-4"
+        >
+          <PriceCheckPanel
+            :check="priceCheck"
+            :body="buildPriceCheckBody(params)"
+            :disabled="!rangeOk || emitting || locked"
+            @decided="refreshKeepingSelection"
+          />
+        </div>
         <v-divider />
 
         <!-- Emisión -->
@@ -314,7 +353,6 @@
           <v-text-field
             v-model="dataFattura"
             type="date"
-            @update:model-value="dateTouched = true"
             :label="t('invoicing.monthly.invoice_date')"
             density="comfortable"
             variant="outlined"
@@ -322,6 +360,7 @@
             :error-messages="dateMessage"
             :disabled="locked"
             style="max-width: 220px"
+            @update:model-value="dateTouched = true"
           />
           <div class="monthly-total">
             {{
@@ -339,6 +378,12 @@
           >
             {{ t("invoicing.monthly.emit") }}
           </v-btn>
+          <div
+            v-if="priceBlocked"
+            class="text-caption text-warning align-self-center"
+          >
+            {{ t("invoicing.price_check.blocks_emit") }}
+          </div>
         </div>
       </v-card>
     </div>
@@ -392,6 +437,10 @@ import DashboardShell from "@shared/listing/DashboardShell.vue";
 import OperationsNav from "@shared/platform/OperationsNav.vue";
 import { capabilities } from "../services/http";
 import CustomerPicker from "../../payments/components/CustomerPicker.vue";
+import PriceCheckPanel from "../components/price_check/PriceCheckPanel.vue";
+import { usePriceCheck } from "../composables/usePriceCheck";
+import { canEmitWith, customerState } from "../services/priceCheck.logic";
+import { apiErrorText } from "../services/apiErrorText";
 import {
   DEFAULT_BATCH_SIZE,
   chunkClientIds,
@@ -401,6 +450,7 @@ import {
   type RunOutcome,
 } from "../services/monthlyBatching.logic";
 import {
+  buildPriceCheckBody,
   invalidReasons,
   isBillable,
   isReady,
@@ -457,17 +507,23 @@ const dateFailure = ref("");
 const progress = ref<BatchProgress | null>(null);
 const stopRequested = ref(false);
 const runReport = ref<string[] | null>(null);
+const priceCheck = usePriceCheck();
 
 // Si cambian los parámetros, la vista previa deja de valer: hay que recalcularla.
 watch(params, () => {
   clients.value = null;
   selected.value = [];
+  priceCheck.reset();
 });
 // La fecha de factura sigue al fin del periodo mientras el usuario no la cambie a mano.
 watch(
   () => params.al,
   (al) => {
-    dataFattura.value = defaultInvoiceDate(al, dateTouched.value, dataFattura.value);
+    dataFattura.value = defaultInvoiceDate(
+      al,
+      dateTouched.value,
+      dataFattura.value,
+    );
   },
 );
 
@@ -481,15 +537,31 @@ const dateMessage = computed(() => {
   if (dateFailure.value) return dateFailure.value;
   return dateIssue.value ? t(`invoicing.monthly.date_${dateIssue.value}`) : "";
 });
+/** Con la revisión activada, solo se emite a quien la tiene al día (el servidor lo vuelve a comprobar). */
+const priceBlocked = computed(
+  () =>
+    priceCheck.enabled.value &&
+    selected.value.length > 0 &&
+    !canEmitWith(priceCheck.run.value, selected.value),
+);
 const canEmit = computed(
   () =>
     caps.canWrite &&
+    !priceBlocked.value &&
     !locked.value &&
     !emitting.value &&
     selected.value.length > 0 &&
     dateIssue.value === null,
 );
 
+function checkState(c: BillingClient) {
+  return customerState(priceCheck.run.value, Number(c.id_anagrafica));
+}
+function checkColor(c: BillingClient): string | undefined {
+  const state = checkState(c);
+  if (state === "ok") return "success";
+  return state === "undecided" || state === "stale" ? "warning" : undefined;
+}
 function money(v: unknown): string {
   return `${Number(v ?? 0).toLocaleString("it-IT", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} EUR`;
 }
@@ -513,6 +585,7 @@ async function loadPreview(): Promise<void> {
     // "select_valid" que ya existe junto al listado.
     selected.value = [];
     locked.value = false;
+    await priceCheck.resume(params.dal, params.al);
   } catch {
     loadError.value = true;
   } finally {
@@ -550,7 +623,9 @@ function buildReport(o: RunOutcome, total: number): string[] {
       }),
     );
   if (o.notSent.length)
-    lines.push(t("invoicing.monthly.rep_not_sent", { list: batchList(o.notSent) }));
+    lines.push(
+      t("invoicing.monthly.rep_not_sent", { list: batchList(o.notSent) }),
+    );
   lines.push(t("invoicing.monthly.rep_next"));
   return lines;
 }
@@ -576,16 +651,32 @@ async function emit(): Promise<void> {
     const out = await runBatches({
       batches,
       send: (ids) =>
-        monthlyBillingApi.emit({ ...params }, ids, dataFattura.value),
+        monthlyBillingApi.emit(
+          { ...params },
+          ids,
+          dataFattura.value,
+          priceCheck.run.value?.run_id,
+        ),
       shouldStop: () => stopRequested.value,
       onProgress: (p) => {
         progress.value = p;
       },
     });
-    results.value = out.rows;
+    results.value = out.rows.map((r) =>
+      r.detail?.startsWith("PRICE_CHECK_")
+        ? {
+            ...r,
+            detail: apiErrorText({ errorCode: r.detail, message: r.detail }),
+          }
+        : r,
+    );
     resultWarnings.value = out.warnings;
     selected.value = [];
-    if (out.stop === "date" || out.stop === "rejected" || out.stop === "forbidden") {
+    if (
+      out.stop === "date" ||
+      out.stop === "rejected" ||
+      out.stop === "forbidden"
+    ) {
       if (!out.anySent) locked.value = false; // nada emitido: se puede corregir
       if (out.stop === "date")
         dateFailure.value =
@@ -604,6 +695,16 @@ async function emit(): Promise<void> {
   } finally {
     emitting.value = false;
   }
+}
+
+/** Tras aplicar precios cambian los importes, no lo marcado. */
+async function refreshKeepingSelection(): Promise<void> {
+  const marked = [...selected.value];
+  await refreshQuietly();
+  const present = new Set(
+    (clients.value ?? []).map((c) => Number(c.id_anagrafica)),
+  );
+  selected.value = marked.filter((id) => present.has(id));
 }
 
 /** Recalcula la vista previa para que se vea qué queda por facturar. */

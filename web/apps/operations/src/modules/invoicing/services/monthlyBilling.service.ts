@@ -36,6 +36,8 @@ export interface BillingClient {
   validation?: ClientValidation;
   /** Cliente configurado para facturación manual. */
   manual?: boolean;
+  /** Envíos que quedarían vinculados a la factura sin cobrarse (importe 0). */
+  zero_amount_count?: number;
 }
 
 export interface GeneratedInvoice {
@@ -79,7 +81,11 @@ export function previousMonthRange(today: Date = new Date()): {
  * Fecha de factura por defecto: el último día del periodo facturado (como en el ERP
  * original). Si el usuario ya la tocó a mano se respeta; si no, sigue al fin del periodo.
  */
-export function defaultInvoiceDate(al: string, touched: boolean, current: string): string {
+export function defaultInvoiceDate(
+  al: string,
+  touched: boolean,
+  current: string,
+): string {
   if (touched && current) return current;
   return al || current;
 }
@@ -111,6 +117,7 @@ export function buildEmitBody(
   p: BillingParams,
   clientIds: number[],
   dataFattura: string,
+  priceCheckId?: number | null,
 ): Record<string, unknown> {
   const body: Record<string, unknown> = {
     client_ids: clientIds,
@@ -124,7 +131,14 @@ export function buildEmitBody(
     include_post: p.include_post,
   };
   if (p.minimo && p.minimo > 0) body.minimo = p.minimo;
+  if (priceCheckId) body.price_check_id = priceCheckId;
   return body;
+}
+
+/** Cuerpo para crear la revisión de precios: el mismo periodo y filtros que se van a emitir. */
+export function buildPriceCheckBody(p: BillingParams): Record<string, unknown> {
+  const { dal, al, ...rest } = buildPreviewQuery(p);
+  return { date_from: dal, date_to: al, ...rest };
 }
 
 export type DateIssue =
@@ -164,9 +178,14 @@ export function warningReasons(c: BillingClient): string[] {
   return Object.values(c.validation?.warnings ?? {}).map(String);
 }
 
-/** Se puede marcar sin revisar: facturable, no manual y sin avisos. */
+/** Se puede marcar sin revisar: facturable, no manual, sin avisos y sin envíos a 0. */
 export function isReady(c: BillingClient): boolean {
-  return isBillable(c) && !c.manual && warningReasons(c).length === 0;
+  return (
+    isBillable(c) &&
+    !c.manual &&
+    !c.zero_amount_count &&
+    warningReasons(c).length === 0
+  );
 }
 
 export function selectAllValid(clients: BillingClient[]): number[] {
@@ -256,10 +275,14 @@ export const monthlyBillingApi = {
     p: BillingParams,
     clientIds: number[],
     dataFattura: string,
+    priceCheckId?: number | null,
   ): Promise<EmitResponse> {
     const res = await http<Envelope<Partial<EmitResponse>>>(
       "/api_invoice_generate",
-      { method: "POST", body: buildEmitBody(p, clientIds, dataFattura) },
+      {
+        method: "POST",
+        body: buildEmitBody(p, clientIds, dataFattura, priceCheckId),
+      },
     );
     return {
       generated: res.data?.generated ?? [],

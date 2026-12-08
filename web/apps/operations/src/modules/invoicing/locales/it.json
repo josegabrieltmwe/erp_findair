@@ -13,7 +13,20 @@
       "BILLING_NO_PARTNER": "Non è stato possibile identificare il partner.",
       "BILLING_PAYMENT_METHOD_EXPIRED": "Il metodo di pagamento del cliente è scaduto: aggiornalo prima di fatturare.",
       "CLIENT_NOT_OWNED": "Uno dei clienti selezionati non appartiene a questo emittente.",
-      "INVOICE_DATE_NOT_CHRONOLOGICAL": "La data della fattura non rispetta l'ordine cronologico delle fatture già emesse."
+      "INVOICE_DATE_NOT_CHRONOLOGICAL": "La data della fattura non rispetta l'ordine cronologico delle fatture già emesse.",
+      "PRICE_CHECK_REQUIRED": "Prima di emettere bisogna controllare i prezzi.",
+      "PRICE_CHECK_NOT_FOUND": "Il controllo prezzi non esiste.",
+      "PRICE_CHECK_EXPIRED": "Il controllo prezzi è scaduto: controlla di nuovo.",
+      "PRICE_CHECK_OTHER_PERIOD": "Il controllo è di un altro periodo: controlla di nuovo.",
+      "PRICE_CHECK_NEW_SHIPMENT": "Ci sono spedizioni che non erano nel controllo: controlla di nuovo.",
+      "PRICE_CHECK_RUNNING": "Il controllo di questo cliente non è terminato.",
+      "PRICE_CHECK_STALE": "Le spedizioni sono cambiate dopo il controllo: controlla di nuovo.",
+      "PRICE_CHECK_UNDECIDED": "Ci sono variazioni di prezzo da decidere.",
+      "PRICE_CHECK_UNAVAILABLE": "Il controllo prezzi non è disponibile ora.",
+      "PRICE_CHECK_DISABLED": "Il controllo prezzi è disattivato.",
+      "PRICE_CHECK_NOTHING_TO_BILL": "Non c’è nulla da controllare in questo periodo.",
+      "PRICE_CHECK_STORE_FAILED": "Impossibile salvare il controllo.",
+      "PRICE_CHECK_NO_SELECTION": "Non è selezionato nulla."
     },
     "invoice": {
       "title": "Fattura",
@@ -1205,7 +1218,8 @@
       "confirm_title": "Emettere le fatture?",
       "confirm_text": "Verranno emesse fatture per {n} cliente/i, per un totale di {total}, con data {date}.",
       "irreversible": "Le fatture emesse sono documenti fiscali e non si possono annullare.",
-      "confirm_emit": "Sì, emetti"
+      "confirm_emit": "Sì, emetti",
+      "zero_amount": "{n} spedizioni a 0 €"
     },
     "carrier": {
       "title": "Riconciliazione corrieri",
@@ -1326,6 +1340,58 @@
       "format": "Formato",
       "download": "Scarica",
       "empty": "Il server non ha restituito alcun file per questo periodo."
+    },
+    "price_check": {
+      "start": "Controlla i prezzi",
+      "again": "Controlla di nuovo",
+      "required": "Prima di emettere bisogna controllare i prezzi.",
+      "reviewed": "{n} spedizioni controllate.",
+      "progress": "{done} di {total} spedizioni controllate",
+      "stalled": "Il calcolo non avanza. Avvisa i sistemi se non riprende.",
+      "gave_up_errors": "Non è stato possibile leggere l’avanzamento più volte di seguito.",
+      "gave_up_timeout": "Il controllo richiede più del solito; continua sul server.",
+      "check_again": "Interroga di nuovo",
+      "variations": "{n} spedizioni con prezzo diverso: in aumento {up}, in calo {down}. Da decidere: {pending}.",
+      "review": "Vedi e decidi",
+      "no_variations": "Nessun prezzo è cambiato.",
+      "column": "Prezzi",
+      "blocks_emit": "Alcuni clienti selezionati hanno prezzi non controllati o variazioni da decidere.",
+      "stale_after_decision": "{n} spedizioni sono cambiate nel frattempo: controlla di nuovo.",
+      "shipment": "Spedizione",
+      "service": "Servizio",
+      "current": "Attuale",
+      "new": "Nuovo",
+      "difference": "Differenza",
+      "weight": "Peso tassabile: {from} → {to}",
+      "for_all": "Per tutti:",
+      "action": {
+        "APPLY": "Applica",
+        "KEEP": "Mantieni",
+        "KEEP_AND_LOCK": "Mantieni e blocca"
+      },
+      "decision": {
+        "APPLY": "Applicato",
+        "KEEP": "Mantenuto",
+        "KEEP_AND_LOCK": "Bloccato"
+      },
+      "status": {
+        "PENDING": "In calcolo",
+        "SAME": "Invariate",
+        "CHANGED": "Prezzo diverso",
+        "LOCKED": "Con lucchetto",
+        "EXCLUDED": "Non ricalcolate",
+        "NO_PRICE": "Senza prezzo del motore",
+        "LIVE_QUOTE": "Quotazione in tempo reale",
+        "ZERO_AMOUNT": "Importo 0",
+        "STALE": "Cambiate dopo"
+      },
+      "customer": {
+        "ok": "Controllato",
+        "running": "In calcolo",
+        "undecided": "Da decidere",
+        "stale": "Cambiato",
+        "missing": "Non controllato"
+      }
     }
   }
 }

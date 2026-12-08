@@ -13,7 +13,20 @@
       "BILLING_NO_PARTNER": "Could not identify the partner.",
       "BILLING_PAYMENT_METHOD_EXPIRED": "The client's payment method has expired: update it before invoicing.",
       "CLIENT_NOT_OWNED": "One of the selected clients does not belong to this issuer.",
-      "INVOICE_DATE_NOT_CHRONOLOGICAL": "The invoice date breaks the chronological order of invoices already issued."
+      "INVOICE_DATE_NOT_CHRONOLOGICAL": "The invoice date breaks the chronological order of invoices already issued.",
+      "PRICE_CHECK_REQUIRED": "Prices must be checked before issuing.",
+      "PRICE_CHECK_NOT_FOUND": "The price check does not exist.",
+      "PRICE_CHECK_EXPIRED": "The price check has expired: check again.",
+      "PRICE_CHECK_OTHER_PERIOD": "The check belongs to another period: check again.",
+      "PRICE_CHECK_NEW_SHIPMENT": "Some shipments were not in the check: check again.",
+      "PRICE_CHECK_RUNNING": "This customer’s check has not finished.",
+      "PRICE_CHECK_STALE": "Shipments changed after the check: check again.",
+      "PRICE_CHECK_UNDECIDED": "There are undecided price changes.",
+      "PRICE_CHECK_UNAVAILABLE": "The price check is not available right now.",
+      "PRICE_CHECK_DISABLED": "The price check is turned off.",
+      "PRICE_CHECK_NOTHING_TO_BILL": "There is nothing to check in this period.",
+      "PRICE_CHECK_STORE_FAILED": "The check could not be saved.",
+      "PRICE_CHECK_NO_SELECTION": "Nothing is selected."
     },
     "invoice": {
       "title": "Invoice",
@@ -1205,7 +1218,8 @@
       "confirm_title": "Issue the invoices?",
       "confirm_text": "Invoices will be issued for {n} customer(s), totalling {total}, dated {date}.",
       "irreversible": "Issued invoices are tax documents and cannot be undone.",
-      "confirm_emit": "Yes, issue"
+      "confirm_emit": "Yes, issue",
+      "zero_amount": "{n} shipments at €0"
     },
     "carrier": {
       "title": "Carrier reconciliation",
@@ -1326,6 +1340,58 @@
       "format": "Format",
       "download": "Download",
       "empty": "The server returned no file for this period."
+    },
+    "price_check": {
+      "start": "Check prices",
+      "again": "Check again",
+      "required": "Prices must be checked before issuing.",
+      "reviewed": "{n} shipments checked.",
+      "progress": "{done} of {total} shipments checked",
+      "stalled": "The calculation is not progressing. Tell IT if it does not resume.",
+      "gave_up_errors": "Progress could not be read several times in a row.",
+      "gave_up_timeout": "The check is taking longer than usual; it continues on the server.",
+      "check_again": "Query again",
+      "variations": "{n} shipments with a different price: {up} up, {down} down. Undecided: {pending}.",
+      "review": "Review and decide",
+      "no_variations": "No price has changed.",
+      "column": "Prices",
+      "blocks_emit": "Some selected customers have unchecked prices or undecided changes.",
+      "stale_after_decision": "{n} shipments changed in the meantime: check again.",
+      "shipment": "Shipment",
+      "service": "Service",
+      "current": "Current",
+      "new": "New",
+      "difference": "Difference",
+      "weight": "Chargeable weight: {from} → {to}",
+      "for_all": "For all:",
+      "action": {
+        "APPLY": "Apply",
+        "KEEP": "Keep",
+        "KEEP_AND_LOCK": "Keep and lock"
+      },
+      "decision": {
+        "APPLY": "Applied",
+        "KEEP": "Kept",
+        "KEEP_AND_LOCK": "Locked"
+      },
+      "status": {
+        "PENDING": "Calculating",
+        "SAME": "Unchanged",
+        "CHANGED": "Different price",
+        "LOCKED": "Locked",
+        "EXCLUDED": "Not recalculated",
+        "NO_PRICE": "No engine price",
+        "LIVE_QUOTE": "Live quote",
+        "ZERO_AMOUNT": "Zero amount",
+        "STALE": "Changed afterwards"
+      },
+      "customer": {
+        "ok": "Checked",
+        "running": "Calculating",
+        "undecided": "To decide",
+        "stale": "Changed",
+        "missing": "Not checked"
+      }
     }
   }
 }

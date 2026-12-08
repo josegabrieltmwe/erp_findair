@@ -110,6 +110,15 @@
         <div v-else class="text-medium-emphasis text-body-2 py-4">
           {{ t("invoicing.invoice.select.pick_client") }}
         </div>
+
+        <PriceCheckPanel
+          v-if="clientId && priceCheck.enabled.value && rows.length"
+          class="mt-3"
+          :check="priceCheck"
+          :body="{ date_from: dal, date_to: al, id_cliente: clientId }"
+          :disabled="generating"
+          @decided="clientId && loadRows(clientId, true)"
+        />
       </v-card-text>
 
       <v-card-actions>
@@ -118,7 +127,7 @@
         <v-btn
           color="primary"
           :loading="generating"
-          :disabled="selectedIds.length === 0"
+          :disabled="selectedIds.length === 0 || priceBlocked"
           @click="generate"
         >
           {{ t("invoicing.invoice.select.generate") }}
@@ -129,6 +138,10 @@
 </template>
 
 <script setup lang="ts">
+import PriceCheckPanel from "../price_check/PriceCheckPanel.vue";
+import { usePriceCheck } from "../../composables/usePriceCheck";
+import { canEmitWith } from "../../services/priceCheck.logic";
+import { apiErrorText } from "../../services/apiErrorText";
 import { todayLocal } from "@shared/utils/date";
 import { ref, computed, watch } from "vue";
 import { useRouter } from "vue-router";
@@ -167,6 +180,14 @@ const selectedIds = ref<(number | string)[]>([]);
 const loading = ref(false);
 const generating = ref(false);
 let searchTimer: ReturnType<typeof setTimeout> | null = null;
+
+const priceCheck = usePriceCheck();
+const priceBlocked = computed(
+  () =>
+    priceCheck.enabled.value &&
+    !!clientId.value &&
+    !canEmitWith(priceCheck.run.value, [clientId.value]),
+);
 
 const headers = computed(() => [
   { title: "#", key: "id", width: 110 },
@@ -248,10 +269,16 @@ function onPick(id: number | null): void {
     ? (mergedItems.value.find((i) => i.id === id) ?? selectedClient.value)
     : null;
   if (id) void loadRows(id);
-  else rows.value = [];
+  else {
+    rows.value = [];
+    priceCheck.reset();
+  }
 }
 
-async function loadRows(id: number): Promise<void> {
+/** `keepCheck`: tras decidir sobre un precio cambian los importes, no lo marcado ni la revisión. */
+async function loadRows(id: number, keepCheck = false): Promise<void> {
+  const marked = keepCheck ? [...selectedIds.value] : null;
+  if (!keepCheck) void priceCheck.resume(dal.value, al.value, false);
   loading.value = true;
   rows.value = [];
   selectedIds.value = [];
@@ -262,7 +289,9 @@ async function loadRows(id: number): Promise<void> {
     });
     rows.value = res.data?.[0]?.shipments ?? [];
     // Preselección: todas marcadas (facturar todo es el caso común).
-    selectedIds.value = rows.value.map((r) => r.id);
+    selectedIds.value = rows.value
+      .map((r) => r.id)
+      .filter((rowId) => marked === null || marked.includes(rowId));
   } catch (e) {
     toasts.push("error", String(e));
   } finally {
@@ -280,10 +309,20 @@ async function generate(): Promise<void> {
       data_fattura: today(),
       dal: dal.value,
       al: al.value,
+      price_check_id: priceCheck.run.value?.run_id,
     });
     const gen = res.generated;
     if (gen.length === 0) {
-      toasts.push("warning", t("invoicing.invoice.no_billable"));
+      const failed = res.errors[0] as
+        | { error?: string; error_code?: string }
+        | undefined;
+      toasts.push(
+        "warning",
+        apiErrorText({
+          errorCode: failed?.error_code,
+          message: failed?.error,
+        }) || t("invoicing.invoice.no_billable"),
+      );
       return;
     }
     toasts.push(
@@ -296,7 +335,10 @@ async function generate(): Promise<void> {
     if (first)
       router.push({ name: "invoicing-detail", params: { id: String(first) } });
   } catch (e) {
-    toasts.push("error", String(e));
+    toasts.push(
+      "error",
+      apiErrorText(e as { errorCode?: string }) || String(e),
+    );
   } finally {
     generating.value = false;
   }
@@ -317,6 +359,7 @@ watch(
       selectedClient.value = null;
       rows.value = [];
       selectedIds.value = [];
+      priceCheck.reset();
     }
   },
 );

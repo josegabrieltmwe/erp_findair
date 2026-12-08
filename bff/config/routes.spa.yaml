@@ -3874,6 +3874,40 @@ routes:
       action: api_invoice_pdf
       forward_query: '*'
   -
+    id: get.api_invoice_price_check
+    method: GET
+    path: /api_invoice_price_check
+    upstream:
+      action: api_invoice_price_check
+      forward_query: '*'
+  -
+    id: post.api_invoice_price_check
+    method: POST
+    path: /api_invoice_price_check
+    upstream:
+      action: api_invoice_price_check
+      forward_query: '*'
+    limits:
+      body: 1m
+      timeout: 90
+  -
+    id: post.api_invoice_price_check_decision
+    method: POST
+    path: /api_invoice_price_check_decision
+    upstream:
+      action: api_invoice_price_check_decision
+      forward_query: '*'
+    limits:
+      body: 1m
+      timeout: 30
+  -
+    id: get.api_invoice_price_check_items
+    method: GET
+    path: /api_invoice_price_check_items
+    upstream:
+      action: api_invoice_price_check_items
+      forward_query: '*'
+  -
     id: post.api_invoice_recalculate
     method: POST
     path: /api_invoice_recalculate

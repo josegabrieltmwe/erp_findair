@@ -101,7 +101,12 @@ foreach ($modules as $module) {
 ksort($methods);
 
 // Rutas que tardan más que el límite por defecto: la facturación mensual daba 504.
-$timeouts = ['get.api_invoice_generate' => 90, 'post.api_invoice_generate' => 120];
+$timeouts = [
+    'get.api_invoice_generate' => 90,
+    'post.api_invoice_generate' => 120,
+    // Crear la revisión de precios clasifica todos los envíos del periodo.
+    'post.api_invoice_price_check' => 90,
+];
 
 $routes = [];
 $excluded = [];
