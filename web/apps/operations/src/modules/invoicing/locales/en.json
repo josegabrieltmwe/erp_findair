@@ -1159,6 +1159,7 @@
       "no_storage": "Exclude shipments with open storage or follow-up",
       "no_cargo": "Exclude air cargo",
       "no_courier": "Exclude courier",
+      "include_post": "Include later charges on already invoiced shipments",
       "preview": "See what would be billed",
       "err_range": "The start date must not be after the end date.",
       "load_failed": "The preview could not be calculated.",

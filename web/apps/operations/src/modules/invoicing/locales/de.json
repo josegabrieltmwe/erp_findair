@@ -1159,6 +1159,7 @@
       "no_storage": "Sendungen mit offener Lagerung oder Bearbeitung ausschließen",
       "no_cargo": "Luftfracht ausschließen",
       "no_courier": "Kurier ausschließen",
+      "include_post": "Nachträgliche Kosten bereits abgerechneter Sendungen einbeziehen",
       "preview": "Ansehen, was abgerechnet würde",
       "err_range": "Das Startdatum darf nicht nach dem Enddatum liegen.",
       "load_failed": "Die Vorschau konnte nicht berechnet werden.",

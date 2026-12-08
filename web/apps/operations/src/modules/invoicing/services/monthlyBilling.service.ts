@@ -15,6 +15,8 @@ export interface BillingParams {
   no_giaccrm: boolean;
   no_cargo: boolean;
   no_express: boolean;
+  /** Facturar también los cargos posteriores pendientes de envíos ya facturados. */
+  include_post: boolean;
   /** Filtro opcional de la vista previa: un solo cliente. */
   id_cliente?: number | null;
 }
@@ -88,6 +90,7 @@ function flags(p: BillingParams): Record<string, string> {
   if (p.no_giaccrm) q.no_giaccrm = "1";
   if (p.no_cargo) q.no_cargo = "1";
   if (p.no_express) q.no_express = "1";
+  if (p.include_post) q.include_post = "1";
   return q;
 }
 
@@ -114,6 +117,7 @@ export function buildEmitBody(
     no_giaccrm: p.no_giaccrm,
     no_cargo: p.no_cargo,
     no_express: p.no_express,
+    include_post: p.include_post,
   };
   if (p.minimo && p.minimo > 0) body.minimo = p.minimo;
   return body;

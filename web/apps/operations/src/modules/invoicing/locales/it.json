@@ -1159,6 +1159,7 @@
       "no_storage": "Escludi spedizioni con giacenza o gestione aperta",
       "no_cargo": "Escludi cargo aereo",
       "no_courier": "Escludi corriere",
+      "include_post": "Includi addebiti successivi di spedizioni già fatturate",
       "preview": "Vedi cosa verrebbe fatturato",
       "err_range": "La data iniziale non può essere successiva a quella finale.",
       "load_failed": "Impossibile calcolare l'anteprima.",

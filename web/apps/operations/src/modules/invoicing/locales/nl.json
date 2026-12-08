@@ -1159,6 +1159,7 @@
       "no_storage": "Zendingen met open opslag of afhandeling uitsluiten",
       "no_cargo": "Luchtvracht uitsluiten",
       "no_courier": "Koerier uitsluiten",
+      "include_post": "Latere kosten van al gefactureerde zendingen meenemen",
       "preview": "Bekijk wat gefactureerd zou worden",
       "err_range": "De begindatum mag niet na de einddatum liggen.",
       "load_failed": "Het voorbeeld kon niet worden berekend.",

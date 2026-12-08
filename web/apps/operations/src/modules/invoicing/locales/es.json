@@ -1159,6 +1159,7 @@
       "no_storage": "Excluir envíos con almacenaje o gestión abierta",
       "no_cargo": "Excluir carga aérea",
       "no_courier": "Excluir mensajería",
+      "include_post": "Incluir cargos posteriores de envíos ya facturados",
       "preview": "Ver qué se facturaría",
       "err_range": "La fecha de inicio debe ser anterior o igual a la final.",
       "load_failed": "No se pudo calcular la vista previa.",

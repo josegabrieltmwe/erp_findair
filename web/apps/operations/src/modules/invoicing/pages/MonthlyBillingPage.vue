@@ -75,6 +75,12 @@
             density="compact"
             hide-details
           />
+          <v-checkbox
+            v-model="params.include_post"
+            :label="t('invoicing.monthly.include_post')"
+            density="compact"
+            hide-details
+          />
         </div>
         <div class="d-flex mt-3">
           <v-btn
@@ -399,6 +405,7 @@ const params = reactive<BillingParams>({
   no_giaccrm: false,
   no_cargo: false,
   no_express: false,
+  include_post: true,
 });
 const minimo = computed({
   get: () => params.minimo,

@@ -29,6 +29,7 @@ const params: BillingParams = {
   no_giaccrm: true,
   no_cargo: false,
   no_express: false,
+  include_post: false,
 };
 
 describe("previousMonthRange", () => {
@@ -63,6 +64,12 @@ describe("peticiones", () => {
       "minimo",
     );
   });
+  it("cargos posteriores: mismo valor en vista previa y emisión", () => {
+    const con = { ...params, include_post: true };
+    expect(buildPreviewQuery(con)).toMatchObject({ include_post: "1" });
+    expect(buildEmitBody(con, [3], "2026-10-04")).toMatchObject({ include_post: true });
+    expect(buildPreviewQuery(params)).not.toHaveProperty("include_post");
+  });
   it("vista previa: id_cliente solo si hay cliente", () => {
     expect(buildPreviewQuery({ ...params, id_cliente: 42 })).toMatchObject({
       id_cliente: "42",
@@ -81,6 +88,7 @@ describe("peticiones", () => {
       no_giaccrm: true,
       no_cargo: false,
       no_express: false,
+      include_post: false,
       minimo: 10,
     });
   });
