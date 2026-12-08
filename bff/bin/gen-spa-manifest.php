@@ -100,6 +100,9 @@ foreach ($modules as $module) {
 }
 ksort($methods);
 
+// Rutas que tardan más que el límite por defecto: la facturación mensual daba 504.
+$timeouts = ['get.api_invoice_generate' => 90, 'post.api_invoice_generate' => 120];
+
 $routes = [];
 $excluded = [];
 foreach ($methods as $name => $verbs) {
@@ -129,6 +132,9 @@ foreach ($methods as $name => $verbs) {
             $route['limits'] = ['timeout' => 120]; // silencio máximo tolerado entre eventos
         } elseif ($verb !== 'GET') {
             $route['limits'] = ['body' => $writesFiles ? '20m' : '1m', 'timeout' => $writesFiles ? 120 : 30];
+        }
+        if (isset($timeouts[$route['id']])) {
+            $route['limits']['timeout'] = $timeouts[$route['id']];
         }
         $routes[] = $route;
     }

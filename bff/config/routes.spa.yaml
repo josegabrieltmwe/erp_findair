@@ -3793,6 +3793,8 @@ routes:
     upstream:
       action: api_invoice_generate
       forward_query: '*'
+    limits:
+      timeout: 90
   -
     id: post.api_invoice_generate
     method: POST
@@ -3802,7 +3804,7 @@ routes:
       forward_query: '*'
     limits:
       body: 1m
-      timeout: 30
+      timeout: 120
   -
     id: get.api_invoice_numbering
     method: GET
