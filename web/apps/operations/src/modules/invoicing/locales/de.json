@@ -1191,6 +1191,8 @@
       "data_status": "Kundendaten",
       "ready": "Bereit",
       "missing_data": "Daten fehlen",
+      "manual_billing": "Manuelle Abrechnung",
+      "review_data": "Daten prüfen",
       "nothing": "In diesem Zeitraum gibt es nichts abzurechnen.",
       "invoice_date": "Rechnungsdatum",
       "date_required": "Geben Sie das Rechnungsdatum an.",

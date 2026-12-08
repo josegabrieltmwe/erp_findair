@@ -24,6 +24,8 @@ export interface BillingParams {
 export interface ClientValidation {
   valid: boolean;
   errors?: Record<string, string>;
+  /** No impiden facturar (IBAN o SDI/PEC): decide el operador. */
+  warnings?: Record<string, string>;
 }
 export interface BillingClient {
   id_anagrafica: number;
@@ -32,6 +34,8 @@ export interface BillingClient {
   shipment_count: number | string;
   shipments?: unknown[];
   validation?: ClientValidation;
+  /** Cliente configurado para facturación manual. */
+  manual?: boolean;
 }
 
 export interface GeneratedInvoice {
@@ -154,8 +158,19 @@ export function isBillable(c: BillingClient): boolean {
   return c.validation?.valid !== false && Number(c.total) > 0;
 }
 
+/** Avisos que conviene revisar antes de marcar al cliente. */
+export function warningReasons(c: BillingClient): string[] {
+  // El API serializa un mapa vacío como [].
+  return Object.values(c.validation?.warnings ?? {}).map(String);
+}
+
+/** Se puede marcar sin revisar: facturable, no manual y sin avisos. */
+export function isReady(c: BillingClient): boolean {
+  return isBillable(c) && !c.manual && warningReasons(c).length === 0;
+}
+
 export function selectAllValid(clients: BillingClient[]): number[] {
-  return clients.filter(isBillable).map((c) => Number(c.id_anagrafica));
+  return clients.filter(isReady).map((c) => Number(c.id_anagrafica));
 }
 
 export function totalOf(clients: BillingClient[], ids: number[]): number {

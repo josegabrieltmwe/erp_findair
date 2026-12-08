@@ -263,13 +263,34 @@
               <td class="text-end">{{ money(c.total) }}</td>
               <td>
                 <v-chip
-                  v-if="isBillable(c)"
+                  v-if="isReady(c)"
                   size="small"
                   color="success"
                   variant="tonal"
                 >
                   {{ t("invoicing.monthly.ready") }}
                 </v-chip>
+                <template v-else-if="isBillable(c)">
+                  <v-chip v-if="c.manual" size="small" color="info" variant="tonal">
+                    {{ t("invoicing.monthly.manual_billing") }}
+                  </v-chip>
+                  <v-chip
+                    v-if="warningReasons(c).length"
+                    size="small"
+                    color="warning"
+                    variant="tonal"
+                    :class="{ 'ms-1': c.manual }"
+                  >
+                    {{ t("invoicing.monthly.review_data") }}
+                  </v-chip>
+                  <div
+                    v-for="(reason, i) in warningReasons(c)"
+                    :key="i"
+                    class="text-caption text-medium-emphasis"
+                  >
+                    {{ reason }}
+                  </div>
+                </template>
                 <template v-else>
                   <v-chip size="small" color="warning" variant="tonal">
                     {{ t("invoicing.monthly.missing_data") }}
@@ -382,12 +403,14 @@ import {
 import {
   invalidReasons,
   isBillable,
+  isReady,
   monthlyBillingApi,
   previousMonthRange,
   defaultInvoiceDate,
   selectAllValid,
   totalOf,
   validateInvoiceDate,
+  warningReasons,
   type BillingClient,
   type BillingParams,
   type ResultRow,
@@ -402,7 +425,8 @@ const params = reactive<BillingParams>({
   al: range.al,
   minimo: null,
   solo_chiusi: true,
-  no_giaccrm: false,
+  // Como en el ERP original: por defecto no se facturan envíos con incidencia abierta.
+  no_giaccrm: true,
   no_cargo: false,
   no_express: false,
   include_post: true,

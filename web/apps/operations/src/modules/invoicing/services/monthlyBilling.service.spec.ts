@@ -141,6 +141,20 @@ describe("clientes", () => {
     expect(invalidReasons(clients[1])).toEqual(["Falta el NIF"]);
     expect(invalidReasons(clients[0])).toEqual([]);
   });
+  it("los manuales y los que tienen avisos no se marcan solos", () => {
+    const base = { total: 10, shipment_count: 1 };
+    expect(
+      selectAllValid([
+        { ...base, id_anagrafica: 1, manual: true, validation: { valid: true } },
+        {
+          ...base,
+          id_anagrafica: 2,
+          validation: { valid: true, warnings: { anagr_riba: "Falta IBAN" } },
+        },
+        { ...base, id_anagrafica: 3, validation: { valid: true, warnings: {} } },
+      ]),
+    ).toEqual([3]);
+  });
   it("suma el total de la selección", () => {
     expect(totalOf(clients, [1, 3])).toBe(125.5);
   });

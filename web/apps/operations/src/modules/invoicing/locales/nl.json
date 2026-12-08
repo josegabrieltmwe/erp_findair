@@ -1191,6 +1191,8 @@
       "data_status": "Klantgegevens",
       "ready": "Gereed",
       "missing_data": "Gegevens ontbreken",
+      "manual_billing": "Handmatige facturatie",
+      "review_data": "Gegevens controleren",
       "nothing": "Er is niets te factureren in deze periode.",
       "invoice_date": "Factuurdatum",
       "date_required": "Geef de factuurdatum op.",

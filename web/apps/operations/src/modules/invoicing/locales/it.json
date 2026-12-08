@@ -1191,6 +1191,8 @@
       "data_status": "Dati del cliente",
       "ready": "Pronto",
       "missing_data": "Dati mancanti",
+      "manual_billing": "Fatturazione manuale",
+      "review_data": "Da controllare",
       "nothing": "Non c'è nulla da fatturare in questo periodo.",
       "invoice_date": "Data delle fatture",
       "date_required": "Indica la data delle fatture.",

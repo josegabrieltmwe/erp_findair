@@ -1191,6 +1191,8 @@
       "data_status": "Customer data",
       "ready": "Ready",
       "missing_data": "Missing data",
+      "manual_billing": "Manual billing",
+      "review_data": "Check data",
       "nothing": "There is nothing to bill in this period.",
       "invoice_date": "Invoice date",
       "date_required": "Enter the invoice date.",
