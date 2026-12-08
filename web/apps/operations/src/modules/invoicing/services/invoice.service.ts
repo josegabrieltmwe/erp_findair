@@ -205,6 +205,7 @@ export function buildInvoiceListQuery(
 /** Por qué una expedición pedida no es facturable (campo `diagnostics` del backend). */
 export type BillableDiagnosticCode =
   | "NOT_CONTROLLED"
+  | "NOT_ACCEPTED"
   | "NOT_ACTIVE"
   | "ALREADY_INVOICED"
   | "ARCHIVED"

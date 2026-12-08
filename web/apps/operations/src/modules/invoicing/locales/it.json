@@ -64,6 +64,7 @@
       "partial_errors": "con errori",
       "not_billable": {
         "NOT_CONTROLLED": "La spedizione non è controllata. Segnala come controllata prima di fatturarla.",
+        "NOT_ACCEPTED": "L'offerta del cargo non è accettata. Si fatturano solo le offerte accettate.",
         "NOT_ACTIVE": "La spedizione non è attiva e non può essere fatturata.",
         "ALREADY_INVOICED": "La spedizione è già fatturata.",
         "ARCHIVED": "La spedizione è archiviata e non rientra nella fatturazione.",

@@ -64,6 +64,7 @@
       "partial_errors": "mit Fehlern",
       "not_billable": {
         "NOT_CONTROLLED": "Die Sendung ist nicht als kontrolliert markiert. Vor der Abrechnung als kontrolliert markieren.",
+        "NOT_ACCEPTED": "Das Frachtangebot wurde nicht angenommen. Nur angenommene Angebote werden abgerechnet.",
         "NOT_ACTIVE": "Die Sendung ist nicht aktiv und kann nicht abgerechnet werden.",
         "ALREADY_INVOICED": "Die Sendung wurde bereits abgerechnet.",
         "ARCHIVED": "Die Sendung ist archiviert und wird nicht abgerechnet.",

@@ -64,6 +64,7 @@
       "partial_errors": "with errors",
       "not_billable": {
         "NOT_CONTROLLED": "The shipment is not marked as controlled. Mark it as controlled before invoicing it.",
+        "NOT_ACCEPTED": "The cargo offer has not been accepted. Only accepted offers can be invoiced.",
         "NOT_ACTIVE": "The shipment is not active and cannot be invoiced.",
         "ALREADY_INVOICED": "The shipment has already been invoiced.",
         "ARCHIVED": "The shipment is archived and is not included in invoicing.",

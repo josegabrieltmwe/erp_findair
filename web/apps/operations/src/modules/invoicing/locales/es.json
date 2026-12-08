@@ -64,6 +64,7 @@
       "partial_errors": "con errores",
       "not_billable": {
         "NOT_CONTROLLED": "La expedición no está controlada. Márcala como controlada antes de facturarla.",
+        "NOT_ACCEPTED": "La oferta del aéreo no está aceptada. Solo se facturan ofertas aceptadas.",
         "NOT_ACTIVE": "La expedición no está activa y no se puede facturar.",
         "ALREADY_INVOICED": "La expedición ya está facturada.",
         "ARCHIVED": "La expedición está archivada y no se incluye en la facturación.",

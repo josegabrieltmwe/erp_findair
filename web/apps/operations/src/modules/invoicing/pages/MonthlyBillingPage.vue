@@ -427,7 +427,8 @@ const params = reactive<BillingParams>({
   solo_chiusi: true,
   // Como en el ERP original: por defecto no se facturan envíos con incidencia abierta.
   no_giaccrm: true,
-  no_cargo: false,
+  // El aéreo se factura por envío desde su detalle; el mensual no lo incluye salvo que se pida.
+  no_cargo: true,
   no_express: false,
   include_post: true,
 });

@@ -264,9 +264,7 @@ const canBill = computed<boolean>(() => {
   return a1 === 0 || a2 === 0;
 });
 const billUrl = computed<string>(() => {
-  const base =
-    (typeof window !== "undefined" && window.__TMWE_CARGO__?.basePath) ||
-    "/bff/v1";
+  // Ruta de la SPA (router en "/"), no del BFF (ver CostiCard.vue de shipment).
   const client = Number(field<string | number>("id_cliente") ?? 0);
   const shipId = Number(id.value ?? 0);
   const qs = new URLSearchParams({ new: "1" });
@@ -275,7 +273,7 @@ const billUrl = computed<string>(() => {
     qs.set("shipment", String(shipId));
     qs.set("tipo", "cargo");
   }
-  return `${base}/invoicing?${qs.toString()}`;
+  return `/invoicing?${qs.toString()}`;
 });
 
 async function load(): Promise<void> {

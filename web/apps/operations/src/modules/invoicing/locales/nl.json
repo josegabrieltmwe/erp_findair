@@ -64,6 +64,7 @@
       "partial_errors": "met fouten",
       "not_billable": {
         "NOT_CONTROLLED": "De zending is niet als gecontroleerd gemarkeerd. Markeer haar als gecontroleerd voordat je factureert.",
+        "NOT_ACCEPTED": "De vrachtofferte is niet geaccepteerd. Alleen geaccepteerde offertes worden gefactureerd.",
         "NOT_ACTIVE": "De zending is niet actief en kan niet worden gefactureerd.",
         "ALREADY_INVOICED": "De zending is al gefactureerd.",
         "ARCHIVED": "De zending is gearchiveerd en wordt niet gefactureerd.",
