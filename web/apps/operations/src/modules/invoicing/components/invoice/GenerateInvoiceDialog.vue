@@ -98,8 +98,7 @@
           class="mb-1"
         >
           <template v-if="billableCount > 0">
-            {{ billableCount }}
-            {{ t("invoicing.invoice.title_plural").toLowerCase() }} ·
+            {{ t("invoicing.monthly.shipments") }}: {{ billableCount }} ·
             {{ t("invoicing.invoice.total") }}: {{ money(billableTotal) }}
           </template>
           <template v-else-if="notBillableReason">
