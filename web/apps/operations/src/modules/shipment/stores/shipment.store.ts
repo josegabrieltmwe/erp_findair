@@ -14,6 +14,7 @@ import { errorCodeFromThrown } from "@shared/detail/detailLoadError";
 import { useToastStore } from "./toast.store";
 import { createAfterCommitQueue } from "@shipment/utils/afterCommitQueue";
 import { i18n } from "@shipment/plugins/i18n";
+import { formatDateLocal } from "@shared/utils/format";
 import {
   validateShipmentPatch,
   type Translate,
@@ -243,6 +244,31 @@ export const useShipmentStore = defineStore("shipment", () => {
           Object.entries(patch).filter(([k]) => !refused.has(k)),
         );
         shipment.value = { ...shipment.value, ...applied };
+      }
+      // AWB cargado a mano: el backend fija la fecha de envío al courier (si no la
+      // había) para que la expedición entre en el tracking automático. Se refleja
+      // en pantalla y se avisa al usuario de que lo hizo él, no la persona.
+      const awbCourierDate = (
+        res.data?.side_effects as
+          | { awb_courier_date?: { data_corriere?: string } }
+          | undefined
+      )?.awb_courier_date;
+      if (awbCourierDate?.data_corriere) {
+        if (shipment.value) {
+          shipment.value = {
+            ...shipment.value,
+            data_corriere: awbCourierDate.data_corriere,
+          };
+        }
+        toasts.push(
+          "info",
+          i18n.global.t("shipment.detail.toast_awb_courier_date", {
+            date: formatDateLocal(
+              awbCourierDate.data_corriere,
+              String(i18n.global.locale.value),
+            ),
+          }),
+        );
       }
       // El backend recalcula el precio al cambiar seguro, COD, bultos…: la
       // tarjeta de costes seguía con los importes anteriores hasta recargar.

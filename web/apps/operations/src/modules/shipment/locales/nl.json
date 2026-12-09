@@ -1441,7 +1441,8 @@
       "toast_ldv_emailed": "LDV gemaild naar {to}",
       "toast_send_failed": "Verzenden mislukt",
       "toast_saved": "Opgeslagen",
-      "toast_not_saved_locked": "Niet opgeslagen (vergrendeld): {fields}"
+      "toast_not_saved_locked": "Niet opgeslagen (vergrendeld): {fields}",
+      "toast_awb_courier_date": "Verzenddatum naar de koerier ingesteld op {date}: de zending wordt nu automatisch gevolgd"
     },
     "ldv_dialog": {
       "title": "Pre-LDV-validatie",
