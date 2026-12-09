@@ -490,6 +490,14 @@ export const SETTINGS_CATALOG: SettingsGroupDef[] = [
         aliases: ['API Keys Courier'],
       },
       {
+        key: 'fornitori_accnt',
+        i18nKey: 'fornitori_accnt',
+        icon: 'mdi-truck-fast',
+        routeName: 'settings-fornitori-accnt',
+        subgroup: 'carrier_credentials',
+        aliases: ['DHL', 'UPS', 'FedEx', 'TNT', 'Palletways', 'MRW', 'DTDC', 'Credenciales courier'],
+      },
+      {
         key: 'forward_air_accounts',
         i18nKey: 'forward_air_accounts',
         icon: 'mdi-truck-fast-outline',

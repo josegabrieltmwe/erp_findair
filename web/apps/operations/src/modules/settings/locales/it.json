@@ -145,6 +145,10 @@
           "title": "Credenziali compagnia aerea",
           "description": "Chiavi API per compagnia aerea"
         },
+        "fornitori_accnt": {
+          "title": "Credenziali corriere",
+          "description": "Account DHL, UPS, FedEx, TNT W, Palletways, MRW e DTDC per cliente o partner"
+        },
         "ups_token_status": {
           "title": "Stato del token UPS",
           "description": "Stato di sola lettura del token OAuth UPS"
@@ -994,6 +998,10 @@
     "confirm_delete_message": "Eliminare la delegazione di {country}?"
   },
   "fornitori_accnt": {
+    "title": "Credenziali corriere",
+    "subtitle": "Account corriere (DHL, UPS, FedEx, TNT W, Palletways, MRW, DTDC) per cliente o partner",
+    "search_partner": "Cerca cliente o partner",
+    "select_partner_hint": "Cerca un cliente o partner per vedere e gestire le sue credenziali corriere",
     "partner_tab_hint": "Credenziali corriere (DHL, UPS, FedEx, TNT W, Palletways, MRW, DTDC) di questa anagrafica — parità con la schermata legacy di gestione account fornitori. KLM/AF e WebCargo hanno i propri tab.",
     "new_account": "Nuova credenziale",
     "empty_title": "Nessuna credenziale corriere",

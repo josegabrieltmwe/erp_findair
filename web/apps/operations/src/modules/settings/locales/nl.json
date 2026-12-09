@@ -145,6 +145,10 @@
           "title": "Luchtvaartmaatschappij-inloggegevens",
           "description": "API-sleutels per luchtvaartmaatschappij"
         },
+        "fornitori_accnt": {
+          "title": "Vervoerder-inloggegevens",
+          "description": "DHL-, UPS-, FedEx-, TNT W-, Palletways-, MRW- en DTDC-accounts per klant of partner"
+        },
         "ups_token_status": {
           "title": "UPS-tokenstatus",
           "description": "Alleen-lezen status van de UPS OAuth-token"
@@ -994,6 +998,10 @@
     "confirm_delete_message": "Delegatie voor {country} verwijderen?"
   },
   "fornitori_accnt": {
+    "title": "Vervoerder-inloggegevens",
+    "subtitle": "Vervoerderaccounts (DHL, UPS, FedEx, TNT W, Palletways, MRW, DTDC) per klant of partner",
+    "search_partner": "Klant of partner zoeken",
+    "select_partner_hint": "Zoek een klant of partner om de vervoerder-inloggegevens te bekijken en te beheren",
     "partner_tab_hint": "Vervoerder-inloggegevens (DHL, UPS, FedEx, TNT W, Palletways, MRW, DTDC) van deze anagrafica — pariteit met het legacy-scherm voor leveranciersaccounts. KLM/AF en WebCargo hebben eigen tabbladen.",
     "new_account": "Nieuwe inloggegevens",
     "empty_title": "Geen vervoerder-inloggegevens",

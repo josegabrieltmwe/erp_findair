@@ -145,6 +145,10 @@
           "title": "Airline credentials",
           "description": "API keys per airline"
         },
+        "fornitori_accnt": {
+          "title": "Courier credentials",
+          "description": "DHL, UPS, FedEx, TNT W, Palletways, MRW and DTDC accounts per client or partner"
+        },
         "ups_token_status": {
           "title": "UPS token status",
           "description": "Read-only status of the UPS OAuth token"
@@ -994,6 +998,10 @@
     "confirm_delete_message": "Delete the delegation for {country}?"
   },
   "fornitori_accnt": {
+    "title": "Courier credentials",
+    "subtitle": "Courier accounts (DHL, UPS, FedEx, TNT W, Palletways, MRW, DTDC) per client or partner",
+    "search_partner": "Search client or partner",
+    "select_partner_hint": "Search a client or partner to view and manage their courier credentials",
     "partner_tab_hint": "Courier credentials (DHL, UPS, FedEx, TNT W, Palletways, MRW, DTDC) owned by this client — parity with the legacy supplier accounts screen. KLM/AF and WebCargo have their own tabs.",
     "new_account": "New credential",
     "empty_title": "No courier credentials",

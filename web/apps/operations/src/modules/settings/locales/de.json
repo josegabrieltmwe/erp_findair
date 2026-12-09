@@ -145,6 +145,10 @@
           "title": "Fluggesellschaft-Zugangsdaten",
           "description": "API-Schlüssel je Fluggesellschaft"
         },
+        "fornitori_accnt": {
+          "title": "Kurier-Zugangsdaten",
+          "description": "DHL-, UPS-, FedEx-, TNT W-, Palletways-, MRW- und DTDC-Konten je Kunde oder Partner"
+        },
         "ups_token_status": {
           "title": "UPS-Token-Status",
           "description": "Nur-Lese-Status des UPS-OAuth-Tokens"
@@ -994,6 +998,10 @@
     "confirm_delete_message": "Delegation für {country} löschen?"
   },
   "fornitori_accnt": {
+    "title": "Kurier-Zugangsdaten",
+    "subtitle": "Kurier-Konten (DHL, UPS, FedEx, TNT W, Palletways, MRW, DTDC) je Kunde oder Partner",
+    "search_partner": "Kunde oder Partner suchen",
+    "select_partner_hint": "Kunde oder Partner suchen, um dessen Kurier-Zugangsdaten anzuzeigen und zu verwalten",
     "partner_tab_hint": "Kurier-Zugangsdaten (DHL, UPS, FedEx, TNT W, Palletways, MRW, DTDC) dieser Anagrafica — Parität zur Legacy-Verwaltung der Lieferanten-Accounts. KLM/AF und WebCargo haben eigene Tabs.",
     "new_account": "Neue Zugangsdaten",
     "empty_title": "Keine Kurier-Zugangsdaten",

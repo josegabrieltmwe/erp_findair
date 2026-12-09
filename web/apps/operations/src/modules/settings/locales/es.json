@@ -145,6 +145,10 @@
           "title": "Credenciales de aerolínea",
           "description": "Claves de API por aerolínea"
         },
+        "fornitori_accnt": {
+          "title": "Credenciales courier",
+          "description": "Cuentas de DHL, UPS, FedEx, TNT W, Palletways, MRW y DTDC por cliente o partner"
+        },
         "ups_token_status": {
           "title": "Estado del token UPS",
           "description": "Estado de solo lectura del token OAuth de UPS"
@@ -994,6 +998,10 @@
     "confirm_delete_message": "¿Eliminar la delegación de {country}?"
   },
   "fornitori_accnt": {
+    "title": "Credenciales courier",
+    "subtitle": "Cuentas de courier (DHL, UPS, FedEx, TNT W, Palletways, MRW, DTDC) por cliente o partner",
+    "search_partner": "Buscar cliente o partner",
+    "select_partner_hint": "Busca un cliente o partner para ver y gestionar sus credenciales de courier",
     "partner_tab_hint": "Credenciales de courier (DHL, UPS, FedEx, TNT W, Palletways, MRW, DTDC) propias de este cliente — paridad con la pantalla legacy de gestión de accounts de fornitori. KLM/AF y WebCargo tienen sus propios tabs.",
     "new_account": "Nueva credencial",
     "empty_title": "Sin credenciales de courier",

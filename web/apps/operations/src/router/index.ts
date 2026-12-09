@@ -903,6 +903,17 @@ const routes: RouteRecordRaw[] = [
       import("@shared/air_carrier_credentials/feature/AirCarrierCredentialsPage.vue"),
     meta: { requiresAdmin: true },
   },
+  // Courier generico (DHL/UPS/FedEx/TNT W/Palletways/MRW/DTDC): mismo backend
+  // admin_only incondicional (api_admin_fornitori_accnt) que ya usa la pestaña
+  // "courier" de /anagrafica/:id (ver anagraficaExtraTabs.ts). Esta pantalla
+  // solo anade el buscador de partner delante del mismo componente.
+  {
+    path: "/settings/courier-credentials",
+    name: "settings-fornitori-accnt",
+    component: () =>
+      import("@shared/fornitori_accnt/feature/FornitoriAccntPage.vue"),
+    meta: { requiresAdmin: true },
+  },
   {
     path: "/settings/forward-air-accounts",
     name: "settings-forward-air-accounts",
