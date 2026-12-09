@@ -14,6 +14,8 @@ export interface TrackingEvent {
   code: string;
   description: string;
   location: string;
+  /** "pending_pickup" = evento interno del API (courier sin eventos y recogida aun no vencida). */
+  kind?: string;
 }
 
 export interface CrmRelation {

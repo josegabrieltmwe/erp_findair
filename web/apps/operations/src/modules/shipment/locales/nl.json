@@ -1318,6 +1318,7 @@
     },
     "layout": {
       "tracking_events": "Trackinggebeurtenissen",
+      "tracking_pending_pickup": "Ophaling in afwachting",
       "documents": "Documenten",
       "audit_trail": "Audittrail"
     },

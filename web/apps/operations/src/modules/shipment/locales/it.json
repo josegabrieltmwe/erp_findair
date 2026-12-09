@@ -1359,6 +1359,7 @@
     },
     "layout": {
       "tracking_events": "Eventi di tracking",
+      "tracking_pending_pickup": "In attesa di ritiro",
       "documents": "Documenti",
       "audit_trail": "Registro delle modifiche"
     },
