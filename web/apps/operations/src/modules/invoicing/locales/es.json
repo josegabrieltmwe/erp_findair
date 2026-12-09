@@ -1183,6 +1183,7 @@
       "client_filter": "Cliente (opcional)",
       "progress_title": "Emisión por tandas",
       "progress_text": "{done} de {total} clientes - tanda {batch} de {batches}",
+      "job_aborted": "El servidor interrumpió la emisión: {count} cliente(s) sin procesar ({message}). Revisa el listado de facturas antes de volver a emitir.",
       "stop_after_batch": "Parar tras la tanda actual",
       "stopping": "Parando tras la tanda actual...",
       "rep_stopped_user": "Has detenido la emisión tras una tanda.",

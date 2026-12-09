@@ -442,13 +442,12 @@ import { usePriceCheck } from "../composables/usePriceCheck";
 import { canEmitWith, customerState } from "../services/priceCheck.logic";
 import { apiErrorText } from "../services/apiErrorText";
 import {
-  DEFAULT_BATCH_SIZE,
-  chunkClientIds,
   computeProgress,
   runBatches,
   type BatchProgress,
   type RunOutcome,
 } from "../services/monthlyBatching.logic";
+import { JOB_CHUNK_SIZE, runEmitJob } from "../services/emitJob.logic";
 import {
   buildPriceCheckBody,
   invalidReasons,
@@ -630,12 +629,31 @@ function buildReport(o: RunOutcome, total: number): string[] {
   return lines;
 }
 
+const EMIT_JOB_KEY = "tmwe.monthly.emitJob";
+/** Resultado del trabajo en curso: lo que no cabe en una fila (interrupción del servidor). */
+const jobAborted = ref<{ message: string; count: number } | null>(null);
+
+function rememberJob(jobId: number): void {
+  try {
+    localStorage.setItem(EMIT_JOB_KEY, String(jobId));
+  } catch {
+    /* sin almacenamiento: no se podrá retomar tras recargar */
+  }
+}
+function forgetJob(): void {
+  try {
+    localStorage.removeItem(EMIT_JOB_KEY);
+  } catch {
+    /* nada */
+  }
+}
+
 /**
- * Emisión secuencial por tandas. Nunca se reintenta una tanda y cualquier
- * fallo de la llamada para toda la ejecución (ver monthlyBatching.logic).
+ * Emisión en segundo plano: el servidor recorre los clientes y la pantalla consulta el progreso. Si se recarga la
+ * página o se pierde la red, el trabajo sigue y se retoma (EMIT_JOB_KEY). Nada se reintenta a ciegas: encolar es
+ * seguro de repetir porque el servidor admite un solo trabajo activo por periodo (ver emitJob.logic).
  */
-async function emit(): Promise<void> {
-  if (!canEmit.value) return;
+async function runEmit(ids: number[], attachTo?: number): Promise<void> {
   emitting.value = true;
   locked.value = true; // el botón queda desactivado desde el primer clic
   dateFailure.value = "";
@@ -643,23 +661,49 @@ async function emit(): Promise<void> {
   runReport.value = null;
   stopRequested.value = false;
   confirmOpen.value = false;
-  const batches = chunkClientIds([...selected.value], DEFAULT_BATCH_SIZE);
+  jobAborted.value = null;
+  const batches = [ids];
   progress.value = computeProgress(batches, 0);
   results.value = [];
   resultWarnings.value = [];
   try {
     const out = await runBatches({
       batches,
-      send: (ids) =>
-        monthlyBillingApi.emit(
-          { ...params },
-          ids,
-          dataFattura.value,
-          priceCheck.run.value?.run_id,
-        ),
+      send: async (clientIds) => {
+        const r = await runEmitJob(
+          {
+            enqueue: () =>
+              monthlyBillingApi.enqueueEmit(
+                { ...params },
+                clientIds,
+                dataFattura.value,
+                priceCheck.run.value?.run_id,
+              ),
+            status: (id) => monthlyBillingApi.emitJobStatus(id),
+            sleep: (ms) => new Promise((res) => setTimeout(res, ms)),
+            onJob: rememberJob,
+            onProgress: (done, total) => {
+              progress.value = {
+                doneClients: done,
+                totalClients: total,
+                doneBatches: Math.floor(done / JOB_CHUNK_SIZE),
+                totalBatches: Math.ceil(total / JOB_CHUNK_SIZE),
+                percent: total === 0 ? 0 : Math.round((done / total) * 100),
+              };
+            },
+          },
+          attachTo,
+        );
+        if (r.aborted)
+          jobAborted.value = {
+            message: r.aborted,
+            count: r.not_processed ?? 0,
+          };
+        return r;
+      },
       shouldStop: () => stopRequested.value,
-      onProgress: (p) => {
-        progress.value = p;
+      onProgress: () => {
+        /* el avance real llega del trabajo (onProgress de runEmitJob) */
       },
     });
     results.value = out.rows.map((r) =>
@@ -688,6 +732,21 @@ async function emit(): Promise<void> {
         ];
     }
     if (out.stop === "uncertain") uncertain.value = true;
+    else forgetJob(); // terminado (o rechazado con certeza): no hay nada que retomar
+    const aborted = jobAborted.value as {
+      message: string;
+      count: number;
+    } | null;
+    if (aborted) {
+      uncertain.value = true;
+      resultWarnings.value = [
+        ...resultWarnings.value,
+        t("invoicing.monthly.job_aborted", {
+          count: aborted.count,
+          message: aborted.message,
+        }),
+      ];
+    }
     const report = buildReport(out, batches.length);
     runReport.value = report.length ? report : null;
     // Recalcula la vista previa: los ya facturados desaparecen.
@@ -695,6 +754,24 @@ async function emit(): Promise<void> {
   } finally {
     emitting.value = false;
   }
+}
+
+async function emit(): Promise<void> {
+  if (!canEmit.value) return;
+  await runEmit([...new Set(selected.value)]);
+}
+
+/** Tras recargar: si había una emisión en curso o sin recoger, se retoma su seguimiento (no se vuelve a encolar). */
+async function resumeStoredJob(): Promise<boolean> {
+  let id = 0;
+  try {
+    id = Number(localStorage.getItem(EMIT_JOB_KEY) ?? 0) || 0;
+  } catch {
+    id = 0;
+  }
+  if (id <= 0) return false;
+  await runEmit([], id);
+  return true;
 }
 
 /** Tras aplicar precios cambian los importes, no lo marcado. */
@@ -717,7 +794,11 @@ async function refreshQuietly(): Promise<void> {
   }
 }
 
-onMounted(() => void loadPreview());
+onMounted(() => {
+  void resumeStoredJob().then((resumed) => {
+    if (!resumed) void loadPreview();
+  });
+});
 </script>
 
 <style scoped>

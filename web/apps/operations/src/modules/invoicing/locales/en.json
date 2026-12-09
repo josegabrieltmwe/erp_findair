@@ -1183,6 +1183,7 @@
       "client_filter": "Client (optional)",
       "progress_title": "Issuing in batches",
       "progress_text": "{done} of {total} clients - batch {batch} of {batches}",
+      "job_aborted": "Issuing was interrupted by the server: {count} customer(s) were not processed ({message}). Check the invoice list before issuing again.",
       "stop_after_batch": "Stop after current batch",
       "stopping": "Stopping after current batch...",
       "rep_stopped_user": "Issuing was stopped by you after a batch.",

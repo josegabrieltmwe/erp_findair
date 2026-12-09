@@ -1183,6 +1183,7 @@
       "client_filter": "Cliente (opzionale)",
       "progress_title": "Emissione a blocchi",
       "progress_text": "{done} di {total} clienti - blocco {batch} di {batches}",
+      "job_aborted": "L'emissione è stata interrotta dal server: {count} cliente/i non elaborati ({message}). Controlla l'elenco fatture prima di emettere di nuovo.",
       "stop_after_batch": "Ferma dopo il blocco corrente",
       "stopping": "Arresto dopo il blocco corrente...",
       "rep_stopped_user": "Hai fermato l'emissione dopo un blocco.",

@@ -6,6 +6,7 @@
  */
 import { http } from "./http";
 import { apiErrorText } from "./apiErrorText";
+import type { EmitJobStatus } from "./emitJob.logic";
 
 export interface BillingParams {
   dal: string;
@@ -291,5 +292,39 @@ export const monthlyBillingApi = {
       summary: res.data?.summary,
       warnings: res.data?.warnings ?? [],
     };
+  },
+
+  /**
+   * Encola la emisión en segundo plano (async) y devuelve el job_id. Repetirlo es seguro: con un trabajo ya activo
+   * para el mismo periodo el servidor responde 409 con su id (ver emitJob.logic).
+   */
+  async enqueueEmit(
+    p: BillingParams,
+    clientIds: number[],
+    dataFattura: string,
+    priceCheckId?: number | null,
+  ): Promise<number> {
+    const res = await http<Envelope<{ job_id?: number }>>(
+      "/api_invoice_generate",
+      {
+        method: "POST",
+        body: {
+          ...buildEmitBody(p, clientIds, dataFattura, priceCheckId),
+          async: true,
+        },
+      },
+    );
+    const id = Number(res.data?.job_id ?? 0);
+    if (!id) throw new Error("emit job not queued");
+    return id;
+  },
+
+  /** Estado de un trabajo de emisión (solo lectura, se puede repetir). */
+  async emitJobStatus(jobId: number): Promise<EmitJobStatus> {
+    const res = await http<Envelope<{ job: EmitJobStatus }>>(
+      "/api_invoice_generate",
+      { query: { job_id: jobId } },
+    );
+    return res.data.job;
   },
 };

@@ -1183,6 +1183,7 @@
       "client_filter": "Klant (optioneel)",
       "progress_title": "Uitgifte in blokken",
       "progress_text": "{done} van {total} klanten - blok {batch} van {batches}",
+      "job_aborted": "De uitgifte is door de server onderbroken: {count} klant(en) niet verwerkt ({message}). Controleer de factuurlijst voordat u opnieuw uitgeeft.",
       "stop_after_batch": "Stop na huidig blok",
       "stopping": "Stopt na het huidige blok...",
       "rep_stopped_user": "U hebt de uitgifte na een blok gestopt.",

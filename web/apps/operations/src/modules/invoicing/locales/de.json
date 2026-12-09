@@ -1183,6 +1183,7 @@
       "client_filter": "Kunde (optional)",
       "progress_title": "Ausstellung in Blöcken",
       "progress_text": "{done} von {total} Kunden - Block {batch} von {batches}",
+      "job_aborted": "Die Ausstellung wurde vom Server unterbrochen: {count} Kunde(n) nicht verarbeitet ({message}). Prüfen Sie die Rechnungsliste, bevor Sie erneut ausstellen.",
       "stop_after_batch": "Nach aktuellem Block stoppen",
       "stopping": "Stoppt nach dem aktuellen Block...",
       "rep_stopped_user": "Sie haben die Ausstellung nach einem Block gestoppt.",
