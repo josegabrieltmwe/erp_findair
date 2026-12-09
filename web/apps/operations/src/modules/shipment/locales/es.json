@@ -1441,7 +1441,8 @@
       "toast_ldv_emailed": "LDV enviada por email a {to}",
       "toast_send_failed": "No se pudo enviar",
       "toast_saved": "Guardado",
-      "toast_not_saved_locked": "No guardados (bloqueados): {fields}"
+      "toast_not_saved_locked": "No guardados (bloqueados): {fields}",
+      "toast_awb_courier_date": "Fecha de envío al courier fijada a {date}: la expedición entra en el tracking automático"
     },
     "ldv_dialog": {
       "title": "Validación pre-LDV",

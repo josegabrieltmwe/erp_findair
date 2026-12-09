@@ -365,7 +365,14 @@ export interface ShipmentUpdateReceipt {
   /** Fields refused because the shipment is price-locked (carico_lk='S'). */
   blocked_by_lock?: string[];
   recalculated?: Record<string, unknown> | null;
-  side_effects?: unknown[];
+  /**
+   * Efectos secundarios. `awb_courier_date`: al cargar un AWB a mano sin fecha de envío al
+   * courier, el backend la fija (hoy) y la devuelve aquí para avisar al usuario.
+   */
+  side_effects?: {
+    awb_courier_date?: { data_corriere: string; AWB_id_forn?: number | null };
+    [key: string]: unknown;
+  };
   validation_errors?: string[];
 }
 

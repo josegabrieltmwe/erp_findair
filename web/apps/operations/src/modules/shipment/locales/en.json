@@ -1482,7 +1482,8 @@
       "toast_ldv_emailed": "LDV emailed to {to}",
       "toast_send_failed": "Send failed",
       "toast_saved": "Saved",
-      "toast_not_saved_locked": "Not saved (locked): {fields}"
+      "toast_not_saved_locked": "Not saved (locked): {fields}",
+      "toast_awb_courier_date": "Courier dispatch date set to {date}: the shipment now enters automatic tracking"
     },
     "ldv_dialog": {
       "title": "Pre-LDV validation",

@@ -1441,7 +1441,8 @@
       "toast_ldv_emailed": "LDV per E-Mail an {to} gesendet",
       "toast_send_failed": "Senden fehlgeschlagen",
       "toast_saved": "Gespeichert",
-      "toast_not_saved_locked": "Nicht gespeichert (gesperrt): {fields}"
+      "toast_not_saved_locked": "Nicht gespeichert (gesperrt): {fields}",
+      "toast_awb_courier_date": "Versanddatum an den Kurier auf {date} gesetzt: die Sendung wird nun automatisch verfolgt"
     },
     "ldv_dialog": {
       "title": "Pre-LDV-Validierung",
