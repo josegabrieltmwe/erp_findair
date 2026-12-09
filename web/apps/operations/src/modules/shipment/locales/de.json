@@ -1318,6 +1318,7 @@
     },
     "layout": {
       "tracking_events": "Tracking-Ereignisse",
+      "tracking_pending_pickup": "Abholung ausstehend",
       "documents": "Dokumente",
       "audit_trail": "Audit-Trail"
     },

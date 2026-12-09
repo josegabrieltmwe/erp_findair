@@ -55,12 +55,16 @@
         class="track-row"
       >
         <template #prepend>
-          <v-chip v-if="e.code" size="x-small" variant="tonal" class="me-1">{{
-            e.code
-          }}</v-chip>
+          <v-chip
+            v-if="e.code && !isPendingPickup(e)"
+            size="x-small"
+            variant="tonal"
+            class="me-1"
+            >{{ e.code }}</v-chip
+          >
         </template>
         <v-list-item-title class="text-body-2">{{
-          e.description || "—"
+          eventLabel(e)
         }}</v-list-item-title>
         <v-list-item-subtitle>
           <span v-if="e.location" class="me-2">
@@ -91,6 +95,15 @@ const ui = useUiStore();
 const store = useShipmentStore();
 const toasts = useToastStore();
 const { id } = storeToRefs(store);
+
+// Evento interno que anota el API cuando el courier aun no tiene nada del AWB y la recogida prevista
+// no ha pasado; se muestra traducido (la descripcion de la BD esta en ingles).
+const isPendingPickup = (e: TrackingEvent): boolean =>
+  e.kind === "pending_pickup";
+const eventLabel = (e: TrackingEvent): string =>
+  isPendingPickup(e)
+    ? t("shipment.layout.tracking_pending_pickup")
+    : e.description || "—";
 
 const events = ref<TrackingEvent[]>([]);
 const loading = ref(false);

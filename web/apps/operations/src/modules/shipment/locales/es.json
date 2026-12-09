@@ -1318,6 +1318,7 @@
     },
     "layout": {
       "tracking_events": "Eventos de seguimiento",
+      "tracking_pending_pickup": "Pendiente de recogida",
       "documents": "Documentos",
       "audit_trail": "Registro de auditoría"
     },
