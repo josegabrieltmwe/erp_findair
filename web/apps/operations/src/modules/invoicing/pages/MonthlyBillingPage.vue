@@ -694,6 +694,13 @@ async function runEmit(ids: number[], attachTo?: number): Promise<void> {
           },
           attachTo,
         );
+        if (progress.value && !r.aborted)
+          progress.value = {
+            ...progress.value,
+            doneClients: progress.value.totalClients,
+            doneBatches: progress.value.totalBatches,
+            percent: 100,
+          };
         if (r.aborted)
           jobAborted.value = {
             message: r.aborted,
