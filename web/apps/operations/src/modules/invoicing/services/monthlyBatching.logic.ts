@@ -16,7 +16,8 @@ import {
 } from "./monthlyBilling.service";
 import { apiErrorText } from "./apiErrorText";
 
-export const DEFAULT_BATCH_SIZE = 25;
+/** 10 clientes por tanda: el 09/12 una tanda de 25 tardó 155 s y superó el límite de 120 s del BFF. */
+export const DEFAULT_BATCH_SIZE = 10;
 
 /** Parte la lista en tandas de `size` clientes (sin duplicados, orden estable). */
 export function chunkClientIds(

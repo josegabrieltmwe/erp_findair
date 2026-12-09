@@ -140,6 +140,21 @@ final class ProxyTest extends AppTestCase
         self::assertCount(2, $this->history);
     }
 
+    public function testTimeoutAfterConnectingIsNotRetried(): void
+    {
+        // 09/12: la facturacion mensual (POST) agoto los 120 s, el reintento reenvio el POST
+        // mientras el primero seguia ejecutandose en el backend. Un timeout de lectura no se reintenta.
+        $this->boot([
+            new ConnectException('Operation timed out', new UpstreamRequest('POST', 'http://x'), null, ['errno' => 28, 'connect_time' => 0.01]),
+            $this->upstreamOk('{"id":1}'),
+        ]);
+        $sid = $this->loginSession();
+        $response = $this->send($this->request('GET', '/bff/v1/things/1', $sid));
+
+        self::assertSame(504, $response->getStatusCode());
+        self::assertCount(1, $this->history);
+    }
+
     public function testConnectExceptionStillReturns504AfterRetryFails(): void
     {
         $this->boot([

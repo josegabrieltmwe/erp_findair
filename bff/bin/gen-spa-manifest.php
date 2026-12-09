@@ -103,7 +103,7 @@ ksort($methods);
 // Rutas que tardan más que el límite por defecto: la facturación mensual daba 504.
 $timeouts = [
     'get.api_invoice_generate' => 90,
-    'post.api_invoice_generate' => 120,
+    'post.api_invoice_generate' => 280, // un lote de 10 clientes tarda ~1 min; margen bajo el límite de 300 s de Apache/FPM
     // Crear la revisión de precios clasifica todos los envíos del periodo.
     'post.api_invoice_price_check' => 90,
 ];

@@ -22,10 +22,10 @@ const apiErr = (status?: number, errorCode?: string, message = "m") =>
   Object.assign(new Error(message), { status, errorCode });
 
 describe("chunkClientIds", () => {
-  it("default 25 y reparte el resto en la ultima tanda", () => {
-    expect(DEFAULT_BATCH_SIZE).toBe(25);
+  it("default 10 y reparte el resto en la ultima tanda", () => {
+    expect(DEFAULT_BATCH_SIZE).toBe(10);
     const ids = Array.from({ length: 60 }, (_, i) => i + 1);
-    expect(chunkClientIds(ids).map((b) => b.length)).toEqual([25, 25, 10]);
+    expect(chunkClientIds(ids).map((b) => b.length)).toEqual([10, 10, 10, 10, 10, 10]);
   });
   it("tamano personalizado, duplicados y vacio", () => {
     expect(chunkClientIds([1, 2, 2, 3], 2)).toEqual([[1, 2], [3]]);

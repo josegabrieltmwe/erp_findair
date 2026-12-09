@@ -3804,7 +3804,7 @@ routes:
       forward_query: '*'
     limits:
       body: 1m
-      timeout: 120
+      timeout: 280
   -
     id: get.api_invoice_numbering
     method: GET

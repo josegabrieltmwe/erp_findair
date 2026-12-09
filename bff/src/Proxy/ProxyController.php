@@ -264,13 +264,26 @@ final class ProxyController
         try {
             return $this->send($request, $route, $url, $tokens, $body, $requestId, $impersonate);
         } catch (ConnectException $e) {
-            if ($isRetry) {
+            if ($isRetry || $this->timedOutAfterConnecting($e)) {
                 throw $e;
             }
             $this->logger->warning('upstream_connect_retry', ['route' => $route->id, 'request_id' => $requestId]);
 
             return $this->sendWithConnectRetry($request, $route, $url, $tokens, $body, $requestId, $impersonate, true);
         }
+    }
+
+    /**
+     * Guzzle lanza ConnectException también cuando se agota el tiempo esperando la respuesta
+     * (cURL 28). Ahí la petición ya llegó al backend y puede seguir ejecutándose: reenviarla
+     * duplicaría la escritura (la facturación mensual se lanzó dos veces el 09/12). Solo se
+     * reintenta si la conexión nunca llegó a establecerse.
+     */
+    private function timedOutAfterConnecting(ConnectException $e): bool
+    {
+        $ctx = $e->getHandlerContext();
+
+        return (int) ($ctx['errno'] ?? 0) === 28 && (float) ($ctx['connect_time'] ?? 0) > 0.0;
     }
 
     private function send(Request $request, Route $route, string $url, TokenSet $tokens, string $body, string $requestId, ?int $impersonate = null): ResponseInterface
