@@ -444,6 +444,7 @@ import {
   shipmentActiveFilterCount,
   shipmentResetFilters,
 } from "@shipment/stores/shipment_list.store";
+import { anagraficaService } from "@shipment/services/anagrafica.service";
 import { useToastStore } from "@shipment/stores/toast.store";
 import { useUiStore } from "@shipment/stores/ui.store";
 import ShipmentFilterPanel from "@shipment/components/shipment/ShipmentFilterPanel.vue";
@@ -794,6 +795,35 @@ function filterByClient(row: ShipmentListRow): void {
  * "Cliente: OHB Italia SPA" en vez del id crudo.
  */
 const clientNameHints = ref<Record<string, string>>({});
+
+/**
+ * Cuando `id_cliente` llega por URL (enlace desde la ficha del cliente, el
+ * chat, un favorito…) nadie hizo clic en una fila, así que no hay nombre en
+ * `clientNameHints` y el chip enseñaba el id crudo. Se resuelve el nombre
+ * (rag_soc): primero de las filas ya cargadas (todas son de ese cliente) y,
+ * si no hay filas o aún no han llegado, con una consulta puntual a la anagrafica.
+ * Si falla, el chip conserva el id: nunca bloquea el listado.
+ */
+const clientNameRequested = new Set<string>();
+watch(
+  () => state.value.id_cliente,
+  async (raw) => {
+    const id = String(raw ?? "");
+    if (!id || clientNameHints.value[id] || clientNameRequested.has(id)) return;
+    const fromRow = store.rows.find(
+      (r) => String(r.id_cliente) === id,
+    )?.cliente;
+    if (fromRow) {
+      clientNameHints.value[id] = fromRow;
+      return;
+    }
+    clientNameRequested.add(id);
+    const found = await anagraficaService.getById(Number(id));
+    const name = (found?.rag_soc ?? "").trim();
+    if (name && !clientNameHints.value[id]) clientNameHints.value[id] = name;
+  },
+  { immediate: true },
+);
 
 /**
  * Lane country filter. `side` is 'P' (origin) or 'D' (destination). Uses the
