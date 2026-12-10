@@ -3021,6 +3021,16 @@ routes:
       action: api_courier_label_email
       forward_query: '*'
   -
+    id: post.api_courier_label_email_bulk
+    method: POST
+    path: /api_courier_label_email_bulk
+    upstream:
+      action: api_courier_label_email_bulk
+      forward_query: '*'
+    limits:
+      body: 1m
+      timeout: 30
+  -
     id: get.api_courier_label_share_recipients
     method: GET
     path: /api_courier_label_share_recipients

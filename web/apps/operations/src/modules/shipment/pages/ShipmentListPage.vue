@@ -416,6 +416,12 @@
       :count="selectedIds.length"
       @pick="onSupplementPicked"
     />
+
+    <SendAwbEmailDialog
+      v-model="sendAwbEmailDialogOpen"
+      :count="selectedIds.length"
+      @pick="onSendAwbEmailPicked"
+    />
   </div>
 </template>
 
@@ -451,6 +457,8 @@ import ShipmentFilterPanel from "@shipment/components/shipment/ShipmentFilterPan
 import ShipmentExportMenu from "@shipment/components/shipment/ShipmentExportMenu.vue";
 import ShipmentDetailOverlay from "@shipment/components/shipment/ShipmentDetailOverlay.vue";
 import BulkAddSupplementDialog from "@shipment/components/shipment/listing/BulkAddSupplementDialog.vue";
+import SendAwbEmailDialog from "@shipment/components/shipment/listing/SendAwbEmailDialog.vue";
+import { labelShareService } from "@shipment/services/label_share.service";
 import DashboardShell from "@shared/listing/DashboardShell.vue";
 import OperationsNav from "@shared/platform/OperationsNav.vue";
 import ListingDataView from "@shared/listing/ListingDataView.vue";
@@ -1090,6 +1098,7 @@ const BULK_ACTION_META: Record<
   cod_annul: { icon: "mdi-cash-remove", danger: true },
   delete: { icon: "mdi-delete-outline", danger: true },
   add_supplement: { icon: "mdi-tag-plus-outline" },
+  send_label_email: { icon: "mdi-email-arrow-right-outline" },
 };
 
 const availableBulkActions = computed<readonly ShipmentBulkActionId[]>(() =>
@@ -1143,6 +1152,10 @@ function runBulkAction(action: ShipmentBulkActionId): Promise<void> {
     addSupplementDialogOpen.value = true;
     return Promise.resolve();
   }
+  if (action === "send_label_email") {
+    sendAwbEmailDialogOpen.value = true;
+    return Promise.resolve();
+  }
   const run = bulkRunner(action);
   if (!run) return Promise.resolve();
   currentActionLeaves = actionLeavesQueue(state.value.type, action);
@@ -1181,6 +1194,40 @@ function onSupplementPicked(payload: {
         payload.delta,
         payload.delta === "N" ? payload.fixPrice : undefined,
         payload.delta === "S" ? payload.fixPrice : undefined,
+      ),
+    successMessage: (n) => t("listing.bulk.done", { count: n }) as string,
+    skippedMessage: (done, skipped) =>
+      t("listing.bulk.done_skipped", { done, skipped }) as string,
+    failedMessage: t("listing.bulk.failed") as string,
+  });
+}
+
+/**
+ * send_label_email necesita elegir destinatarios, formato (PDF/imagen) y
+ * agrupación (un correo por expedición o uno solo con todas) antes de poder
+ * "ejecutar": el picker (SendAwbEmailDialog) recoge esos datos y solo
+ * entonces se entra al flujo estándar de useBulkRun. Expediciones sin AWB
+ * generado se omiten con su motivo (LABEL_UNAVAILABLE), no bloquean el resto.
+ */
+const sendAwbEmailDialogOpen = ref(false);
+
+function onSendAwbEmailPicked(payload: {
+  recipients: string[];
+  cc: string[];
+  format: "pdf" | "image";
+  grouping: "per_shipment" | "combined";
+}): Promise<void> {
+  sendAwbEmailDialogOpen.value = false;
+  currentActionLeaves = false;
+  return bulkRun.execute({
+    label: t("listing.bulk.act.send_label_email") as string,
+    run: (ids) =>
+      labelShareService.sendBulk(
+        ids,
+        payload.recipients,
+        payload.cc,
+        payload.format,
+        payload.grouping,
       ),
     successMessage: (n) => t("listing.bulk.done", { count: n }) as string,
     skippedMessage: (done, skipped) =>

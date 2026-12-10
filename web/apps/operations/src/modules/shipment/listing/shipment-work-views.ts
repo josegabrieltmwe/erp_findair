@@ -83,7 +83,8 @@ export type ShipmentBulkActionId =
   | "cod_bank"
   | "cod_annul"
   | "delete"
-  | "add_supplement";
+  | "add_supplement"
+  | "send_label_email";
 
 const PICKUP_ACTIONS: readonly ShipmentBulkActionId[] = [
   "pickup_send",
@@ -134,10 +135,15 @@ const OUT_QUEUES: ReadonlySet<string> = new Set([
 export function shipmentBulkActionsFor(
   type: string,
 ): readonly ShipmentBulkActionId[] {
-  // "delete" y "add_supplement" se ofrecen en todas las colas; el backend
-  // decide fila a fila si procede (facturado, AWB enviado o entregado se
-  // omiten con el motivo).
-  const EXTRA: readonly ShipmentBulkActionId[] = ["delete", "add_supplement"];
+  // "delete", "add_supplement" y "send_label_email" se ofrecen en todas las
+  // colas; el backend decide fila a fila si procede (facturado, AWB enviado
+  // o entregado se omiten con el motivo; sin AWB generado, sin etiqueta que
+  // enviar se omite igual).
+  const EXTRA: readonly ShipmentBulkActionId[] = [
+    "delete",
+    "add_supplement",
+    "send_label_email",
+  ];
   if (type === "offert") return ["archive", ...EXTRA]; // una oferta se confirma desde su ficha, no se «controla» en bloque
   if (PICKUP_QUEUES.has(type)) return [...PICKUP_ACTIONS, "tracking", ...EXTRA];
   if (type === "preseint")

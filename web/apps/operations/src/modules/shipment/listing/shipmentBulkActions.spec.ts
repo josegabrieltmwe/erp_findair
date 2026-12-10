@@ -18,13 +18,15 @@ describe("acciones por lote según la cola (paridad con bulkOptionsFor del legad
       "archive",
       "delete",
       "add_supplement",
+      "send_label_email",
     ]);
   });
 
-  it("eliminar (borrado lógico) y añadir suplemento se ofrecen en todas las colas", () => {
+  it("eliminar, añadir suplemento y enviar etiqueta por correo se ofrecen en todas las colas", () => {
     for (const t of ["all", "dacontr", "offert", "presefornW", "codcliprnt", "indelay", "contrnopart"]) {
       expect(shipmentBulkActionsFor(t)).toContain("delete");
       expect(shipmentBulkActionsFor(t)).toContain("add_supplement");
+      expect(shipmentBulkActionsFor(t)).toContain("send_label_email");
     }
   });
 

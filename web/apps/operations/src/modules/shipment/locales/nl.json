@@ -1936,7 +1936,10 @@
       "and_more": "… en {count} meer",
       "skip_reason": {
         "TRANSITION_NOT_ALLOWED": "Statuswijziging vanuit de huidige status niet toegestaan",
-        "NOT_SUPPLIER_PICKUP": "Geen ophaling door de leverancier"
+        "NOT_SUPPLIER_PICKUP": "Geen ophaling door de leverancier",
+        "NOT_FOUND": "Zending niet gevonden",
+        "LABEL_UNAVAILABLE": "Nog geen courierlabel gegenereerd",
+        "ATTACHMENT_TOO_LARGE_OR_UNREADABLE": "Labelbestand te groot of onleesbaar"
       },
       "actions": "Acties ({count})",
       "done": "{count} bijgewerkt",
@@ -1958,7 +1961,8 @@
         "cod_bank": "Rembours geïnd via overschrijving",
         "cod_annul": "Rembours geannuleerd",
         "delete": "Verwijderen",
-        "add_supplement": "Toeslag toevoegen"
+        "add_supplement": "Toeslag toevoegen",
+        "send_label_email": "Label per e-mail verzenden"
       },
       "add_supplement_dialog_title": "Toeslag toevoegen",
       "add_supplement_dialog_sub": "Geldt voor {count} geselecteerde zendingen",
@@ -1969,7 +1973,20 @@
       "add_supplement_fixed_price_toggle": "Vast bedrag gebruiken voor de hele batch",
       "add_supplement_fixed_price_client": "Vaste klantprijs",
       "add_supplement_fixed_price_supplier": "Vaste vervoerdersprijs",
-      "add_supplement_fixed_price_hint": "Laat dit uit zodat elke zending zijn eigen listino-prijs berekent"
+      "add_supplement_fixed_price_hint": "Laat dit uit zodat elke zending zijn eigen listino-prijs berekent",
+      "send_label_email_dialog_title": "Label per e-mail verzenden",
+      "send_label_email_dialog_sub": "Geldt voor {count} geselecteerde zendingen; zendingen zonder gegenereerd label worden overgeslagen",
+      "send_label_email_recipients": "Ontvangers",
+      "send_label_email_cc": "CC (optioneel)",
+      "send_label_email_format": "Formaat",
+      "send_label_email_format_pdf": "PDF",
+      "send_label_email_format_image": "Afbeelding",
+      "send_label_email_format_pdf_hint": "Één gecombineerde PDF per zending (één label per pagina)",
+      "send_label_email_format_image_hint": "Één afbeelding per pakket (als ZIP wanneer de zending meer dan één pakket heeft)",
+      "send_label_email_grouping": "Groepering",
+      "send_label_email_grouping_per_shipment": "Één e-mail per zending",
+      "send_label_email_grouping_combined": "Eén e-mail met alle labels",
+      "send_label_email_combined_too_many": "Gecombineerde modus staat maximaal {max} zendingen tegelijk toe; schakel over naar één e-mail per zending of selecteer minder zendingen"
     },
     "toast": {
       "archived": "{count} zending gearchiveerd | {count} zendingen gearchiveerd",

@@ -1936,7 +1936,10 @@
       "and_more": "… e altri {count}",
       "skip_reason": {
         "TRANSITION_NOT_ALLOWED": "Cambio di stato non consentito dallo stato attuale",
-        "NOT_SUPPLIER_PICKUP": "Non è un ritiro del fornitore"
+        "NOT_SUPPLIER_PICKUP": "Non è un ritiro del fornitore",
+        "NOT_FOUND": "Spedizione non trovata",
+        "LABEL_UNAVAILABLE": "Etichetta del corriere non ancora generata",
+        "ATTACHMENT_TOO_LARGE_OR_UNREADABLE": "File dell'etichetta troppo grande o illeggibile"
       },
       "actions": "Azioni ({count})",
       "done": "{count} aggiornate",
@@ -1958,7 +1961,8 @@
         "cod_bank": "COD incassato con bonifico",
         "cod_annul": "COD annullato",
         "delete": "Elimina",
-        "add_supplement": "Aggiungi supplemento"
+        "add_supplement": "Aggiungi supplemento",
+        "send_label_email": "Invia etichetta per email"
       },
       "add_supplement_dialog_title": "Aggiungi supplemento",
       "add_supplement_dialog_sub": "Si applica a {count} spedizioni selezionate",
@@ -1969,7 +1973,20 @@
       "add_supplement_fixed_price_toggle": "Usa un importo fisso per tutto il lotto",
       "add_supplement_fixed_price_client": "Importo fisso cliente",
       "add_supplement_fixed_price_supplier": "Importo fisso fornitore",
-      "add_supplement_fixed_price_hint": "Lascialo deselezionato perché ogni spedizione lo calcoli con il proprio listino"
+      "add_supplement_fixed_price_hint": "Lascialo deselezionato perché ogni spedizione lo calcoli con il proprio listino",
+      "send_label_email_dialog_title": "Invia etichetta per email",
+      "send_label_email_dialog_sub": "Si applica a {count} spedizioni selezionate; quelle senza etichetta generata vengono saltate",
+      "send_label_email_recipients": "Destinatari",
+      "send_label_email_cc": "CC (opzionale)",
+      "send_label_email_format": "Formato",
+      "send_label_email_format_pdf": "PDF",
+      "send_label_email_format_image": "Immagine",
+      "send_label_email_format_pdf_hint": "Un PDF combinato per spedizione (un'etichetta per pagina)",
+      "send_label_email_format_image_hint": "Un'immagine per collo (come ZIP se la spedizione ha più di un collo)",
+      "send_label_email_grouping": "Raggruppamento",
+      "send_label_email_grouping_per_shipment": "Un'email per spedizione",
+      "send_label_email_grouping_combined": "Un'unica email con tutte le etichette",
+      "send_label_email_combined_too_many": "La modalità combinata ammette al massimo {max} spedizioni insieme; passa a un'email per spedizione o seleziona meno spedizioni"
     },
     "toast": {
       "archived": "Archiviata {count} spedizione | Archiviate {count} spedizioni",
