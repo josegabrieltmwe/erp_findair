@@ -1963,7 +1963,8 @@
         "delete": "Löschen",
         "add_supplement": "Zuschlag hinzufügen",
         "send_label_email": "Label per E-Mail senden",
-        "send_ldv_mittente": "Etikett an Absender senden"
+        "send_ldv_mittente": "Etikett an Absender senden",
+        "create_prese": "Abholungen anlegen"
       },
       "add_supplement_dialog_title": "Zuschlag hinzufügen",
       "add_supplement_dialog_sub": "Gilt für {count} ausgewählte Sendungen",
@@ -1988,6 +1989,37 @@
       "send_label_email_grouping_per_shipment": "Eine E-Mail pro Sendung",
       "send_label_email_grouping_combined": "Eine E-Mail mit allen Labels",
       "send_label_email_combined_too_many": "Der kombinierte Modus erlaubt höchstens {max} Sendungen gleichzeitig; wechseln Sie zu einer E-Mail pro Sendung oder wählen Sie weniger Sendungen aus",
+      "prese": {
+        "title": "Abholungen anlegen",
+        "warning": "Für {count} Sendungen wird das Kurieretikett erzeugt und die Abholung gebucht; das nutzt den Dienst des Lieferanten und kann hier nicht rückgängig gemacht werden.",
+        "confirm": "Mir ist bewusst, dass die Etiketten erzeugt und die Abholungen beim Kurier gebucht werden",
+        "start": "Abholungen anlegen ({count})",
+        "progress": "{done} von {total} verarbeitet",
+        "retry": "Erneut versuchen",
+        "cancelling": "Wird abgebrochen…",
+        "cancelled_n": "{count} nicht verarbeitet (abgebrochen)",
+        "summary": "Abholungen angelegt: {created} · Etikett ohne Abholung: {nopickup} · Hatten bereits ein Etikett: {already} · Fehler: {errors}",
+        "send_ldv": "Etikett an Absender senden ({count})",
+        "state": {
+          "pending": "Ausstehend",
+          "running": "Läuft…",
+          "created": "Abholung angelegt",
+          "label_no_pickup": "Etikett erstellt, Abholung nicht gebucht",
+          "already": "Hatte bereits ein Etikett",
+          "error": "Fehler",
+          "excluded": "Ausgeschlossen",
+          "cancelled": "Nicht verarbeitet"
+        },
+        "exclude": {
+          "NO_SUPPLIER_PICKUP": "Keine Abholung des Lieferanten",
+          "PICKUP_NOT_NEW": "Die Abholung ist nicht mehr «zu senden»",
+          "HAS_AWB": "Hat bereits ein Kurieretikett"
+        },
+        "pickup": {
+          "PICKUP_FAILED": "der Kurier hat die Abholung abgelehnt",
+          "PICKUP_UNCONFIRMED": "der Kurier hat die Buchung nicht bestätigt (Sendung prüfen)"
+        }
+      },
       "ldv": {
         "title": "Etikett an Absender senden",
         "sub": "Der Absender klebt dieses Etikett auf die Ware, damit die Abholung funktioniert. Prüfen Sie, an welche Adresse jedes Etikett geht.",

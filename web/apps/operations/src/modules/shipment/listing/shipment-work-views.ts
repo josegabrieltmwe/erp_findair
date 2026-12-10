@@ -85,7 +85,8 @@ export type ShipmentBulkActionId =
   | "delete"
   | "add_supplement"
   | "send_label_email"
-  | "send_ldv_mittente";
+  | "send_ldv_mittente"
+  | "create_prese";
 
 const PICKUP_ACTIONS: readonly ShipmentBulkActionId[] = [
   "pickup_send",
@@ -147,6 +148,10 @@ export function shipmentBulkActionsFor(
     "send_ldv_mittente",
   ];
   if (type === "offert") return ["archive", ...EXTRA]; // una oferta se confirma desde su ficha, no se «controla» en bloque
+  // «Crear presas» (CreaPrese del legado): solo en «Prese fornitore da inviare». Genera la etiqueta del courier y
+  // reserva la recogida; el API rechaza lo que no proceda.
+  if (type === "presefornN")
+    return ["create_prese", ...PICKUP_ACTIONS, "tracking", ...EXTRA];
   if (PICKUP_QUEUES.has(type)) return [...PICKUP_ACTIONS, "tracking", ...EXTRA];
   if (type === "preseint")
     return ["control", ...PICKUP_ACTIONS, "tracking", ...EXTRA];

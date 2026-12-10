@@ -1963,7 +1963,8 @@
         "delete": "Verwijderen",
         "add_supplement": "Toeslag toevoegen",
         "send_label_email": "Label per e-mail verzenden",
-        "send_ldv_mittente": "Label naar afzender sturen"
+        "send_ldv_mittente": "Label naar afzender sturen",
+        "create_prese": "Pickups aanmaken"
       },
       "add_supplement_dialog_title": "Toeslag toevoegen",
       "add_supplement_dialog_sub": "Geldt voor {count} geselecteerde zendingen",
@@ -1988,6 +1989,37 @@
       "send_label_email_grouping_per_shipment": "Één e-mail per zending",
       "send_label_email_grouping_combined": "Eén e-mail met alle labels",
       "send_label_email_combined_too_many": "Gecombineerde modus staat maximaal {max} zendingen tegelijk toe; schakel over naar één e-mail per zending of selecteer minder zendingen",
+      "prese": {
+        "title": "Pickups aanmaken",
+        "warning": "Het koerierslabel wordt aangemaakt en de pickup geboekt voor {count} zendingen; dit gebruikt de dienst van de leverancier en kan hier niet ongedaan worden gemaakt.",
+        "confirm": "Ik begrijp dat de labels worden aangemaakt en de pickups bij de koerier worden geboekt",
+        "start": "Pickups aanmaken ({count})",
+        "progress": "{done} van {total} verwerkt",
+        "retry": "Opnieuw proberen",
+        "cancelling": "Annuleren…",
+        "cancelled_n": "{count} niet verwerkt (geannuleerd)",
+        "summary": "Pickups aangemaakt: {created} · Label zonder pickup: {nopickup} · Hadden al een label: {already} · Fouten: {errors}",
+        "send_ldv": "Label naar afzender sturen ({count})",
+        "state": {
+          "pending": "In afwachting",
+          "running": "Bezig…",
+          "created": "Pickup aangemaakt",
+          "label_no_pickup": "Label aangemaakt, pickup niet geboekt",
+          "already": "Had al een label",
+          "error": "Fout",
+          "excluded": "Uitgesloten",
+          "cancelled": "Niet verwerkt"
+        },
+        "exclude": {
+          "NO_SUPPLIER_PICKUP": "Geen pickup van de leverancier",
+          "PICKUP_NOT_NEW": "De pickup is niet meer «te versturen»",
+          "HAS_AWB": "Heeft al een koerierslabel"
+        },
+        "pickup": {
+          "PICKUP_FAILED": "de koerier heeft de pickup geweigerd",
+          "PICKUP_UNCONFIRMED": "de koerier heeft de boeking niet bevestigd (controleer de zending)"
+        }
+      },
       "ldv": {
         "title": "Label naar afzender sturen",
         "sub": "De afzender plakt dit label op de lading zodat de ophaling werkt. Controleer naar welk adres elk label wordt gestuurd.",

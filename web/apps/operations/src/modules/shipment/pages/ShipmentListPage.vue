@@ -425,8 +425,15 @@
 
     <SendLdvMittenteDialog
       v-model="sendLdvDialogOpen"
-      :ids="selectedIds"
+      :ids="ldvIds"
       @sent="onLdvSent"
+    />
+
+    <CreatePreseDialog
+      v-model="createPreseDialogOpen"
+      :candidates="preseCandidates"
+      @changed="onPreseChanged"
+      @send-ldv="onPreseSendLdv"
     />
   </div>
 </template>
@@ -465,6 +472,7 @@ import ShipmentDetailOverlay from "@shipment/components/shipment/ShipmentDetailO
 import BulkAddSupplementDialog from "@shipment/components/shipment/listing/BulkAddSupplementDialog.vue";
 import SendAwbEmailDialog from "@shipment/components/shipment/listing/SendAwbEmailDialog.vue";
 import SendLdvMittenteDialog from "@shipment/components/shipment/listing/SendLdvMittenteDialog.vue";
+import CreatePreseDialog from "@shipment/components/shipment/listing/CreatePreseDialog.vue";
 import { labelShareService } from "@shipment/services/label_share.service";
 import DashboardShell from "@shared/listing/DashboardShell.vue";
 import OperationsNav from "@shared/platform/OperationsNav.vue";
@@ -1107,6 +1115,7 @@ const BULK_ACTION_META: Record<
   add_supplement: { icon: "mdi-tag-plus-outline" },
   send_label_email: { icon: "mdi-email-arrow-right-outline" },
   send_ldv_mittente: { icon: "mdi-email-fast-outline" },
+  create_prese: { icon: "mdi-package-variant-plus" },
 };
 
 const availableBulkActions = computed<readonly ShipmentBulkActionId[]>(() =>
@@ -1164,7 +1173,12 @@ function runBulkAction(action: ShipmentBulkActionId): Promise<void> {
     sendAwbEmailDialogOpen.value = true;
     return Promise.resolve();
   }
+  if (action === "create_prese") {
+    createPreseDialogOpen.value = true;
+    return Promise.resolve();
+  }
   if (action === "send_ldv_mittente") {
+    ldvIds.value = selectedIds.value;
     sendLdvDialogOpen.value = true;
     return Promise.resolve();
   }
@@ -1228,6 +1242,32 @@ const sendAwbEmailDialogOpen = ref(false);
  * lanza un trabajo en segundo plano; al terminar se relee el listado (los enviados salen de la cola «Enviar a Mittente»).
  */
 const sendLdvDialogOpen = ref(false);
+/** Ids del diálogo de envío al remitente: la selección, o las presas recién creadas desde «Crear presas». */
+const ldvIds = ref<number[]>([]);
+
+/**
+ * create_prese: el modal pide confirmación y llama de uno en uno a `full_shipment_label_generator` (etiqueta del
+ * courier + reserva de recogida). Sin endpoint de lote: cada llamada conserva sus permisos y su guarda de AWB ya
+ * asignada. Al terminar se relee el listado y se puede abrir el envío de la etiqueta al remitente.
+ */
+const createPreseDialogOpen = ref(false);
+const preseCandidates = computed(() =>
+  selected.value.map((r) => ({
+    id: r.id,
+    awb: r.awb,
+    ...(r as { presa_fornitore?: string; presa_stato?: string }),
+  })),
+);
+
+async function onPreseChanged(): Promise<void> {
+  currentActionLeaves = false;
+  await afterBulk(selectedIds.value);
+}
+
+function onPreseSendLdv(ids: number[]): void {
+  ldvIds.value = ids;
+  sendLdvDialogOpen.value = true;
+}
 
 async function onLdvSent(applied: number[]): Promise<void> {
   currentActionLeaves = false;

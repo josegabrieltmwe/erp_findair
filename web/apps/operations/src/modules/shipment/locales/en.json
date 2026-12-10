@@ -1963,7 +1963,8 @@
         "delete": "Delete",
         "add_supplement": "Add supplement",
         "send_label_email": "Send label by email",
-        "send_ldv_mittente": "Send label to sender"
+        "send_ldv_mittente": "Send label to sender",
+        "create_prese": "Create pickups"
       },
       "add_supplement_dialog_title": "Add supplement",
       "add_supplement_dialog_sub": "Applies to {count} selected shipments",
@@ -1988,6 +1989,37 @@
       "send_label_email_grouping_per_shipment": "One email per shipment",
       "send_label_email_grouping_combined": "One email, every label attached",
       "send_label_email_combined_too_many": "Combined mode allows at most {max} shipments at once; switch to one email per shipment or select fewer",
+      "prese": {
+        "title": "Create pickups",
+        "warning": "The courier label will be generated and the pickup booked for {count} shipments; this uses the supplier's service and cannot be undone from here.",
+        "confirm": "I understand the labels will be generated and the pickups booked with the courier",
+        "start": "Create pickups ({count})",
+        "progress": "{done} of {total} processed",
+        "retry": "Retry",
+        "cancelling": "Cancelling…",
+        "cancelled_n": "{count} not processed (cancelled)",
+        "summary": "Pickups created: {created} · Label without pickup: {nopickup} · Already had a label: {already} · Errors: {errors}",
+        "send_ldv": "Send label to sender ({count})",
+        "state": {
+          "pending": "Pending",
+          "running": "In progress…",
+          "created": "Pickup created",
+          "label_no_pickup": "Label created, pickup not booked",
+          "already": "Already had a label",
+          "error": "Error",
+          "excluded": "Excluded",
+          "cancelled": "Not processed"
+        },
+        "exclude": {
+          "NO_SUPPLIER_PICKUP": "No supplier pickup",
+          "PICKUP_NOT_NEW": "The pickup is no longer «to send»",
+          "HAS_AWB": "Already has a courier label"
+        },
+        "pickup": {
+          "PICKUP_FAILED": "the courier rejected the pickup",
+          "PICKUP_UNCONFIRMED": "the courier did not confirm the booking (check the shipment)"
+        }
+      },
       "ldv": {
         "title": "Send label to sender",
         "sub": "The sender sticks this label on the cargo so the pickup works. Check the address each one will be sent to.",

@@ -1963,7 +1963,8 @@
         "delete": "Elimina",
         "add_supplement": "Aggiungi supplemento",
         "send_label_email": "Invia etichetta per email",
-        "send_ldv_mittente": "Invia etichetta al mittente"
+        "send_ldv_mittente": "Invia etichetta al mittente",
+        "create_prese": "Crea prese"
       },
       "add_supplement_dialog_title": "Aggiungi supplemento",
       "add_supplement_dialog_sub": "Si applica a {count} spedizioni selezionate",
@@ -1988,6 +1989,37 @@
       "send_label_email_grouping_per_shipment": "Un'email per spedizione",
       "send_label_email_grouping_combined": "Un'unica email con tutte le etichette",
       "send_label_email_combined_too_many": "La modalità combinata ammette al massimo {max} spedizioni insieme; passa a un'email per spedizione o seleziona meno spedizioni",
+      "prese": {
+        "title": "Crea prese",
+        "warning": "Verrà generata l'etichetta del corriere e prenotato il ritiro di {count} spedizioni; questo consuma il servizio del fornitore e da qui non si può annullare.",
+        "confirm": "Capisco che verranno generate le etichette e prenotati i ritiri con il corriere",
+        "start": "Crea prese ({count})",
+        "progress": "{done} di {total} elaborate",
+        "retry": "Riprova",
+        "cancelling": "Annullamento…",
+        "cancelled_n": "{count} non elaborate (annullato)",
+        "summary": "Prese create: {created} · Etichetta senza presa: {nopickup} · Avevano già l'etichetta: {already} · Errori: {errors}",
+        "send_ldv": "Invia etichetta al mittente ({count})",
+        "state": {
+          "pending": "In attesa",
+          "running": "In corso…",
+          "created": "Presa creata",
+          "label_no_pickup": "Etichetta creata, presa non prenotata",
+          "already": "Aveva già l'etichetta",
+          "error": "Errore",
+          "excluded": "Escluso",
+          "cancelled": "Non elaborato"
+        },
+        "exclude": {
+          "NO_SUPPLIER_PICKUP": "Nessun ritiro del fornitore",
+          "PICKUP_NOT_NEW": "Il ritiro non è più «da inviare»",
+          "HAS_AWB": "Ha già l'etichetta del corriere"
+        },
+        "pickup": {
+          "PICKUP_FAILED": "il corriere ha rifiutato il ritiro",
+          "PICKUP_UNCONFIRMED": "il corriere non ha confermato la prenotazione (controlla la scheda)"
+        }
+      },
       "ldv": {
         "title": "Invia etichetta al mittente",
         "sub": "Il mittente applica questa etichetta sulla merce perché il ritiro funzioni. Controlla a quale indirizzo verrà inviata ciascuna.",

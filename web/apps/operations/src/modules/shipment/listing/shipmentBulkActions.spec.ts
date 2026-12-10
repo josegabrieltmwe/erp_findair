@@ -24,7 +24,15 @@ describe("acciones por lote según la cola (paridad con bulkOptionsFor del legad
   });
 
   it("eliminar, añadir suplemento y enviar etiqueta por correo se ofrecen en todas las colas", () => {
-    for (const t of ["all", "dacontr", "offert", "presefornW", "codcliprnt", "indelay", "contrnopart"]) {
+    for (const t of [
+      "all",
+      "dacontr",
+      "offert",
+      "presefornW",
+      "codcliprnt",
+      "indelay",
+      "contrnopart",
+    ]) {
       expect(shipmentBulkActionsFor(t)).toContain("delete");
       expect(shipmentBulkActionsFor(t)).toContain("add_supplement");
       expect(shipmentBulkActionsFor(t)).toContain("send_label_email");
@@ -35,6 +43,21 @@ describe("acciones por lote según la cola (paridad con bulkOptionsFor del legad
   it("eliminar siempre saca el registro de la cola", () => {
     expect(actionLeavesQueue("dacontr", "delete")).toBe(true);
     expect(actionLeavesQueue("all", "delete")).toBe(true);
+  });
+
+  it("«Crear presas» solo se ofrece en la cola de prese por enviar, y primero", () => {
+    expect(shipmentBulkActionsFor("presefornN")[0]).toBe("create_prese");
+    for (const t of [
+      "presefornW",
+      "presefornF",
+      "presefornS",
+      "dacontr",
+      "all",
+      "offert",
+      "codcliprnt",
+    ]) {
+      expect(shipmentBulkActionsFor(t)).not.toContain("create_prese");
+    }
   });
 
   it("recogida del fornitore: los cinco estados de presa", () => {
@@ -73,7 +96,16 @@ describe("acciones por lote según la cola (paridad con bulkOptionsFor del legad
   });
 
   it("toda cola ofrece al menos una acción y nunca repite", () => {
-    for (const t of ["all", "dacontr", "offert", "presefornW", "codcliprnt", "indelay", "contrnopart", "zzz"]) {
+    for (const t of [
+      "all",
+      "dacontr",
+      "offert",
+      "presefornW",
+      "codcliprnt",
+      "indelay",
+      "contrnopart",
+      "zzz",
+    ]) {
       const a = shipmentBulkActionsFor(t);
       expect(a.length).toBeGreaterThan(0);
       expect(new Set(a).size).toBe(a.length);
