@@ -6,6 +6,7 @@ vi.mock("./http", () => ({ http: (...a: unknown[]) => httpMock(...a) }));
 import {
   defaultInvoiceDate,
   buildEmitBody,
+  buildPriceCheckBody,
   buildPreviewQuery,
   classifyEmitError,
   invalidReasons,
@@ -30,6 +31,7 @@ const params: BillingParams = {
   no_cargo: false,
   no_express: false,
   include_post: false,
+  exact_range: false,
 };
 
 describe("previousMonthRange", () => {
@@ -70,6 +72,14 @@ describe("peticiones", () => {
     expect(buildEmitBody(con, [3], "2026-10-04")).toMatchObject({ include_post: true });
     expect(buildPreviewQuery(params)).not.toHaveProperty("include_post");
   });
+  it("rango exacto: mismo valor en vista previa, emisión y revisión de precios", () => {
+    const con = { ...params, exact_range: true };
+    expect(buildPreviewQuery(con)).toMatchObject({ exact_range: "1" });
+    expect(buildEmitBody(con, [3], "2026-10-04")).toMatchObject({ exact_range: true });
+    expect(buildPriceCheckBody(con)).toMatchObject({ exact_range: "1" });
+    expect(buildPreviewQuery(params)).not.toHaveProperty("exact_range");
+    expect(buildPriceCheckBody(params)).not.toHaveProperty("exact_range");
+  });
   it("vista previa: id_cliente solo si hay cliente", () => {
     expect(buildPreviewQuery({ ...params, id_cliente: 42 })).toMatchObject({
       id_cliente: "42",
@@ -89,6 +99,7 @@ describe("peticiones", () => {
       no_cargo: false,
       no_express: false,
       include_post: false,
+      exact_range: false,
       minimo: 10,
     });
   });

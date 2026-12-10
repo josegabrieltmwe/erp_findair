@@ -1174,6 +1174,7 @@
       "no_cargo": "Escludi cargo aereo",
       "no_courier": "Escludi corriere",
       "include_post": "Includi addebiti successivi di spedizioni già fatturate",
+      "exact_range": "Solo spedizioni con data nell'intervallo (altrimenti tutto il non fatturato fino alla data finale)",
       "preview": "Vedi cosa verrebbe fatturato",
       "err_range": "La data iniziale non può essere successiva a quella finale.",
       "load_failed": "Impossibile calcolare l'anteprima.",

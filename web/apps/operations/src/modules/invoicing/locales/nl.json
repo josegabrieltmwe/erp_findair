@@ -1174,6 +1174,7 @@
       "no_cargo": "Luchtvracht uitsluiten",
       "no_courier": "Koerier uitsluiten",
       "include_post": "Latere kosten van al gefactureerde zendingen meenemen",
+      "exact_range": "Alleen zendingen met datum binnen de periode (anders alles wat nog niet gefactureerd is tot de einddatum)",
       "preview": "Bekijk wat gefactureerd zou worden",
       "err_range": "De begindatum mag niet na de einddatum liggen.",
       "load_failed": "Het voorbeeld kon niet worden berekend.",

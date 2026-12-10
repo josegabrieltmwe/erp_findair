@@ -1174,6 +1174,7 @@
       "no_cargo": "Excluir carga aérea",
       "no_courier": "Excluir mensajería",
       "include_post": "Incluir cargos posteriores de envíos ya facturados",
+      "exact_range": "Solo envíos con fecha dentro del rango (si no, todo lo no facturado hasta la fecha final)",
       "preview": "Ver qué se facturaría",
       "err_range": "La fecha de inicio debe ser anterior o igual a la final.",
       "load_failed": "No se pudo calcular la vista previa.",

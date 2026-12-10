@@ -81,6 +81,12 @@
             density="compact"
             hide-details
           />
+          <v-checkbox
+            v-model="params.exact_range"
+            :label="t('invoicing.monthly.exact_range')"
+            density="compact"
+            hide-details
+          />
         </div>
         <div class="d-flex mt-3">
           <v-btn
@@ -483,6 +489,8 @@ const params = reactive<BillingParams>({
   no_cargo: true,
   no_express: false,
   include_post: true,
+  // Como el ERP original: hasta la fecha final, sin límite inferior de fecha.
+  exact_range: false,
 });
 const minimo = computed({
   get: () => params.minimo,

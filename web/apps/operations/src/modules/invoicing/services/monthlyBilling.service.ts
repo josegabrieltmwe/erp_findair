@@ -18,6 +18,11 @@ export interface BillingParams {
   no_express: boolean;
   /** Facturar también los cargos posteriores pendientes de envíos ya facturados. */
   include_post: boolean;
+  /**
+   * Rango exacto: solo envíos con fecha dentro de dal..al. Apagado (por defecto) el mensual
+   * se comporta como el ERP original: sin límite inferior, todo lo no facturado hasta `al`.
+   */
+  exact_range: boolean;
   /** Filtro opcional de la vista previa: un solo cliente. */
   id_cliente?: number | null;
 }
@@ -102,6 +107,7 @@ function flags(p: BillingParams): Record<string, string> {
   if (p.no_cargo) q.no_cargo = "1";
   if (p.no_express) q.no_express = "1";
   if (p.include_post) q.include_post = "1";
+  if (p.exact_range) q.exact_range = "1";
   return q;
 }
 
@@ -130,6 +136,7 @@ export function buildEmitBody(
     no_cargo: p.no_cargo,
     no_express: p.no_express,
     include_post: p.include_post,
+    exact_range: p.exact_range,
   };
   if (p.minimo && p.minimo > 0) body.minimo = p.minimo;
   if (priceCheckId) body.price_check_id = priceCheckId;
