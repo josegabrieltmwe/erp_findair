@@ -1712,6 +1712,33 @@ routes:
       body: 20m
       timeout: 120
   -
+    id: get.api_rubrica_import
+    method: GET
+    path: /api_rubrica_import
+    upstream:
+      action: api_rubrica_import
+      forward_query: '*'
+  -
+    id: post.api_rubrica_import
+    method: POST
+    path: /api_rubrica_import
+    upstream:
+      action: api_rubrica_import
+      forward_query: '*'
+    limits:
+      body: 8m
+      timeout: 90
+  -
+    id: put.api_rubrica_import
+    method: PUT
+    path: /api_rubrica_import
+    upstream:
+      action: api_rubrica_import
+      forward_query: '*'
+    limits:
+      body: 8m
+      timeout: 60
+  -
     id: post.api_bulk_payment
     method: POST
     path: /api_bulk_payment
@@ -6176,6 +6203,13 @@ routes:
     limits:
       body: 1m
       timeout: 30
+  -
+    id: get.rubrica_lists
+    method: GET
+    path: /rubrica_lists
+    upstream:
+      action: rubrica_lists
+      forward_query: '*'
   -
     id: post.rubrica_add
     method: POST

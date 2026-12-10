@@ -36,6 +36,7 @@ export const MODULE_ROUTE_SCOPES: Readonly<Record<string, readonly string[]>> = 
   "warehouse-driver-load": ["driver:read"], // api_driver_routes → módulo driver
   // Operador de partner sin administración (2026-11-04): mismas pantallas abiertas con 403 en el API.
   bulk: ["import:read", "import:write"], // api_bulk_import → módulo shipment_import
+  "bulk-rubrica": ["import:write"], // api_rubrica_import (PUT escribe en la libreta de la cuenta)
   payments: ["payments:read"], // api_payments, api_payment_methods → módulo pagamenti
   "payments-aging": ["payments:read"], // api_payment_aging
   "payments-reminders": ["payments:read"], // api_dunning

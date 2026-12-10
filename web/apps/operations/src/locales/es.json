@@ -311,6 +311,7 @@
       "proforma": "Proforma",
       "cod": "COD / Cheques",
       "bulk": "Importación",
+      "bulk_rubrica": "Importar libreta",
       "import": "Importar lista",
       "import_v2": "Importar lista v2",
       "price_lists": "Listas de precios",

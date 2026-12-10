@@ -80,6 +80,9 @@ describe("canOpenModuleRoute (H15)", () => {
     expect(canOpenModuleRoute("bulk", { isAdmin: false, access: partnerAdminFull })).toBe(false);
     expect(canOpenModuleRoute("bulk", { isAdmin: false, access: known(["import:write"]) })).toBe(true);
     expect(canOpenModuleRoute("bulk", { isAdmin: true, access: partnerAdminFull })).toBe(true);
+    // Importar libreta: PUT escribe, así que exige import:write (import:read no basta).
+    expect(canOpenModuleRoute("bulk-rubrica", { isAdmin: false, access: known(["import:read"]) })).toBe(false);
+    expect(canOpenModuleRoute("bulk-rubrica", { isAdmin: false, access: known(["import:write"]) })).toBe(true);
   });
 
   it("el menú: tracking solo TMWE, cobros con payments:read, importación con import:*", () => {

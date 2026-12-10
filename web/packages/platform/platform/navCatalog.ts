@@ -89,6 +89,7 @@ export const NAV_SECTION_DEFS: NavSectionDef[] = [
     sectionKey: "herramientas",
     items: [
       { key: "bulk",         icon: "mdi-upload-multiple", routeName: "bulk", scopes: ["import:read", "import:write"] },
+      { key: "bulk_rubrica", icon: "mdi-contacts-outline", routeName: "bulk-rubrica", scopes: ["import:write"] },
       // Tarifas: ruta INTERNA (la feature vive en @shared/listini). Antes
       // apuntaba al legacy `winbody.php?pp=listy`, que además rechaza a los
       // partners — justo el público de este item (`partnerOnly`).

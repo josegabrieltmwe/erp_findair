@@ -346,6 +346,12 @@ const routes: RouteRecordRaw[] = [
     component: () => import("@/modules/bulk/pages/BulkImportPage.vue"),
     meta: { title: "Importación", icon: "mdi-upload-multiple" },
   },
+  {
+    path: "/bulk/rubrica",
+    name: "bulk-rubrica",
+    component: () => import("@/modules/bulk/pages/RubricaImportPage.vue"),
+    meta: { title: "Importar libreta", icon: "mdi-contacts-outline" },
+  },
 
   // ── Configuraciones (solo TMWE, is_admin) ─────────────────
   // Gate de MENÚ vía OperationsNav (adminOnly + get_my_profile.is_admin, igual

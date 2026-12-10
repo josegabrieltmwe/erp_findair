@@ -311,6 +311,7 @@
       "proforma": "Proforma",
       "cod": "COD / Assegni",
       "bulk": "Importazione",
+      "bulk_rubrica": "Importa rubrica",
       "import": "Importa lista",
       "import_v2": "Importa lista v2",
       "price_lists": "Listini",

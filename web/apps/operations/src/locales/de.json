@@ -311,6 +311,7 @@
       "proforma": "Proforma",
       "cod": "COD / Schecks",
       "bulk": "Import",
+      "bulk_rubrica": "Adressbuch importieren",
       "import": "Liste importieren",
       "import_v2": "Liste importieren v2",
       "price_lists": "Preislisten",
