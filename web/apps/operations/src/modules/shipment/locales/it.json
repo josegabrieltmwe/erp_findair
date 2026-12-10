@@ -1962,7 +1962,8 @@
         "cod_annul": "COD annullato",
         "delete": "Elimina",
         "add_supplement": "Aggiungi supplemento",
-        "send_label_email": "Invia etichetta per email"
+        "send_label_email": "Invia etichetta per email",
+        "send_ldv_mittente": "Invia etichetta al mittente"
       },
       "add_supplement_dialog_title": "Aggiungi supplemento",
       "add_supplement_dialog_sub": "Si applica a {count} spedizioni selezionate",
@@ -1986,7 +1987,45 @@
       "send_label_email_grouping": "Raggruppamento",
       "send_label_email_grouping_per_shipment": "Un'email per spedizione",
       "send_label_email_grouping_combined": "Un'unica email con tutte le etichette",
-      "send_label_email_combined_too_many": "La modalità combinata ammette al massimo {max} spedizioni insieme; passa a un'email per spedizione o seleziona meno spedizioni"
+      "send_label_email_combined_too_many": "La modalità combinata ammette al massimo {max} spedizioni insieme; passa a un'email per spedizione o seleziona meno spedizioni",
+      "ldv": {
+        "title": "Invia etichetta al mittente",
+        "sub": "Il mittente applica questa etichetta sulla merce perché il ritiro funzioni. Controlla a quale indirizzo verrà inviata ciascuna.",
+        "col_shipment": "Spedizione",
+        "col_to": "Invia a",
+        "col_status": "Stato",
+        "to_placeholder": "Email del mittente",
+        "add_all_client": "Aggiungi i contatti del cliente",
+        "ready": "Pronta per l'invio",
+        "already_sent": "Già inviata il {date}",
+        "excluded": "{count} spedizioni non verranno inviate perché non è ancora possibile.",
+        "cc": "Copia (CC) comune a tutte le email",
+        "contacts_cc": "Aggiungi in copia:",
+        "confirm": "Ho controllato gli indirizzi di destinazione e le copie",
+        "send": "Invia {count}",
+        "sending": "Invio etichette in corso…",
+        "progress": "{done} di {total}",
+        "done": "{count} etichette inviate",
+        "skipped": "{count} non inviate",
+        "to_required": "Indica un destinatario",
+        "invalid_email": "Email non valida",
+        "retry_status": "Controlla di nuovo",
+        "back": "Indietro",
+        "error": {
+          "preview": "Impossibile preparare l'invio. Riprova.",
+          "failed": "L'invio è fallito sul server.",
+          "not_found": "Lavoro di invio non trovato.",
+          "lost": "Il monitoraggio dell'invio è andato perso; potrebbe essere ancora in corso.",
+          "send": "Impossibile inviare. Riprova."
+        },
+        "reason": {
+          "PICKUP_NOT_CONFIRMED": "Il ritiro non è ancora confermato",
+          "NO_PICKUP": "La spedizione non ha un ritiro",
+          "NOT_FOUND": "Spedizione non trovata",
+          "NO_RECIPIENT": "Manca l'email del mittente",
+          "SEND_FAILED": "Invio dell'email non riuscito"
+        }
+      }
     },
     "toast": {
       "archived": "Archiviata {count} spedizione | Archiviate {count} spedizioni",

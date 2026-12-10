@@ -1962,7 +1962,8 @@
         "cod_annul": "Nachnahme storniert",
         "delete": "Löschen",
         "add_supplement": "Zuschlag hinzufügen",
-        "send_label_email": "Label per E-Mail senden"
+        "send_label_email": "Label per E-Mail senden",
+        "send_ldv_mittente": "Etikett an Absender senden"
       },
       "add_supplement_dialog_title": "Zuschlag hinzufügen",
       "add_supplement_dialog_sub": "Gilt für {count} ausgewählte Sendungen",
@@ -1986,7 +1987,45 @@
       "send_label_email_grouping": "Gruppierung",
       "send_label_email_grouping_per_shipment": "Eine E-Mail pro Sendung",
       "send_label_email_grouping_combined": "Eine E-Mail mit allen Labels",
-      "send_label_email_combined_too_many": "Der kombinierte Modus erlaubt höchstens {max} Sendungen gleichzeitig; wechseln Sie zu einer E-Mail pro Sendung oder wählen Sie weniger Sendungen aus"
+      "send_label_email_combined_too_many": "Der kombinierte Modus erlaubt höchstens {max} Sendungen gleichzeitig; wechseln Sie zu einer E-Mail pro Sendung oder wählen Sie weniger Sendungen aus",
+      "ldv": {
+        "title": "Etikett an Absender senden",
+        "sub": "Der Absender klebt dieses Etikett auf die Ware, damit die Abholung funktioniert. Prüfen Sie, an welche Adresse jedes Etikett geht.",
+        "col_shipment": "Sendung",
+        "col_to": "Senden an",
+        "col_status": "Status",
+        "to_placeholder": "E-Mail des Absenders",
+        "add_all_client": "Kontakte des Kunden hinzufügen",
+        "ready": "Versandbereit",
+        "already_sent": "Bereits gesendet am {date}",
+        "excluded": "{count} Sendungen werden nicht gesendet, weil das noch nicht möglich ist.",
+        "cc": "CC für alle E-Mails",
+        "contacts_cc": "In CC hinzufügen:",
+        "confirm": "Ich habe die Zieladressen und die Kopien geprüft",
+        "send": "{count} senden",
+        "sending": "Etiketten werden gesendet…",
+        "progress": "{done} von {total}",
+        "done": "{count} Etiketten gesendet",
+        "skipped": "{count} nicht gesendet",
+        "to_required": "Empfänger angeben",
+        "invalid_email": "Ungültige E-Mail",
+        "retry_status": "Erneut prüfen",
+        "back": "Zurück",
+        "error": {
+          "preview": "Der Versand konnte nicht vorbereitet werden. Bitte erneut versuchen.",
+          "failed": "Der Versand ist auf dem Server fehlgeschlagen.",
+          "not_found": "Der Versandauftrag wurde nicht gefunden.",
+          "lost": "Die Verfolgung des Versands ging verloren; er läuft eventuell noch.",
+          "send": "Senden nicht möglich. Bitte erneut versuchen."
+        },
+        "reason": {
+          "PICKUP_NOT_CONFIRMED": "Die Abholung ist noch nicht bestätigt",
+          "NO_PICKUP": "Die Sendung hat keine Abholung",
+          "NOT_FOUND": "Sendung nicht gefunden",
+          "NO_RECIPIENT": "E-Mail des Absenders fehlt",
+          "SEND_FAILED": "Die E-Mail konnte nicht gesendet werden"
+        }
+      }
     },
     "toast": {
       "archived": "{count} Sendung archiviert | {count} Sendungen archiviert",

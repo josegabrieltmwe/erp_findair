@@ -19,6 +19,7 @@ describe("acciones por lote según la cola (paridad con bulkOptionsFor del legad
       "delete",
       "add_supplement",
       "send_label_email",
+      "send_ldv_mittente",
     ]);
   });
 
@@ -27,6 +28,7 @@ describe("acciones por lote según la cola (paridad con bulkOptionsFor del legad
       expect(shipmentBulkActionsFor(t)).toContain("delete");
       expect(shipmentBulkActionsFor(t)).toContain("add_supplement");
       expect(shipmentBulkActionsFor(t)).toContain("send_label_email");
+      expect(shipmentBulkActionsFor(t)).toContain("send_ldv_mittente");
     }
   });
 

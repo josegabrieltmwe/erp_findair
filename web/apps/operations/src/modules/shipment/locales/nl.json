@@ -1962,7 +1962,8 @@
         "cod_annul": "Rembours geannuleerd",
         "delete": "Verwijderen",
         "add_supplement": "Toeslag toevoegen",
-        "send_label_email": "Label per e-mail verzenden"
+        "send_label_email": "Label per e-mail verzenden",
+        "send_ldv_mittente": "Label naar afzender sturen"
       },
       "add_supplement_dialog_title": "Toeslag toevoegen",
       "add_supplement_dialog_sub": "Geldt voor {count} geselecteerde zendingen",
@@ -1986,7 +1987,45 @@
       "send_label_email_grouping": "Groepering",
       "send_label_email_grouping_per_shipment": "Één e-mail per zending",
       "send_label_email_grouping_combined": "Eén e-mail met alle labels",
-      "send_label_email_combined_too_many": "Gecombineerde modus staat maximaal {max} zendingen tegelijk toe; schakel over naar één e-mail per zending of selecteer minder zendingen"
+      "send_label_email_combined_too_many": "Gecombineerde modus staat maximaal {max} zendingen tegelijk toe; schakel over naar één e-mail per zending of selecteer minder zendingen",
+      "ldv": {
+        "title": "Label naar afzender sturen",
+        "sub": "De afzender plakt dit label op de lading zodat de ophaling werkt. Controleer naar welk adres elk label wordt gestuurd.",
+        "col_shipment": "Zending",
+        "col_to": "Versturen naar",
+        "col_status": "Status",
+        "to_placeholder": "E-mail van de afzender",
+        "add_all_client": "Contacten van de klant toevoegen",
+        "ready": "Klaar om te verzenden",
+        "already_sent": "Al verzonden op {date}",
+        "excluded": "{count} zendingen worden niet verstuurd omdat dat nog niet kan.",
+        "cc": "CC voor alle e-mails",
+        "contacts_cc": "In CC toevoegen:",
+        "confirm": "Ik heb de bestemmingsadressen en de kopieën gecontroleerd",
+        "send": "{count} versturen",
+        "sending": "Labels worden verstuurd…",
+        "progress": "{done} van {total}",
+        "done": "{count} labels verstuurd",
+        "skipped": "{count} niet verstuurd",
+        "to_required": "Geef een ontvanger op",
+        "invalid_email": "Ongeldig e-mailadres",
+        "retry_status": "Opnieuw controleren",
+        "back": "Terug",
+        "error": {
+          "preview": "De verzending kon niet worden voorbereid. Probeer het opnieuw.",
+          "failed": "De verzending is mislukt op de server.",
+          "not_found": "De verzendopdracht is niet gevonden.",
+          "lost": "De voortgang van de verzending is verloren; hij kan nog lopen.",
+          "send": "Versturen mislukt. Probeer het opnieuw."
+        },
+        "reason": {
+          "PICKUP_NOT_CONFIRMED": "De ophaling is nog niet bevestigd",
+          "NO_PICKUP": "De zending heeft geen ophaling",
+          "NOT_FOUND": "Zending niet gevonden",
+          "NO_RECIPIENT": "E-mail van de afzender ontbreekt",
+          "SEND_FAILED": "De e-mail kon niet worden verzonden"
+        }
+      }
     },
     "toast": {
       "archived": "{count} zending gearchiveerd | {count} zendingen gearchiveerd",

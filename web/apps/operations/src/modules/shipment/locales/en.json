@@ -1962,7 +1962,8 @@
         "cod_annul": "COD annulled",
         "delete": "Delete",
         "add_supplement": "Add supplement",
-        "send_label_email": "Send label by email"
+        "send_label_email": "Send label by email",
+        "send_ldv_mittente": "Send label to sender"
       },
       "add_supplement_dialog_title": "Add supplement",
       "add_supplement_dialog_sub": "Applies to {count} selected shipments",
@@ -1986,7 +1987,45 @@
       "send_label_email_grouping": "Grouping",
       "send_label_email_grouping_per_shipment": "One email per shipment",
       "send_label_email_grouping_combined": "One email, every label attached",
-      "send_label_email_combined_too_many": "Combined mode allows at most {max} shipments at once; switch to one email per shipment or select fewer"
+      "send_label_email_combined_too_many": "Combined mode allows at most {max} shipments at once; switch to one email per shipment or select fewer",
+      "ldv": {
+        "title": "Send label to sender",
+        "sub": "The sender sticks this label on the cargo so the pickup works. Check the address each one will be sent to.",
+        "col_shipment": "Shipment",
+        "col_to": "Send to",
+        "col_status": "Status",
+        "to_placeholder": "Sender email",
+        "add_all_client": "Add the client's contacts",
+        "ready": "Ready to send",
+        "already_sent": "Already sent on {date}",
+        "excluded": "{count} shipments will not be sent because they cannot be sent yet.",
+        "cc": "CC for all emails",
+        "contacts_cc": "Add to CC:",
+        "confirm": "I have checked the destination addresses and the copies",
+        "send": "Send {count}",
+        "sending": "Sending labels…",
+        "progress": "{done} of {total}",
+        "done": "{count} labels sent",
+        "skipped": "{count} not sent",
+        "to_required": "Enter a recipient",
+        "invalid_email": "Invalid email",
+        "retry_status": "Check again",
+        "back": "Back",
+        "error": {
+          "preview": "The send could not be prepared. Try again.",
+          "failed": "The send failed on the server.",
+          "not_found": "The send job cannot be found.",
+          "lost": "Tracking of the send was lost; it may still be running.",
+          "send": "Could not send. Try again."
+        },
+        "reason": {
+          "PICKUP_NOT_CONFIRMED": "The pickup is not confirmed yet",
+          "NO_PICKUP": "The shipment has no pickup",
+          "NOT_FOUND": "Shipment not found",
+          "NO_RECIPIENT": "The sender email is missing",
+          "SEND_FAILED": "The email could not be sent"
+        }
+      }
     },
     "toast": {
       "archived": "Archived {count} shipment | Archived {count} shipments",

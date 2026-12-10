@@ -422,6 +422,12 @@
       :count="selectedIds.length"
       @pick="onSendAwbEmailPicked"
     />
+
+    <SendLdvMittenteDialog
+      v-model="sendLdvDialogOpen"
+      :ids="selectedIds"
+      @sent="onLdvSent"
+    />
   </div>
 </template>
 
@@ -458,6 +464,7 @@ import ShipmentExportMenu from "@shipment/components/shipment/ShipmentExportMenu
 import ShipmentDetailOverlay from "@shipment/components/shipment/ShipmentDetailOverlay.vue";
 import BulkAddSupplementDialog from "@shipment/components/shipment/listing/BulkAddSupplementDialog.vue";
 import SendAwbEmailDialog from "@shipment/components/shipment/listing/SendAwbEmailDialog.vue";
+import SendLdvMittenteDialog from "@shipment/components/shipment/listing/SendLdvMittenteDialog.vue";
 import { labelShareService } from "@shipment/services/label_share.service";
 import DashboardShell from "@shared/listing/DashboardShell.vue";
 import OperationsNav from "@shared/platform/OperationsNav.vue";
@@ -1099,6 +1106,7 @@ const BULK_ACTION_META: Record<
   delete: { icon: "mdi-delete-outline", danger: true },
   add_supplement: { icon: "mdi-tag-plus-outline" },
   send_label_email: { icon: "mdi-email-arrow-right-outline" },
+  send_ldv_mittente: { icon: "mdi-email-fast-outline" },
 };
 
 const availableBulkActions = computed<readonly ShipmentBulkActionId[]>(() =>
@@ -1156,6 +1164,10 @@ function runBulkAction(action: ShipmentBulkActionId): Promise<void> {
     sendAwbEmailDialogOpen.value = true;
     return Promise.resolve();
   }
+  if (action === "send_ldv_mittente") {
+    sendLdvDialogOpen.value = true;
+    return Promise.resolve();
+  }
   const run = bulkRunner(action);
   if (!run) return Promise.resolve();
   currentActionLeaves = actionLeavesQueue(state.value.type, action);
@@ -1210,6 +1222,23 @@ function onSupplementPicked(payload: {
  * generado se omiten con su motivo (LABEL_UNAVAILABLE), no bloquean el resto.
  */
 const sendAwbEmailDialogOpen = ref(false);
+
+/**
+ * send_ldv_mittente: el modal pide la vista previa, deja confirmar el destinatario de cada envío y las copias y
+ * lanza un trabajo en segundo plano; al terminar se relee el listado (los enviados salen de la cola «Enviar a Mittente»).
+ */
+const sendLdvDialogOpen = ref(false);
+
+async function onLdvSent(applied: number[]): Promise<void> {
+  currentActionLeaves = false;
+  if (applied.length > 0) {
+    toasts.push(
+      "success",
+      t("listing.bulk.done", { count: applied.length }) as string,
+    );
+  }
+  await afterBulk(applied);
+}
 
 function onSendAwbEmailPicked(payload: {
   recipients: string[];

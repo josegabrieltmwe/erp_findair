@@ -1962,7 +1962,8 @@
         "cod_annul": "COD anulado",
         "delete": "Eliminar",
         "add_supplement": "Añadir suplemento",
-        "send_label_email": "Enviar etiqueta por correo"
+        "send_label_email": "Enviar etiqueta por correo",
+        "send_ldv_mittente": "Enviar etiqueta al remitente"
       },
       "add_supplement_dialog_title": "Añadir suplemento",
       "add_supplement_dialog_sub": "Se aplica a {count} expediciones seleccionadas",
@@ -1986,7 +1987,45 @@
       "send_label_email_grouping": "Agrupación",
       "send_label_email_grouping_per_shipment": "Un correo por expedición",
       "send_label_email_grouping_combined": "Un solo correo con todas las etiquetas",
-      "send_label_email_combined_too_many": "El modo combinado admite como máximo {max} expediciones a la vez; cambia a un correo por expedición o selecciona menos"
+      "send_label_email_combined_too_many": "El modo combinado admite como máximo {max} expediciones a la vez; cambia a un correo por expedición o selecciona menos",
+      "ldv": {
+        "title": "Enviar etiqueta al remitente",
+        "sub": "La etiqueta es la que el remitente pega en la carga para que la recogida funcione. Revisa a qué dirección se enviará cada una.",
+        "col_shipment": "Expedición",
+        "col_to": "Enviar a",
+        "col_status": "Estado",
+        "to_placeholder": "Correo del remitente",
+        "add_all_client": "Añadir los contactos del cliente",
+        "ready": "Lista para enviar",
+        "already_sent": "Ya enviada el {date}",
+        "excluded": "{count} expediciones no se enviarán porque aún no se pueden enviar.",
+        "cc": "Copia (CC) común a todos los correos",
+        "contacts_cc": "Añadir en copia:",
+        "confirm": "He revisado las direcciones de destino y las copias",
+        "send": "Enviar {count}",
+        "sending": "Enviando etiquetas…",
+        "progress": "{done} de {total}",
+        "done": "{count} etiquetas enviadas",
+        "skipped": "{count} no enviadas",
+        "to_required": "Indica un destinatario",
+        "invalid_email": "Correo no válido",
+        "retry_status": "Volver a consultar",
+        "back": "Volver",
+        "error": {
+          "preview": "No se pudo preparar el envío. Inténtalo de nuevo.",
+          "failed": "El envío falló en el servidor.",
+          "not_found": "No se encuentra el trabajo de envío.",
+          "lost": "Se perdió el seguimiento del envío; puede seguir en curso.",
+          "send": "No se pudo enviar. Inténtalo de nuevo."
+        },
+        "reason": {
+          "PICKUP_NOT_CONFIRMED": "La recogida aún no está confirmada",
+          "NO_PICKUP": "La expedición no tiene recogida",
+          "NOT_FOUND": "Expedición no encontrada",
+          "NO_RECIPIENT": "Falta el correo del remitente",
+          "SEND_FAILED": "Falló el envío del correo"
+        }
+      }
     },
     "toast": {
       "archived": "Archivada {count} expedición | Archivadas {count} expediciones",

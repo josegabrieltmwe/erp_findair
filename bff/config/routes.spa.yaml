@@ -3058,6 +3058,33 @@ routes:
       body: 1m
       timeout: 30
   -
+    id: post.api_send_ldv_to_mittente_preview
+    method: POST
+    path: /api_send_ldv_to_mittente_preview
+    upstream:
+      action: api_send_ldv_to_mittente_preview
+      forward_query: '*'
+    limits:
+      body: 1m
+      timeout: 30
+  -
+    id: get.api_send_ldv_to_mittente_bulk
+    method: GET
+    path: /api_send_ldv_to_mittente_bulk
+    upstream:
+      action: api_send_ldv_to_mittente_bulk
+      forward_query: '*'
+  -
+    id: post.api_send_ldv_to_mittente_bulk
+    method: POST
+    path: /api_send_ldv_to_mittente_bulk
+    upstream:
+      action: api_send_ldv_to_mittente_bulk
+      forward_query: '*'
+    limits:
+      body: 1m
+      timeout: 30
+  -
     id: get.api_courier_label_share_recipients
     method: GET
     path: /api_courier_label_share_recipients

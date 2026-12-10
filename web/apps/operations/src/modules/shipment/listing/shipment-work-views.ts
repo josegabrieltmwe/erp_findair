@@ -84,7 +84,8 @@ export type ShipmentBulkActionId =
   | "cod_annul"
   | "delete"
   | "add_supplement"
-  | "send_label_email";
+  | "send_label_email"
+  | "send_ldv_mittente";
 
 const PICKUP_ACTIONS: readonly ShipmentBulkActionId[] = [
   "pickup_send",
@@ -143,6 +144,7 @@ export function shipmentBulkActionsFor(
     "delete",
     "add_supplement",
     "send_label_email",
+    "send_ldv_mittente",
   ];
   if (type === "offert") return ["archive", ...EXTRA]; // una oferta se confirma desde su ficha, no se «controla» en bloque
   if (PICKUP_QUEUES.has(type)) return [...PICKUP_ACTIONS, "tracking", ...EXTRA];
