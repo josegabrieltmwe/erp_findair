@@ -1220,7 +1220,7 @@
       "confirm_text": "Verranno emesse fatture per {n} cliente/i, per un totale di {total}, con data {date}.",
       "irreversible": "Le fatture emesse sono documenti fiscali e non si possono annullare.",
       "confirm_emit": "Sì, emetti",
-      "zero_amount": "{n} spedizioni a 0 €"
+      "zero_amount": "{n} spedizione a 0 € | {n} spedizioni a 0 €"
     },
     "carrier": {
       "title": "Riconciliazione corrieri",

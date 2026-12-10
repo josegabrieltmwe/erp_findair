@@ -1220,7 +1220,7 @@
       "confirm_text": "Er worden facturen uitgegeven voor {n} klant(en), samen {total}, gedateerd {date}.",
       "irreversible": "Uitgegeven facturen zijn fiscale documenten en kunnen niet ongedaan worden gemaakt.",
       "confirm_emit": "Ja, uitgeven",
-      "zero_amount": "{n} zendingen van € 0"
+      "zero_amount": "{n} zending van € 0 | {n} zendingen van € 0"
     },
     "carrier": {
       "title": "Koerierscontrole",

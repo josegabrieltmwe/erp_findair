@@ -1220,7 +1220,7 @@
       "confirm_text": "Se emitirán facturas para {n} cliente(s), por un total de {total}, con fecha {date}.",
       "irreversible": "Las facturas emitidas son documentos fiscales y no se pueden deshacer.",
       "confirm_emit": "Sí, emitir",
-      "zero_amount": "{n} envíos a 0 €"
+      "zero_amount": "{n} envío a 0 € | {n} envíos a 0 €"
     },
     "carrier": {
       "title": "Conciliación de transportistas",

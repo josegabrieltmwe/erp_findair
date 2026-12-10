@@ -1220,7 +1220,7 @@
       "confirm_text": "Es werden Rechnungen für {n} Kunde(n) über insgesamt {total} mit Datum {date} ausgestellt.",
       "irreversible": "Ausgestellte Rechnungen sind Steuerdokumente und können nicht rückgängig gemacht werden.",
       "confirm_emit": "Ja, ausstellen",
-      "zero_amount": "{n} Sendungen mit 0 €"
+      "zero_amount": "{n} Sendung mit 0 € | {n} Sendungen mit 0 €"
     },
     "carrier": {
       "title": "Frachtführer-Abgleich",

@@ -234,6 +234,20 @@
           </v-btn>
         </div>
         <v-divider />
+        <!-- Revisión de precios: encima de la lista, que puede tener cientos de filas -->
+        <template
+          v-if="caps.canWrite && priceCheck.enabled.value && clients.length"
+        >
+          <div class="pa-4">
+            <PriceCheckPanel
+              :check="priceCheck"
+              :body="buildPriceCheckBody(params)"
+              :disabled="!rangeOk || emitting || locked"
+              @decided="refreshKeepingSelection"
+            />
+          </div>
+          <v-divider />
+        </template>
         <v-table density="comfortable">
           <thead>
             <tr>
@@ -282,9 +296,11 @@
                     class="me-1"
                   >
                     {{
-                      t("invoicing.monthly.zero_amount", {
-                        n: c.zero_amount_count,
-                      })
+                      t(
+                        "invoicing.monthly.zero_amount",
+                        { n: c.zero_amount_count },
+                        c.zero_amount_count,
+                      )
                     }}
                   </v-chip>
                   <v-chip
@@ -333,19 +349,6 @@
             </tr>
           </tbody>
         </v-table>
-        <v-divider />
-
-        <div
-          v-if="caps.canWrite && priceCheck.enabled.value && clients.length"
-          class="pa-4"
-        >
-          <PriceCheckPanel
-            :check="priceCheck"
-            :body="buildPriceCheckBody(params)"
-            :disabled="!rangeOk || emitting || locked"
-            @decided="refreshKeepingSelection"
-          />
-        </div>
         <v-divider />
 
         <!-- Emisión -->

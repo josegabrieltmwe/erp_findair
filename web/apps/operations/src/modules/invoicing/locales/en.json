@@ -1220,7 +1220,7 @@
       "confirm_text": "Invoices will be issued for {n} customer(s), totalling {total}, dated {date}.",
       "irreversible": "Issued invoices are tax documents and cannot be undone.",
       "confirm_emit": "Yes, issue",
-      "zero_amount": "{n} shipments at €0"
+      "zero_amount": "{n} shipment at €0 | {n} shipments at €0"
     },
     "carrier": {
       "title": "Carrier reconciliation",
