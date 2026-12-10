@@ -1936,7 +1936,10 @@
       "and_more": "… y {count} más",
       "skip_reason": {
         "TRANSITION_NOT_ALLOWED": "Cambio de estado no permitido desde su estado actual",
-        "NOT_SUPPLIER_PICKUP": "No es una recogida del fornitore"
+        "NOT_SUPPLIER_PICKUP": "No es una recogida del fornitore",
+        "NOT_FOUND": "Expedición no encontrada",
+        "LABEL_UNAVAILABLE": "Todavía no se ha generado la etiqueta del courier",
+        "ATTACHMENT_TOO_LARGE_OR_UNREADABLE": "El fichero de la etiqueta es demasiado grande o no se puede leer"
       },
       "actions": "Acciones ({count})",
       "done": "{count} actualizadas",
@@ -1958,7 +1961,8 @@
         "cod_bank": "COD cobrado por transferencia",
         "cod_annul": "COD anulado",
         "delete": "Eliminar",
-        "add_supplement": "Añadir suplemento"
+        "add_supplement": "Añadir suplemento",
+        "send_label_email": "Enviar etiqueta por correo"
       },
       "add_supplement_dialog_title": "Añadir suplemento",
       "add_supplement_dialog_sub": "Se aplica a {count} expediciones seleccionadas",
@@ -1969,7 +1973,20 @@
       "add_supplement_fixed_price_toggle": "Usar un importe fijo para todo el lote",
       "add_supplement_fixed_price_client": "Importe fijo al cliente",
       "add_supplement_fixed_price_supplier": "Importe fijo al proveedor",
-      "add_supplement_fixed_price_hint": "Déjalo sin marcar para que cada expedición lo calcule por su propio listino"
+      "add_supplement_fixed_price_hint": "Déjalo sin marcar para que cada expedición lo calcule por su propio listino",
+      "send_label_email_dialog_title": "Enviar etiqueta por correo",
+      "send_label_email_dialog_sub": "Se aplica a {count} expediciones seleccionadas; las que no tengan etiqueta generada se omiten",
+      "send_label_email_recipients": "Destinatarios",
+      "send_label_email_cc": "CC (opcional)",
+      "send_label_email_format": "Formato",
+      "send_label_email_format_pdf": "PDF",
+      "send_label_email_format_image": "Imagen",
+      "send_label_email_format_pdf_hint": "Un PDF combinado por expedición (una etiqueta por página)",
+      "send_label_email_format_image_hint": "Una imagen por bulto (como ZIP si la expedición tiene más de un bulto)",
+      "send_label_email_grouping": "Agrupación",
+      "send_label_email_grouping_per_shipment": "Un correo por expedición",
+      "send_label_email_grouping_combined": "Un solo correo con todas las etiquetas",
+      "send_label_email_combined_too_many": "El modo combinado admite como máximo {max} expediciones a la vez; cambia a un correo por expedición o selecciona menos"
     },
     "toast": {
       "archived": "Archivada {count} expedición | Archivadas {count} expediciones",

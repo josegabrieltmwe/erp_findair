@@ -1936,7 +1936,10 @@
       "and_more": "… und {count} weitere",
       "skip_reason": {
         "TRANSITION_NOT_ALLOWED": "Statusänderung vom aktuellen Status nicht erlaubt",
-        "NOT_SUPPLIER_PICKUP": "Keine Abholung durch den Lieferanten"
+        "NOT_SUPPLIER_PICKUP": "Keine Abholung durch den Lieferanten",
+        "NOT_FOUND": "Sendung nicht gefunden",
+        "LABEL_UNAVAILABLE": "Noch kein Courier-Label erzeugt",
+        "ATTACHMENT_TOO_LARGE_OR_UNREADABLE": "Label-Datei zu groß oder nicht lesbar"
       },
       "actions": "Aktionen ({count})",
       "done": "{count} aktualisiert",
@@ -1958,7 +1961,8 @@
         "cod_bank": "Nachnahme per Überweisung eingezogen",
         "cod_annul": "Nachnahme storniert",
         "delete": "Löschen",
-        "add_supplement": "Zuschlag hinzufügen"
+        "add_supplement": "Zuschlag hinzufügen",
+        "send_label_email": "Label per E-Mail senden"
       },
       "add_supplement_dialog_title": "Zuschlag hinzufügen",
       "add_supplement_dialog_sub": "Gilt für {count} ausgewählte Sendungen",
@@ -1969,7 +1973,20 @@
       "add_supplement_fixed_price_toggle": "Festen Betrag für das gesamte Paket verwenden",
       "add_supplement_fixed_price_client": "Fester Kundenpreis",
       "add_supplement_fixed_price_supplier": "Fester Lieferantenpreis",
-      "add_supplement_fixed_price_hint": "Deaktiviert lassen, damit jede Sendung ihren eigenen Listino-Preis berechnet"
+      "add_supplement_fixed_price_hint": "Deaktiviert lassen, damit jede Sendung ihren eigenen Listino-Preis berechnet",
+      "send_label_email_dialog_title": "Label per E-Mail senden",
+      "send_label_email_dialog_sub": "Gilt für {count} ausgewählte Sendungen; Sendungen ohne erzeugtes Label werden übersprungen",
+      "send_label_email_recipients": "Empfänger",
+      "send_label_email_cc": "CC (optional)",
+      "send_label_email_format": "Format",
+      "send_label_email_format_pdf": "PDF",
+      "send_label_email_format_image": "Bild",
+      "send_label_email_format_pdf_hint": "Ein kombiniertes PDF pro Sendung (ein Label pro Seite)",
+      "send_label_email_format_image_hint": "Ein Bild pro Paket (als ZIP, wenn die Sendung mehr als ein Paket hat)",
+      "send_label_email_grouping": "Gruppierung",
+      "send_label_email_grouping_per_shipment": "Eine E-Mail pro Sendung",
+      "send_label_email_grouping_combined": "Eine E-Mail mit allen Labels",
+      "send_label_email_combined_too_many": "Der kombinierte Modus erlaubt höchstens {max} Sendungen gleichzeitig; wechseln Sie zu einer E-Mail pro Sendung oder wählen Sie weniger Sendungen aus"
     },
     "toast": {
       "archived": "{count} Sendung archiviert | {count} Sendungen archiviert",

@@ -1,6 +1,6 @@
 # Contrato con el API (`tmwe_api`)
 
-> **Estado:** vigente · **Generado:** 2026-10-31 · **Última modificación:** 2026-12-08 · **Clasificación:** automática, pendiente de revisión humana
+> **Estado:** vigente · **Generado:** 2026-10-31 · **Última modificación:** 2026-12-10 · **Clasificación:** automática, pendiente de revisión humana
 
 Lista única de lo que el BFF y la SPA piden a `tmwe_api`, fusión de `peticiones-backend.md` (detalle técnico y evidencia) y `prompt-agente-tmwe-json.md` (lista priorizada, ya obsoleta como prompt). Numeración unificada P01–P41; el detalle de cada una sigue en el `§` indicado de `peticiones-backend.md`.
 
@@ -514,3 +514,11 @@ Resuelta en el API (rama `sandbox`), apagada con `PRICE_CHECK_ENABLED=0`. Diseñ
 - Con la revisión encendida `api_invoice_generate` exige `price_check_id`; los clientes sin revisión al día vuelven en `errors` con `error_code` `PRICE_CHECK_*`.
 - En la SPA: facturación mensual y los dos diálogos de factura individual. Con la revisión apagada no cambia nada.
 - BFF: las cuatro rutas se añadieron a `bff/config/routes.spa.yaml` sin regenerar el resto del manifiesto.
+
+## AE. Envío masivo de las etiquetas AWB ya generadas por correo (2026-12-10)
+
+Origen: pedido directo — poder enviar por correo las AWB ya generadas de un cliente sin entrar una por una, con opción de un correo por expedición o uno solo con todas, y de formato PDF o imagen. Diseño completo: [plan-envio-masivo-awb.md](plan-envio-masivo-awb.md).
+
+| ID | Petición | Contrato | Estado |
+|---|---|---|---|
+| P161 | Envío masivo por correo de la etiqueta de courier ya generada (varias expediciones a la vez) | **API (`tmwe_api`, `sandbox`):** `POST api_courier_label_email_bulk` `{id[], recipients[], cc[]?, format?:'pdf'\|'image', grouping?:'per_shipment'\|'combined'}` → `{success, applied[], skipped[{id,reason}]}`. Reutiliza `Courier_Label_Email_Service::share()` existente (`api_courier_label_email`, que ahora también acepta `format`) para `grouping=per_shipment` (un correo por expedición); `grouping=combined` construye un único correo con un adjunto por expedición (`Courier_Label_Email_Service::share_bulk()`). `format=image` usa `Label_File_Service::fetch_combined_zip()` (antes solo conectado a la descarga directa, no al correo); `pdf` sigue usando `fetch_combined_pdf()`. **Todo o nada** en la autorización (misma guarda que `api_shipment_bulk`/P119): si un id no es del llamador, 403 `ACCESS_DENIED` sin enviar nada; tope 200 ids (400 `BULK_TOO_LARGE`) y tope 25 en modo `combined` (400 `COMBINED_TOO_LARGE`, para no generar un correo con decenas de adjuntos). Expediciones sin AWB/etiqueta generada **no** son un fallo de autorización: van en `skipped` con motivo (`LABEL_UNAVAILABLE`, `NOT_FOUND`, `ATTACHMENT_TOO_LARGE_OR_UNREADABLE`) y el resto del lote se envía igual. **BFF:** nueva ruta `post.api_courier_label_email_bulk` en `routes.spa.yaml`, mismo patrón que `api_courier_label_email`. **SPA:** nueva acción por lote `send_label_email` (`shipmentBulkActionsFor`, disponible en todas las colas como `delete`/`add_supplement`); diálogo `SendAwbEmailDialog.vue` (destinatarios/CC con `RecipientPicker`, formato, agrupación) seguido del flujo estándar de `useBulkRun` (confirmación, aplicadas/omitidas); `labelShareService.sendBulk()`. **Nota de datos:** `spedizioni.sendmail_d` no se usa como origen de destinatario por defecto (es un flag `S`/`N` en courier/express pero un email literal en cargo); el destinatario se escribe a mano o se eligen contactos del catálogo existente (`api_courier_label_share_recipients`, sin cambios). | Hecho en código (API, BFF, SPA, i18n 5 idiomas, tests); pendiente de desplegar y probar en vivo |

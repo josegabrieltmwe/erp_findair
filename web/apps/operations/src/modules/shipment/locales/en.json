@@ -1936,7 +1936,10 @@
       "and_more": "… and {count} more",
       "skip_reason": {
         "TRANSITION_NOT_ALLOWED": "Status change not allowed from its current state",
-        "NOT_SUPPLIER_PICKUP": "Not a supplier pickup"
+        "NOT_SUPPLIER_PICKUP": "Not a supplier pickup",
+        "NOT_FOUND": "Shipment not found",
+        "LABEL_UNAVAILABLE": "No courier label generated yet",
+        "ATTACHMENT_TOO_LARGE_OR_UNREADABLE": "Label file too large or unreadable"
       },
       "actions": "Actions ({count})",
       "done": "{count} updated",
@@ -1958,7 +1961,8 @@
         "cod_bank": "COD collected by bank transfer",
         "cod_annul": "COD annulled",
         "delete": "Delete",
-        "add_supplement": "Add supplement"
+        "add_supplement": "Add supplement",
+        "send_label_email": "Send label by email"
       },
       "add_supplement_dialog_title": "Add supplement",
       "add_supplement_dialog_sub": "Applies to {count} selected shipments",
@@ -1969,7 +1973,20 @@
       "add_supplement_fixed_price_toggle": "Use a fixed amount for the whole batch",
       "add_supplement_fixed_price_client": "Fixed client price",
       "add_supplement_fixed_price_supplier": "Fixed supplier price",
-      "add_supplement_fixed_price_hint": "Leave it off to let each shipment price it by its own listino"
+      "add_supplement_fixed_price_hint": "Leave it off to let each shipment price it by its own listino",
+      "send_label_email_dialog_title": "Send label by email",
+      "send_label_email_dialog_sub": "Applies to {count} selected shipments; those without a generated label are skipped",
+      "send_label_email_recipients": "Recipients",
+      "send_label_email_cc": "CC (optional)",
+      "send_label_email_format": "Format",
+      "send_label_email_format_pdf": "PDF",
+      "send_label_email_format_image": "Image",
+      "send_label_email_format_pdf_hint": "One combined PDF per shipment (one label per page)",
+      "send_label_email_format_image_hint": "One image per package (as a ZIP when a shipment has more than one package)",
+      "send_label_email_grouping": "Grouping",
+      "send_label_email_grouping_per_shipment": "One email per shipment",
+      "send_label_email_grouping_combined": "One email, every label attached",
+      "send_label_email_combined_too_many": "Combined mode allows at most {max} shipments at once; switch to one email per shipment or select fewer"
     },
     "toast": {
       "archived": "Archived {count} shipment | Archived {count} shipments",
