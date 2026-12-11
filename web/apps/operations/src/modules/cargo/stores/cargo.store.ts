@@ -69,6 +69,16 @@ export const useCargoStore = defineStore("cargo", () => {
     computed(() => cargo.value),
   );
 
+  /** Columnas del cargo que el backend recalcula a partir de los bultos en cada alta/edición/baja
+   *  (Cargo_Packages_Controller: `peso` es la suma; `colli`/`pesor` siguen el mismo recálculo). */
+  const PACKAGE_DERIVED_FIELDS = ["peso", "colli", "pesor"] as const;
+
+  /** Columnas que el backend cambia solo al guardar un aeropuerto: Cargo_Booking_Service::update_cargo
+   *  re-resuelve el partner de WebCargo desde el país de la terminal y lo escribe en `id_partner`
+   *  (devuelve `side_effects.terminal_partner`, que la SPA no lee). */
+  const AIRPORT_DERIVED_FIELDS = ["id_partner"] as const;
+  const AIRPORT_FIELDS = ["terminal_part", "terminal_dest"] as const;
+
   const isDraftDirty = computed(() => Object.keys(draftPatch.value).length > 0);
 
   /** Open a buffered edit scope. No-op if one is already active. */
@@ -152,6 +162,10 @@ export const useCargoStore = defineStore("cargo", () => {
       } else {
         toasts.push("success", i18n.global.t("cargo.toast.saved"));
       }
+      if (AIRPORT_FIELDS.some((k) => k in accepted)) {
+        // Sin await: la ficha ya tiene el valor guardado; lo derivado llega cuando llegue.
+        void refreshAfterAirportChange().catch(() => undefined);
+      }
       return true;
     } catch (err) {
       toasts.push("error", (err as Error).message);
@@ -182,15 +196,41 @@ export const useCargoStore = defineStore("cargo", () => {
     return createDraft({ customer_id: customerId, ...extra });
   }
 
+  /** Vacía todo lo que cuelga de las direcciones. El store es global: sin esto, al abrir otro cargo se ve
+   *  la sede (y el origen heredado) del anterior hasta la primera acción que relea direcciones. */
+  function resetAddresses(): void {
+    destination.value = null;
+    pickup.value = null;
+    agency.value = null;
+    handler.value = null;
+    sede.value = null;
+    usesSedeAddress.value = false;
+  }
+
+  /** Único punto que vuelca la respuesta de direcciones al store (load y refreshAddresses). */
+  function applyAddresses(d: {
+    destination: CargoAddress | null;
+    pickup: CargoAddress | null;
+    agency: CargoAddress | null;
+    handler: CargoAddress | null;
+    sede?: CargoSede | null;
+    uses_sede_address?: boolean;
+  }): void {
+    destination.value = d.destination;
+    pickup.value = d.pickup;
+    agency.value = d.agency;
+    handler.value = d.handler;
+    sede.value = d.sede ?? null;
+    usesSedeAddress.value = d.uses_sede_address ?? false;
+  }
+
   async function load(cargoId: number): Promise<void> {
     loading.value = true;
     error.value = null;
     errorCode.value = null;
     clientName.value = "";
-    destination.value = null;
-    pickup.value = null;
-    agency.value = null;
-    handler.value = null;
+    resetAddresses();
+    packages.value = [];
     try {
       const res = await cargoService.load(cargoId);
       if (!res.success || !res.data) {
@@ -212,12 +252,7 @@ export const useCargoStore = defineStore("cargo", () => {
       if (anag) clientName.value = String(anag.rag_soc ?? "");
       packages.value =
         pkgRes.success && pkgRes.data ? pkgRes.data.packages : [];
-      if (addrRes.success && addrRes.data) {
-        destination.value = addrRes.data.destination;
-        pickup.value = addrRes.data.pickup;
-        agency.value = addrRes.data.agency;
-        handler.value = addrRes.data.handler;
-      }
+      if (addrRes.success && addrRes.data) applyAddresses(addrRes.data);
     } catch (err) {
       error.value = (err as Error).message;
       // The shared http client throws ApiError on non-2xx, carrying the
@@ -362,13 +397,9 @@ export const useCargoStore = defineStore("cargo", () => {
   async function refreshAddresses(): Promise<void> {
     if (!id.value) return;
     const r = await cargoAddressesService.list(id.value);
-    if (r.success && r.data) {
-      destination.value = r.data.destination;
-      pickup.value = r.data.pickup;
-      agency.value = r.data.agency;
-      handler.value = r.data.handler;
-      sede.value = r.data.sede ?? null;
-      usesSedeAddress.value = r.data.uses_sede_address ?? false;
+    // El cargo pudo cambiar mientras la petición volaba: no se pisa el de ahora con datos del anterior.
+    if (r.success && r.data && id.value === r.data.cargo_id) {
+      applyAddresses(r.data);
     }
   }
 
@@ -396,36 +427,49 @@ export const useCargoStore = defineStore("cargo", () => {
     }
   }
 
-  /** Cargo-level fields the backend recalculates from the package rows on
-   *  every add/update/delete (Cargo_Packages_Controller: `peso` is summed
-   *  across packages server-side; `colli`/`pesor` follow the same recalc). */
-  const PACKAGE_DERIVED_FIELDS = ["peso", "colli", "pesor"] as const;
-
-  async function refreshPackages(): Promise<void> {
+  /**
+   * Relee el cargo y copia al estado SOLO las columnas indicadas. No se sustituye la fila entera: la relectura
+   * tarda y el operador puede estar ya escribiendo en otro campo, cuyo valor local se perdería (los campos
+   * leen del store con useFieldBinding).
+   */
+  async function mergeServerFields(keys: readonly string[]): Promise<void> {
     const cargoId = id.value;
     if (!cargoId) return;
-    const r = await packagesService.list(cargoId);
-    if (r.success && r.data) packages.value = r.data.packages;
-
-    // Packages changed server-side ⇒ the shipment-level totals above are
-    // stale in `cargo.value` until the page is fully reloaded. Re-fetch just
-    // those fields so cards reading them (e.g. CargoMisureCard's `peso`)
-    // update without a reload.
     const res = await cargoService.load(cargoId);
     if (!res.success || !res.data || id.value !== cargoId || !cargo.value) {
       return;
     }
     const fresh = res.data as unknown as Record<string, unknown>;
     const picked = Object.fromEntries(
-      PACKAGE_DERIVED_FIELDS.filter((k) => k in fresh).map((k) => [
-        k,
-        fresh[k],
-      ]),
+      keys.filter((k) => k in fresh).map((k) => [k, fresh[k]]),
     );
     cargo.value = { ...cargo.value, ...picked } as Cargo;
     if (draftActive.value && draftSnapshot.value) {
       draftSnapshot.value = { ...draftSnapshot.value, ...picked } as Cargo;
     }
+  }
+
+  async function refreshPackages(): Promise<void> {
+    const cargoId = id.value;
+    if (!cargoId) return;
+    const r = await packagesService.list(cargoId);
+    if (r.success && r.data && id.value === cargoId) {
+      packages.value = r.data.packages;
+    }
+    // Los totales del cabecera quedan desfasados en `cargo.value` hasta recargar la página: se releen solo
+    // esos campos para que las tarjetas que los leen (CargoMisureCard) se actualicen sin recargar.
+    await mergeServerFields(PACKAGE_DERIVED_FIELDS);
+  }
+
+  /**
+   * Tras guardar un aeropuerto: trae lo que el backend derivó (`id_partner`) y relee las direcciones, de las que
+   * depende la lista de terminales (país de presa/destino) y el origen/destino que pinta la ficha.
+   */
+  async function refreshAfterAirportChange(): Promise<void> {
+    await Promise.all([
+      mergeServerFields(AIRPORT_DERIVED_FIELDS),
+      refreshAddresses(),
+    ]);
   }
 
   /**
@@ -461,7 +505,10 @@ export const useCargoStore = defineStore("cargo", () => {
     };
 
     if (hasNewRowWithoutWeight(rows, isExisting)) {
-      toasts.push("error", i18n.global.t("cargo.toast.package_weight_required"));
+      toasts.push(
+        "error",
+        i18n.global.t("cargo.toast.package_weight_required"),
+      );
       return false;
     }
 
@@ -550,6 +597,7 @@ export const useCargoStore = defineStore("cargo", () => {
     useSedeAsOrigin,
     refreshAddresses,
     refreshPackages,
+    refreshAfterAirportChange,
     savePackages,
     // Direct persist (bypasses the draft buffer). Used by money fields that
     // must convert + persist immediately on blur, like the legacy FldUpdSpc —
