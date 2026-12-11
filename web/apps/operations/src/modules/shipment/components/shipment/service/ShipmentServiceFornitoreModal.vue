@@ -250,16 +250,14 @@
                     >
                   </td>
                   <td class="forn-td--num text-right text-medium-emphasis">
-                    {{
-                      fmt(svc.cost - (svc.fuel_surcharge ?? 0), svc.currency)
-                    }}
+                    {{ fmt(svc.cost, svc.currency) }}
                   </td>
                   <td class="forn-td--num text-right text-medium-emphasis">
                     {{ fmt(svc.fuel_surcharge, svc.currency) }}
                   </td>
                   <td class="forn-td--tot text-right">
                     <span class="forn-total">{{
-                      fmt(svc.cost, svc.currency)
+                      fmt(fornitoreServiceTotal(svc), svc.currency)
                     }}</span>
                     <!-- Explain this cost (legacy DebugPrezzo quale=F). -->
                     <v-btn
@@ -360,19 +358,14 @@
                   >
                 </td>
                 <td class="forn-td--num text-right text-medium-emphasis">
-                  {{
-                    fmt(
-                      row.svc.cost - (row.svc.fuel_surcharge ?? 0),
-                      row.svc.currency,
-                    )
-                  }}
+                  {{ fmt(row.svc.cost, row.svc.currency) }}
                 </td>
                 <td class="forn-td--num text-right text-medium-emphasis">
                   {{ fmt(row.svc.fuel_surcharge, row.svc.currency) }}
                 </td>
                 <td class="forn-td--tot text-right">
                   <span class="forn-total">{{
-                    fmt(row.svc.cost, row.svc.currency)
+                    fmt(fornitoreServiceTotal(row.svc), row.svc.currency)
                   }}</span>
                   <!-- Explain this cost (legacy DebugPrezzo quale=F). -->
                   <v-btn
@@ -505,16 +498,18 @@
                       >
                     </td>
                     <td class="forn-td--num text-right text-medium-emphasis">
-                      {{
-                        fmt(svc.cost - (svc.fuel_surcharge ?? 0), svc.currency)
-                      }}
+                      {{ fmt(svc.cost, svc.currency) }}
                     </td>
                     <td class="forn-td--num text-right text-medium-emphasis">
                       {{ fmt(svc.fuel_surcharge, svc.currency) }}
                     </td>
                     <td class="forn-td--tot text-right">
                       <span class="forn-total forn-total--unavail">
-                        {{ svc.cost > 0 ? fmt(svc.cost, svc.currency) : "—" }}
+                        {{
+                          svc.cost > 0
+                            ? fmt(fornitoreServiceTotal(svc), svc.currency)
+                            : "—"
+                        }}
                       </span>
                       <v-chip
                         v-for="reason in svc.unavailable_reasons ?? []"
@@ -635,6 +630,7 @@ import type { FornitoreServiceOption } from "@shipment/services/service_selectio
 import RateDebugPanel from "./RateDebugPanel.vue";
 import { formatMoney } from "@shipment/utils/currency";
 import { useFieldBinding } from "@shipment/composables/useFieldBinding";
+import { fornitoreServiceTotal } from "@shipment/composables/fornitoreServiceTotal";
 
 const props = defineProps<{ open: boolean }>();
 const emit = defineEmits<{ (e: "update:open", v: boolean): void }>();
@@ -823,12 +819,12 @@ const availableSortedFlat = computed<FlatRow[]>(() => {
         bv = deliverySortValue(b.svc);
         break;
       case "cost":
-        av = Number(a.svc.cost ?? 0) - Number(a.svc.fuel_surcharge ?? 0);
-        bv = Number(b.svc.cost ?? 0) - Number(b.svc.fuel_surcharge ?? 0);
-        break;
-      case "tot":
         av = Number(a.svc.cost ?? 0);
         bv = Number(b.svc.cost ?? 0);
+        break;
+      case "tot":
+        av = fornitoreServiceTotal(a.svc);
+        bv = fornitoreServiceTotal(b.svc);
         break;
     }
     if (av < bv) return -1 * dir;
