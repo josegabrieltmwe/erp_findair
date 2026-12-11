@@ -20,6 +20,17 @@ export interface TmweOperationsBootstrap {
    */
   impersonating?: boolean;
   /**
+   * Suplantación de USUARIO por el personal TMWE (`/bff/impersonation/user`), o null. Mientras está activa, `isTmwe`
+   * y `capabilities` son los del usuario suplantado: la SPA se comporta exactamente como él.
+   */
+  userImpersonation?: {
+    active: true;
+    actor: { name: string; username: string };
+    target: { id: number; name: string; anagrafica_id: number };
+    started_at: number;
+    expires_at: number;
+  } | null;
+  /**
    * Anagrafica de la sesión. La usa "Mi organización" para abrir la ficha del
    * PROPIO partner (sus usuarios y sedes) sin que tenga que buscarse a sí mismo
    * en el listado de clientes. 0 = no resuelta.

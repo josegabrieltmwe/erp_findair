@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Findair\Bff\Http\Middleware;
 
 use Findair\Bff\Auth\TokenRefresher;
+use Findair\Bff\Auth\UserImpersonationState;
 use Findair\Bff\Session\Session;
 use Findair\Bff\Support\ProblemDetails;
 use Psr\Http\Message\ResponseInterface;
@@ -33,6 +34,19 @@ final class AuthMiddleware implements MiddlewareInterface
         // Una sesión abierta con un OTP (sin usuario) solo puede usar el proxy; la suplantación y demás son de usuarios.
         if ($session->isOtp() && !str_starts_with($request->getUri()->getPath(), '/bff/v1/')) {
             return ProblemDetails::response(403, 'otp_scope', 'Acceso no permitido', null, $requestId);
+        }
+
+        // Suplantación de usuario: el token del suplantado no tiene refresh token. Al caducar no se cierra la sesión:
+        // se devuelve al administrador real y la SPA recarga su estado.
+        if (UserImpersonationState::isActive($session)) {
+            $current = $this->refresher->current($session);
+            if ($current === null || $current->expiresWithin(0, time())) {
+                UserImpersonationState::restore($session);
+
+                return ProblemDetails::response(409, 'impersonation_expired', 'Suplantación terminada', 'La suplantación ha caducado; se ha vuelto a su usuario.', $requestId);
+            }
+
+            return $handler->handle($request->withAttribute('tokens', $current));
         }
 
         $tokens = $this->refresher->ensureFresh($session, time());

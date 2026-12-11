@@ -1,6 +1,6 @@
 # Contrato con el API (`tmwe_api`)
 
-> **Estado:** vigente · **Generado:** 2026-10-31 · **Última modificación:** 2026-12-10 · **Clasificación:** automática, pendiente de revisión humana
+> **Estado:** vigente · **Generado:** 2026-10-31 · **Última modificación:** 2026-12-11 · **Clasificación:** automática, pendiente de revisión humana
 
 Lista única de lo que el BFF y la SPA piden a `tmwe_api`, fusión de `peticiones-backend.md` (detalle técnico y evidencia) y `prompt-agente-tmwe-json.md` (lista priorizada, ya obsoleta como prompt). Numeración unificada P01–P41; el detalle de cada una sigue en el `§` indicado de `peticiones-backend.md`.
 
@@ -313,6 +313,21 @@ Notas de la SPA en el mismo cambio, sin petición al API:
 - El panel de filtros ya no fuerza `location_type=D` / `cerca_pd=D`: el lado por defecto es «Origen o destino» (`''`) y solo viaja con un país (o ciudad en courier). El país sin lado se envía solo (los dos backends hacen OR origen/destino) y su chip dice «País».
 - Detalle express y cargo: el error se traduce por `error_code` (`ACCESS_DENIED`/`SHIPMENT_ACCESS_DENIED`/`FORBIDDEN` → sin acceso; `NOT_FOUND` → no existe; resto → genérico con «Reintentar»). Conviene que `ajax_shipment_crud` mande `error_code` cuando responde `success:false` (la SPA ya lo lee: `ShipmentCrudResponse.error_code`).
 - `GET /bff/impersonation` solo se pide si el usuario real es TMWE (`is_tmwe` de la sesión del BFF, que no cambia al suplantar); antes todo partner recibía un 403.
+
+## Suplantación de usuario por el personal TMWE (2026-12-11)
+
+Entrar al ERP como un **usuario concreto** (distinta de la suplantación de partner de arriba, que solo cambia el partner con `X-Impersonate-Partner-Id`). Diseño y decisiones: `api/docs/03-diseno/suplantacion_usuario/PLAN.md` (repo `tmwe_api`).
+
+| Pieza | Contrato |
+|---|---|
+| Acción del API | `api_user_impersonate`: `GET ?anagrafica_id=&q=` (usuarios con `eligible`/`reason`), `POST {user_id, reason}` (devuelve `access_token` de 60 min **sin refresh token**, `session_id`, `target`), `DELETE [?session_id=]` (termina; la puede pedir el propio token suplantado). Apagada por defecto en el API (`USER_IMPERSONATION_ENABLED`): responde 404. Exige anagrafica real 1 y scope `user:impersonate`; motivo de 10 a 500 caracteres; el rechazo es un 403 genérico sin motivo. |
+| BFF | `GET /bff/impersonation/user/eligible`, `POST /bff/impersonation/user`, `DELETE /bff/impersonation/user` (CSRF en POST/DELETE; solo personal TMWE real; sin encadenar). Al iniciar, la sesión del BFF **cambia** `tokens` y `context` por los del suplantado, guarda los del administrador sellados en `user_impersonation` y **regenera el id de sesión y el CSRF**. Al terminar los devuelve. |
+| `GET /bff/auth/session` | Añade `user_impersonation: {active, actor{name,username}, target{id,name,anagrafica_id}, started_at, expires_at} \| null`. `user` y `capabilities` son los del suplantado. Si ya caducó, la propia lectura devuelve la sesión al administrador. |
+| Fin automático | Sin refresh token, al caducar el token el BFF **no cierra la sesión**: responde 409 `impersonation_expired` y deja al administrador. Un 401 del API que la sonda confirma (`IMPERSONATION_REVOKED`, revocado, caducado) → 409 `impersonation_revoked` con la sesión ya restaurada. |
+| Cerrar sesión | `POST /bff/auth/logout` durante una suplantación revoca los tokens del suplantado **y** los del administrador. |
+| SPA | `PlatformUserImpersonationDialog` (partner → usuarios con elegibilidad → motivo), `PlatformImpersonationBanner` (franja roja fija, aviso con cuenta atrás y botón «Finalizar suplantación y volver a <administrador>», también en el menú de usuario) y recarga completa al iniciar o terminar. `installBffFetch` recarga ante 409 `impersonation_*` y deja un aviso en `sessionStorage` (`tmwe.user_impersonation_notice`). Textos en `platform.user_impersonation.*` (5 idiomas). |
+
+Estado: implementado en local el 2026-12-11; el API (Fases 0 y 1) ya está en `sandbox` y `main`, apagado. Pendiente: despliegue del BFF y la SPA en sandbox, prueba extremo a extremo y, solo después, producción.
 
 ## N. Clientes sin margen de cargo (2026-11-06)
 
