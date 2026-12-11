@@ -329,6 +329,16 @@ Entrar al ERP como un **usuario concreto** (distinta de la suplantación de part
 
 Estado: implementado en local el 2026-12-11; el API (Fases 0 y 1) ya está en `sandbox` y `main`, apagado. Pendiente: despliegue del BFF y la SPA en sandbox, prueba extremo a extremo y, solo después, producción.
 
+## R. Aeropuerto del cargo y tramos express (2026-12-11)
+
+El cargo y sus tramos express (recogida/entrega) llevan la dirección del terminal **copiada** al crear el tramo; el legado tampoco la reajusta. Lo que el ERP usa (plan en `tmwe_api`: `docs/03-diseno/cargo_tramos_terminal/PLAN_AEROPUERTO_Y_TRAMOS.md`):
+
+- `ajax_shipment_from_cargo` (POST) responde `error_code: TERMINAL_ADDRESS_MISSING` con `details {sigla, exists, terminal_id, can_suggest, side}` si el terminal no tiene dirección de entrega (`quale='C'`). Con `allow_missing_terminal_address: true` crea el tramo sin dirección. La SPA lo muestra en `TerminalAddressDialog`.
+- `api_terminals_address_suggest` (POST, solo personal TMWE): `action=suggest` pide a la IA una propuesta **sin guardar** (`suggestion`, `confidence`, `notes`, `verified:false`); `action=accept` guarda la dirección que la persona acepta o corrige.
+- `PATCH unified_cargo_shipment`: al cambiar `terminal_part`/`terminal_dest` devuelve `side_effects.linked_legs[]` (`role`, `shipment_id`, `terminal`, `up_to_date`, `editable`, `reason`). No reescribe nada.
+- `api_cargo_leg_terminal_sync`: GET `?cargo_id` lista esos tramos; POST `{cargo_id, role: pickup|delivery}` sustituye la dirección del terminal en ese tramo y recalcula su precio sin cambiar de proveedor. Revalida en servidor (factura, AWB, proveedor fijado, entregado, baja, cargo consolidado → 409 `LEG_NOT_EDITABLE` con `details.reason`).
+- La SPA muestra tras guardar un aeropuerto el aviso `CargoRouteChangeNotice`: tramos por actualizar y, si ya había vuelo o tarifa, que se revisen (no se cancela ni se cotiza nada solo).
+
 ## N. Clientes sin margen de cargo (2026-11-06)
 
 Un cliente sin margen (sin escalones `anagrafiche_scaglioni` del tipo ni pactos por aerolínea) recibía en la búsqueda de vuelos las tarifas a coste y no seleccionables (`not_selectable_reason: 'pricing_incomplete:no_margin_configured'`), o ninguna, sin que el operador supiera por qué.

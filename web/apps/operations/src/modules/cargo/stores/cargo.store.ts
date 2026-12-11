@@ -14,6 +14,11 @@ import { http } from "@cargo/services/http";
 import { anagraficaService } from "@cargo/services/anagrafica.service";
 import { useToastStore } from "./toast.store";
 import type { Cargo, CargoPackage } from "@cargo/services/cargo.types";
+import {
+  terminalAddressService,
+  type LegRole,
+  type LinkedLegInfo,
+} from "@cargo/services/terminal_address.service";
 import { useCargoState } from "@cargo/composables/useCargoState";
 import { validateDraft, type Translate } from "@cargo/validation/cargoRules";
 import { hasNewRowWithoutWeight } from "../utils/packagesValidation";
@@ -76,6 +81,43 @@ export const useCargoStore = defineStore("cargo", () => {
   /** Campos cuyo guardado obliga a releer las direcciones. El backend NO deriva nada más de ellos: reasignar
    *  `id_partner` por país del terminal se quitó por paridad con el legado (la asignación es manual). */
   const AIRPORT_FIELDS = ["terminal_part", "terminal_dest"] as const;
+
+  /**
+   * Resultado del último cambio de aeropuerto: qué tramos express enlazados llevan ahora la dirección de terminal
+   * vieja (`side_effects.linked_legs` del PATCH) y desde cuándo. null = nada que avisar.
+   */
+  const airportChange = ref<{ legs: LinkedLegInfo[]; cargoId: number } | null>(
+    null,
+  );
+
+  function dismissAirportChange(): void {
+    airportChange.value = null;
+  }
+
+  /** Actualiza la dirección de terminal de UN tramo (lo pide la persona) y lo marca al día. */
+  async function syncLegTerminal(role: LegRole): Promise<boolean> {
+    if (!id.value) return false;
+    try {
+      await terminalAddressService.syncLeg(id.value, role);
+      const cur = airportChange.value;
+      if (cur) {
+        cur.legs = cur.legs.filter((l) => l.role !== role);
+        if (!cur.legs.length) airportChange.value = null;
+      }
+      toasts.push("success", i18n.global.t("cargo.routechange.leg_updated"));
+      return true;
+    } catch (err) {
+      const e = err as { errorCode?: string; message?: string };
+      // Terminal sin dirección: la ficha ofrece completarla; aquí solo se avisa.
+      toasts.push(
+        "error",
+        e.errorCode === "TERMINAL_ADDRESS_MISSING"
+          ? i18n.global.t("cargo.routechange.leg_no_address")
+          : i18n.global.t("cargo.routechange.leg_error"),
+      );
+      return false;
+    }
+  }
 
   const isDraftDirty = computed(() => Object.keys(draftPatch.value).length > 0);
 
@@ -161,6 +203,23 @@ export const useCargoStore = defineStore("cargo", () => {
         toasts.push("success", i18n.global.t("cargo.toast.saved"));
       }
       if (AIRPORT_FIELDS.some((k) => k in accepted)) {
+        const fx =
+          (
+            res.data as
+              | { side_effects?: { linked_legs?: LinkedLegInfo[] } }
+              | undefined
+          )?.side_effects ??
+          (
+            res as unknown as {
+              side_effects?: { linked_legs?: LinkedLegInfo[] };
+            }
+          ).side_effects;
+        const legs = fx?.linked_legs ?? [];
+        // Solo los tramos con la dirección vieja: los que ya están al día no necesitan aviso.
+        airportChange.value = {
+          cargoId: id.value,
+          legs: legs.filter((l) => !l.up_to_date),
+        };
         // Sin await: la ficha ya tiene el valor guardado; lo derivado llega cuando llegue.
         void refreshAfterAirportChange().catch(() => undefined);
       }
@@ -229,6 +288,9 @@ export const useCargoStore = defineStore("cargo", () => {
     clientName.value = "";
     resetAddresses();
     packages.value = [];
+    if (airportChange.value && airportChange.value.cargoId !== cargoId) {
+      airportChange.value = null;
+    }
     try {
       const res = await cargoService.load(cargoId);
       if (!res.success || !res.data) {
@@ -593,6 +655,9 @@ export const useCargoStore = defineStore("cargo", () => {
     refreshAddresses,
     refreshPackages,
     refreshAfterAirportChange,
+    airportChange,
+    dismissAirportChange,
+    syncLegTerminal,
     savePackages,
     // Direct persist (bypasses the draft buffer). Used by money fields that
     // must convert + persist immediately on blur, like the legacy FldUpdSpc —

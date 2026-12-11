@@ -1712,6 +1712,23 @@ routes:
       body: 20m
       timeout: 120
   -
+    id: get.api_cargo_leg_terminal_sync
+    method: GET
+    path: /api_cargo_leg_terminal_sync
+    upstream:
+      action: api_cargo_leg_terminal_sync
+      forward_query: '*'
+  -
+    id: post.api_cargo_leg_terminal_sync
+    method: POST
+    path: /api_cargo_leg_terminal_sync
+    upstream:
+      action: api_cargo_leg_terminal_sync
+      forward_query: '*'
+    limits:
+      body: 1m
+      timeout: 30
+  -
     id: get.api_rubrica_import
     method: GET
     path: /api_rubrica_import
@@ -6053,6 +6070,16 @@ routes:
     path: /api_terminals_address
     upstream:
       action: api_terminals_address
+      forward_query: '*'
+    limits:
+      body: 1m
+      timeout: 30
+  -
+    id: post.api_terminals_address_suggest
+    method: POST
+    path: /api_terminals_address_suggest
+    upstream:
+      action: api_terminals_address_suggest
       forward_query: '*'
     limits:
       body: 1m

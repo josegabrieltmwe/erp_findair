@@ -31,6 +31,12 @@
       />
       <span>{{ t(createLabelKey) }}</span>
     </button>
+    <TerminalAddressDialog
+      v-model="terminalPrompt.show.value"
+      :info="terminalPrompt.info.value"
+      @resolved="terminalPrompt.onResolved"
+      @skip="terminalPrompt.onSkip"
+    />
   </div>
 </template>
 
@@ -39,6 +45,8 @@ import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { storeToRefs } from "pinia";
 import { useCargoStore } from "@cargo/stores/cargo.store";
+import TerminalAddressDialog from "@cargo/components/cargo/TerminalAddressDialog.vue";
+import { useTerminalAddressPrompt } from "@cargo/composables/useTerminalAddressPrompt";
 import { useToastStore } from "@cargo/stores/toast.store";
 import { useConfirm } from "@shared/anagrafiche/composables/useConfirm";
 import {
@@ -53,6 +61,7 @@ const { t } = useI18n();
 const store = useCargoStore();
 const toasts = useToastStore();
 const confirmDialog = useConfirm();
+const terminalPrompt = useTerminalAddressPrompt();
 const { cargo } = storeToRefs(store);
 
 const ROLE = {
@@ -107,10 +116,18 @@ async function createLeg(): Promise<void> {
   if (!ok) return;
   creating.value = true;
   try {
-    const res = await linkedExpressService.createFromCargo(
+    let res = await linkedExpressService.createFromCargo(
       cargoId,
       cfg.value.tpc,
     );
+    // El terminal no tiene dirección de entrega: se ofrece proponerla (IA) o seguir sin ella.
+    if (res.terminal_missing) {
+      const choice = await terminalPrompt.ask(res.terminal_missing);
+      if (choice === "cancel") return;
+      res = await linkedExpressService.createFromCargo(cargoId, cfg.value.tpc, {
+        allowMissingTerminalAddress: choice === "skip",
+      });
+    }
     if (res.success && res.shipment_id > 0) {
       toasts.push(
         "success",

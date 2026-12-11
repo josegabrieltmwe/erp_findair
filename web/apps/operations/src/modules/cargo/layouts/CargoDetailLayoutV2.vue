@@ -124,6 +124,7 @@
 
       <!-- ============ MAIN ============ -->
       <div class="stage">
+        <CargoRouteChangeNotice />
         <slot :tab="activeTab" />
       </div>
     </DetailShell>
@@ -143,6 +144,7 @@ import { useCargoStore } from "@cargo/stores/cargo.store";
 import { useUiStore } from "@cargo/stores/ui.store";
 import { useChatStore } from "@cargo/stores/chat.store";
 import { useRecordNavigator } from "@cargo/composables/useRecordNavigator";
+import CargoRouteChangeNotice from "@cargo/components/cargo/CargoRouteChangeNotice.vue";
 import CargoMiniStatusBar from "@cargo/components/shell/CargoMiniStatusBar.vue";
 import CargoPrintMenu from "@cargo/components/cargo/CargoPrintMenu.vue";
 import CargoQuoteMenu from "@cargo/components/cargo/CargoQuoteMenu.vue";

@@ -14,6 +14,10 @@ vi.mock("@cargo/plugins/i18n", () => ({
   i18n: { global: { t: (k: string) => k } },
 }));
 vi.mock("@cargo/services/http", () => ({ http: vi.fn() }));
+const legSvc = vi.hoisted(() => ({ syncLeg: vi.fn() }));
+vi.mock("@cargo/services/terminal_address.service", () => ({
+  terminalAddressService: legSvc,
+}));
 vi.mock("@cargo/services/anagrafica.service", () => ({
   anagraficaService: { getById: vi.fn().mockResolvedValue(null) },
 }));
@@ -117,5 +121,92 @@ describe("cargo.store: aeropuertos y direcciones como una sola entidad", () => {
     await store.update({ note: "x" } as never);
     expect(cargoSvc.load).not.toHaveBeenCalled();
     expect(addrSvc.list).not.toHaveBeenCalled();
+  });
+
+  const leg = (role: string, id: number, editable = true) => ({
+    role,
+    shipment_id: id,
+    side: role === "pickup" ? "origin" : "destination",
+    terminal: "MXP",
+    terminal_exists: true,
+    terminal_has_address: true,
+    up_to_date: false,
+    editable,
+    reason: editable ? null : "invoiced",
+  });
+
+  it("guardar un aeropuerto guarda los tramos afectados que devuelve el API", async () => {
+    cargoSvc.load.mockResolvedValue({ success: true, data: { id: 5 } });
+    addrSvc.list.mockResolvedValue(addresses(5, "S", false));
+    const store = useCargoStore();
+    await store.load(5);
+    cargoSvc.update.mockResolvedValue({
+      success: true,
+      data: {
+        header_updated: true,
+        side_effects: {
+          linked_legs: [leg("pickup", 500), leg("delivery", 600, false)],
+        },
+      },
+    });
+    await store.update({ terminal_part: "MXP" } as never);
+    expect(store.airportChange?.legs.map((l) => l.shipment_id)).toEqual([
+      500, 600,
+    ]);
+  });
+
+  it("actualizar un tramo lo quita del aviso; al quedar vacío, el aviso se apaga", async () => {
+    cargoSvc.load.mockResolvedValue({ success: true, data: { id: 5 } });
+    addrSvc.list.mockResolvedValue(addresses(5, "S", false));
+    const store = useCargoStore();
+    await store.load(5);
+    cargoSvc.update.mockResolvedValue({
+      success: true,
+      data: {
+        header_updated: true,
+        side_effects: { linked_legs: [leg("pickup", 500)] },
+      },
+    });
+    await store.update({ terminal_part: "MXP" } as never);
+    legSvc.syncLeg.mockResolvedValue(undefined);
+    expect(await store.syncLegTerminal("pickup")).toBe(true);
+    expect(legSvc.syncLeg).toHaveBeenCalledWith(5, "pickup");
+    expect(store.airportChange).toBeNull();
+  });
+
+  it("si la actualización del tramo falla, el aviso se mantiene", async () => {
+    cargoSvc.load.mockResolvedValue({ success: true, data: { id: 5 } });
+    addrSvc.list.mockResolvedValue(addresses(5, "S", false));
+    const store = useCargoStore();
+    await store.load(5);
+    cargoSvc.update.mockResolvedValue({
+      success: true,
+      data: {
+        header_updated: true,
+        side_effects: { linked_legs: [leg("pickup", 500)] },
+      },
+    });
+    await store.update({ terminal_part: "MXP" } as never);
+    legSvc.syncLeg.mockRejectedValue({ errorCode: "LEG_NOT_EDITABLE" });
+    expect(await store.syncLegTerminal("pickup")).toBe(false);
+    expect(store.airportChange?.legs).toHaveLength(1);
+  });
+
+  it("cambiar de cargo descarta el aviso del anterior", async () => {
+    cargoSvc.load.mockResolvedValue({ success: true, data: { id: 5 } });
+    addrSvc.list.mockResolvedValue(addresses(5, "S", false));
+    const store = useCargoStore();
+    await store.load(5);
+    cargoSvc.update.mockResolvedValue({
+      success: true,
+      data: {
+        header_updated: true,
+        side_effects: { linked_legs: [leg("pickup", 500)] },
+      },
+    });
+    await store.update({ terminal_part: "MXP" } as never);
+    cargoSvc.load.mockResolvedValue({ success: true, data: { id: 6 } });
+    await store.load(6);
+    expect(store.airportChange).toBeNull();
   });
 });
