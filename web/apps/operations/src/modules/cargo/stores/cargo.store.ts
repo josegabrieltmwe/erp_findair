@@ -73,10 +73,8 @@ export const useCargoStore = defineStore("cargo", () => {
    *  (Cargo_Packages_Controller: `peso` es la suma; `colli`/`pesor` siguen el mismo recálculo). */
   const PACKAGE_DERIVED_FIELDS = ["peso", "colli", "pesor"] as const;
 
-  /** Columnas que el backend cambia solo al guardar un aeropuerto: Cargo_Booking_Service::update_cargo
-   *  re-resuelve el partner de WebCargo desde el país de la terminal y lo escribe en `id_partner`
-   *  (devuelve `side_effects.terminal_partner`, que la SPA no lee). */
-  const AIRPORT_DERIVED_FIELDS = ["id_partner"] as const;
+  /** Campos cuyo guardado obliga a releer las direcciones. El backend NO deriva nada más de ellos: reasignar
+   *  `id_partner` por país del terminal se quitó por paridad con el legado (la asignación es manual). */
   const AIRPORT_FIELDS = ["terminal_part", "terminal_dest"] as const;
 
   const isDraftDirty = computed(() => Object.keys(draftPatch.value).length > 0);
@@ -462,14 +460,11 @@ export const useCargoStore = defineStore("cargo", () => {
   }
 
   /**
-   * Tras guardar un aeropuerto: trae lo que el backend derivó (`id_partner`) y relee las direcciones, de las que
-   * depende la lista de terminales (país de presa/destino) y el origen/destino que pinta la ficha.
+   * Tras guardar un aeropuerto relee las direcciones: de ellas depende la lista de terminales (país de
+   * presa/destino) y el origen/destino que pinta la ficha.
    */
   async function refreshAfterAirportChange(): Promise<void> {
-    await Promise.all([
-      mergeServerFields(AIRPORT_DERIVED_FIELDS),
-      refreshAddresses(),
-    ]);
+    await refreshAddresses();
   }
 
   /**

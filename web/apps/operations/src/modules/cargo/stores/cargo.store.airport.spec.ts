@@ -75,7 +75,7 @@ describe("cargo.store: aeropuertos y direcciones como una sola entidad", () => {
     expect(store.usesSedeAddress).toBe(false);
   });
 
-  it("guardar un aeropuerto trae id_partner derivado y relee direcciones, sin pisar otros campos", async () => {
+  it("guardar un aeropuerto relee las direcciones y no pisa otros campos", async () => {
     cargoSvc.load.mockResolvedValue({ success: true, data: { id: 5 } });
     addrSvc.list.mockResolvedValue(addresses(5, "S", false));
     const store = useCargoStore();
@@ -85,29 +85,22 @@ describe("cargo.store: aeropuertos y direcciones como una sola entidad", () => {
       success: true,
       data: { updated: true, header_updated: true, side_effects: {} },
     });
-    // El servidor devuelve id_partner nuevo y un `note` distinto al que el operador está escribiendo ahora.
-    cargoSvc.load.mockResolvedValue({
-      success: true,
-      data: { id: 5, id_partner: "77", note: "valor viejo del servidor" },
-    });
     store.cargo = {
       id: 5,
-      id_partner: "0",
+      id_partner: "55",
       note: "escribiendo…",
     } as unknown as typeof store.cargo;
     addrSvc.list.mockClear();
+    cargoSvc.load.mockClear();
 
     expect(await store.update({ terminal_part: "MXP" } as never)).toBe(true);
     await vi.waitFor(() => expect(addrSvc.list).toHaveBeenCalledTimes(1));
-    await vi.waitFor(() =>
-      expect(
-        (store.cargo as unknown as Record<string, unknown>).id_partner,
-      ).toBe("77"),
-    );
 
     const row = store.cargo as unknown as Record<string, unknown>;
     expect(row.terminal_part).toBe("MXP");
     expect(row.note).toBe("escribiendo…");
+    expect(row.id_partner).toBe("55");
+    expect(cargoSvc.load).not.toHaveBeenCalled();
   });
 
   it("un campo que no es aeropuerto no dispara relecturas", async () => {
