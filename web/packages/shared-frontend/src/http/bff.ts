@@ -170,8 +170,32 @@ export function installBffFetch(): void {
     if (response.status === 401 && !requestUrl(input).includes('/bff/auth/')) {
       redirectToBffLogin();
     }
+    if (response.status === 409) await handleImpersonationEnded(response);
     return response;
   };
+}
+
+/** Clave de sessionStorage con el aviso que la SPA muestra tras volver al usuario real. */
+export const IMPERSONATION_NOTICE_KEY = 'tmwe.user_impersonation_notice';
+
+/**
+ * El BFF responde 409 `impersonation_expired` / `impersonation_revoked` cuando la suplantación de usuario acabó
+ * (caducó o el backend la revocó) y ya ha devuelto la sesión al administrador real. Se deja un aviso para después
+ * de recargar (el estado de la SPA era el del suplantado) y se recarga.
+ */
+async function handleImpersonationEnded(response: Response): Promise<void> {
+  try {
+    const body = (await response.clone().json()) as { code?: string };
+    if (body.code !== 'impersonation_expired' && body.code !== 'impersonation_revoked') return;
+    try {
+      sessionStorage.setItem(IMPERSONATION_NOTICE_KEY, body.code);
+    } catch {
+      /* sin sessionStorage: se recarga igualmente, solo sin aviso */
+    }
+    window.location.reload();
+  } catch {
+    /* cuerpo que no es JSON: no es esta señal */
+  }
 }
 
 /** Cierra la sesión en el BFF (revoca tokens y destruye la sesión) y vuelve al inicio. */
@@ -233,6 +257,17 @@ export interface BffSession {
   capabilities?: string[];
   /** Partner suplantado por el personal TMWE (`/bff/impersonation`), o null si no hay suplantación. */
   impersonation?: { id: number; rag_soc?: string } | null;
+  /** Suplantación de USUARIO (`/bff/impersonation/user`): quién es el administrador real y a quién suplanta. */
+  user_impersonation?: BffUserImpersonation | null;
+}
+
+export interface BffUserImpersonation {
+  active: true;
+  actor: { name: string; username: string };
+  target: { id: number; name: string; anagrafica_id: number };
+  /** Segundos Unix. */
+  started_at: number;
+  expires_at: number;
 }
 
 /**
@@ -345,6 +380,8 @@ export async function bootstrapBff(): Promise<boolean> {
     isTmwe: session.user?.is_tmwe === true,
     // isTmwe es el del usuario REAL: el BFF no lo cambia al suplantar.
     impersonating: Number(session.impersonation?.id ?? 0) > 1,
+    // Con suplantación de usuario, `user`/`capabilities` ya son los del suplantado (isTmwe=false).
+    userImpersonation: session.user_impersonation ?? null,
     partnerId: effectivePartnerId(session),
     capabilities: session.capabilities ?? [],
     noAccess: sessionHasNoAccess(session),

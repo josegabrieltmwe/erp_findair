@@ -10,6 +10,7 @@ use Findair\Bff\Auth\OtpGate;
 use Findair\Bff\Auth\TokenRefresher;
 use Findair\Bff\Auth\TokenVault;
 use Findair\Bff\Auth\UserContextProvider;
+use Findair\Bff\Auth\UserImpersonationState;
 use Findair\Bff\Session\Session;
 use Findair\Bff\Settings;
 use Findair\Bff\Support\ClientIp;
@@ -175,6 +176,7 @@ final class AuthController
             return $response->withHeader('Content-Type', 'application/json; charset=utf-8');
         }
         if ($authenticated) {
+            UserImpersonationState::expireIfDue($session, time());
             $payload['csrf_token'] = $session->csrfToken();
             $context = $session->get('context');
             $payload['user'] = is_array($context) && is_array($context['user'] ?? null) ? $context['user'] : new \stdClass();
@@ -188,6 +190,8 @@ final class AuthController
             }
             $tokens = $this->refresher->current($session);
             $payload['access_expires_at'] = $tokens?->expiresAt;
+            // null salvo que el personal TMWE esté suplantando a un usuario: la SPA muestra el aviso y el botón de salida.
+            $payload['user_impersonation'] = UserImpersonationState::summary($session);
         }
 
         $response->getBody()->write(json_encode($payload, JSON_THROW_ON_ERROR));
@@ -205,6 +209,17 @@ final class AuthController
             return ProblemDetails::response(403, 'csrf_invalid', 'Token CSRF no válido', null, (string) $request->getAttribute('request_id'));
         }
 
+        $impersonation = UserImpersonationState::get($session);
+        if ($impersonation !== null) {
+            // Cerrar sesión durante una suplantación acaba también con los tokens del administrador real.
+            $actor = is_string($impersonation['actor_tokens'] ?? null) ? $this->vault->open($impersonation['actor_tokens']) : null;
+            if ($actor !== null) {
+                $this->oauth->revoke($actor->accessToken, 'access_token');
+                if ($actor->refreshToken !== '') {
+                    $this->oauth->revoke($actor->refreshToken, 'refresh_token');
+                }
+            }
+        }
         $tokens = $this->refresher->current($session);
         if ($tokens !== null) {
             $this->oauth->revoke($tokens->accessToken, 'access_token');

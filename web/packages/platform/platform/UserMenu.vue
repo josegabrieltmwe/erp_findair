@@ -31,6 +31,17 @@
         </div>
       </header>
 
+      <div v-if="impersonating || canImpersonateUser" class="um-section">
+        <a v-if="impersonating" class="um-link um-link--warn" href="#" data-testid="user-menu-end-impersonation" @click.prevent="onEndImpersonation">
+          <v-icon icon="mdi-incognito-off" size="16" />
+          <span>{{ t('platform.user_impersonation.menu_end') }}</span>
+        </a>
+        <a v-else class="um-link" href="#" data-testid="user-menu-start-impersonation" @click.prevent="onStartImpersonation">
+          <v-icon icon="mdi-incognito" size="16" />
+          <span>{{ t('platform.user_impersonation.menu_start') }}</span>
+        </a>
+      </div>
+
       <div class="um-section">
         <a class="um-link" href="#" @click.prevent="onLogout">
           <v-icon icon="mdi-logout" size="16" />
@@ -38,6 +49,8 @@
         </a>
       </div>
     </div>
+
+    <PlatformUserImpersonationDialog v-if="canImpersonateUser" v-model="dialogOpen" />
   </div>
 </template>
 
@@ -46,6 +59,10 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useProfile } from '../composables/useProfile';
 import { bffLogout } from '@tmwe/shared-frontend/http';
+import PlatformUserImpersonationDialog from './PlatformUserImpersonationDialog.vue';
+import { canStartUserImpersonation, isUserImpersonation } from './tmweSession';
+import { endUserImpersonation } from './userImpersonationApi';
+import { useToastStore } from '../anagrafiche/stores/toast.store';
 
 const { t } = useI18n();
 const { profile: rawProfile, ensureProfile } = useProfile();
@@ -58,6 +75,25 @@ interface Profile {
 
 const open = ref(false);
 const profile = ref<Profile | null>(null);
+const toast = useToastStore();
+
+// El bootstrap no cambia sin recargar: basta leerlo una vez.
+const impersonating = isUserImpersonation();
+const canImpersonateUser = canStartUserImpersonation();
+const dialogOpen = ref(false);
+
+function onStartImpersonation(): void {
+  open.value = false;
+  dialogOpen.value = true;
+}
+
+async function onEndImpersonation(): Promise<void> {
+  if (await endUserImpersonation()) {
+    window.location.reload();
+    return;
+  }
+  toast.error(t('platform.user_impersonation.end_failed'));
+}
 
 async function onLogout(): Promise<void> {
   await bffLogout();
@@ -213,5 +249,9 @@ onBeforeUnmount(() => {
 }
 .um-link:hover {
   background: rgb(var(--v-theme-surface-variant));
+}
+.um-link--warn {
+  color: #d32f2f;
+  font-weight: 600;
 }
 </style>

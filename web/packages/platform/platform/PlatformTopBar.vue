@@ -66,6 +66,9 @@
       <slot name="extras" />
     </div>
 
+    <!-- Suplantación de usuario en curso: aviso permanente y salida (solo se pinta si hay suplantación). -->
+    <PlatformImpersonationBanner />
+
     <!-- Platform-owned actions -->
     <PlatformNewShipment />
     <!-- Solo para el personal TMWE (el BFF da 403 al resto). -->
@@ -89,6 +92,7 @@ import { useProfile } from '../composables/useProfile';
 import PlatformSearch from './PlatformSearch.vue';
 import PlatformNewShipment from './PlatformNewShipment.vue';
 import PlatformPartnerSwitch from './PlatformPartnerSwitch.vue';
+import PlatformImpersonationBanner from './PlatformImpersonationBanner.vue';
 import { isRealTmweUser } from './tmweSession';
 import PlatformChatBadge from './PlatformChatBadge.vue';
 import PlatformNotificationBell from './PlatformNotificationBell.vue';

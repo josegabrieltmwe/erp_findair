@@ -6,9 +6,17 @@
  * cambia al suplantar (AuthController::session / ImpersonationController), así
  * que sigue siendo true mientras el personal TMWE trabaja como otro partner.
  */
+export interface UserImpersonationInfo {
+  actor: { name: string; username: string };
+  target: { id: number; name: string; anagrafica_id: number };
+  started_at: number;
+  expires_at: number;
+}
+
 interface OpsBootstrapLike {
   isTmwe?: boolean;
   impersonating?: boolean;
+  userImpersonation?: (UserImpersonationInfo & { active?: boolean }) | null;
 }
 
 function bootstrap(): OpsBootstrapLike | undefined {
@@ -40,4 +48,22 @@ export function isTmweWithoutImpersonation(): boolean {
 export function listViewMode(): 'erp' | undefined {
   const b = bootstrap();
   return b?.isTmwe === true && b.impersonating !== true ? 'erp' : undefined;
+}
+
+/** Suplantación de USUARIO en curso (el personal TMWE trabaja como un usuario concreto), o null. */
+export function userImpersonation(): UserImpersonationInfo | null {
+  return bootstrap()?.userImpersonation ?? null;
+}
+
+export function isUserImpersonation(): boolean {
+  return userImpersonation() !== null;
+}
+
+/**
+ * Puede ofrecer «suplantar usuario»: personal TMWE REAL y sin otra suplantación de usuario en curso. Durante una
+ * suplantación `isTmwe` ya es el del suplantado (false), así que basta con isRealTmweUser(); se comprueba aparte
+ * por claridad y para que no dependa de ese detalle.
+ */
+export function canStartUserImpersonation(): boolean {
+  return isRealTmweUser() && !isUserImpersonation();
 }

@@ -9,6 +9,7 @@ use Findair\Bff\Auth\TokenVault;
 use Findair\Bff\Http\AuthController;
 use Findair\Bff\Http\HealthController;
 use Findair\Bff\Http\ImpersonationController;
+use Findair\Bff\Http\UserImpersonationController;
 use Findair\Bff\Http\Middleware\AuthMiddleware;
 use Findair\Bff\Http\Middleware\OriginMiddleware;
 use Findair\Bff\Http\Middleware\RequestIdMiddleware;
@@ -91,6 +92,11 @@ final class AppFactory
 
             $bff->get('/impersonation', [ImpersonationController::class, 'show'])->add(AuthMiddleware::class);
             $bff->post('/impersonation', [ImpersonationController::class, 'switch'])->add(AuthMiddleware::class);
+
+            // Suplantación de USUARIO (solo personal TMWE real): ver Http/UserImpersonationController.
+            $bff->get('/impersonation/user/eligible', [UserImpersonationController::class, 'eligible'])->add(AuthMiddleware::class);
+            $bff->post('/impersonation/user', [UserImpersonationController::class, 'start'])->add(AuthMiddleware::class);
+            $bff->delete('/impersonation/user', [UserImpersonationController::class, 'end'])->add(AuthMiddleware::class);
 
             $bff->any('/v1/{path:.*}', ProxyController::class)->add(AuthMiddleware::class);
         });

@@ -8,6 +8,7 @@ use Findair\Bff\Auth\TokenProbe;
 use Findair\Bff\Auth\TokenVault;
 use Findair\Bff\Auth\TokenRefresher;
 use Findair\Bff\Auth\TokenSet;
+use Findair\Bff\Auth\UserImpersonationState;
 use Findair\Bff\Http\CsrfGuard;
 use Findair\Bff\Http\ImpersonationController;
 use Findair\Bff\Impersonation\EffectivePartner;
@@ -147,6 +148,15 @@ final class ProxyController
 
         try {
             $upstream = $this->sendWithConnectRetry($request, $route, $url, $tokens, $body, $requestId, $impersonate);
+            if ($upstream->getStatusCode() === 401 && UserImpersonationState::isActive($session) && !$this->probe->accepts($tokens->accessToken, $requestId)) {
+                // Sin refresh token: si el backend ya no acepta el token (IMPERSONATION_REVOKED, caducado, revocado) acaba la suplantación.
+                // Un 401 de una ruta que solo rechaza al suplantado sigue el camino normal (routeDenied).
+                UserImpersonationState::restore($session);
+                $this->logger->warning('user_impersonation_revoked', ['route' => $route->id, 'request_id' => $requestId]);
+                $upstream->getBody()->close();
+
+                return ProblemDetails::response(409, 'impersonation_revoked', 'Suplantación terminada', 'El backend ya no permite la suplantación; se ha vuelto a su usuario.', $requestId);
+            }
             if ($upstream->getStatusCode() === 401) {
                 // ¿Token muerto o ruta que rechaza al usuario? Solo en el primer caso se renueva o se cierra la sesión.
                 if (!$tokens->expiresWithin(60, time()) && $this->probe->accepts($tokens->accessToken, $requestId)) {
