@@ -2251,6 +2251,11 @@
       "leg_error": "Die Teilstrecke konnte nicht aktualisiert werden.",
       "flight_title": "Die Route hat sich geändert und es war bereits ein Flug oder Tarif gewählt.",
       "flight_hint": "Flug und Tarif prüfen: Sie wurden nicht automatisch geändert oder storniert."
+    },
+    "airportrequired": {
+      "origin": "Der Abflughafen fehlt: Weise ihn zu, um diese Teilstrecke anzulegen.",
+      "destination": "Der Zielflughafen fehlt: Weise ihn zu, um diese Teilstrecke anzulegen.",
+      "both": "Abflug- und Zielflughafen fehlen: Weise sie zu, um diese Teilstrecke anzulegen."
     }
   },
   "shell": {

@@ -2251,6 +2251,11 @@
       "leg_error": "No se pudo actualizar el tramo.",
       "flight_title": "La ruta cambió y ya había un vuelo o tarifa elegidos.",
       "flight_hint": "Revisa el vuelo y la tarifa: no se han modificado ni cancelado automáticamente."
+    },
+    "airportrequired": {
+      "origin": "Falta el aeropuerto de origen: asígnalo para crear este tramo.",
+      "destination": "Falta el aeropuerto de destino: asígnalo para crear este tramo.",
+      "both": "Faltan los aeropuertos de origen y destino: asígnalos para crear este tramo."
     }
   },
   "shell": {

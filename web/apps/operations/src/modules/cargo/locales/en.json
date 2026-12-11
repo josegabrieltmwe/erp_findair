@@ -2251,6 +2251,11 @@
       "leg_error": "The leg could not be updated.",
       "flight_title": "The route changed and a flight or rate was already chosen.",
       "flight_hint": "Review the flight and rate: they have not been changed or cancelled automatically."
+    },
+    "airportrequired": {
+      "origin": "The origin airport is missing: assign it to create this leg.",
+      "destination": "The destination airport is missing: assign it to create this leg.",
+      "both": "The origin and destination airports are missing: assign them to create this leg."
     }
   },
   "shell": {

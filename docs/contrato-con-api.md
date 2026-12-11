@@ -333,6 +333,7 @@ Estado: implementado en local el 2026-12-11; el API (Fases 0 y 1) ya está en `s
 
 El cargo y sus tramos express (recogida/entrega) llevan la dirección del terminal **copiada** al crear el tramo; el legado tampoco la reajusta. Lo que el ERP usa (plan en `tmwe_api`: `docs/03-diseno/cargo_tramos_terminal/PLAN_AEROPUERTO_Y_TRAMOS.md`):
 
+- `ajax_shipment_from_cargo` (POST) responde `error_code: AIRPORT_REQUIRED` (`details.sides`: `origin`/`destination`) si el cargo no tiene el aeropuerto que el tramo necesita (recogida: origen; entrega: destino; handler: ambos). No se salta con ninguna opción; la SPA deshabilita el botón con el motivo.
 - `ajax_shipment_from_cargo` (POST) responde `error_code: TERMINAL_ADDRESS_MISSING` con `details {sigla, exists, terminal_id, can_suggest, side}` si el terminal no tiene dirección de entrega (`quale='C'`). Con `allow_missing_terminal_address: true` crea el tramo sin dirección. La SPA lo muestra en `TerminalAddressDialog`.
 - `api_terminals_address_suggest` (POST, solo personal TMWE): `action=suggest` pide a la IA una propuesta **sin guardar** (`suggestion`, `confidence`, `notes`, `verified:false`); `action=accept` guarda la dirección que la persona acepta o corrige.
 - `PATCH unified_cargo_shipment`: al cambiar `terminal_part`/`terminal_dest` devuelve `side_effects.linked_legs[]` (`role`, `shipment_id`, `terminal`, `up_to_date`, `editable`, `reason`). No reescribe nada.

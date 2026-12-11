@@ -74,11 +74,19 @@
           variant="tonal"
           :prepend-icon="r.icon"
           :loading="creating === r.tpc"
-          :disabled="creating !== null"
+          :disabled="creating !== null || !!airportKey(r.tpc)"
           @click="createLeg(r.tpc)"
         >
           {{ r.label }}
         </v-btn>
+      </div>
+      <!-- Sin el aeropuerto que el tramo necesita no se puede crear: se dice cuál falta. -->
+      <div
+        v-for="r in missingRoles.filter((x) => airportKey(x.tpc))"
+        :key="`ap-${r.tpc}`"
+        class="linked-create__hint"
+      >
+        {{ r.label }}: {{ t(airportKey(r.tpc)!) }}
       </div>
     </div>
     <TerminalAddressDialog
@@ -99,6 +107,10 @@ import { useCargoStore } from "@cargo/stores/cargo.store";
 import { useLegPanelsStore } from "@cargo/stores/leg_panels.store";
 import TerminalAddressDialog from "@cargo/components/cargo/TerminalAddressDialog.vue";
 import { useTerminalAddressPrompt } from "@cargo/composables/useTerminalAddressPrompt";
+import {
+  airportRequiredKey,
+  missingAirportSides,
+} from "@cargo/utils/airportRequired";
 import { useToastStore } from "@cargo/stores/toast.store";
 import { useConfirm } from "@shared/anagrafiche/composables/useConfirm";
 import {
@@ -205,6 +217,13 @@ const currentCargoId = computed<number>(() => {
   return Number.isFinite(n) ? n : 0;
 });
 
+/** Clave del texto «falta el aeropuerto…» para este tramo, o null si ya puede crearse. */
+function airportKey(tpc: LinkedExpressTpc): string | null {
+  return airportRequiredKey(
+    missingAirportSides(cargo.value as Record<string, unknown> | null, tpc),
+  );
+}
+
 // Botón en curso (tpc) — bloquea el resto mientras se crea.
 const creating = ref<LinkedExpressTpc | null>(null);
 
@@ -252,7 +271,14 @@ async function createLeg(tpc: LinkedExpressTpc): Promise<void> {
       await store.refreshQuiet();
       openShipment(res.shipment_id, role);
     } else {
-      toasts.push("error", t("cargo.linked.create_error") as string);
+      toasts.push(
+        "error",
+        t(
+          res.error_code === "AIRPORT_REQUIRED"
+            ? (airportKey(tpc) ?? "cargo.linked.create_error")
+            : "cargo.linked.create_error",
+        ) as string,
+      );
     }
   } catch {
     toasts.push("error", t("cargo.linked.create_error") as string);
@@ -287,6 +313,11 @@ async function createLeg(tpc: LinkedExpressTpc): Promise<void> {
   font-size: 12.5px;
   color: rgb(var(--v-theme-on-surface-variant));
   opacity: 0.75;
+}
+.linked-create__hint {
+  margin-top: 6px;
+  font-size: 12px;
+  color: rgb(var(--v-theme-warning));
 }
 .linked-create {
   margin-top: 10px;

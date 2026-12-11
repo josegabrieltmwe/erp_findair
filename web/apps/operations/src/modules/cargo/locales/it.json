@@ -2251,6 +2251,11 @@
       "leg_error": "Impossibile aggiornare il tratto.",
       "flight_title": "La rotta è cambiata e c’erano già un volo o una tariffa scelti.",
       "flight_hint": "Controlla volo e tariffa: non sono stati modificati né annullati automaticamente."
+    },
+    "airportrequired": {
+      "origin": "Manca l’aeroporto di origine: assegnalo per creare questo tratto.",
+      "destination": "Manca l’aeroporto di destinazione: assegnalo per creare questo tratto.",
+      "both": "Mancano gli aeroporti di origine e destinazione: assegnali per creare questo tratto."
     }
   },
   "shell": {

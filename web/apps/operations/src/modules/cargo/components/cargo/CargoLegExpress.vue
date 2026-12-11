@@ -22,7 +22,8 @@
       v-else
       type="button"
       class="leg-express__create"
-      :disabled="creating"
+      :disabled="creating || !!airportMissingKey"
+      :title="airportMissingKey ? (t(airportMissingKey) as string) : undefined"
       @click="createLeg"
     >
       <v-icon
@@ -47,6 +48,10 @@ import { storeToRefs } from "pinia";
 import { useCargoStore } from "@cargo/stores/cargo.store";
 import TerminalAddressDialog from "@cargo/components/cargo/TerminalAddressDialog.vue";
 import { useTerminalAddressPrompt } from "@cargo/composables/useTerminalAddressPrompt";
+import {
+  airportRequiredKey,
+  missingAirportSides,
+} from "@cargo/utils/airportRequired";
 import { useToastStore } from "@cargo/stores/toast.store";
 import { useConfirm } from "@shared/anagrafiche/composables/useConfirm";
 import {
@@ -96,6 +101,16 @@ const createLabelKey = computed(() => cfg.value.create);
 
 const creating = ref(false);
 
+/** Sin el aeropuerto que este tramo necesita no se puede crear (el API también lo rechaza: AIRPORT_REQUIRED). */
+const airportMissingKey = computed(() =>
+  airportRequiredKey(
+    missingAirportSides(
+      cargo.value as Record<string, unknown> | null,
+      cfg.value.tpc,
+    ),
+  ),
+);
+
 /** Abre el detalle de la expedición express en una NUEVA pestaña. */
 function openInNewTab(id: number): void {
   window.open(detailHref("shipment", id), "_blank", "noopener");
@@ -139,7 +154,19 @@ async function createLeg(): Promise<void> {
       await store.load(cargoId);
     } else {
       // No se muestra el `message` del API (llega en italiano).
-      toasts.push("error", t("cargo.linked.create_error") as string);
+      toasts.push(
+        "error",
+        t(
+          res.error_code === "AIRPORT_REQUIRED"
+            ? (airportRequiredKey(
+                missingAirportSides(
+                  cargo.value as Record<string, unknown> | null,
+                  cfg.value.tpc,
+                ),
+              ) ?? "cargo.linked.create_error")
+            : "cargo.linked.create_error",
+        ) as string,
+      );
     }
   } catch {
     toasts.push("error", t("cargo.linked.create_error") as string);

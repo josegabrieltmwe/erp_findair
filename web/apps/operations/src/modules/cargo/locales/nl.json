@@ -2251,6 +2251,11 @@
       "leg_error": "Het traject kon niet worden bijgewerkt.",
       "flight_title": "De route is gewijzigd en er was al een vlucht of tarief gekozen.",
       "flight_hint": "Controleer vlucht en tarief: ze zijn niet automatisch gewijzigd of geannuleerd."
+    },
+    "airportrequired": {
+      "origin": "De vertrekluchthaven ontbreekt: wijs die toe om dit traject aan te maken.",
+      "destination": "De bestemmingsluchthaven ontbreekt: wijs die toe om dit traject aan te maken.",
+      "both": "De vertrek- en bestemmingsluchthaven ontbreken: wijs ze toe om dit traject aan te maken."
     }
   },
   "shell": {
