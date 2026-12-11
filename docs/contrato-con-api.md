@@ -327,6 +327,8 @@ Entrar al ERP como un **usuario concreto** (distinta de la suplantación de part
 | Cerrar sesión | `POST /bff/auth/logout` durante una suplantación revoca los tokens del suplantado **y** los del administrador. |
 | SPA | `PlatformUserImpersonationDialog` (partner → usuarios con elegibilidad → motivo), `PlatformImpersonationBanner` (franja roja fija, aviso con cuenta atrás y botón «Finalizar suplantación y volver a <administrador>», también en el menú de usuario) y recarga completa al iniciar o terminar. `installBffFetch` recarga ante 409 `impersonation_*` y deja un aviso en `sessionStorage` (`tmwe.user_impersonation_notice`). Textos en `platform.user_impersonation.*` (5 idiomas). |
 
+Destino: cualquier usuario activo con acceso al ERP, **también personal TMWE** (anagrafica 1), salvo uno mismo; el selector de partner y `X-Impersonate-Partner-Id` quedan cerrados mientras dure la suplantación de usuario (BFF 409 `user_impersonation_active`).
+
 Estado: implementado en local el 2026-12-11; el API (Fases 0 y 1) ya está en `sandbox` y `main`, apagado. Pendiente: despliegue del BFF y la SPA en sandbox, prueba extremo a extremo y, solo después, producción.
 
 ## R. Aeropuerto del cargo y tramos express (2026-12-11)

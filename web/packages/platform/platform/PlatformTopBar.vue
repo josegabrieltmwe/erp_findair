@@ -93,7 +93,7 @@ import PlatformSearch from './PlatformSearch.vue';
 import PlatformNewShipment from './PlatformNewShipment.vue';
 import PlatformPartnerSwitch from './PlatformPartnerSwitch.vue';
 import PlatformImpersonationBanner from './PlatformImpersonationBanner.vue';
-import { isRealTmweUser } from './tmweSession';
+import { isRealTmweUser, isUserImpersonation } from './tmweSession';
 import PlatformChatBadge from './PlatformChatBadge.vue';
 import PlatformNotificationBell from './PlatformNotificationBell.vue';
 import LanguageSwitcher from './LanguageSwitcher.vue';
@@ -113,7 +113,7 @@ withDefaults(
 const emit = defineEmits<{ 'toggle-sidebar': [] }>();
 
 /** El bootstrap de sesión no cambia sin recargar: basta leerlo una vez. */
-const canImpersonate = isRealTmweUser();
+const canImpersonate = isRealTmweUser() && !isUserImpersonation();
 
 const { t } = useI18n();
 

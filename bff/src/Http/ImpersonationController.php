@@ -6,6 +6,7 @@ namespace Findair\Bff\Http;
 
 use Findair\Bff\Auth\PartnerSwitcher;
 use Findair\Bff\Auth\TokenSet;
+use Findair\Bff\Auth\UserImpersonationState;
 use Findair\Bff\Session\Session;
 use Findair\Bff\Support\ProblemDetails;
 use Psr\Http\Message\ResponseInterface;
@@ -30,6 +31,10 @@ final class ImpersonationController
         if (!self::isTmwe($session)) {
             return ProblemDetails::response(403, 'not_tmwe', 'Acceso denegado', 'Solo el personal de TMWE puede cambiar de partner.', $requestId);
         }
+        if (UserImpersonationState::isActive($session)) {
+            // Suplantando a un usuario TMWE el contexto es TMWE: el selector de partner quedaría abierto. Sin cadenas.
+            return ProblemDetails::response(409, 'user_impersonation_active', 'Suplantación de usuario en curso', 'Finalice la suplantación de usuario para cambiar de partner.', $requestId);
+        }
 
         try {
             $partners = $this->switcher->partners($this->tokens($request)->accessToken, $requestId);
@@ -52,6 +57,9 @@ final class ImpersonationController
         }
         if (!self::isTmwe($session)) {
             return ProblemDetails::response(403, 'not_tmwe', 'Acceso denegado', 'Solo el personal de TMWE puede cambiar de partner.', $requestId);
+        }
+        if (UserImpersonationState::isActive($session)) {
+            return ProblemDetails::response(409, 'user_impersonation_active', 'Suplantación de usuario en curso', 'Finalice la suplantación de usuario para cambiar de partner.', $requestId);
         }
 
         $body = json_decode((string) $request->getBody(), true);
@@ -114,6 +122,11 @@ final class ImpersonationController
     /** Partner suplantado en esta sesión, solo si el usuario real es TMWE. */
     public static function impersonatedPartner(Session $session): ?int
     {
+        // Con suplantación de usuario nunca se envía X-Impersonate-Partner-Id (el API tampoco lo admite).
+        if (UserImpersonationState::isActive($session)) {
+            return null;
+        }
+
         return self::isTmwe($session) ? self::active($session)['active_partner_id'] : null;
     }
 

@@ -42,8 +42,9 @@ final class UserImpersonationController
         }
         $query = $request->getQueryParams();
         $anagrafica = $query['anagrafica_id'] ?? null;
-        if (!is_string($anagrafica) || !ctype_digit($anagrafica) || (int) $anagrafica <= 1) {
-            return ProblemDetails::response(422, 'invalid_partner', 'Partner no válido', 'anagrafica_id debe ser un entero mayor que 1.', $requestId);
+        // Desde 1: el personal de TMWE (anagrafica 1) también se puede suplantar.
+        if (!is_string($anagrafica) || !ctype_digit($anagrafica) || (int) $anagrafica < 1) {
+            return ProblemDetails::response(422, 'invalid_partner', 'Partner no válido', 'anagrafica_id debe ser un entero positivo.', $requestId);
         }
         $q = is_string($query['q'] ?? null) ? $query['q'] : '';
 

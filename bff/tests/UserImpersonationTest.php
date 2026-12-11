@@ -88,12 +88,39 @@ final class UserImpersonationTest extends AppTestCase
         self::assertSame('Bearer access-1', $this->history[0]['request']->getHeaderLine('Authorization'));
     }
 
-    public function testEligibleRejectsTmweAnagraficaAndNonNumeric(): void
+    public function testEligibleAcceptsTmweAnagraficaButRejectsZeroAndNonNumeric(): void
     {
-        $this->boot();
+        $this->boot([$this->upstreamOk(self::USERS)]);
         $sid = $this->adminSession();
-        self::assertSame(422, $this->send($this->request('GET', '/bff/impersonation/user/eligible?anagrafica_id=1', $sid))->getStatusCode());
+        self::assertSame(422, $this->send($this->request('GET', '/bff/impersonation/user/eligible?anagrafica_id=0', $sid))->getStatusCode());
         self::assertSame(422, $this->send($this->request('GET', '/bff/impersonation/user/eligible?anagrafica_id=9x', $sid))->getStatusCode());
+        self::assertSame(200, $this->send($this->request('GET', '/bff/impersonation/user/eligible?anagrafica_id=1', $sid))->getStatusCode(), 'el personal de TMWE también se puede suplantar');
+        self::assertStringContainsString('anagrafica_id=1', (string) $this->history[0]['request']->getUri());
+    }
+
+    public function testImpersonatingTmweStaffClosesPartnerSwitchAndNeverSendsThePartnerHeader(): void
+    {
+        $this->boot([
+            $this->upstreamOk(self::START_OK),
+            $this->upstreamOk('{"user":{"username":"sara","name":"Sara","idanagfrc":1},"capabilities":["tmwe","clients"]}'),
+            $this->upstreamOk('{"ok":true}'),
+        ]);
+        $response = $this->start($this->adminSession());
+        self::assertSame(200, $response->getStatusCode());
+        $sid = $this->cookieId($response);
+        $csrf = $this->json($response)['csrf_token'];
+        self::assertTrue($this->json($response)['user']['is_tmwe'], 'el suplantado es personal TMWE');
+
+        $list = $this->send($this->request('GET', '/bff/impersonation', $sid));
+        self::assertSame(409, $list->getStatusCode());
+        self::assertSame('user_impersonation_active', $this->json($list)['code']);
+        $switch = $this->send($this->request('POST', '/bff/impersonation', $sid, ['X-CSRF-Token' => $csrf] + $this->unsafeHeaders(), '{"partner_id":9069}'));
+        self::assertSame('user_impersonation_active', $this->json($switch)['code']);
+
+        $this->send($this->request('GET', '/bff/v1/things/7', $sid));
+        $last = $this->history[array_key_last($this->history)]['request'];
+        self::assertSame('', $last->getHeaderLine('X-Impersonate-Partner-Id'));
+        self::assertSame('Bearer target-token', $last->getHeaderLine('Authorization'));
     }
 
     public function testStartSwapsIdentityAndRotatesSessionAndCsrf(): void
