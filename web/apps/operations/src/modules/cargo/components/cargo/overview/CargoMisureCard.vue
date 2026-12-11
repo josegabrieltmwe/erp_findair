@@ -41,6 +41,7 @@ import { useI18n } from "vue-i18n";
 import { storeToRefs } from "pinia";
 import { useCargoStore } from "@cargo/stores/cargo.store";
 import { useUiStore } from "@cargo/stores/ui.store";
+import { cargoWeightKg } from "@cargo/utils/cargoWeight";
 import CardHeader from "@cargo/components/shell/CardHeader.vue";
 import InfoRow from "@cargo/components/shell/InfoRow.vue";
 
@@ -62,7 +63,10 @@ const colli = computed<string>(() => {
   return String(packages.value?.length ?? 0);
 });
 
-const pesoLabel = computed<string>(() => formatNum(cargo.value?.peso, 1));
+// `peso` solo lo rellena el flujo moderno; el legado deja `peso_reale` y los bultos.
+const pesoLabel = computed<string>(() =>
+  formatNum(cargoWeightKg(cargo.value, packages.value), 1),
+);
 const volumeLabel = computed<string>(() => {
   // Se calcula el m³ a partir de las DIMENSIONES (dim_a·dim_l·dim_p en cm ÷ 1e6),
   // NO del campo `volume` almacenado: ese campo es inconsistente en la BD —
