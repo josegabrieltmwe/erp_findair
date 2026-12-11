@@ -58,7 +58,7 @@ export async function listPartners(): Promise<ImpersonablePartner[]> {
   const data = (body.data ?? body) as { partners?: ImpersonablePartner[] };
   return (Array.isArray(data.partners) ? data.partners : [])
     .map((p) => ({ id: Number(p.id), rag_soc: String(p.rag_soc ?? '') }))
-    .filter((p) => p.id > 1);
+    .filter((p) => p.id >= 1);
 }
 
 export async function listEligibleUsers(anagraficaId: number, q: string, signal?: AbortSignal): Promise<EligibleUser[]> {
