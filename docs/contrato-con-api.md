@@ -342,6 +342,8 @@ El cargo y sus tramos express (recogida/entrega) llevan la dirección del termin
 - `api_cargo_leg_terminal_sync`: GET `?cargo_id` lista esos tramos; POST `{cargo_id, role: pickup|delivery}` sustituye la dirección del terminal en ese tramo y recalcula su precio sin cambiar de proveedor. Revalida en servidor (factura, AWB, proveedor fijado, entregado, baja, cargo consolidado → 409 `LEG_NOT_EDITABLE` con `details.reason`).
 - La SPA muestra tras guardar un aeropuerto el aviso `CargoRouteChangeNotice`: tramos por actualizar y, si ya había vuelo o tarifa, que se revisen (no se cancela ni se cotiza nada solo).
 
+**`NOTRM` y `PREPAG` (2026-12-12).** Son opciones del legado cuando no hay terminal estándar, no aeropuertos. Cuentan como aeropuerto informado (sin `AIRPORT_REQUIRED`); crear el tramo no devuelve `TERMINAL_ADDRESS_MISSING` (se crea con el marcador `Missing terminal address (NOTRM)`); `api_cargo_leg_terminal_sync` responde `MANUAL_TERMINAL` (422) y `side_effects.linked_legs` los da por al día. La validación de cotización devuelve el código `MANUAL_TERMINAL` (error, con `detail.terminal` y `detail.field`) y bloquea cotizar y buscar vuelos: hay que cotizar a mano.
+
 ## N. Clientes sin margen de cargo (2026-11-06)
 
 Un cliente sin margen (sin escalones `anagrafiche_scaglioni` del tipo ni pactos por aerolínea) recibía en la búsqueda de vuelos las tarifas a coste y no seleccionables (`not_selectable_reason: 'pricing_incomplete:no_margin_configured'`), o ninguna, sin que el operador supiera por qué.

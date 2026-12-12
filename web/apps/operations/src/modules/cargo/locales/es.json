@@ -2156,7 +2156,8 @@
       "WEIGHT_MISMATCH": "El peso de la cabecera ({header_weight} kg) no coincide con la suma de los bultos ({detail_weight} kg). Se cotizará con el detalle.",
       "PACKAGES_COUNT_MISMATCH": "La cabecera declara {header_colli} bulto(s), pero el detalle tiene {detail_count}. Se cotizará con el detalle.",
       "NO_ORIGIN": "La expedición no tiene terminal de origen.",
-      "NO_DESTINATION": "La expedición no tiene terminal de destino."
+      "NO_DESTINATION": "La expedición no tiene terminal de destino.",
+      "MANUAL_TERMINAL": "La expedición usa {terminal} en lugar de un terminal (sin terminal estándar): no se puede cotizar ni buscar vuelo automáticamente; hay que cotizarla a mano."
     },
     "quoteblocked": {
       "title": "No se pueden buscar vuelos",

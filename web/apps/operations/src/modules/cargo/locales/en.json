@@ -2156,7 +2156,8 @@
       "WEIGHT_MISMATCH": "The header weight ({header_weight} kg) does not match the package total ({detail_weight} kg). The package details will be used for the quote.",
       "PACKAGES_COUNT_MISMATCH": "The header declares {header_colli} package(s), but the details contain {detail_count}. The package details will be used for the quote.",
       "NO_ORIGIN": "The shipment has no origin terminal.",
-      "NO_DESTINATION": "The shipment has no destination terminal."
+      "NO_DESTINATION": "The shipment has no destination terminal.",
+      "MANUAL_TERMINAL": "The shipment uses {terminal} instead of a terminal (no standard terminal): it cannot be quoted or searched automatically; it must be quoted manually."
     },
     "quoteblocked": {
       "title": "Flights cannot be searched",

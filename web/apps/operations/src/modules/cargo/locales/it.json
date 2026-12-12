@@ -2156,7 +2156,8 @@
       "WEIGHT_MISMATCH": "Il peso in testata ({header_weight} kg) non coincide con la somma dei colli ({detail_weight} kg). La quotazione userà il dettaglio.",
       "PACKAGES_COUNT_MISMATCH": "La testata dichiara {header_colli} collo/i, ma il dettaglio ne contiene {detail_count}. La quotazione userà il dettaglio.",
       "NO_ORIGIN": "La spedizione non ha un terminal di origine.",
-      "NO_DESTINATION": "La spedizione non ha un terminal di destinazione."
+      "NO_DESTINATION": "La spedizione non ha un terminal di destinazione.",
+      "MANUAL_TERMINAL": "La spedizione usa {terminal} al posto di un terminal (nessun terminal standard): non può essere quotata né cercata automaticamente; va quotata a mano."
     },
     "quoteblocked": {
       "title": "Impossibile cercare voli",

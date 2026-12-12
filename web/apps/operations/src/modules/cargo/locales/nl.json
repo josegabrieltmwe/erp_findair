@@ -2156,7 +2156,8 @@
       "WEIGHT_MISMATCH": "Het gewicht in de kop ({header_weight} kg) komt niet overeen met het totaal van de colli ({detail_weight} kg). De colli-details worden voor de offerte gebruikt.",
       "PACKAGES_COUNT_MISMATCH": "De kop vermeldt {header_colli} collo('s), maar de details bevatten er {detail_count}. De colli-details worden voor de offerte gebruikt.",
       "NO_ORIGIN": "De zending heeft geen vertrekterminal.",
-      "NO_DESTINATION": "De zending heeft geen bestemmingsterminal."
+      "NO_DESTINATION": "De zending heeft geen bestemmingsterminal.",
+      "MANUAL_TERMINAL": "De zending gebruikt {terminal} in plaats van een terminal (geen standaardterminal): automatisch offreren of zoeken is niet mogelijk; handmatig offreren is nodig."
     },
     "quoteblocked": {
       "title": "Vluchten kunnen niet worden gezocht",

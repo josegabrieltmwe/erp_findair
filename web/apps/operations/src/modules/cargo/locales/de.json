@@ -2156,7 +2156,8 @@
       "WEIGHT_MISMATCH": "Das Gewicht im Sendungskopf ({header_weight} kg) stimmt nicht mit der Summe der Packstücke ({detail_weight} kg) überein. Für das Angebot werden die Packstückdetails verwendet.",
       "PACKAGES_COUNT_MISMATCH": "Der Sendungskopf nennt {header_colli} Packstück(e), die Details enthalten jedoch {detail_count}. Für das Angebot werden die Packstückdetails verwendet.",
       "NO_ORIGIN": "Die Sendung hat kein Abflugterminal.",
-      "NO_DESTINATION": "Die Sendung hat kein Zielterminal."
+      "NO_DESTINATION": "Die Sendung hat kein Zielterminal.",
+      "MANUAL_TERMINAL": "Die Sendung verwendet {terminal} statt eines Terminals (kein Standardterminal): automatisches Angebot und Flugsuche sind nicht möglich; manuelle Kalkulation erforderlich."
     },
     "quoteblocked": {
       "title": "Flüge können nicht gesucht werden",

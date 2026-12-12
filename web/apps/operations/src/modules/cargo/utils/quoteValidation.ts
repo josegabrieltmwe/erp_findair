@@ -12,6 +12,7 @@ const ISSUE_KEYS: Readonly<Record<string, string>> = {
   PACKAGES_COUNT_MISMATCH: "cargo.quote_validation.PACKAGES_COUNT_MISMATCH",
   NO_ORIGIN: "cargo.quote_validation.NO_ORIGIN",
   NO_DESTINATION: "cargo.quote_validation.NO_DESTINATION",
+  MANUAL_TERMINAL: "cargo.quote_validation.MANUAL_TERMINAL",
 };
 
 function messageParams(
