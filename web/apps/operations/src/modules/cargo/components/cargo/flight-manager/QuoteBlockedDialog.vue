@@ -163,6 +163,11 @@ const FIX_TARGETS: Record<
     label: "cargo.quoteblocked.fix_route",
     icon: "mdi-map-marker-path",
   },
+  MANUAL_TERMINAL: {
+    modal: "servizio",
+    label: "cargo.quoteblocked.fix_route",
+    icon: "mdi-map-marker-path",
+  },
 };
 
 function fixTarget(code: string) {
