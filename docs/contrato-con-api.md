@@ -344,6 +344,8 @@ El cargo y sus tramos express (recogida/entrega) llevan la dirección del termin
 
 **`NOTRM` y `PREPAG` (2026-12-12).** Son opciones del legado cuando no hay terminal estándar, no aeropuertos. Cuentan como aeropuerto informado (sin `AIRPORT_REQUIRED`); crear el tramo no devuelve `TERMINAL_ADDRESS_MISSING` (se crea con el marcador `Missing terminal address (NOTRM)`); `api_cargo_leg_terminal_sync` responde `MANUAL_TERMINAL` (422) y `side_effects.linked_legs` los da por al día. La validación de cotización devuelve el código `MANUAL_TERMINAL` (error, con `detail.terminal` y `detail.field`) y bloquea cotizar y buscar vuelos: hay que cotizar a mano.
 
+**Propuesta de dirección del terminal (2026-12-12).** `api_terminals_address_suggest` con `action=suggest` busca primero en Google Places (verificado en el servidor: país, nombre de carga y distancia al aeropuerto) y, si no hay resultado, en la IA. La respuesta añade `source` (`google` | `ai`), `confidence` (`high` | `medium` | `low`) y, para Google, `place_id`, `maps_url` y `distance_km`. `action=accept` acepta `source` y `place_id` opcionales para la auditoría. Sigue siendo `admin_only` y nunca guarda sin aceptación.
+
 ## N. Clientes sin margen de cargo (2026-11-06)
 
 Un cliente sin margen (sin escalones `anagrafiche_scaglioni` del tipo ni pactos por aerolínea) recibía en la búsqueda de vuelos las tarifas a coste y no seleccionables (`not_selectable_reason: 'pricing_incomplete:no_margin_configured'`), o ninguna, sin que el operador supiera por qué.
