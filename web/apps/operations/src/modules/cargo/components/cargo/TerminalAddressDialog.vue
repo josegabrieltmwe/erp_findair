@@ -4,7 +4,7 @@
     :title="t('cargo.terminaddr.title', { sigla: info?.sigla ?? '' })"
     icon="mdi-map-marker-alert"
     icon-color="warning"
-    size="confirm"
+    size="md"
     @close="close"
   >
     <p class="mb-3">
@@ -51,10 +51,39 @@
       </v-alert>
 
       <template v-if="form && !loading">
-        <v-alert type="warning" variant="tonal" density="compact" class="mb-3">
+        <v-alert
+          v-if="source === 'google'"
+          type="info"
+          variant="tonal"
+          density="compact"
+          class="mb-3"
+        >
+          {{
+            distanceKm === null
+              ? t("cargo.terminaddr.google_note_nodist", {
+                  confidence: confidenceLabel,
+                })
+              : t("cargo.terminaddr.google_note", {
+                  confidence: confidenceLabel,
+                  km: distanceKm,
+                })
+          }}
+          <div v-if="mapsUrl" class="mt-1">
+            <a :href="mapsUrl" target="_blank" rel="noopener noreferrer">
+              {{ t("cargo.terminaddr.open_maps") }}
+            </a>
+          </div>
+        </v-alert>
+        <v-alert
+          v-else
+          type="warning"
+          variant="tonal"
+          density="compact"
+          class="mb-3"
+        >
           {{
             t("cargo.terminaddr.unverified", {
-              confidence: confidencePct,
+              confidence: confidenceLabel,
             })
           }}
           <div v-if="notes" class="text-caption mt-1">{{ notes }}</div>
@@ -119,7 +148,7 @@ import {
 } from "@cargo/services/terminal_address.service";
 
 /**
- * El terminal del cargo no tiene dirección de entrega. La persona puede pedir a la IA una PROPUESTA (no verificada),
+ * El terminal del cargo no tiene dirección de entrega. La persona puede pedir una PROPUESTA (Google Places o, de respaldo, IA),
  * corregirla y aceptarla —se guarda en la BD y no se vuelve a pedir— o seguir sin dirección.
  */
 const props = defineProps<{
@@ -149,10 +178,16 @@ const loading = ref(false);
 const saving = ref(false);
 const errorKey = ref("");
 const form = ref<TerminalAddressFields | null>(null);
-const confidence = ref(0);
+const confidence = ref<"high" | "medium" | "low">("low");
+const source = ref<"google" | "ai">("ai");
+const placeId = ref("");
+const mapsUrl = ref("");
+const distanceKm = ref<number | null>(null);
 const notes = ref("");
 
-const confidencePct = computed(() => Math.round(confidence.value * 100));
+const confidenceLabel = computed(() =>
+  t(`cargo.terminaddr.level_${confidence.value}`),
+);
 const canAccept = computed(
   () =>
     !!form.value &&
@@ -167,6 +202,10 @@ watch(
       form.value = null;
       errorKey.value = "";
       notes.value = "";
+      source.value = "ai";
+      placeId.value = "";
+      mapsUrl.value = "";
+      distanceKm.value = null;
     }
   },
 );
@@ -192,6 +231,11 @@ function errorToKey(err: unknown): string {
   return "cargo.terminaddr.err_generic";
 }
 
+/** Solo se enlaza a Google Maps: el valor viene del API, no se pinta cualquier URL. */
+function safeMapsUrl(url: string | undefined): string {
+  return url && url.startsWith("https://www.google.com/maps/") ? url : "";
+}
+
 async function suggest(): Promise<void> {
   if (!props.info || loading.value) return;
   loading.value = true;
@@ -200,6 +244,10 @@ async function suggest(): Promise<void> {
     const r = await terminalAddressService.suggest(props.info.sigla);
     form.value = { ...r.suggestion };
     confidence.value = r.confidence;
+    source.value = r.source === "google" ? "google" : "ai";
+    placeId.value = r.place_id ?? "";
+    mapsUrl.value = safeMapsUrl(r.maps_url);
+    distanceKm.value = typeof r.distance_km === "number" ? r.distance_km : null;
     notes.value = r.notes ?? "";
   } catch (err) {
     errorKey.value = errorToKey(err);
@@ -219,7 +267,10 @@ async function accept(): Promise<void> {
   saving.value = true;
   errorKey.value = "";
   try {
-    await terminalAddressService.accept(props.info.sigla, form.value);
+    await terminalAddressService.accept(props.info.sigla, form.value, {
+      source: source.value,
+      place_id: placeId.value || undefined,
+    });
     emit("resolved");
   } catch (err) {
     errorKey.value = errorToKey(err);

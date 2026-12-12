@@ -1,7 +1,8 @@
 /**
  * Dirección de entrega (`C`) de un terminal aéreo y su propagación a los tramos express de un cargo.
  *
- *  - `api_terminals_address_suggest` (solo personal TMWE): la IA PROPONE una dirección (`suggest`, no guarda nada) y
+ *  - `api_terminals_address_suggest` (solo personal TMWE): Google Places (o, de respaldo, la IA) PROPONE una dirección
+ *    (`suggest`, no guarda nada) y
  *    la persona la acepta/corrige (`accept`, guarda en la BD para las siguientes peticiones).
  *  - `api_cargo_leg_terminal_sync`: tramos del cargo con la dirección de terminal vieja, y su actualización a petición.
  */
@@ -27,10 +28,15 @@ export interface TerminalAddressSuggestion {
     iso_paese: string;
   };
   suggestion: TerminalAddressFields;
-  /** 0..1 */
-  confidence: number;
+  /** `high` solo si la distancia al aeropuerto es corta (Google) o el modelo la conoce (IA). */
+  confidence: "high" | "medium" | "low";
   notes: string;
   verified: false;
+  /** `google`: lugar real de Places verificado en el servidor; `ai`: memoria del modelo, sin verificar. */
+  source: "google" | "ai";
+  place_id?: string;
+  maps_url?: string;
+  distance_km?: number | null;
 }
 
 export type LegRole = "pickup" | "delivery";
@@ -66,10 +72,20 @@ export const terminalAddressService = {
     return unwrap<TerminalAddressSuggestion>(raw);
   },
 
-  async accept(sigla: string, fields: TerminalAddressFields): Promise<void> {
+  async accept(
+    sigla: string,
+    fields: TerminalAddressFields,
+    origin?: { source: "google" | "ai"; place_id?: string },
+  ): Promise<void> {
     await http<unknown>("/api_terminals_address_suggest", {
       method: "POST",
-      body: { action: "accept", sigla, ...fields },
+      body: {
+        action: "accept",
+        sigla,
+        ...fields,
+        ...(origin ? { source: origin.source } : {}),
+        ...(origin?.place_id ? { place_id: origin.place_id } : {}),
+      },
     });
   },
 
