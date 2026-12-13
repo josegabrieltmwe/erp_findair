@@ -58,10 +58,47 @@
 
     <v-alert v-if="loadError" type="error" variant="tonal" class="mb-4" data-testid="sr-load-error">{{ loadError }}</v-alert>
 
+    <div v-if="selected.length > 0" class="sr-bulk-bar" data-testid="sr-bulk-bar">
+      <span class="font-weight-medium">{{ t('self_registration.queue.bulk.selected', { n: selected.length }) }}</span>
+      <v-btn variant="text" size="small" @click="selected = []">{{ t('self_registration.queue.bulk.clear') }}</v-btn>
+      <v-spacer />
+      <v-btn
+        color="error"
+        variant="outlined"
+        size="small"
+        :prepend-icon="mdiClose"
+        :disabled="bulkRun.busy.value"
+        data-testid="sr-bulk-reject"
+        @click="openBulkReject"
+      >
+        {{ t('self_registration.queue.bulk.reject') }}
+      </v-btn>
+      <v-btn
+        color="primary"
+        variant="flat"
+        size="small"
+        :prepend-icon="mdiCheck"
+        :loading="bulkRun.busy.value"
+        data-testid="sr-bulk-approve"
+        @click="runBulkApprove"
+      >
+        {{ t('self_registration.queue.bulk.approve') }}
+      </v-btn>
+    </div>
+
     <v-card variant="outlined">
       <v-table density="compact" hover data-testid="sr-table">
         <thead>
           <tr>
+            <th class="sr-check-col">
+              <v-checkbox-btn
+                :model-value="allSelectableChecked"
+                :indeterminate="someSelectableChecked && !allSelectableChecked"
+                :disabled="selectableItems.length === 0"
+                data-testid="sr-select-all"
+                @click.stop="toggleSelectAll"
+              />
+            </th>
             <th>{{ t('self_registration.fields.id') }}</th>
             <th>{{ t('self_registration.fields.created_at') }}</th>
             <th>{{ t('self_registration.fields.company_name') }}</th>
@@ -74,7 +111,7 @@
         </thead>
         <tbody>
           <tr v-if="!loading && items.length === 0">
-            <td colspan="8" class="text-center sr-muted py-6">{{ t('self_registration.queue.empty') }}</td>
+            <td colspan="9" class="text-center sr-muted py-6">{{ t('self_registration.queue.empty') }}</td>
           </tr>
           <tr
             v-for="r in items"
@@ -85,6 +122,15 @@
             @click="open(r)"
             @keydown.enter="open(r)"
           >
+            <td class="sr-check-col" @click.stop>
+              <v-checkbox-btn
+                :model-value="isSelected(r)"
+                :disabled="r.status !== 'verified'"
+                :title="r.status !== 'verified' ? t('self_registration.queue.bulk.not_decidable') : undefined"
+                :data-testid="`sr-select-${r.id}`"
+                @update:model-value="(v) => toggleRow(r, v)"
+              />
+            </td>
             <td class="sr-mono">{{ r.id }}</td>
             <td class="sr-nowrap">{{ formatDateTime(r.created_at, locale) }}</td>
             <td class="font-weight-medium">{{ r.company_name || '—' }}</td>
@@ -114,6 +160,49 @@
         <v-pagination v-if="pages > 1" v-model="page" :length="pages" density="compact" total-visible="7" />
       </div>
     </v-card>
+
+    <v-dialog v-model="bulkRejectOpen" max-width="600" persistent>
+      <v-card data-testid="sr-bulk-reject-dialog">
+        <v-card-title>{{ t('self_registration.queue.bulk.reject_dialog_title', { n: selected.length }) }}</v-card-title>
+        <v-card-text>
+          <v-alert type="warning" variant="tonal" density="compact" class="mb-4">{{ t('self_registration.reject.hint') }}</v-alert>
+          <v-textarea
+            v-model="bulkRejectNotes"
+            :label="t('self_registration.reject.notes') + ' *'"
+            :hint="t('self_registration.reject.notes_hint')"
+            persistent-hint
+            rows="3"
+            auto-grow
+            density="compact"
+            class="mb-3"
+            data-testid="sr-bulk-reject-notes"
+          />
+          <v-textarea
+            v-model="bulkRejectMessage"
+            :label="t('self_registration.reject.customer_message')"
+            :hint="t('self_registration.reject.customer_message_hint')"
+            persistent-hint
+            rows="3"
+            auto-grow
+            counter="1000"
+            density="compact"
+          />
+        </v-card-text>
+        <v-card-actions>
+          <v-spacer />
+          <v-btn variant="text" @click="bulkRejectOpen = false">{{ t('self_registration.cancel') }}</v-btn>
+          <v-btn
+            color="error"
+            variant="flat"
+            :disabled="!bulkRejectNotes.trim()"
+            data-testid="sr-bulk-reject-confirm"
+            @click="runBulkReject"
+          >
+            {{ t('self_registration.queue.bulk.reject') }}
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
   </div>
 </template>
 
@@ -121,11 +210,14 @@
 import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
-import { mdiMagnify, mdiRefresh } from '@mdi/js';
+import { mdiCheck, mdiClose, mdiMagnify, mdiRefresh } from '@mdi/js';
 import CmSectionHeader from '../../anagrafiche/components/CmSectionHeader.vue';
 import CmAnagraficaAutocomplete from '../../listini/components/CmAnagraficaAutocomplete.vue';
 import { useAnagraficaContext } from '../../anagrafiche/composables/useAnagraficaContext';
 import { useDebouncedCallback } from '../../anagrafiche/composables/useDebouncedRef';
+import { useConfirmStore } from '../../anagrafiche/stores/confirm.store';
+import { useToastStore } from '../../anagrafiche/stores/toast.store';
+import { useBulkRun } from '../../listing/useBulkRun';
 import { localizedErrorText } from '../../utils/apiError';
 import SelfRegistrationStatusChip from '../components/SelfRegistrationStatusChip.vue';
 import {
@@ -210,12 +302,95 @@ const searchLater = useDebouncedCallback(() => {
 }, 350);
 
 watch([status, dateFrom, dateTo, titolareId], () => {
+  selected.value = [];
   if (page.value !== 1) page.value = 1;
   else void reload();
 });
 watch(search, () => searchLater());
-watch(page, () => void reload());
+watch(page, () => {
+  selected.value = [];
+  void reload();
+});
 onMounted(reload);
+
+// ---- Aprobación/rechazo por lotes (PLAN_AUTOREGISTRO.md §17, Fase 4) --------------------------------------------
+// Solo las filas `verified` son decidibles; el resto no lleva checkbox. El api vuelve a comprobar el alcance y el
+// estado fila a fila (omite con motivo lo que ya no aplique), esto solo evita intentos que seguro se omitirían.
+
+const selected = ref<SelfRegistrationRow[]>([]);
+const selectableItems = computed(() => items.value.filter((r) => r.status === 'verified'));
+
+function isSelected(r: SelfRegistrationRow): boolean {
+  return selected.value.some((s) => s.id === r.id);
+}
+function toggleRow(r: SelfRegistrationRow, checked: boolean | null): void {
+  if (checked) {
+    if (!isSelected(r)) selected.value = [...selected.value, r];
+  } else {
+    selected.value = selected.value.filter((s) => s.id !== r.id);
+  }
+}
+const allSelectableChecked = computed(
+  () => selectableItems.value.length > 0 && selectableItems.value.every((r) => isSelected(r)),
+);
+const someSelectableChecked = computed(() => selectableItems.value.some((r) => isSelected(r)));
+function toggleSelectAll(): void {
+  selected.value = allSelectableChecked.value ? [] : [...selectableItems.value];
+}
+
+const confirmStore = useConfirmStore();
+const toastStore = useToastStore();
+const bulkRun = useBulkRun<SelfRegistrationRow>({
+  rows: () => items.value,
+  selected,
+  t: (key, params) => t(key, params ?? {}) as string,
+  confirm: (o) => confirmStore.ask(o),
+  toast: (kind, message) => toastStore.push(kind, message),
+  describe: (r) => `#${r.id} · ${r.company_name || r.email}`.trim(),
+  reasonLabel: (reason) => {
+    const key = `self_registration.queue.bulk.skip_reason.${reason}`;
+    return te(key) ? (t(key) as string) : reason;
+  },
+  afterApplied: async () => {
+    selected.value = [];
+    await reload();
+  },
+});
+
+function runBulkApprove(): Promise<void> {
+  return bulkRun.execute({
+    label: t('self_registration.queue.bulk.approve') as string,
+    run: (ids) => selfRegistrationService.bulkApprove(ids),
+    successMessage: (n) => t('self_registration.queue.bulk.done', { n }) as string,
+    skippedMessage: (done, skipped) => t('self_registration.queue.bulk.done_skipped', { done, skipped }) as string,
+    failedMessage: t('self_registration.queue.bulk.failed') as string,
+  });
+}
+
+const bulkRejectOpen = ref(false);
+const bulkRejectNotes = ref('');
+const bulkRejectMessage = ref('');
+
+function openBulkReject(): void {
+  bulkRejectNotes.value = '';
+  bulkRejectMessage.value = '';
+  bulkRejectOpen.value = true;
+}
+
+async function runBulkReject(): Promise<void> {
+  if (!bulkRejectNotes.value.trim()) return;
+  bulkRejectOpen.value = false;
+  const notes = bulkRejectNotes.value.trim();
+  const message = bulkRejectMessage.value.trim() || undefined;
+  await bulkRun.execute({
+    label: t('self_registration.queue.bulk.reject') as string,
+    run: (ids) => selfRegistrationService.bulkReject(ids, notes, message),
+    successMessage: (n) => t('self_registration.queue.bulk.done', { n }) as string,
+    skippedMessage: (done, skipped) => t('self_registration.queue.bulk.done_skipped', { done, skipped }) as string,
+    failedMessage: t('self_registration.queue.bulk.failed') as string,
+    danger: true,
+  });
+}
 </script>
 
 <style scoped>
@@ -246,6 +421,19 @@ onMounted(reload);
 }
 .sr-row {
   cursor: pointer;
+}
+.sr-check-col {
+  width: 1%;
+  white-space: nowrap;
+}
+.sr-bulk-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--cm-space-sm, 8px);
+  padding: 8px 12px;
+  margin-bottom: var(--cm-space-sm, 8px);
+  border-radius: 4px;
+  background: var(--cm-surface-variant, rgba(0, 0, 0, 0.04));
 }
 .sr-pager {
   display: flex;

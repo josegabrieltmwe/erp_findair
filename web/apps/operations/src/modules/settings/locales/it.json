@@ -2677,7 +2677,27 @@
       "empty": "Nessuna richiesta con questi filtri.",
       "overdue": "+48 h",
       "overdue_hint": "In attesa di decisione da {hours} h",
-      "total": "{n} richieste"
+      "total": "{n} richieste",
+      "bulk": {
+        "selected": "{n} selezionate",
+        "clear": "Rimuovi selezione",
+        "approve": "Approva",
+        "reject": "Rifiuta",
+        "reject_dialog_title": "Rifiuta {n} richieste",
+        "done": "{n} applicate",
+        "done_skipped": "{done} applicate; {skipped} omesse",
+        "failed": "Non e' stato possibile applicare l'azione",
+        "not_decidable": "Si puo decidere solo sulle richieste in attesa di revisione",
+        "skip_reason": {
+          "NOT_FOUND": "Richiesta non trovata",
+          "NOT_REVIEWABLE": "Non e piu in attesa di revisione",
+          "ALREADY_REVIEWED": "Gia decisa nel frattempo",
+          "VALIDATION_ERROR": "Dati non validi",
+          "BILLING_DATA_INCOMPLETE": "Mancano dati di fatturazione",
+          "APPROVAL_FAILED": "Non e' stato possibile completare l'approvazione",
+          "REJECTION_FAILED": "Non e' stato possibile completare il rifiuto"
+        }
+      }
     },
     "fields": {
       "id": "N.",

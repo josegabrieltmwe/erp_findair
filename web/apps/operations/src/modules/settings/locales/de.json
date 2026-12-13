@@ -2677,7 +2677,27 @@
       "empty": "Keine Anfragen mit diesen Filtern.",
       "overdue": "+48 h",
       "overdue_hint": "Wartet seit {hours} Std. auf eine Entscheidung",
-      "total": "{n} Anfragen"
+      "total": "{n} Anfragen",
+      "bulk": {
+        "selected": "{n} ausgewählt",
+        "clear": "Auswahl aufheben",
+        "approve": "Genehmigen",
+        "reject": "Ablehnen",
+        "reject_dialog_title": "{n} Anfragen ablehnen",
+        "done": "{n} angewendet",
+        "done_skipped": "{done} angewendet; {skipped} übersprungen",
+        "failed": "Die Aktion konnte nicht angewendet werden",
+        "not_decidable": "Es kann nur über Anfragen entschieden werden, die noch zur Prüfung anstehen",
+        "skip_reason": {
+          "NOT_FOUND": "Anfrage nicht gefunden",
+          "NOT_REVIEWABLE": "Steht nicht mehr zur Prüfung an",
+          "ALREADY_REVIEWED": "Wurde inzwischen bereits entschieden",
+          "VALIDATION_ERROR": "Ungültige Daten",
+          "BILLING_DATA_INCOMPLETE": "Rechnungsdaten fehlen",
+          "APPROVAL_FAILED": "Die Genehmigung konnte nicht abgeschlossen werden",
+          "REJECTION_FAILED": "Die Ablehnung konnte nicht abgeschlossen werden"
+        }
+      }
     },
     "fields": {
       "id": "Nr.",

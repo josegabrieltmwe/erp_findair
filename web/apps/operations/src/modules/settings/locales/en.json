@@ -2677,7 +2677,27 @@
       "empty": "No requests match these filters.",
       "overdue": "+48 h",
       "overdue_hint": "Waiting for a decision for {hours} h",
-      "total": "{n} requests"
+      "total": "{n} requests",
+      "bulk": {
+        "selected": "{n} selected",
+        "clear": "Clear selection",
+        "approve": "Approve",
+        "reject": "Reject",
+        "reject_dialog_title": "Reject {n} requests",
+        "done": "{n} applied",
+        "done_skipped": "{done} applied; {skipped} skipped",
+        "failed": "The action could not be applied",
+        "not_decidable": "Only requests pending review can be decided",
+        "skip_reason": {
+          "NOT_FOUND": "Request not found",
+          "NOT_REVIEWABLE": "No longer pending review",
+          "ALREADY_REVIEWED": "Already decided in the meantime",
+          "VALIDATION_ERROR": "Invalid data",
+          "BILLING_DATA_INCOMPLETE": "Missing billing data",
+          "APPROVAL_FAILED": "The approval could not be completed",
+          "REJECTION_FAILED": "The rejection could not be completed"
+        }
+      }
     },
     "fields": {
       "id": "No.",

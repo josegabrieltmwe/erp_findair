@@ -145,6 +145,14 @@ export interface SelfRegistrationDecision {
   status: SelfRegistrationStatus;
 }
 
+/** Forma plana (sin envolver en `data`), igual que `SetFlagResult` de shipment.service.ts / `BulkApiResult` de bulkRun.ts. */
+export interface SelfRegistrationBulkResult {
+  success: boolean;
+  error?: string;
+  applied?: number[];
+  skipped?: Array<{ id: number; reason: string }>;
+}
+
 export interface SelfRegistrationConfig {
   id_anagr_titolare: number;
   enabled: boolean;
@@ -243,6 +251,18 @@ export const selfRegistrationService = {
     if (customerMessage && customerMessage.trim()) body.customer_message = customerMessage.trim();
     const raw = await http<unknown>(ADMIN_ENDPOINT, { method: 'POST', body });
     return dataOf<SelfRegistrationDecision>(raw);
+  },
+
+  /** Por lotes (sin corrections: una corrección no tiene sentido compartida entre cuentas distintas). */
+  bulkApprove(ids: number[]): Promise<SelfRegistrationBulkResult> {
+    return http<SelfRegistrationBulkResult>(ADMIN_ENDPOINT, { method: 'POST', body: { action: 'approve', id: ids } });
+  },
+
+  /** Por lotes: mismo motivo interno y mensaje al cliente para todo el lote. */
+  bulkReject(ids: number[], notes: string, customerMessage?: string): Promise<SelfRegistrationBulkResult> {
+    const body: Record<string, unknown> = { action: 'reject', id: ids, notes: notes.trim() };
+    if (customerMessage && customerMessage.trim()) body.customer_message = customerMessage.trim();
+    return http<SelfRegistrationBulkResult>(ADMIN_ENDPOINT, { method: 'POST', body });
   },
 
   async getConfig(titolareId?: number | null): Promise<SelfRegistrationConfig> {

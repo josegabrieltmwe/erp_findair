@@ -2677,7 +2677,27 @@
       "empty": "Geen aanvragen met deze filters.",
       "overdue": "+48 h",
       "overdue_hint": "Wacht al {hours} u op een beslissing",
-      "total": "{n} aanvragen"
+      "total": "{n} aanvragen",
+      "bulk": {
+        "selected": "{n} geselecteerd",
+        "clear": "Selectie wissen",
+        "approve": "Goedkeuren",
+        "reject": "Afwijzen",
+        "reject_dialog_title": "{n} aanvragen afwijzen",
+        "done": "{n} toegepast",
+        "done_skipped": "{done} toegepast; {skipped} overgeslagen",
+        "failed": "De actie kon niet worden toegepast",
+        "not_decidable": "Alleen aanvragen die nog in behandeling zijn kunnen worden besloten",
+        "skip_reason": {
+          "NOT_FOUND": "Aanvraag niet gevonden",
+          "NOT_REVIEWABLE": "Niet meer in behandeling",
+          "ALREADY_REVIEWED": "Ondertussen al besloten",
+          "VALIDATION_ERROR": "Ongeldige gegevens",
+          "BILLING_DATA_INCOMPLETE": "Factuurgegevens ontbreken",
+          "APPROVAL_FAILED": "De goedkeuring kon niet worden voltooid",
+          "REJECTION_FAILED": "De afwijzing kon niet worden voltooid"
+        }
+      }
     },
     "fields": {
       "id": "Nr.",
