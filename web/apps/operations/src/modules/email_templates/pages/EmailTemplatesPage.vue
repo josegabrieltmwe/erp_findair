@@ -34,7 +34,15 @@
           density="compact"
           hide-details
           clearable
-          style="max-width: 160px"
+          style="max-width: 200px"
+        />
+        <v-select
+          v-model="statusFilter"
+          :items="statusItems"
+          :label="t('email_templates.filter_status')"
+          density="compact"
+          hide-details
+          style="max-width: 200px"
         />
         <!--
           Solo TMWE: un partner ve únicamente las suyas, así que el filtro no
@@ -89,11 +97,10 @@
                 <th style="width: 150px">{{ t("email_templates.owner") }}</th>
                 <th>{{ t("email_templates.descriz") }}</th>
                 <th>{{ t("email_templates.oggetto") }}</th>
+                <th style="width: 110px">{{ t("email_templates.status") }}</th>
                 <th style="width: 110px">{{ t("email_templates.engine") }}</th>
-                <th style="width: 120px">
-                  {{ t("email_templates.channels") }}
-                </th>
-                <th style="width: 90px" />
+                <th style="width: 90px">{{ t("email_templates.channel") }}</th>
+                <th style="width: 130px" />
               </tr>
             </thead>
             <tbody>
@@ -101,7 +108,7 @@
                 <td>
                   <code>{{ row.tipo }}</code>
                 </td>
-                <td>{{ row.lingua }}</td>
+                <td>{{ localeName(row.lingua) }}</td>
                 <td>
                   <v-chip
                     size="x-small"
@@ -123,6 +130,15 @@
                 <td>
                   <v-chip
                     size="x-small"
+                    variant="tonal"
+                    :color="statusColor(row.status)"
+                  >
+                    {{ t(`email_templates.status_${row.status}`) }}
+                  </v-chip>
+                </td>
+                <td>
+                  <v-chip
+                    size="x-small"
                     :color="row.engine === 'modern' ? 'primary' : undefined"
                     variant="tonal"
                   >
@@ -134,28 +150,11 @@
                   </v-chip>
                 </td>
                 <td>
-                  <span class="et-channels">
-                    <span
-                      v-if="row.mail === 'S'"
-                      :title="t('email_templates.ch_mail')"
-                      >✉</span
-                    >
-                    <span
-                      v-if="row.fax === 'S'"
-                      :title="t('email_templates.ch_fax')"
-                      >🖷</span
-                    >
-                    <span
-                      v-if="row.sms === 'S'"
-                      :title="t('email_templates.ch_sms')"
-                      >✆</span
-                    >
-                    <span
-                      v-if="row.carta === 'S'"
-                      :title="t('email_templates.ch_post')"
-                      >✉︎</span
-                    >
-                  </span>
+                  <span
+                    class="et-channels"
+                    :title="t(`email_templates.ch_${row.channel}`)"
+                    >{{ CHANNEL_ICON[row.channel] }}</span
+                  >
                 </td>
                 <td>
                   <CmRowActions :actions="actionsFor(row)" />
@@ -175,6 +174,7 @@
       v-model="editorOpen"
       :template-id="editingId"
       :clone-from="cloneFrom"
+      :type-items="tipoItems"
       @saved="onSaved"
     />
   </div>
@@ -187,10 +187,11 @@ import {
   mdiPlus,
   mdiPencil,
   mdiMagnify,
-  mdiDelete,
   mdiEmailEditOutline,
   mdiContentCopy,
   mdiEyeOutline,
+  mdiPublish,
+  mdiArchiveArrowDownOutline,
 } from "@mdi/js";
 import CmSectionHeader from "@shared/anagrafiche/components/CmSectionHeader.vue";
 import CmRowActions, {
@@ -205,16 +206,16 @@ import { useIsTmwe } from "../useIsTmwe";
 import { anagraficaService } from "@shared/anagrafiche/services/anagrafica.service";
 import {
   emailTemplatesService,
+  TEMPLATE_LOCALES,
   type EmailTemplate,
+  type TemplateChannel,
+  type TemplateStatus,
 } from "../services/emailTemplates.service";
-
-/** Anagrafica dueña de las plantillas base (espejo del backend). */
-const BASE_ANAGRAFICA_ID = 1;
 
 /** Fila con el motor ya derivado, para no calcularlo en el template. */
 type Row = EmailTemplate & { engine: "legacy" | "modern" };
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const toast = useToastStore();
 const confirm = useConfirm();
 
@@ -225,6 +226,43 @@ const search = ref("");
 const tipoFilter = ref<string | null>(null);
 const linguaFilter = ref<string | null>(null);
 const ownerFilter = ref<number | null>(null);
+/**
+ * `open` = borradores y publicadas (lo habitual); las archivadas quedan fuera
+ * del listado salvo que se pidan, porque son la historia y no se usan.
+ */
+const statusFilter = ref<TemplateStatus | "open" | "all">("open");
+
+const CHANNEL_ICON: Record<TemplateChannel, string> = {
+  email: "✉",
+  sms: "✆",
+  fax: "🖷",
+  letter: "✉︎",
+  none: "—",
+};
+
+const statusItems = computed(() =>
+  (["open", "active", "draft", "archived", "all"] as const).map((v) => ({
+    value: v,
+    title: t(`email_templates.status_${v}`),
+  })),
+);
+
+function statusColor(s: TemplateStatus): string | undefined {
+  if (s === "active") return "success";
+  if (s === "draft") return "warning";
+  return undefined;
+}
+
+/** Nombre del idioma en el idioma de la interfaz (`zh-Hans` → «chino simplificado»). */
+function localeName(tag: string): string {
+  try {
+    return (
+      new Intl.DisplayNames([locale.value], { type: "language" }).of(tag) ?? tag
+    );
+  } catch {
+    return tag;
+  }
+}
 
 /**
  * TMWE gestiona las plantillas BASE (id_anagrafica = 1) y las de cualquier
@@ -249,7 +287,8 @@ const cloneFrom = ref<number | null>(null);
 const RE_MODERN = /\{\{[-~\s]*[A-Za-z_0-9[('"]|\{%[-~\s]*[A-Za-z]/;
 
 function detectEngine(row: EmailTemplate): "legacy" | "modern" {
-  const src = `${row.oggetto ?? ""}\n${(row as { html?: string }).html ?? ""}`;
+  if (row.engine_kind === "twig") return "modern";
+  const src = `${row.oggetto ?? ""}\n${row.html ?? ""}`;
   return RE_MODERN.test(src) ? "modern" : "legacy";
 }
 
@@ -257,9 +296,14 @@ const tipoItems = computed(() =>
   Array.from(new Set(rows.value.map((r) => r.tipo))).sort(),
 );
 
-const linguaItems = computed(() =>
-  Array.from(new Set(rows.value.map((r) => r.lingua))).sort(),
-);
+const linguaItems = computed(() => {
+  const tags = new Set<string>(TEMPLATE_LOCALES.map((l) => l.tag));
+  rows.value.forEach((r) => tags.add(r.lingua));
+  return Array.from(tags).map((tag) => ({
+    value: tag,
+    title: localeName(tag),
+  }));
+});
 
 /** Dueños presentes en el listado: las base primero, luego cada partner. */
 const ownerItems = computed(() => {
@@ -280,6 +324,13 @@ const filtered = computed(() => {
   return rows.value.filter((r) => {
     if (tipoFilter.value && r.tipo !== tipoFilter.value) return false;
     if (linguaFilter.value && r.lingua !== linguaFilter.value) return false;
+    if (statusFilter.value === "open" && r.status === "archived") return false;
+    if (
+      statusFilter.value !== "open" &&
+      statusFilter.value !== "all" &&
+      r.status !== statusFilter.value
+    )
+      return false;
     if (ownerFilter.value !== null && r.id_anagrafica !== ownerFilter.value)
       return false;
     if (!q) return true;
@@ -292,15 +343,12 @@ const filtered = computed(() => {
 });
 
 /**
- * ¿El usuario puede modificar esta fila?
- *
- * TMWE puede con todas. Un partner solo con las suyas: las BASE las ve (y las
- * duplica) pero no las edita, porque las comparten todos los partners que no
- * tienen la suya. Mismo criterio que can_update()/can_delete() en el backend
- * — aquí solo se refleja para no ofrecer acciones que darían 403.
+ * ¿El usuario puede modificar esta fila? Lo decide el API (`can_write`): TMWE
+ * todas, un partner solo las suyas; las base las ve y las duplica pero no las
+ * edita. Aquí solo se refleja para no ofrecer acciones que darían 404.
  */
 function canModify(row: Row): boolean {
-  return isTmwe.value || row.id_anagrafica !== BASE_ANAGRAFICA_ID;
+  return row.can_write;
 }
 
 function actionsFor(row: Row): RowAction[] {
@@ -313,6 +361,13 @@ function actionsFor(row: Row): RowAction[] {
       onClick: () => openEdit(row.id),
     },
     {
+      key: "publish",
+      title: t("email_templates.publish"),
+      icon: mdiPublish,
+      hidden: !editable || row.status === "active",
+      onClick: () => askPublish(row),
+    },
+    {
       key: "clone",
       // Es la vía natural para crear una especialización: se parte de la
       // plantilla base (o de la de otro partner) en vez de copiar el HTML a
@@ -322,12 +377,12 @@ function actionsFor(row: Row): RowAction[] {
       onClick: () => openClone(row),
     },
     {
-      key: "delete",
-      title: t("common.delete"),
-      icon: mdiDelete,
+      key: "archive",
+      title: t("email_templates.archive"),
+      icon: mdiArchiveArrowDownOutline,
       color: "error",
-      hidden: !editable,
-      onClick: () => askDelete(row),
+      hidden: !editable || row.status === "archived",
+      onClick: () => askArchive(row),
     },
   ];
 }
@@ -336,20 +391,10 @@ async function load(): Promise<void> {
   loading.value = true;
   error.value = null;
   try {
+    // Se piden todas (también archivadas) y se filtra en pantalla: así cambiar
+    // el filtro de estado no vuelve a llamar al API.
     const list = await emailTemplatesService.list();
-    // El backend devuelve los enteros como STRING ("1", "6730"). Sin
-    // normalizar, las comparaciones estrictas (=== 1) nunca casan y la
-    // columna de propietario mostraría siempre el partner en vez de «Base».
-    rows.value = list
-      .map((r) => ({
-        ...r,
-        id: Number(r.id),
-        id_anagrafica: Number(r.id_anagrafica),
-        engine: detectEngine(r),
-      }))
-      // Defensa: el listado no debería traer borradas, pero si llegan no se
-      // muestran (una plantilla con stato='O' está eliminada).
-      .filter((r) => r.stato !== "O");
+    rows.value = list.map((r) => ({ ...r, engine: detectEngine(r) }));
     if (isTmwe.value) void loadOwnerNames();
   } catch (e) {
     error.value = e instanceof Error ? e.message : String(e);
@@ -404,16 +449,43 @@ function openEdit(id: number): void {
   editorOpen.value = true;
 }
 
-async function askDelete(row: Row): Promise<void> {
-  const ok = await confirm.askDanger(
-    t("email_templates.delete_confirm", { tipo: row.tipo, lingua: row.lingua }),
-    t("email_templates.delete_title"),
-  );
+async function askPublish(row: Row): Promise<void> {
+  const ok = await confirm.ask({
+    title: t("email_templates.publish_title"),
+    message: t("email_templates.publish_confirm", {
+      tipo: row.tipo,
+      lingua: localeName(row.lingua),
+    }),
+    confirmLabel: t("email_templates.publish"),
+  });
   if (!ok) return;
 
   try {
-    await emailTemplatesService.remove(row.id);
-    toast.success(t("email_templates.deleted"));
+    await emailTemplatesService.publish(row.id);
+    toast.success(t("email_templates.published"));
+    await load();
+  } catch (e) {
+    toast.error(e instanceof Error ? e.message : String(e));
+  }
+}
+
+async function askArchive(row: Row): Promise<void> {
+  const ok = await confirm.ask({
+    title: t("email_templates.archive_title"),
+    message: t(
+      row.status === "active"
+        ? "email_templates.archive_confirm_active"
+        : "email_templates.archive_confirm",
+      { tipo: row.tipo, lingua: localeName(row.lingua) },
+    ),
+    variant: "danger",
+    confirmLabel: t("email_templates.archive"),
+  });
+  if (!ok) return;
+
+  try {
+    await emailTemplatesService.archive(row.id);
+    toast.success(t("email_templates.archived"));
     await load();
   } catch (e) {
     toast.error(e instanceof Error ? e.message : String(e));
