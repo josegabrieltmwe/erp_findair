@@ -209,6 +209,7 @@ export type YesNo = 'S' | 'N';
 export interface ListinoPackPayload {
   id?: number;
   id_listino?: number;
+  id_servizi_fornitori?: number;
   pack?: PackKind;
   cod_cliente_fornitore?: string;
   cod_fornitore?: string;
