@@ -1,4 +1,5 @@
 import { http } from "./http";
+import { mailCallbackUrl } from "@shared/platform/appPageUrl";
 
 /**
  * La solicitud de cotización tal como la ve la aerolínea (legado vttoff.php). No hay usuario: la sesión la abrió el OTP del
@@ -60,7 +61,12 @@ export interface CarrierOfferView {
   files: Array<{ id: number; name: string; size_kb: number }>;
   own_files: Array<{ n: number; name: string }>;
   /** Lo que la pantalla ofrece y valida antes de subir un fichero. */
-  upload: { max_files: number; max_kb: number; extensions: string[]; can_upload: boolean };
+  upload: {
+    max_files: number;
+    max_kb: number;
+    extensions: string[];
+    can_upload: boolean;
+  };
 }
 
 export interface CarrierOfferResponse {
@@ -79,7 +85,12 @@ export interface CarrierQuoteResponse {
 }
 
 export interface CarrierQuoteBody {
-  lines: Array<{ id: number; costo_unitV: number; costo_minV: number; costo_maxV: number }>;
+  lines: Array<{
+    id: number;
+    costo_unitV: number;
+    costo_minV: number;
+    costo_maxV: number;
+  }>;
   chargeable_weight: number;
   note: string;
   schedule: string;
@@ -100,7 +111,12 @@ export interface CarrierCopyResponse {
 }
 
 function basePath(): string {
-  return (typeof window !== "undefined" && (window as unknown as { __TMWE_NAV__?: { basePath?: string } }).__TMWE_NAV__?.basePath) || "/bff/v1";
+  return (
+    (typeof window !== "undefined" &&
+      (window as unknown as { __TMWE_NAV__?: { basePath?: string } })
+        .__TMWE_NAV__?.basePath) ||
+    "/bff/v1"
+  );
 }
 
 /**
@@ -108,8 +124,10 @@ function basePath(): string {
  * API contesta como adjunto y el navegador baja el fichero sin salir de la página.
  */
 export const carrierOfferLinks = {
-  sharedFile: (id: number): string => `${basePath()}/api_carrier_offer_file?idf=${encodeURIComponent(String(id))}`,
-  ownFile: (n: number): string => `${basePath()}/api_carrier_offer_file?n=${encodeURIComponent(String(n))}`,
+  sharedFile: (id: number): string =>
+    `${basePath()}/api_carrier_offer_file?idf=${encodeURIComponent(String(id))}`,
+  ownFile: (n: number): string =>
+    `${basePath()}/api_carrier_offer_file?n=${encodeURIComponent(String(n))}`,
   packages: (): string => `${basePath()}/api_carrier_offer_packages`,
   pdf: (): string => `${basePath()}/api_carrier_offer_pdf`,
 };
@@ -124,12 +142,21 @@ export const carrierOfferService = {
   uploadFile(file: File): Promise<CarrierUploadResponse> {
     const body = new FormData();
     body.append("file", file, file.name);
-    return http<CarrierUploadResponse>("/api_carrier_offer_file", { method: "POST", body });
+    return http<CarrierUploadResponse>("/api_carrier_offer_file", {
+      method: "POST",
+      body,
+    });
   },
 
-  /** POST /api_carrier_offer_pdf — manda el PDF al contacto REGISTRADO de la aerolínea (no se elige el destinatario). */
+  /**
+   * POST /api_carrier_offer_pdf — manda el PDF al contacto REGISTRADO de la aerolínea (no se elige el destinatario). El correo lleva
+   * un enlace a esta misma pantalla: `callback_url` es la de ESTA aplicación (origen registrado del client), como en el RFQ.
+   */
   sendPdfCopy(): Promise<CarrierCopyResponse> {
-    return http<CarrierCopyResponse>("/api_carrier_offer_pdf", { method: "POST", body: {} });
+    return http<CarrierCopyResponse>("/api_carrier_offer_pdf", {
+      method: "POST",
+      body: { callback_url: mailCallbackUrl("cargoCarrierOffer") },
+    });
   },
 
   /**
@@ -137,6 +164,9 @@ export const carrierOfferService = {
    * el servidor). Errores: 400 VALIDATION_ERROR (`error.details.fields`) / CONFIRMATION_REQUIRED, 409 OFFER_LOCKED.
    */
   submit(body: CarrierQuoteBody): Promise<CarrierQuoteResponse> {
-    return http<CarrierQuoteResponse>("/api_carrier_offer", { method: "POST", body });
+    return http<CarrierQuoteResponse>("/api_carrier_offer", {
+      method: "POST",
+      body,
+    });
   },
 };
