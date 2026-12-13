@@ -663,6 +663,7 @@
       :mode="packFormMode"
       :pack="packEditTarget"
       :list-id="selected?.id ?? null"
+      :list="selected"
       @saved="selected && loadPacks(selected.id)"
     />
   </div>

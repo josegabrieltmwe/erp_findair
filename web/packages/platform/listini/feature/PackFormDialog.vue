@@ -42,6 +42,18 @@
           />
         </div>
 
+        <v-autocomplete
+          v-if="isCarrierList"
+          v-model="form.id_servizi_fornitori"
+          :items="supplierServices"
+          item-title="descr"
+          item-value="id"
+          :loading="supplierServicesLoading"
+          :label="t('selectors.supplier_service') + ' *'"
+          density="compact"
+          class="mb-1"
+        />
+
         <div class="cm-sec">{{ t('price_lists.sec_geography') }}</div>
         <div class="cm-grid mb-3">
           <v-text-field
@@ -137,7 +149,7 @@
         <v-btn variant="text" :disabled="saving" @click="emit('update:modelValue', false)">{{
           t('common.cancel')
         }}</v-btn>
-        <v-btn color="primary" :loading="saving" @click="save">
+        <v-btn color="primary" :loading="saving" :disabled="missingSupplierService" @click="save">
           {{ mode === 'create' ? t('common.create') : t('common.save') }}
         </v-btn>
       </v-card-actions>
@@ -164,6 +176,7 @@ import {
   type PackKind,
   type YesNo,
 } from '../services/listini.service';
+import { supplierServiceService, type CarrierService } from '../../carrier_services/services/supplierService.service';
 
 const props = defineProps<{
   modelValue: boolean;
@@ -172,6 +185,8 @@ const props = defineProps<{
   pack: ListinoPack | null;
   /** Target price-list id for a new pack. */
   listId: number | null;
+  /** Price list that owns the pack: carrier lists (tipo F) need a supplier service per pack. */
+  list: ListinoLite | null;
 }>();
 
 const emit = defineEmits<{
@@ -210,8 +225,27 @@ function siglaToValutaId(sigla: string): number | null {
   return hit ? hit.id : null;
 }
 
+// Carrier price lists quote through the supplier service of each pack.
+const isCarrierList = computed(() => props.list?.tipo === 'F');
+const supplierServices = ref<CarrierService[]>([]);
+const supplierServicesLoading = ref(false);
+async function loadSupplierServices(): Promise<void> {
+  const idFornitore = props.list?.id_fornitore;
+  supplierServices.value = [];
+  if (!isCarrierList.value || !idFornitore) return;
+  supplierServicesLoading.value = true;
+  try {
+    supplierServices.value = await supplierServiceService.listByFornitore(idFornitore);
+  } catch (e) {
+    toast.error(e instanceof Error ? e.message : String(e));
+  } finally {
+    supplierServicesLoading.value = false;
+  }
+}
+
 interface PackForm {
   id?: number;
+  id_servizi_fornitori: number | null;
   pack: PackKind;
   cod_cliente_fornitore: string;
   cod_fornitore: string;
@@ -238,6 +272,7 @@ interface PackForm {
 function defaults(): PackForm {
   return {
     id: undefined,
+    id_servizi_fornitori: null,
     pack: 'U',
     cod_cliente_fornitore: '',
     cod_fornitore: '',
@@ -265,6 +300,9 @@ function defaults(): PackForm {
 const form = reactive<PackForm>(defaults());
 
 const saving = ref(false);
+const missingSupplierService = computed(
+  () => isCarrierList.value && props.mode === 'create' && !form.id_servizi_fornitori,
+);
 
 // Listino base de la maggiorazione: búsqueda remota por nombre.
 const baseOptions = ref<ListinoLite[]>([]);
@@ -296,6 +334,7 @@ watch(
     if (props.mode === 'edit' && props.pack) {
       const pk = props.pack as Record<string, unknown> & ListinoPack;
       form.id = pk.id;
+      form.id_servizi_fornitori = Number(pk.id_servizi_fornitori ?? 0) || null;
       form.pack = pk.pack;
       form.cod_cliente_fornitore = pk.cod_cliente_fornitore || '';
       form.cod_fornitore = String(pk.cod_fornitore ?? '');
@@ -320,6 +359,7 @@ watch(
       form.attivo = pk.attivo === 'N' ? 'N' : 'S';
     }
     searchBase('');
+    void loadSupplierServices();
   },
 );
 
@@ -328,9 +368,11 @@ async function save(): Promise<void> {
   if (isCreate && !props.listId) return;
   saving.value = true;
   try {
-    const { id, pack, attivo, id_listino_nome_magg, ...rest } = form;
+    const { id, pack, attivo, id_listino_nome_magg, id_servizi_fornitori, ...rest } = form;
     await listiniService.savePack({
       ...rest,
+      // Solo los listinos de courier eligen servicio de proveedor; sin elegir, no se toca el guardado.
+      ...(isCarrierList.value && id_servizi_fornitori ? { id_servizi_fornitori } : {}),
       id,
       id_listino: isCreate ? (props.listId as number) : undefined,
       pack,
