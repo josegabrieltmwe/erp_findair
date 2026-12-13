@@ -21,8 +21,10 @@ export interface PickupActionResponse {
 export const pickupService = {
   /** `cancel_pickup` — cancel the courier pickup of a shipment. */
   cancel(shipment_id: number): Promise<PickupActionResponse> {
+    // Solo POST: el API responde 405 a un GET (anula de verdad en el courier).
     return http<PickupActionResponse>("/cancel_pickup", {
-      query: { shipment_id },
+      method: "POST",
+      body: { shipment_id },
     });
   },
 
