@@ -5,6 +5,7 @@ import {
   AiExtractError,
   extractShipment,
 } from "@shared/ai-extract/aiExtract.service";
+import { withPollRetry } from "@shared/services/pollRetry";
 import { fileToBase64 } from "@tmwe/shared-frontend/files/fileToBase64";
 import { runActions, type ActionRouter } from "../services/actions";
 import { parseFiles } from "../services/files";
@@ -114,10 +115,13 @@ export async function awaitCopilotChat(
   let wait = queued.poll_after_ms ?? COPILOT_ASYNC.defaultPollMs;
   while (Date.now() - started < COPILOT_ASYNC.maxDurationMs) {
     await sleep(Math.max(COPILOT_ASYNC.minPollMs, wait));
-    const st = await http<CopilotChatState>("/copilot_chat_state", {
-      method: "GET",
-      query: { request_id: queued.request_id },
-    });
+    const st = await withPollRetry(() =>
+      http<CopilotChatState>("/copilot_chat_state", {
+        method: "GET",
+        query: { request_id: queued.request_id },
+        ...({ inlineErrors: true } as Record<string, unknown>),
+      }),
+    );
     if (st.status === "done" && st.result) return st.result;
     if (st.status !== "running") {
       throw new CopilotAsyncError(
