@@ -357,7 +357,7 @@
       "attachments": "Anhänge",
       "attachments_ph": "Dokumente auswählen",
       "email_body": "E-Mail-Text",
-      "subject": "Betreff:",
+      "subject": "Betreff",
       "reset_body": "Wiederherstellen",
       "send": "Senden",
       "selected_count": "{count} Empfänger | {count} Empfänger",
