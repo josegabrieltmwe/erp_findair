@@ -19,6 +19,8 @@
       "remove_attachment": "Rimuovi allegato",
       "extracting": "Lettura del documento…",
       "long_text_hint": "Anche un testo lungo va bene: posso provare a preparare la spedizione con questo.",
+      "drop_hint": "Rilascia il documento per allegarlo",
+      "one_file_only": "È ammesso un file per messaggio: ho allegato il primo.",
       "attachment_too_large": "Il file supera la dimensione massima (10 MB).",
       "attachment_unsupported_type": "Questo tipo di file non è supportato. Usa PDF, immagine, Word (.docx) o testo."
     },

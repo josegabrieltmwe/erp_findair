@@ -19,6 +19,8 @@
       "remove_attachment": "Bijlage verwijderen",
       "extracting": "Document wordt gelezen…",
       "long_text_hint": "Een lange tekst kan ook: ik kan proberen de zending hiermee voor te bereiden.",
+      "drop_hint": "Sleep het document hierheen om het toe te voegen",
+      "one_file_only": "Eén bestand per bericht: het eerste is toegevoegd.",
       "attachment_too_large": "Het bestand is groter dan de maximale omvang (10 MB).",
       "attachment_unsupported_type": "Dit bestandstype wordt niet ondersteund. Gebruik PDF, een afbeelding, Word (.docx) of platte tekst."
     },

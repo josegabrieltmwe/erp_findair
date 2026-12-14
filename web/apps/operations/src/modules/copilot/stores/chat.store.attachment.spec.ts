@@ -181,7 +181,27 @@ describe("adjuntos del Copilot (AI Extract)", () => {
     const bubble = store.bubbles.at(-1)!;
     expect(bubble.error).toBe(true);
     expect(bubble.errorKey).toBe("copilot.errors.ai_budget");
+    expect(store.pendingAttachment?.filename).toBe("f.pdf");
     expect(store.sending).toBe(false);
+  });
+
+  it("si falla el chat tras leer el documento, el adjunto vuelve al composer", async () => {
+    fileToBase64Mock.mockResolvedValueOnce("QQ==");
+    extractShipmentMock.mockResolvedValueOnce({
+      extracted: { x: "y" },
+      warnings: [],
+      missingFields: [],
+    });
+    httpMock.mockRejectedValueOnce(new Error("caído"));
+
+    const store = useChatStore();
+    await store.attachFile(fakeFile("f.pdf", "application/pdf", 100));
+    await store.sendWithAttachment("x".repeat(3000));
+
+    expect(httpMock.mock.calls[0][1].body.message.length).toBeLessThanOrEqual(
+      4000,
+    );
+    expect(store.pendingAttachment?.filename).toBe("f.pdf");
   });
 
   it("sin adjunto pendiente, sendWithAttachment no hace nada", async () => {

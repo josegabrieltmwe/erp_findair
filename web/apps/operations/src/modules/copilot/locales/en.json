@@ -19,6 +19,8 @@
       "remove_attachment": "Remove attachment",
       "extracting": "Reading the document…",
       "long_text_hint": "A long text works too: I can try to prepare the shipment from it.",
+      "drop_hint": "Drop the document to attach it",
+      "one_file_only": "One file per message: the first one was attached.",
       "attachment_too_large": "The file exceeds the maximum size (10 MB).",
       "attachment_unsupported_type": "That file type is not supported. Use PDF, an image, Word (.docx) or plain text."
     },

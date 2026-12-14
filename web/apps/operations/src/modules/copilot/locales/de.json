@@ -19,6 +19,8 @@
       "remove_attachment": "Anhang entfernen",
       "extracting": "Dokument wird gelesen…",
       "long_text_hint": "Ein langer Text geht auch: Ich kann versuchen, daraus die Sendung vorzubereiten.",
+      "drop_hint": "Dokument zum Anhängen hier ablegen",
+      "one_file_only": "Nur eine Datei pro Nachricht: Die erste wurde angehängt.",
       "attachment_too_large": "Die Datei überschreitet die maximale Größe (10 MB).",
       "attachment_unsupported_type": "Dieser Dateityp wird nicht unterstützt. Verwende PDF, ein Bild, Word (.docx) oder Text."
     },
