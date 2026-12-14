@@ -326,6 +326,9 @@
                     <v-chip size="x-small" color="primary" variant="flat" class="mr-2">
                       {{ packLabel(pk.pack) }}
                     </v-chip>
+                    <v-chip v-if="pk.api === 'S'" size="x-small" color="info" variant="tonal" class="mr-2">
+                      {{ t('price_lists.api_chip') }}
+                    </v-chip>
                     {{ pk.cod_cliente_fornitore || '' }}
                     <span class="cm-cell-hint ml-2">
                       {{ pk.valuta_sigla }} · {{ pk.metric_imperial === 'I' ? t('price_lists.imperial') : t('price_lists.metric') }}
@@ -364,6 +367,9 @@
         <div v-if="!selectedPack" class="cm-detail-hint">
           {{ t('price_lists.select_pack_for_prices') }}
         </div>
+        <v-alert v-else-if="selectedPack.api === 'S'" type="info" variant="tonal" density="compact">
+          {{ t('price_lists.api_prices_notice') }}
+        </v-alert>
         <template v-else>
           <div class="d-flex align-center ga-3 mb-3">
             <span class="font-weight-medium">
@@ -573,6 +579,9 @@
         <div v-if="!selectedPack" class="cm-detail-hint">
           {{ t('price_lists.select_pack_for_supplements') }}
         </div>
+        <v-alert v-else-if="selectedPack.api === 'S'" type="info" variant="tonal" density="compact">
+          {{ t('price_lists.api_supplements_notice') }}
+        </v-alert>
         <template v-else>
           <SupplementsEditor :pack-id="selectedPack.id" @saved="loadMatrix(selectedPack.id)" />
         </template>
@@ -1267,7 +1276,7 @@ async function saveMatrix(): Promise<void> {
 async function selectPack(pk: ListinoPack): Promise<void> {
   selectedPack.value = pk;
   activeDetailTab.value = 'prices';
-  await loadMatrix(pk.id);
+  if (pk.api !== 'S') await loadMatrix(pk.id);
 }
 
 // ── Versions ──

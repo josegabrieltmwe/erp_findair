@@ -201,6 +201,8 @@ export interface ListinoPack {
   valuta_sigla?: string;
   metric_imperial?: 'M' | 'I';
   note?: string;
+  /** 'S' = el precio lo da la API del proveedor: el pack no tiene matriz. */
+  api?: YesNo;
   [k: string]: unknown;
 }
 
