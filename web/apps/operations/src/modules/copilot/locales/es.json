@@ -19,6 +19,8 @@
       "remove_attachment": "Quitar adjunto",
       "extracting": "Leyendo el documento…",
       "long_text_hint": "Un texto largo también vale: puedo intentar prepararte la expedición con esto.",
+      "drop_hint": "Suelta el documento para adjuntarlo",
+      "one_file_only": "Se admite un fichero por mensaje: he adjuntado el primero.",
       "attachment_too_large": "El fichero supera el tamaño máximo (10 MB).",
       "attachment_unsupported_type": "Ese tipo de fichero no está soportado. Usa PDF, imagen, Word (.docx) o texto."
     },

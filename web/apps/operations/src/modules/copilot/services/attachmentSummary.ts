@@ -10,18 +10,16 @@ function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === "object" && v !== null && !Array.isArray(v);
 }
 
-function leafString(v: unknown): string {
-  if (typeof v === "string") return v;
-  if (typeof v === "number" || typeof v === "boolean") return String(v);
-  if (Array.isArray(v)) return v.map(leafString).join(", ");
-  return "";
-}
-
+/** Recorre objetos y listas: los bultos (`parcel_info.dimensions`) son listas de objetos. */
 function flatten(
   value: unknown,
   path: string,
   out: Array<[string, string]>,
 ): void {
+  if (Array.isArray(value) && value.some((v) => typeof v === "object" && v)) {
+    value.forEach((v, i) => flatten(v, `${path}[${i + 1}]`, out));
+    return;
+  }
   if (isRecord(value)) {
     for (const [k, v] of Object.entries(value))
       flatten(v, path ? `${path}.${k}` : k, out);
@@ -31,22 +29,54 @@ function flatten(
   if (s !== "") out.push([path, s]);
 }
 
+function leafString(v: unknown): string {
+  if (typeof v === "string") return v;
+  if (typeof v === "number" || typeof v === "boolean") return String(v);
+  if (Array.isArray(v)) return v.map(leafString).filter(Boolean).join(", ");
+  return "";
+}
+
+export interface SummaryOptions {
+  /** El usuario escribió algo junto al adjunto: eso manda, no se pide preparar la expedición. */
+  hasRequest?: boolean;
+  /** Tope de caracteres del resumen (el API rechaza mensajes más largos). */
+  maxChars?: number;
+}
+
+const TRUNCATED = "\n(Hay más datos que no caben en este mensaje.)";
+
 export function summarizeExtraction(
   filename: string,
   result: AiExtractResult,
+  { hasRequest = false, maxChars = 4000 }: SummaryOptions = {},
 ): string {
   const rows: Array<[string, string]> = [];
   flatten(result.extracted, "", rows);
-  const fields = rows.map(([k, v]) => `- ${k}: ${v}`).join("\n");
 
+  const instruction = hasRequest
+    ? "úsalo para responder a lo que te pido arriba y no prepares una expedición si no te lo pido"
+    : "prepárame la expedición con estos datos si tiene sentido, y pregúntame si falta algo importante";
   let text =
     `He adjuntado un documento (${filename}). Esto es lo que se ha podido leer automáticamente; ` +
-    `prepárame la expedición con estos datos si tiene sentido, y pregúntame si falta algo importante:\n${fields}`;
+    `${instruction}:`;
+
+  let tail = "";
   if (result.missingFields.length) {
-    text += `\n\nCampos que no se pudieron leer: ${result.missingFields.join(", ")}.`;
+    tail += `\n\nCampos que no se pudieron leer: ${result.missingFields.join(", ")}.`;
   }
   if (result.warnings.length) {
-    text += `\n\nAvisos de la extracción: ${result.warnings.join("; ")}.`;
+    tail += `\n\nAvisos de la extracción: ${result.warnings.join("; ")}.`;
   }
-  return text;
+
+  // Los datos leídos tienen prioridad sobre los avisos cuando no cabe todo.
+  const lines = rows.map(([k, v]) => `\n- ${k}: ${v}`);
+  const all = text + lines.join("") + tail;
+  if (all.length <= maxChars) return all;
+
+  const room = maxChars - TRUNCATED.length;
+  for (const line of lines) {
+    if (text.length + line.length > room) break;
+    text += line;
+  }
+  return (text + TRUNCATED).slice(0, Math.max(0, maxChars));
 }

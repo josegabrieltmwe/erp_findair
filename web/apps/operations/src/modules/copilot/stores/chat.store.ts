@@ -29,6 +29,9 @@ import type {
 /** Igual que el límite del backend (D-C5, docs/plan-extraccion-ia-erp.md), antes de codificar a base64. */
 export const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
 
+/** Longitud máxima del mensaje que admite `copilot_chat` (Conversation_Service::MAX_MESSAGE_CHARS). */
+export const MAX_MESSAGE_CHARS = 4000;
+
 /** Lo que `api_ai_extract` acepta hoy (tmwe_api/docs/03-diseno/extraccion_ia_formatos/PLAN.md:22); xlsx/ods/odt
  * están fuera de alcance mientras ese plan de backend no se ejecute. */
 export const ACCEPTED_ATTACHMENT_MIME_TYPES: ReadonlySet<string> = new Set([
@@ -367,7 +370,11 @@ export const useChatStore = defineStore("copilotChat", () => {
             filename: attachment.filename,
           },
         });
-        summary = summarizeExtraction(attachment.filename, result);
+        summary = summarizeExtraction(attachment.filename, result, {
+          hasRequest: displayText !== "",
+          maxChars:
+            MAX_MESSAGE_CHARS - (displayText ? displayText.length + 2 : 0),
+        });
       } catch (e) {
         const bubble = bubbles.value.find((b) => b.id === pendingId);
         if (bubble) {
@@ -377,6 +384,8 @@ export const useChatStore = defineStore("copilotChat", () => {
           bubble.errorKey = extractErrorKey(e);
           bubble.text = e instanceof Error ? e.message : "Error";
         }
+        // El adjunto vuelve al composer para reintentar sin buscar el fichero otra vez.
+        pendingAttachment.value = attachment;
         return;
       }
 
@@ -384,6 +393,10 @@ export const useChatStore = defineStore("copilotChat", () => {
         ? `${displayText}\n\n${summary}`
         : summary;
       await runTurn(backendMessage, pendingId, ctx);
+      // Un turno fallido no entra en el historial: sin el adjunto, el documento se habría perdido.
+      if (bubbles.value.find((b) => b.id === pendingId)?.error) {
+        pendingAttachment.value = attachment;
+      }
     } finally {
       sending.value = false;
     }

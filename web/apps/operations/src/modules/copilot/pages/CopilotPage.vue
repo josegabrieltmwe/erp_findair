@@ -2,7 +2,18 @@
   <!-- Content sits inside DashboardShell's <main>; the topbar/sidebar are the
        shared ERP chrome, so this page only renders the chat column. -->
   <div class="copilot-page">
-    <div class="copilot-col">
+    <div
+      class="copilot-col"
+      @dragenter="drop.onEnter"
+      @dragover="drop.onOver"
+      @dragleave="drop.onLeave"
+      @drop="drop.onDrop"
+    >
+      <div v-if="drop.dragging.value" class="drop-overlay">
+        <v-icon icon="mdi-file-upload-outline" size="48" class="mb-2" />
+        <div class="text-subtitle-1">{{ t("copilot.chat.drop_hint") }}</div>
+      </div>
+
       <!-- Transcript -->
       <div ref="scrollEl" class="copilot-transcript">
         <div v-if="store.bubbles.length === 0" class="empty">
@@ -99,6 +110,7 @@ import { useRoute, useRouter } from "vue-router";
 import { useChatStore } from "../stores/chat.store";
 import { useVoice } from "../composables/useVoice";
 import { useCopilotVoiceAgent } from "../composables/useCopilotVoiceAgent";
+import { useFileDrop } from "../composables/useFileDrop";
 import ChatBubble from "../components/ChatBubble.vue";
 import ChatComposer from "../components/ChatComposer.vue";
 
@@ -200,6 +212,14 @@ async function onAttach(file: File): Promise<void> {
     attachError.value = "copilot.chat.attachment_unsupported_type";
 }
 
+/** Arrastrar y soltar: mismo camino que el botón de adjuntar; de momento un fichero por mensaje. */
+const drop = useFileDrop(async (files) => {
+  if (store.sending) return;
+  await onAttach(files[0]);
+  if (files.length > 1 && !attachError.value)
+    attachError.value = "copilot.chat.one_file_only";
+});
+
 function onRemoveAttachment(): void {
   attachError.value = undefined;
   store.clearAttachment();
@@ -248,7 +268,21 @@ watch(
   justify-content: center;
   height: 100%;
 }
+.drop-overlay {
+  position: absolute;
+  inset: 8px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 2px dashed rgb(var(--v-theme-primary));
+  border-radius: 12px;
+  background: rgb(var(--v-theme-surface) / 0.92);
+  pointer-events: none;
+}
 .copilot-col {
+  position: relative;
   display: flex;
   flex-direction: column;
   width: 100%;

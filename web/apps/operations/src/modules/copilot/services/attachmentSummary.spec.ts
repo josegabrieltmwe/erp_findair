@@ -29,6 +29,48 @@ describe("summarizeExtraction", () => {
     expect(text).toContain("Avisos de la extracción: peso aproximado.");
   });
 
+  it("conserva los bultos, que llegan como lista de objetos", () => {
+    const text = summarizeExtraction("packing.pdf", {
+      extracted: {
+        parcel_info: {
+          dimensions: [
+            { count: 2, weight: 10 },
+            { count: 1, weight: 5 },
+          ],
+        },
+      },
+      warnings: [],
+      missingFields: [],
+    });
+    expect(text).toContain("- parcel_info.dimensions[1].count: 2");
+    expect(text).toContain("- parcel_info.dimensions[2].weight: 5");
+  });
+
+  it("no supera el tope de caracteres y lo dice", () => {
+    const text = summarizeExtraction(
+      "largo.pdf",
+      {
+        extracted: {
+          lines: Array.from({ length: 400 }, (_, i) => ({ n: i })),
+        },
+        warnings: ["x".repeat(500)],
+        missingFields: [],
+      },
+      { maxChars: 1000 },
+    );
+    expect(text.length).toBeLessThanOrEqual(1000);
+    expect(text).toContain("Hay más datos que no caben");
+  });
+
+  it("con una petición del usuario no pide preparar la expedición", () => {
+    const text = summarizeExtraction(
+      "f.pdf",
+      { extracted: { a: 1 }, warnings: [], missingFields: [] },
+      { hasRequest: true },
+    );
+    expect(text).not.toContain("prepárame la expedición");
+  });
+
   it("omite valores vacíos", () => {
     const text = summarizeExtraction("x.png", {
       extracted: { note: "", city: "Roma" },
