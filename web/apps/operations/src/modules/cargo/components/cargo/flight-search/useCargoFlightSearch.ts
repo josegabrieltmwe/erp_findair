@@ -31,6 +31,7 @@ import {
 
 import { stripCarrierMarkup } from "@cargo/utils/carrierName";
 import { isPastDate, serverToday } from "@cargo/utils/serverTime";
+import { defaultSearchDate } from "@cargo/utils/routeDefaults";
 import { notSelectableMessage } from "./marginNotice";
 
 export function useCargoFlightSearch() {
@@ -100,7 +101,7 @@ export function useCargoFlightSearch() {
       if (!params.value.weight)
         params.value.weight = String(c.peso ?? c.pesor ?? "");
       if (!params.value.date)
-        params.value.date = (c.data_sped1 ?? c.data_sped0 ?? "") as string;
+        params.value.date = defaultSearchDate(c, serverToday());
     },
     { immediate: true },
   );

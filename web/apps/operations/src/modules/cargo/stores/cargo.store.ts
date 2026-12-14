@@ -1,3 +1,4 @@
+import { addressAirport } from "@cargo/utils/routeDefaults";
 import { defineStore } from "pinia";
 import { i18n } from "@cargo/plugins/i18n";
 import { ref, computed } from "vue";
@@ -415,12 +416,39 @@ export const useCargoStore = defineStore("cargo", () => {
     lastDraftErrors.value = {};
   }
 
+  const terminalOf = (column: (typeof AIRPORT_FIELDS)[number]): string =>
+    addressAirport(
+      (cargo.value as unknown as Record<string, unknown> | null)?.[column],
+    );
+
+  /**
+   * La búsqueda de vuelos y los tramos express leen `terminal_*` del cargo, no la dirección: completa los que
+   * estén vacíos con el aeropuerto de la presa y del destinatario.
+   */
+  async function fillMissingTerminals(): Promise<void> {
+    const patch: Record<string, string> = {};
+    const sources = [
+      ["terminal_part", pickup.value],
+      ["terminal_dest", destination.value],
+    ] as const;
+    for (const [column, address] of sources) {
+      const iata = addressAirport(address?.dhl_airport);
+      if (iata && !terminalOf(column)) patch[column] = iata;
+    }
+    if (Object.keys(patch).length) await persistUpdate(patch as Partial<Cargo>);
+  }
+
   async function saveAddress(
     tipo: CargoAddressTipo,
     fields: Partial<CargoAddress>,
   ): Promise<boolean> {
     if (!id.value) return false;
     saving.value = true;
+    const column =
+      tipo === "P" ? "terminal_part" : tipo === "D" ? "terminal_dest" : null;
+    const previous = addressAirport(
+      (tipo === "P" ? pickup.value : destination.value)?.dhl_airport,
+    );
     try {
       const r = await cargoAddressesService.upsert(id.value, tipo, fields);
       if (!r.success) {
@@ -429,6 +457,14 @@ export const useCargoStore = defineStore("cargo", () => {
       }
       toasts.push("success", i18n.global.t("cargo.toast.address_saved"));
       await refreshAddresses();
+      // Un aeropuerto nuevo en la dirección pasa a «Servizio e vettore». Si no cambia, se respeta el terminal
+      // que el operador haya puesto a mano allí.
+      const iata = addressAirport(fields.dhl_airport);
+      if (column && iata && iata !== terminalOf(column)) {
+        if (iata !== previous || !terminalOf(column)) {
+          await persistUpdate({ [column]: iata } as Partial<Cargo>);
+        }
+      }
       return true;
     } catch (err) {
       toasts.push("error", (err as Error).message);
@@ -651,6 +687,7 @@ export const useCargoStore = defineStore("cargo", () => {
     load,
     update,
     saveAddress,
+    fillMissingTerminals,
     useSedeAsOrigin,
     refreshAddresses,
     refreshPackages,
