@@ -12,6 +12,7 @@
  * confirmar el contrato real en sandbox (fase C2 del plan) antes de dar esta pieza por probada**.
  */
 import { http } from "../anagrafiche/services/http";
+import { withPollRetry } from "../services/pollRetry";
 
 export type AiExtractMode = "express" | "cargo";
 
@@ -153,11 +154,16 @@ async function awaitExtraction(queued: AiExtractQueued, signal?: AbortSignal): P
     if (signal?.aborted) throw abortError();
     await sleep(Math.max(POLL.minPollMs, wait));
     if (signal?.aborted) throw abortError();
-    const st = await http<AiExtractState>("/api_ai_extract_status", {
-      method: "GET",
-      query: { request_id: queued.request_id },
+    const st = await withPollRetry(
+      () =>
+        http<AiExtractState>("/api_ai_extract_status", {
+          method: "GET",
+          query: { request_id: queued.request_id },
+          signal,
+          ...({ inlineErrors: true } as Record<string, unknown>),
+        }),
       signal,
-    });
+    );
     if (st.status === "done") return st.result;
     if (st.status !== "running") {
       throw new AiExtractError(
