@@ -357,7 +357,7 @@
       "attachments": "Attachments",
       "attachments_ph": "Select documents",
       "email_body": "Email body",
-      "subject": "Subject:",
+      "subject": "Subject",
       "reset_body": "Reset",
       "send": "Send",
       "selected_count": "{count} recipient | {count} recipients",

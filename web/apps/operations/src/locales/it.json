@@ -357,7 +357,7 @@
       "attachments": "Allegati",
       "attachments_ph": "Seleziona documenti",
       "email_body": "Corpo dell'email",
-      "subject": "Oggetto:",
+      "subject": "Oggetto",
       "reset_body": "Ripristina",
       "send": "Invia",
       "selected_count": "{count} destinatario | {count} destinatari",

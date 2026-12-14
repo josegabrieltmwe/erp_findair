@@ -357,7 +357,7 @@
       "attachments": "Bijlagen",
       "attachments_ph": "Documenten selecteren",
       "email_body": "Berichttekst",
-      "subject": "Onderwerp:",
+      "subject": "Onderwerp",
       "reset_body": "Herstellen",
       "send": "Versturen",
       "selected_count": "{count} geadresseerde | {count} geadresseerden",
