@@ -35,7 +35,104 @@ export interface ShipmentPricingSupplement {
   valuta: string;
 }
 
+export interface PriceStep {
+  type:
+    | "tariff"
+    | "price_increase"
+    | "extra_weight"
+    | "supplement"
+    | "extra_leg"
+    | "courier_choice"
+    | "courier_cost"
+    | "courier_fuel"
+    | "margin";
+  name: string;
+  amount: number;
+  subtotal: number;
+}
+
+/** One side of the recalculation. Only `available`/`reason` when it could not be priced. */
+export interface PriceSide {
+  available: boolean;
+  reason: string | null;
+  service?: { id: number; name: string; courier: string };
+  route?: {
+    origin: string;
+    destination: string;
+    date: string;
+    packages: {
+      weight: number;
+      length: number;
+      width: number;
+      height: number;
+      quantity: number;
+    }[];
+  };
+  price_list?: {
+    id: number;
+    name: string;
+    type: "L" | "P";
+    currency: string;
+  } | null;
+  zone?: {
+    code: string;
+    subzone: string;
+    km: number;
+    remote: boolean;
+    south_italy: boolean;
+  } | null;
+  weight?: {
+    real: number;
+    volumetric: number;
+    billable: number;
+    coefficient: number;
+    minimum_applied: boolean;
+  } | null;
+  bracket?: {
+    weight: number;
+    minimum_cost_applied: boolean;
+    approximate: boolean;
+  } | null;
+  steps?: PriceStep[];
+  fuel?: {
+    percent: number;
+    service_percent: number;
+    client_percent: number;
+    amount: number;
+  } | null;
+  total?: number;
+  /** Currency of the price list: steps, fuel and total are expressed in it. */
+  currency?: string;
+  total_eur?: number;
+}
+
+export interface PriceProfit {
+  cost: number;
+  profit: number;
+  percent: number;
+}
+
+export interface ShipmentPriceComposition {
+  sale: PriceSide | null;
+  cost: PriceSide | null;
+  comparison: {
+    key: "sale_net" | "sale_fuel" | "cost_net" | "cost_fuel";
+    stored: number;
+    recalculated: number | null;
+    differs: boolean;
+  }[];
+  /** null when the user may not see supplier costs. */
+  margins: {
+    sale_total: number;
+    expected: PriceProfit;
+    real: PriceProfit | null;
+    legacy_expected: number;
+    legacy_real: number | null;
+  } | null;
+}
+
 export interface ShipmentPricingBreakdown {
+  composition?: ShipmentPriceComposition;
   base: {
     peso_tassabile: number;
     coeff_volm: number;
@@ -52,10 +149,10 @@ export interface ShipmentPricingBreakdown {
   } | null;
   currency_chain: string[];
   totals: {
-    costo: number;
+    costo: number | null;
     carico: number;
-    profit_perc: number;
-    utile_previsto: number;
+    profit_perc: number | null;
+    utile_previsto: number | null;
   };
   client_supplements: ShipmentPricingSupplement[];
   supplier_supplements: ShipmentPricingSupplement[];
@@ -75,5 +172,16 @@ export const shipmentPricingService = {
     return http<ShipmentPricingBreakdown>("/api_shipment_pricing_breakdown", {
       query: { shipment_id },
     });
+  },
+  /** Recalculates the price step by step; separate call because it can be slow. */
+  async composition(
+    shipment_id: number,
+    lang: string,
+  ): Promise<ShipmentPriceComposition | null> {
+    const res = await http<ShipmentPricingBreakdown>(
+      "/api_shipment_pricing_breakdown",
+      { query: { shipment_id, composition: 1, lang: lang.toUpperCase() } },
+    );
+    return res.composition ?? null;
   },
 };
