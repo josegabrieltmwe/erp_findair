@@ -9,7 +9,7 @@
     <v-divider />
     <v-card-text>
       <v-row dense>
-        <v-col cols="12" md="3">
+        <v-col cols="12" md="6">
           <!-- FK a tracking_pubblico: se elige por descripción, no por número. -->
           <v-autocomplete
             v-model="consegnaStatoView"
