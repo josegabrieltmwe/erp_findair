@@ -19,6 +19,7 @@ import type {
   Recipient,
 } from "@shared/email";
 import { useExpressOffersStore } from "@shipment/stores/express_offers.store";
+import { expressOffersService } from "@shipment/services/express_offers.service";
 import { selectableCarriersService } from "@shipment/services/selectable_carriers.service";
 
 const props = defineProps<{ modelValue: boolean; shipmentId: number }>();
@@ -51,6 +52,19 @@ const adapter = computed<EmailScenarioAdapter>(() => ({
   langItems: () => LANG_ITEMS,
   defaultLang: () => "ENG",
   async loadRecipients(): Promise<Recipient[]> {
+    // Personal ERP: todos los couriers con sus direcciones. Los demás no las ven (403): lista de seleccionables.
+    const couriers = await expressOffersService
+      .couriers(props.shipmentId)
+      .catch(() => []);
+    if (couriers.length) {
+      return couriers.map((c) => ({
+        id: c.id,
+        name: c.name,
+        addresses: c.addresses,
+        selectedAddresses: c.selected,
+        source: "catalog" as const,
+      }));
+    }
     const carriers = await selectableCarriersService.list();
     return carriers.map((c) => ({
       id: c.id,
@@ -84,6 +98,24 @@ const adapter = computed<EmailScenarioAdapter>(() => ({
     if (!courierIds.length) {
       return { sent: 0, errors: [t("shipment.rfq.need_courier")] };
     }
+    // Direcciones marcadas por courier. Sin ninguna y sin direcciones manuales, ese courier no recibiría nada.
+    const listed = model.recipients.filter((r) => r.id != null && r.addresses);
+    const unreachable = listed.filter((r) => !r.selectedAddresses?.length);
+    if (unreachable.length && !extraEmails.length) {
+      return {
+        sent: 0,
+        errors: [
+          t("shipment.rfq.no_address_for", {
+            names: unreachable.map((r) => r.name).join(", "),
+          }),
+        ],
+      };
+    }
+    const courierEmails = listed.length
+      ? Object.fromEntries(
+          listed.map((r) => [r.id as number, r.selectedAddresses ?? []]),
+        )
+      : undefined;
     const res = await store.distribute(
       props.shipmentId,
       courierIds,
@@ -92,6 +124,8 @@ const adapter = computed<EmailScenarioAdapter>(() => ({
       extraEmails,
       cc,
       model.bodyHtml || undefined,
+      courierEmails,
+      model.subject || undefined,
     );
     // Devolvemos el resultado al composer, que muestra el feedback y cierra.
     return { sent: res.ok ? courierIds.length : 0, errors: res.errors };

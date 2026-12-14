@@ -94,6 +94,7 @@ const adapter = computed<EmailScenarioAdapter>(() => ({
       model.bodyHtml || undefined,
       extraEmails,
       cc,
+      model.subject || undefined,
     );
     if (r.success) {
       return { sent: 1, errors: [] };

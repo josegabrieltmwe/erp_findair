@@ -479,7 +479,9 @@
         :rfq-replied="rfqReplyCount"
         :partner-total="partnerStore.offers.length"
         :partner-replied="partnerReplyCount"
+        :has-courier="Number(get('id_fornitore') || 0) > 0"
         @send-rfq="rfqModalOpen = true"
+        @send-notice="noticeModalOpen = true"
         @send-partner="partnerModalOpen = true"
         @view-rfq="rfqRepliesOpen = true"
         @view-partner="partnerRepliesOpen = true"
@@ -490,6 +492,10 @@
     <ShipmentServiceClienteModal v-model:open="clienteModalOpen" />
     <ShipmentServiceFornitoreModal v-model:open="fornitoreModalOpen" />
     <ExpressRfqModal v-model="rfqModalOpen" :shipment-id="Number(id) || 0" />
+    <CourierNoticeModal
+      v-model="noticeModalOpen"
+      :shipment-id="Number(id) || 0"
+    />
     <OfferRepliesModal
       v-model="rfqRepliesOpen"
       :offers="rfqStore.offers"
@@ -539,6 +545,7 @@ import CourierLogo from "@shipment/components/shipment/CourierLogo.vue";
 import ShipmentServiceClienteModal from "@shipment/components/shipment/service/ShipmentServiceClienteModal.vue";
 import ShipmentServiceFornitoreModal from "@shipment/components/shipment/service/ShipmentServiceFornitoreModal.vue";
 import ExpressRfqModal from "@shipment/components/shipment/ExpressRfqModal.vue";
+import CourierNoticeModal from "@shipment/components/shipment/CourierNoticeModal.vue";
 import ShipmentQuoteMenu from "@shipment/components/shipment/overview/ShipmentQuoteMenu.vue";
 import ExpressAwardModal from "@shipment/components/shipment/ExpressAwardModal.vue";
 import PartnerOfferModal from "@shipment/components/shipment/PartnerOfferModal.vue";
@@ -577,6 +584,7 @@ const toasts = useToastStore();
 const clienteModalOpen = ref(false);
 const fornitoreModalOpen = ref(false);
 const rfqModalOpen = ref(false);
+const noticeModalOpen = ref(false);
 const partnerModalOpen = ref(false);
 const rfqRepliesOpen = ref(false);
 const partnerRepliesOpen = ref(false);

@@ -362,7 +362,10 @@
       "send": "Senden",
       "selected_count": "{count} Empfänger | {count} Empfänger",
       "sent_ok": "Anfrage an {count} Empfänger gesendet.",
-      "send_failed": "Die Anfrage konnte nicht gesendet werden."
+      "send_failed": "Die Anfrage konnte nicht gesendet werden.",
+      "subject_default": "(aus der Vorlage)",
+      "no_address": "Keine E-Mail-Adresse",
+      "no_address_hint": "Für diesen Empfänger ist keine Adresse hinterlegt. Unten manuell eingeben."
     },
     "notifications": {
       "title": "Benachrichtigungen",

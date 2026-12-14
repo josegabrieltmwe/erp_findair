@@ -46,6 +46,13 @@
     "field_history_empty": "Geen wijzigingen geregistreerd voor dit veld."
   },
   "shipment": {
+    "courier_notice": {
+      "open_button": "Instructies naar koerier sturen",
+      "title": "Bericht aan de koerier",
+      "intro": "Gegevens en specificaties van deze zending voor de koerier die haar vervoert.",
+      "no_recipient": "Selecteer of typ minstens één adres.",
+      "send_failed": "De e-mail aan de koerier kon niet worden verzonden."
+    },
     "cargo_parent": {
       "pickup": "Ophaling voor cargo #{id}",
       "delivery": "Aflevering voor cargo #{id}",
@@ -1470,6 +1477,7 @@
       "send_failed": "Label kon niet worden verzonden"
     },
     "rfq": {
+      "no_address_for": "Geen adres geselecteerd voor: {names}",
       "open_button": "Offerte aanvragen bij vervoerders",
       "dialog_title": "Offerte aanvragen bij vervoerders",
       "dialog_intro": "Er wordt een offerte-aanvraag per e-mail gestuurd naar de geselecteerde vervoerders. Elk krijgt een OTP-link om zijn prijs in te dienen.",

@@ -198,7 +198,12 @@ const adapter = computed<EmailScenarioAdapter>(() => ({
       cargoId.value,
       ui.pendingEmailType,
       to,
-      { cc, mode: mode.value, awbId: selectedAwbId.value ?? undefined },
+      {
+        cc,
+        subject: model.subject,
+        mode: mode.value,
+        awbId: selectedAwbId.value ?? undefined,
+      },
     );
     if (r.success) {
       return { sent: to.length, errors: [] };

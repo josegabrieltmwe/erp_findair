@@ -24,6 +24,20 @@ export interface ExpressOffer {
   [k: string]: unknown;
 }
 
+/** Courier con todas sus direcciones; `selected` son las que saldrían sin elegir. */
+export interface CourierAddresses {
+  id: number;
+  name: string;
+  addresses: string[];
+  selected: string[];
+}
+
+export interface CourierNoticeDraft {
+  courier: CourierAddresses | null;
+  subject: string;
+  body: string;
+}
+
 interface ListEnvelope {
   success: boolean;
   data?: { shipment_id: number; offers: ExpressOffer[]; count: number };
@@ -79,6 +93,8 @@ export const expressOffersService = {
     extraEmails: string[] = [],
     cc: string[] = [],
     bodyHtml?: string,
+    courierEmails?: Record<number, string[]>,
+    subject?: string,
   ): Promise<DistributeEnvelope> {
     const body: Record<string, unknown> = {
       action: "distribute",
@@ -92,7 +108,46 @@ export const expressOffersService = {
     if (extraEmails.length) body.extra_emails = extraEmails;
     if (cc.length) body.cc = cc;
     if (bodyHtml != null && bodyHtml !== "") body.body_html = bodyHtml;
+    if (courierEmails) body.courier_emails = courierEmails;
+    if (subject) body.subject = subject;
     return http<DistributeEnvelope>(BASE, { method: "POST", body });
+  },
+
+  /** Todos los couriers con sus direcciones (solo personal ERP). */
+  async couriers(shipmentId: number): Promise<CourierAddresses[]> {
+    const res = await http<{ data?: { couriers: CourierAddresses[] } }>(BASE, {
+      query: { shipment_id: shipmentId, view: "couriers" },
+    });
+    return res?.data?.couriers ?? [];
+  },
+
+  /** Courier asignado y borrador de la notificación de la expedición. */
+  async noticeDraft(shipmentId: number): Promise<CourierNoticeDraft | null> {
+    const res = await http<{ data?: CourierNoticeDraft }>(BASE, {
+      query: { shipment_id: shipmentId, view: "courier_notice" },
+    });
+    return res?.data ?? null;
+  },
+
+  /** Envía notificaciones y especificaciones al courier de la expedición. */
+  notifyCourier(
+    shipmentId: number,
+    emails: string[],
+    cc: string[],
+    subject: string,
+    bodyHtml: string,
+  ): Promise<MutationEnvelope> {
+    return http<MutationEnvelope>(BASE, {
+      method: "POST",
+      body: {
+        action: "notify_courier",
+        shipment_id: shipmentId,
+        emails,
+        cc,
+        subject,
+        body_html: bodyHtml,
+      },
+    });
   },
 
   /** PUT: operator update of an offer (record reply, accept, rate). */
@@ -138,6 +193,7 @@ export const expressOffersService = {
     bodyHtml?: string,
     extraEmails: string[] = [],
     cc: string[] = [],
+    subject?: string,
   ): Promise<MutationEnvelope> {
     const body: Record<string, unknown> = {
       action: "notify_winner",
@@ -147,6 +203,7 @@ export const expressOffersService = {
     if (bodyHtml != null && bodyHtml !== "") body.body_html = bodyHtml;
     if (extraEmails.length) body.extra_emails = extraEmails;
     if (cc.length) body.cc = cc;
+    if (subject) body.subject = subject;
     return http<MutationEnvelope>(BASE, { method: "POST", body });
   },
 

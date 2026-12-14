@@ -56,6 +56,7 @@ export const labelShareService = {
     cc: string[] = [],
     docType: "ldv" | "courier_label" = "ldv",
     format: LabelShareFormat = "pdf",
+    subject?: string,
   ): Promise<ShareEnvelope> {
     return http<ShareEnvelope>("/api_courier_label_email", {
       method: "POST",
@@ -65,6 +66,7 @@ export const labelShareService = {
         cc,
         doc_type: docType,
         format,
+        ...(subject ? { subject } : {}),
       },
     });
   },

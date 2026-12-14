@@ -362,7 +362,10 @@
       "send": "Invia",
       "selected_count": "{count} destinatario | {count} destinatari",
       "sent_ok": "Richiesta inviata a {count} destinatario/i.",
-      "send_failed": "Impossibile inviare la richiesta."
+      "send_failed": "Impossibile inviare la richiesta.",
+      "subject_default": "(quello del modello)",
+      "no_address": "Nessun indirizzo email",
+      "no_address_hint": "Questo destinatario non ha indirizzi in anagrafica. Scrivilo a mano qui sotto."
     },
     "notifications": {
       "title": "Notifiche",

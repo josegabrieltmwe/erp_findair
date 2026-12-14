@@ -36,8 +36,8 @@
         <RecipientPicker
           v-if="adapter.supportsCc"
           v-model="cc"
-          :audience="audience"
-          :search="adapter.searchRecipients"
+          :audience="ccAudience"
+          :search="adapter.searchRecipients ? searchCc : undefined"
           :loading="loadingAudience"
           :allow-manual="adapter.supportsManualRecipients"
           :label="t('platform.email.cc')"
@@ -68,6 +68,20 @@
               hide-details
             />
           </div>
+        </div>
+
+        <!-- Asunto: siempre editable. Sin tocarlo, sale el de la plantilla. -->
+        <div class="ec-field">
+          <div class="ec-field__label">{{ t('platform.email.subject') }}</div>
+          <v-text-field
+            v-model="subject"
+            :placeholder="t('platform.email.subject_default')"
+            maxlength="250"
+            variant="outlined"
+            density="comfortable"
+            hide-details
+            data-testid="email-subject"
+          />
         </div>
 
         <!-- Adjuntos -->
@@ -109,10 +123,6 @@
               <v-icon icon="mdi-refresh" size="14" />
               {{ t('platform.email.reset_body') }}
             </button>
-          </div>
-          <div v-if="subject" class="ec-subject">
-            <span class="ec-subject__label">{{ t('platform.email.subject') }}</span>
-            {{ subject }}
           </div>
           <HtmlRichEditor v-model="bodyHtml" class="ec-editor" />
         </div>
@@ -159,7 +169,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import HtmlRichEditor from '../ui/HtmlRichEditor.vue';
 import ModalHeader from '../ui/ModalHeader.vue';
@@ -192,12 +202,27 @@ const attachments = ref<number[]>([]);
 const lang = ref(props.adapter.defaultLang());
 const text = ref('');
 const subject = ref('');
+const subjectBaseline = ref('');
 const bodyHtml = ref('');
 const previewBaseline = ref('');
 const previewLoading = ref(false);
 const sending = ref(false);
 // Resultado del último envío, mostrado como banner dentro del modal.
 const result = ref<{ type: 'success' | 'error'; message: string } | null>(null);
+
+/** En copia solo tiene sentido lo que lleva dirección: una entrada por cada una (sin dirección no se enviaría). */
+function asCopies(list: Recipient[]): Recipient[] {
+  return list.flatMap((r) => {
+    if (r.addresses) {
+      return r.addresses.map((email) => ({ email, name: r.name, source: 'catalog' as const }));
+    }
+    return r.email ? [r] : [];
+  });
+}
+const ccAudience = computed(() => asCopies(audience.value));
+async function searchCc(term: string): Promise<Recipient[]> {
+  return asCopies((await props.adapter.searchRecipients?.(term)) ?? []);
+}
 
 let previewTimer: ReturnType<typeof setTimeout> | null = null;
 let closeTimer: ReturnType<typeof setTimeout> | null = null;
@@ -206,6 +231,7 @@ async function loadAudience(): Promise<void> {
   loadingAudience.value = true;
   try {
     audience.value = await props.adapter.loadRecipients();
+    recipients.value = audience.value.filter((r) => r.preselected);
   } finally {
     loadingAudience.value = false;
   }
@@ -229,7 +255,9 @@ async function reloadPreview(force = false): Promise<void> {
   try {
     const p = await props.adapter.preview({ lang: lang.value, text: text.value });
     if (p) {
-      subject.value = p.subject;
+      // El asunto que escribió el operador no se pisa al recargar por un cambio en la nota.
+      if (force || subject.value === subjectBaseline.value) subject.value = p.subject;
+      subjectBaseline.value = p.subject;
       bodyHtml.value = p.body;
       previewBaseline.value = p.body;
       if (p.lang) lang.value = p.lang;
@@ -250,6 +278,7 @@ function reset(): void {
   attachments.value = [];
   text.value = '';
   subject.value = '';
+  subjectBaseline.value = '';
   bodyHtml.value = '';
   previewBaseline.value = '';
   result.value = null;
@@ -302,7 +331,7 @@ async function submit(): Promise<void> {
     const model: EmailComposerModel = {
       lang: lang.value,
       text: text.value,
-      subject: subject.value,
+      subject: subject.value.trim() === subjectBaseline.value.trim() ? '' : subject.value.trim(),
       bodyHtml: edited ? bodyHtml.value : '',
       recipients: [...recipients.value],
       cc: [...cc.value],
@@ -388,24 +417,6 @@ async function submit(): Promise<void> {
   .ec-row2 {
     grid-template-columns: 1fr;
   }
-}
-.ec-subject {
-  font-size: 12.5px;
-  color: rgb(var(--v-theme-on-surface));
-  background: rgba(var(--v-theme-on-surface), 0.04);
-  border: 1px solid rgba(var(--v-border-color), calc(var(--v-border-opacity) * 0.6));
-  border-radius: 8px;
-  padding: 7px 10px;
-  margin-bottom: 8px;
-  line-height: 1.35;
-}
-.ec-subject__label {
-  font-weight: 700;
-  text-transform: uppercase;
-  font-size: 10px;
-  letter-spacing: 0.05em;
-  color: rgb(var(--v-theme-on-surface-variant));
-  margin-right: 6px;
 }
 .ec-editor {
   border-radius: 8px;

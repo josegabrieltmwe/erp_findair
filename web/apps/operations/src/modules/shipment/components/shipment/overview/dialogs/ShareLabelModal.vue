@@ -94,6 +94,8 @@ const adapter = computed<EmailScenarioAdapter>(() => ({
       to,
       cc,
       docType.value,
+      "pdf",
+      model.subject || undefined,
     );
     if (r.success) {
       return { sent: to.length, errors: [] };

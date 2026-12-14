@@ -362,7 +362,10 @@
       "send": "Enviar",
       "selected_count": "{count} destinatario | {count} destinatarios",
       "sent_ok": "Solicitud enviada a {count} destinatario(s).",
-      "send_failed": "No se pudo enviar la solicitud."
+      "send_failed": "No se pudo enviar la solicitud.",
+      "subject_default": "(el de la plantilla)",
+      "no_address": "Sin direcciones de correo",
+      "no_address_hint": "Este destinatario no tiene ninguna dirección en su ficha. Escríbela a mano abajo."
     },
     "notifications": {
       "title": "Notificaciones",

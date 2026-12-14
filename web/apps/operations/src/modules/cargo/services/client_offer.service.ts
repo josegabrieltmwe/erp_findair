@@ -42,6 +42,7 @@ export const clientOfferService = {
     extraEmails: string[] = [],
     cc: string[] = [],
     bodyHtml?: string,
+    subject?: string,
   ): Promise<MutationResponse> {
     const body: Record<string, unknown> = {
       action: "send",
@@ -51,6 +52,7 @@ export const clientOfferService = {
     if (extraEmails.length) body.extra_emails = extraEmails;
     if (cc.length) body.cc = cc;
     if (bodyHtml != null && bodyHtml !== "") body.body_html = bodyHtml;
+    if (subject) body.subject = subject;
     return http<MutationResponse>(BASE, { method: "POST", body });
   },
 

@@ -57,6 +57,15 @@
           </template>
         </v-list-item>
 
+        <!-- Notificaciones y especificaciones al courier que lleva la expedición. -->
+        <v-list-item
+          prepend-icon="mdi-truck-check-outline"
+          :disabled="!hasCourier"
+          :title="t('shipment.courier_notice.open_button')"
+          data-testid="quote-menu-courier-notice"
+          @click="emit('send-notice')"
+        />
+
         <v-divider class="my-1" />
 
         <!-- ── Partners ─────────────────────────────────────────────── -->
@@ -91,6 +100,8 @@ import { useI18n } from "vue-i18n";
 
 const props = defineProps<{
   disabled?: boolean;
+  /** La expedición tiene courier asignado. */
+  hasCourier?: boolean;
   /** Solicitudes enviadas a couriers y cuántas han contestado. */
   rfqTotal: number;
   rfqReplied: number;
@@ -101,6 +112,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   "send-rfq": [];
+  "send-notice": [];
   "send-partner": [];
   "view-rfq": [];
   "view-partner": [];

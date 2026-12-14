@@ -226,6 +226,7 @@ const sendAdapter = computed<EmailScenarioAdapter>(() => ({
       extraEmails,
       cc,
       model.bodyHtml || undefined,
+      model.subject || undefined,
     );
     if (r.success) {
       const total = contactIds.length + extraEmails.length;
