@@ -209,6 +209,7 @@ export type BillableDiagnosticCode =
   | "NOT_ACTIVE"
   | "ALREADY_INVOICED"
   | "ARCHIVED"
+  | "NO_SHIP_DATE"
   | "NOT_FOUND";
 
 export interface BillableDiagnostic {

@@ -59,7 +59,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { storeToRefs } from "pinia";
 import { useCargoStore } from "@cargo/stores/cargo.store";
@@ -79,10 +79,18 @@ const busy = ref<LegRole | null>(null);
 
 const legs = computed(() => change.value?.legs ?? []);
 
-const flightChosen = computed(() => {
+function hasFlight(): boolean {
   if (manager.rate || manager.hasActiveBooking) return true;
   const c = cargo.value as unknown as Record<string, unknown> | null;
-  return !!c && String(c["flight_num1"] ?? "") !== "";
+  if (!c) return false;
+  if (String(c["flight_num1"] ?? "") !== "") return true;
+  return !["", "0"].includes(String(c["id_rate_webcargo"] ?? ""));
+}
+
+// Foto en el momento del cambio: una tarifa elegida DESPUÉS ya es de la ruta nueva.
+const flightChosen = ref(false);
+watch(change, (next) => (flightChosen.value = !!next && hasFlight()), {
+  immediate: true,
 });
 
 async function update(role: LegRole): Promise<void> {

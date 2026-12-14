@@ -76,6 +76,7 @@
       "preview_error": "Kon niet controleren wat gefactureerd kan worden. Probeer het opnieuw.",
       "partial_errors": "met fouten",
       "not_billable": {
+        "NO_SHIP_DATE": "De zending heeft geen vertrekdatum. Vul die in vóór het factureren.",
         "NOT_CONTROLLED": "De zending is niet als gecontroleerd gemarkeerd. Markeer haar als gecontroleerd voordat je factureert.",
         "NOT_ACCEPTED": "De vrachtofferte is niet geaccepteerd. Alleen geaccepteerde offertes worden gefactureerd.",
         "NOT_ACTIVE": "De zending is niet actief en kan niet worden gefactureerd.",

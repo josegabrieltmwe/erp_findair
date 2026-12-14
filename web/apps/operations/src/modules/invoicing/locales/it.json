@@ -76,6 +76,7 @@
       "preview_error": "Impossibile verificare cosa si può fatturare. Riprova.",
       "partial_errors": "con errori",
       "not_billable": {
+        "NO_SHIP_DATE": "La spedizione non ha la data di partenza. Inseriscila prima di fatturarla.",
         "NOT_CONTROLLED": "La spedizione non è controllata. Segnala come controllata prima di fatturarla.",
         "NOT_ACCEPTED": "L'offerta del cargo non è accettata. Si fatturano solo le offerte accettate.",
         "NOT_ACTIVE": "La spedizione non è attiva e non può essere fatturata.",

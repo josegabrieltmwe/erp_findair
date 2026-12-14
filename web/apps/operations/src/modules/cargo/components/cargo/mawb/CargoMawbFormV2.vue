@@ -195,6 +195,7 @@
 </template>
 
 <script setup lang="ts">
+import { htmlToPlain } from "@shared/utils/html";
 import { computed, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { storeToRefs } from "pinia";
@@ -380,12 +381,18 @@ async function onPatch(patch: CargoMawbPatch): Promise<void> {
 async function onFieldCommit(field: string): Promise<void> {
   if (!draft.isDirty(field)) return;
   const stored = store.mawb?.[field];
-  const next = draft.displayValue(field, stored);
-  if (next === (stored == null ? "" : String(stored))) {
+  const raw = stored == null ? "" : String(stored);
+  // `issuing_carrier` se guarda con <br> (legado) y se edita con saltos de línea.
+  const multiline = field === "issuing_carrier";
+  const shown = multiline ? htmlToPlain(raw) : raw;
+  const next = draft.displayValue(field, shown);
+  if (next === shown) {
     draft.clearDraft(field);
     return;
   }
-  await onPatch({ [field]: next } as CargoMawbPatch);
+  await onPatch({
+    [field]: multiline ? next.replace(/\r?\n/g, "<br>") : next,
+  } as CargoMawbPatch);
 }
 
 /**

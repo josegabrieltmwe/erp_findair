@@ -522,6 +522,7 @@
           <FlightSearchResultsTable
             v-if="filteredRates.length > 0"
             :rates="tabRates"
+            :goods="specialGoods"
             :selected-key="selectedKey"
             :can-see-costs="canSeeCosts"
             @select="onSelectRate"
@@ -658,12 +659,16 @@ const rateTypeTab = ref<"direct_booking" | "published" | "all">("published");
 
 /** Tipo de mercancía de la expedición si NO es carga general ("" si lo es). */
 const specialGoods = computed<string>(() => {
-  const code = String(
-    (cargo.value as { tipo_merce?: string | null } | null)?.tipo_merce ?? "",
-  )
+  const row = cargo.value as {
+    tipo_merce?: string | null;
+    acc_danggoods?: string | null;
+  } | null;
+  if (row?.acc_danggoods === "S") return "DGR";
+  const code = String(row?.tipo_merce ?? "")
     .trim()
     .toUpperCase();
-  return /^[A-Z]{3}$/.test(code) && code !== "GEN" && code !== "ALL"
+  // DOC / NDC (documento, no documento) son carga general.
+  return /^[A-Z]{3}$/.test(code) && !["GEN", "ALL", "DOC", "NDC"].includes(code)
     ? code
     : "";
 });

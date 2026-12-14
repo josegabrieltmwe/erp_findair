@@ -34,14 +34,13 @@
         </v-col>
         <v-col cols="12" sm="4">
           <v-autocomplete
-            v-model="valuta.local"
+            v-model="valutaIso"
             :label="t('cargo.customs.currency_iso')"
             :items="currencyItems"
             :loading="currencyLoading"
             auto-select-first
             density="compact"
             :readonly="readonly('id_valuta_dogana')"
-            @update:model-value="valuta.commit"
           />
         </v-col>
         <v-col cols="12" sm="4">
@@ -291,6 +290,21 @@ const valuta = useFieldBinding("id_valuta_dogana", "EUR");
 const descri = useFieldBinding("dogana_descri", "");
 const dazi = useFieldBinding("cargo_dazi", "");
 const istruz = useFieldBinding("sdoganam_istruz", "");
+// La columna es un FK a valute (1 = EUR): al leer llega el id y la sigla resuelta va en `dogana_valuta`;
+// al guardar se manda la sigla y el API la convierte.
+const valutaIso = computed<string>({
+  get: () => {
+    const raw = String(valuta.local ?? "");
+    if (!/^\d+$/.test(raw)) return raw;
+    const sigla = (cargo.value as { dogana_valuta?: string | null } | null)
+      ?.dogana_valuta;
+    return sigla || (raw === "1" ? "EUR" : "");
+  },
+  set: (v) => {
+    valuta.local = v;
+    void valuta.commit();
+  },
+});
 // Agencias + emails de broker (ahora EDITABLES — antes solo lectura).
 const agExport = useFieldBinding("id_ag_export", "0");
 const agImport = useFieldBinding("id_ag_import", "0");
