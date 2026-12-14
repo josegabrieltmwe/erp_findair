@@ -248,4 +248,11 @@ describe("cargo.store: aeropuertos y direcciones como una sola entidad", () => {
     await store.fillMissingTerminals();
     expect(cargoSvc.update).toHaveBeenCalledWith(5, { terminal_part: "AUH" });
   });
+
+  it("el terminal se guarda aunque falle la relectura de direcciones", async () => {
+    const store = await loaded("", "");
+    addrSvc.list.mockRejectedValue(new Error("504"));
+    await store.saveAddress("D", { dhl_airport: "MXP" });
+    expect(cargoSvc.update).toHaveBeenCalledWith(5, { terminal_dest: "MXP" });
+  });
 });

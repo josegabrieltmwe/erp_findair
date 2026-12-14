@@ -456,7 +456,6 @@ export const useCargoStore = defineStore("cargo", () => {
         return false;
       }
       toasts.push("success", i18n.global.t("cargo.toast.address_saved"));
-      await refreshAddresses();
       // Un aeropuerto nuevo en la dirección pasa a «Servizio e vettore». Si no cambia, se respeta el terminal
       // que el operador haya puesto a mano allí.
       const iata = addressAirport(fields.dhl_airport);
@@ -465,6 +464,8 @@ export const useCargoStore = defineStore("cargo", () => {
           await persistUpdate({ [column]: iata } as Partial<Cargo>);
         }
       }
+      // Después del terminal: una relectura fallida no puede dejarlo sin guardar.
+      await refreshAddresses();
       return true;
     } catch (err) {
       toasts.push("error", (err as Error).message);
