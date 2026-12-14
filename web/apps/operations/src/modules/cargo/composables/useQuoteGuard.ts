@@ -61,6 +61,7 @@ export function useQuoteGuard() {
   async function openSearch(): Promise<void> {
     checking.value = true;
     try {
+      await cargoStore.fillMissingTerminals();
       const validation = await fetchValidation();
       if (validation && !validation.valid) {
         issues.value = validation.issues ?? [];
@@ -81,6 +82,7 @@ export function useQuoteGuard() {
       // local seguiría con los valores viejos, así que la revalidación diría
       // que sigue bloqueado aunque ya no lo esté.
       if (cargoId.value) await cargoStore.load(Number(cargoId.value));
+      await cargoStore.fillMissingTerminals();
       const validation = await fetchValidation();
       if (validation && !validation.valid) {
         issues.value = validation.issues ?? [];

@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createPinia, setActivePinia } from "pinia";
 
 const cargoSvc = vi.hoisted(() => ({ load: vi.fn(), update: vi.fn() }));
-const addrSvc = vi.hoisted(() => ({ list: vi.fn() }));
+const addrSvc = vi.hoisted(() => ({ list: vi.fn(), upsert: vi.fn() }));
 const pkgSvc = vi.hoisted(() => ({ list: vi.fn() }));
 // vitest.config.ts no define el alias @cargo: se simulan los módulos que el store importa con él.
 vi.mock("@cargo/services/cargo.service", () => ({
@@ -208,5 +208,44 @@ describe("cargo.store: aeropuertos y direcciones como una sola entidad", () => {
     cargoSvc.load.mockResolvedValue({ success: true, data: { id: 6 } });
     await store.load(6);
     expect(store.airportChange).toBeNull();
+  });
+
+  const withPickup = (airport: string) => {
+    const res = addresses(5, "S", false);
+    return { ...res, data: { ...res.data, pickup: { dhl_airport: airport } } };
+  };
+
+  async function loaded(terminal: string, airport: string) {
+    cargoSvc.load.mockResolvedValue({
+      success: true,
+      data: { id: 5, terminal_part: terminal },
+    });
+    addrSvc.list.mockResolvedValue(withPickup(airport));
+    addrSvc.upsert.mockResolvedValue({ success: true });
+    cargoSvc.update.mockResolvedValue({
+      success: true,
+      data: { header_updated: true },
+    });
+    const store = useCargoStore();
+    await store.load(5);
+    return store;
+  }
+
+  it("el aeropuerto elegido en la dirección pasa al terminal del cargo", async () => {
+    const store = await loaded("AUH", "AUH");
+    await store.saveAddress("P", { dhl_airport: "mxp" });
+    expect(cargoSvc.update).toHaveBeenCalledWith(5, { terminal_part: "MXP" });
+  });
+
+  it("guardar la dirección sin cambiar de aeropuerto respeta el terminal puesto a mano", async () => {
+    const store = await loaded("BGY", "MXP");
+    await store.saveAddress("P", { dhl_airport: "MXP" });
+    expect(cargoSvc.update).not.toHaveBeenCalled();
+  });
+
+  it("completa el terminal vacío desde la dirección antes de buscar vuelos", async () => {
+    const store = await loaded("", "AUH");
+    await store.fillMissingTerminals();
+    expect(cargoSvc.update).toHaveBeenCalledWith(5, { terminal_part: "AUH" });
   });
 });
