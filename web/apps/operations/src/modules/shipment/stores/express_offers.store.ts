@@ -34,6 +34,8 @@ export const useExpressOffersStore = defineStore("express_offers", () => {
     extraEmails: string[] = [],
     cc: string[] = [],
     bodyHtml?: string,
+    courierEmails?: Record<number, string[]>,
+    subject?: string,
   ): Promise<{ ok: boolean; sent: number; errors: string[] }> {
     distributing.value = true;
     try {
@@ -45,6 +47,8 @@ export const useExpressOffersStore = defineStore("express_offers", () => {
         extraEmails,
         cc,
         bodyHtml,
+        courierEmails,
+        subject,
       );
       if (r.success) {
         const sent = r.data?.sent ?? 0;

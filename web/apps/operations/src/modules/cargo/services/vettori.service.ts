@@ -139,6 +139,7 @@ export const vettoriService = {
     qty?: number;
     note?: string;
     extra_to?: string[];
+    subject?: string;
     /** Reenviar pese al enfriamiento de 7 días (decisión explícita). */
     force?: boolean;
   }): Promise<ApiEnvelope<{ sent_to: string; used_fallback: boolean }>> {

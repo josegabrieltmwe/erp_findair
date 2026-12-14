@@ -362,7 +362,10 @@
       "send": "Versturen",
       "selected_count": "{count} geadresseerde | {count} geadresseerden",
       "sent_ok": "Verzoek verzonden naar {count} geadresseerde(n).",
-      "send_failed": "Kan het verzoek niet versturen."
+      "send_failed": "Kan het verzoek niet versturen.",
+      "subject_default": "(uit het sjabloon)",
+      "no_address": "Geen e-mailadres",
+      "no_address_hint": "Voor deze ontvanger is geen adres bekend. Typ er hieronder een."
     },
     "notifications": {
       "title": "Meldingen",

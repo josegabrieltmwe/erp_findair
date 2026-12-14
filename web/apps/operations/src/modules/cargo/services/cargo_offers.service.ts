@@ -88,6 +88,8 @@ export interface DistributeRfqRequest {
   cargo_id: number;
   carriers: string[];
   rfq_text?: string;
+  /** Asunto escrito por el operador; vacío = el de la plantilla. */
+  subject?: string;
   /** Shipment file ids to attach to every RFQ email (G4). */
   file_ids?: number[];
   /**

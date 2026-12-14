@@ -46,6 +46,13 @@
     "field_history_empty": "Keine Änderungen für dieses Feld erfasst."
   },
   "shipment": {
+    "courier_notice": {
+      "open_button": "Anweisungen an den Kurier senden",
+      "title": "Benachrichtigung an den Kurier",
+      "intro": "Angaben und Vorgaben zu dieser Sendung für den ausführenden Kurier.",
+      "no_recipient": "Mindestens eine Adresse auswählen oder eingeben.",
+      "send_failed": "Die E-Mail an den Kurier konnte nicht gesendet werden."
+    },
     "cargo_parent": {
       "pickup": "Abholung für Cargo #{id}",
       "delivery": "Zustellung für Cargo #{id}",
@@ -1470,6 +1477,7 @@
       "send_failed": "Etikett konnte nicht gesendet werden"
     },
     "rfq": {
+      "no_address_for": "Keine Adresse ausgewählt für: {names}",
       "open_button": "Angebot bei Frachtführern anfragen",
       "dialog_title": "Angebot bei Frachtführern anfragen",
       "dialog_intro": "Eine Angebotsanfrage-E-Mail wird an die ausgewählten Frachtführer gesendet. Jeder erhält einen OTP-Link, um seinen Preis einzureichen.",

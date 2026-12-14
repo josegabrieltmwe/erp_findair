@@ -46,6 +46,13 @@
     "field_history_empty": "No changes recorded for this field."
   },
   "shipment": {
+    "courier_notice": {
+      "open_button": "Send instructions to courier",
+      "title": "Courier notification",
+      "intro": "Details and specifications of this shipment for the courier carrying it.",
+      "no_recipient": "Select or type at least one address.",
+      "send_failed": "The email to the courier could not be sent."
+    },
     "cargo_parent": {
       "pickup": "Pickup for cargo #{id}",
       "delivery": "Delivery for cargo #{id}",
@@ -1511,6 +1518,7 @@
       "send_failed": "Could not send the label"
     },
     "rfq": {
+      "no_address_for": "No address selected for: {names}",
       "open_button": "Request quote from couriers",
       "dialog_title": "Request quote from couriers",
       "dialog_intro": "A quotation request email will be sent to the selected couriers. Each one gets an OTP link to submit its price.",

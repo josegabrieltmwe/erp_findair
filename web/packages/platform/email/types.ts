@@ -20,6 +20,14 @@ export interface Recipient {
   badge?: string;
   /** Procedencia: elegido de la audiencia vs introducido manualmente. */
   source: 'catalog' | 'manual';
+  /**
+   * Todas las direcciones del destinatario, cuando el escenario las conoce (couriers). Vacía = no tiene ninguna, y el
+   * selector lo dice. El operador marca a cuáles va en `selectedAddresses`.
+   */
+  addresses?: string[];
+  selectedAddresses?: string[];
+  /** Marcado de entrada al abrir el modal. */
+  preselected?: boolean;
 }
 
 /** Documento adjuntable (p.ej. ficheros de la expedición). */
@@ -50,7 +58,7 @@ export interface EmailComposerModel {
   lang: string;
   /** Nota del operador (se inyecta en el cuerpo vía token del modello). */
   text: string;
-  /** Asunto (del template; editable solo si el adapter lo permite). */
+  /** Asunto escrito por el operador; vacío = el de la plantilla (no se ha tocado). */
   subject: string;
   /** Cuerpo HTML renderizado y editable (WYSIWYG). */
   bodyHtml: string;

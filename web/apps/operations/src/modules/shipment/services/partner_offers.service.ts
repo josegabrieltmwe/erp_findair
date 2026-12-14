@@ -101,6 +101,7 @@ export const partnerOffersService = {
     bodyHtml?: string,
     extraEmails: string[] = [],
     cc: string[] = [],
+    subject?: string,
   ): Promise<DistributeEnvelope> {
     const body: Record<string, unknown> = {
       action: "distribute",
@@ -113,6 +114,7 @@ export const partnerOffersService = {
       callback_url: mailCallbackUrl("shipmentQuoteOffer"),
     };
     if (bodyHtml != null && bodyHtml !== "") body.body_html = bodyHtml;
+    if (subject) body.subject = subject;
     if (extraEmails.length) body.extra_emails = extraEmails;
     if (cc.length) body.cc = cc;
     return http<DistributeEnvelope>(BASE, { method: "POST", body });

@@ -249,6 +249,17 @@
               </v-list-item>
             </template>
           </v-autocomplete>
+          <v-text-field
+            v-model="rfqSubject"
+            :label="t('platform.email.subject')"
+            :placeholder="t('platform.email.subject_default')"
+            persistent-placeholder
+            maxlength="250"
+            density="compact"
+            variant="outlined"
+            class="mb-3"
+            hide-details
+          />
           <v-textarea
             v-model="rfqText"
             :label="t('cargo.offers.note_for_carrier')"
@@ -680,6 +691,7 @@ async function submitReply(): Promise<void> {
 const rfqOpen = ref(false);
 const rfqCarriers = ref<string[]>([]);
 const rfqText = ref("");
+const rfqSubject = ref("");
 const rfqFileIds = ref<number[]>([]);
 const fileItems = ref<CargoFile[]>([]);
 const distributing = ref(false);
@@ -723,12 +735,14 @@ async function submitDistribute(): Promise<void> {
       cargo_id: Number(id.value),
       carriers: [...rfqCarriers.value],
       rfq_text: rfqText.value,
+      subject: rfqSubject.value.trim(),
       file_ids: [...rfqFileIds.value],
     });
     if (outcome.ok) {
       rfqOpen.value = false;
       rfqCarriers.value = [];
       rfqText.value = "";
+      rfqSubject.value = "";
       rfqFileIds.value = [];
     } else if (outcome.sent > 0) {
       // Salió a algunas: el diálogo sigue abierto con SOLO las que fallaron marcadas para reintentar,

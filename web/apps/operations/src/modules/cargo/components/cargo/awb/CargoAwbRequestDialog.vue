@@ -68,6 +68,17 @@
           class="mb-3"
         />
 
+        <v-text-field
+          v-model="subject"
+          :label="t('platform.email.subject')"
+          :placeholder="t('platform.email.subject_default')"
+          persistent-placeholder
+          maxlength="250"
+          density="compact"
+          variant="outlined"
+          class="mb-3"
+          hide-details
+        />
         <v-textarea
           v-model="note"
           :label="t('cargo.awb_request.note')"
@@ -152,6 +163,7 @@ const model = computed({
 
 const qty = ref<number>(50);
 const note = ref("");
+const subject = ref("");
 const extraTo = ref<string[]>([]);
 
 /** Sin destinatario en ficha hay que dar uno a mano, o no hay a quién enviar. */
@@ -171,6 +183,7 @@ async function submit(): Promise<void> {
     partner_id: props.partnerId,
     qty: qty.value || 0,
     note: note.value,
+    subject: subject.value.trim(),
     extra_to: [...extraTo.value],
     force: store.cooldownInfo !== null,
   });
@@ -190,6 +203,7 @@ watch(
     if (open) {
       qty.value = 50;
       note.value = "";
+      subject.value = "";
       extraTo.value = [];
       // Sin esto, un enfriamiento de una aerolínea anterior seguiría visible
       // y el primer clic saldría ya con `force`.

@@ -46,6 +46,13 @@
     "field_history_empty": "Nessuna modifica registrata per questo campo."
   },
   "shipment": {
+    "courier_notice": {
+      "open_button": "Invia istruzioni al corriere",
+      "title": "Notifiche al corriere",
+      "intro": "Dati e specifiche di questa spedizione per il corriere che la trasporta.",
+      "no_recipient": "Seleziona o scrivi almeno un indirizzo.",
+      "send_failed": "Impossibile inviare l'email al corriere."
+    },
     "cargo_parent": {
       "pickup": "Ritiro del cargo #{id}",
       "delivery": "Consegna del cargo #{id}",
@@ -1511,6 +1518,7 @@
       "send_failed": "Impossibile inviare l'etichetta"
     },
     "rfq": {
+      "no_address_for": "Nessun indirizzo selezionato per: {names}",
       "open_button": "Richiedi quotazione ai corrieri",
       "dialog_title": "Richiedi quotazione ai corrieri",
       "dialog_intro": "Verrà inviata una mail di richiesta di quotazione ai corrieri selezionati. Ognuno riceve un link con OTP per inviare il proprio prezzo.",

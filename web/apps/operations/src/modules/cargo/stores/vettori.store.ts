@@ -185,6 +185,7 @@ export const useVettoriStore = defineStore("vettori", () => {
     qty?: number;
     note?: string;
     extra_to?: string[];
+    subject?: string;
     force?: boolean;
   }): Promise<boolean | "cooldown"> {
     if (!payload.id_vettore || !payload.partner_id) return false;

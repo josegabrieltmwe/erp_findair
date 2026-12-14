@@ -10,6 +10,7 @@
       :no-filter="!!search"
       item-title="label"
       item-value="key"
+      :filter-keys="['title', 'raw.sub']"
       @update:search="onSearch"
       :placeholder="t('platform.email.pick_recipient')"
       :no-data-text="t('platform.email.no_recipients')"
@@ -22,6 +23,12 @@
     >
       <template #item="{ props: itemProps, item }">
         <v-list-item v-bind="itemProps">
+          <v-list-item-subtitle
+            v-if="item.raw.sub !== null"
+            :class="{ 'rp__no-address': !item.raw.sub }"
+          >
+            {{ item.raw.sub || t('platform.email.no_address') }}
+          </v-list-item-subtitle>
           <template v-if="item.raw.badge" #append>
             <v-chip size="x-small" variant="tonal" color="primary">{{ item.raw.badge }}</v-chip>
           </template>
@@ -73,6 +80,23 @@
       </v-chip>
     </div>
     <div v-else class="rp__hint">{{ hint || t('platform.email.recipients_hint') }}</div>
+
+    <!-- Destinatarios con varias direcciones: cuáles reciben el correo. -->
+    <div v-for="r in withAddresses" :key="chipKey(r)" class="rp__addresses" data-testid="recipient-addresses">
+      <div class="rp__addresses-name">{{ r.name }}</div>
+      <v-checkbox
+        v-for="email in r.addresses"
+        :key="email"
+        :model-value="r.selectedAddresses?.includes(email) ?? false"
+        :label="email"
+        density="compact"
+        hide-details
+        @update:model-value="toggleAddress(r, email, !!$event)"
+      />
+      <div v-if="!r.addresses?.length" class="rp__no-address">
+        {{ t('platform.email.no_address_hint') }}
+      </div>
+    </div>
   </div>
 </template>
 
@@ -119,6 +143,17 @@ function chipLabel(r: Recipient): string {
   return r.name || r.email || String(r.id ?? '');
 }
 
+const withAddresses = computed(() => props.modelValue.filter((r) => r.addresses));
+
+function toggleAddress(r: Recipient, email: string, on: boolean): void {
+  const current = r.selectedAddresses ?? [];
+  const next = on ? [...current, email] : current.filter((x) => x !== email);
+  emit(
+    'update:modelValue',
+    props.modelValue.map((x) => (keyOf(x) === keyOf(r) ? { ...x, selectedAddresses: next } : x)),
+  );
+}
+
 const selectedKeys = computed(() => new Set(props.modelValue.map(keyOf)));
 
 // Búsqueda remota: resultados de la última consulta (null = sin consulta, se usa `audience`).
@@ -162,6 +197,7 @@ const availableItems = computed(() =>
       key: keyOf(r),
       label: r.name && r.email ? `${r.name} — ${r.email}` : r.name || r.email || String(r.id),
       badge: r.badge ?? '',
+      sub: r.addresses ? r.addresses.join(', ') : null,
       recipient: r,
     })),
 );
@@ -170,7 +206,8 @@ function onPickCatalog(key: string | null): void {
   if (key == null) return;
   const item = availableItems.value.find((i) => i.key === key);
   if (!item) return;
-  add(item.recipient);
+  // De entrada van las direcciones que saldrían sin elegir nada; el operador puede cambiarlas.
+  add({ ...item.recipient, selectedAddresses: [...(item.recipient.selectedAddresses ?? [])] });
 }
 
 function addManual(): void {
@@ -215,6 +252,20 @@ function remove(r: Recipient): void {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+}
+.rp__addresses {
+  border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+  border-radius: 8px;
+  padding: 6px 10px;
+}
+.rp__addresses-name {
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.rp__no-address {
+  font-size: 12px;
+  color: rgb(var(--v-theme-warning));
+  opacity: 1;
 }
 .rp__hint {
   font-size: 12px;

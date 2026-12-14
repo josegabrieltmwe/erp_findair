@@ -362,7 +362,10 @@
       "send": "Send",
       "selected_count": "{count} recipient | {count} recipients",
       "sent_ok": "Request sent to {count} recipient(s).",
-      "send_failed": "Could not send the request."
+      "send_failed": "Could not send the request.",
+      "subject_default": "(template default)",
+      "no_address": "No email address",
+      "no_address_hint": "This recipient has no address on file. Type one below."
     },
     "notifications": {
       "title": "Notifications",
