@@ -220,6 +220,13 @@ watch(() => props.modelValue, syncFromProp);
   outline: 1px dashed rgba(0, 0, 0, 0.12);
 }
 
+/* El reset de Vuetify deja las listas sin sangria y las viñetas quedan fuera del borde. */
+.hre-surface :deep(ul),
+.hre-surface :deep(ol) {
+  padding-left: 24px;
+  margin: 8px 0;
+}
+
 .hre-surface :deep(img) {
   max-width: 100%;
 }
