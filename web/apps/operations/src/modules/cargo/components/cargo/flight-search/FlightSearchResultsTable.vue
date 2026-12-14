@@ -756,6 +756,7 @@ import {
   isTmweAccountRate,
   buildTabs,
   ratesForTab,
+  sortByGoods,
   groupBySimilarity,
   mergeSameFlight,
   providerOf,
@@ -778,6 +779,8 @@ const { t } = useI18n();
 const props = defineProps<{
   rates: NormalizedRate[];
   selectedKey: string | null;
+  /** Mercancía especial de la expedición ("DGR", "PER"…); "" o sin valor = carga general. */
+  goods?: string;
   /**
    * Evento `permissions` del stream: false oculta coste y margen aunque una
    * fila los trajera. null = el backend no lo dijo (se decide por fila).
@@ -909,14 +912,19 @@ const sortItems = computed(() => [
  */
 const orderedRates = computed<NormalizedRate[]>(() => {
   if (!tabs.value.length) {
-    return [...props.rates].sort((a, b) => {
+    const byPrice = [...props.rates].sort((a, b) => {
       const ra = isDirectBooking(a.source) && !a.price_incomplete ? 0 : 1;
       const rb = isDirectBooking(b.source) && !b.price_incomplete ? 0 : 1;
       if (ra !== rb) return ra - rb;
       return (a._client_price_n ?? 0) - (b._client_price_n ?? 0);
     });
+    return sortByGoods(byPrice, props.goods ?? "");
   }
-  return ratesForTab(props.rates, activeTab.value, sortBy.value);
+  const sorted = ratesForTab(props.rates, activeTab.value, sortBy.value);
+  // Un orden elegido a mano (precio, llegada…) se respeta tal cual.
+  return sortBy.value === "recommended"
+    ? sortByGoods(sorted, props.goods ?? "")
+    : sorted;
 });
 
 /**

@@ -76,6 +76,7 @@
       "preview_error": "No se pudo comprobar qué se puede facturar. Inténtalo de nuevo.",
       "partial_errors": "con errores",
       "not_billable": {
+        "NO_SHIP_DATE": "La expedición no tiene fecha de salida. Indícala antes de facturarla.",
         "NOT_CONTROLLED": "La expedición no está controlada. Márcala como controlada antes de facturarla.",
         "NOT_ACCEPTED": "La oferta del aéreo no está aceptada. Solo se facturan ofertas aceptadas.",
         "NOT_ACTIVE": "La expedición no está activa y no se puede facturar.",

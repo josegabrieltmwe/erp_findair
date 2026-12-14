@@ -76,6 +76,7 @@
       "preview_error": "Could not check what can be invoiced. Please try again.",
       "partial_errors": "with errors",
       "not_billable": {
+        "NO_SHIP_DATE": "The shipment has no departure date. Set it before invoicing.",
         "NOT_CONTROLLED": "The shipment is not marked as controlled. Mark it as controlled before invoicing it.",
         "NOT_ACCEPTED": "The cargo offer has not been accepted. Only accepted offers can be invoiced.",
         "NOT_ACTIVE": "The shipment is not active and cannot be invoiced.",

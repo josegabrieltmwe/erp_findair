@@ -1959,6 +1959,50 @@ function arrivalBucket(r: NormalizedRate): string {
  * Clave de grupo. Aerolinea y escalas son EXACTAS; el precio entra por bandas
  * logaritmicas, de modo que dos precios dentro del ±5% caen en la misma.
  */
+/** Categoría IATA de una tarifa publicada (`service.code`: GEN, DGR, AVI…). "" en las demás fuentes. */
+function publishedCategory(r: NormalizedRate): string {
+  if (r.source !== "published") return "";
+  const service = (r as { service?: { code?: unknown } }).service;
+  return String(service?.code ?? "")
+    .trim()
+    .toUpperCase();
+}
+
+const GENERAL_CATEGORIES = new Set(["", "GEN", "GCR", "EXP"]);
+/** Categorías que admiten mercancía peligrosa (PAX = «DG pax»). */
+const DANGEROUS_CATEGORIES = new Set(["DGR", "CAO", "ELI", "ELM", "PAX"]);
+
+/**
+ * Cuánto encaja una tarifa con la mercancía (menor = mejor): 0 la suya, 1 carga general, 2 otra especial.
+ * `goods` = "" para carga general o el código de la mercancía especial ("DGR", "PER"…).
+ */
+export function goodsRank(r: NormalizedRate, goods: string): number {
+  const category = publishedCategory(r);
+  const general = GENERAL_CATEGORIES.has(category);
+  if (!goods) return general ? 0 : 2;
+  const matches = DANGEROUS_CATEGORIES.has(goods)
+    ? DANGEROUS_CATEGORIES.has(category)
+    : category === goods;
+  if (matches) return 0;
+  return general ? 1 : 2;
+}
+
+/**
+ * Reordena sin perder el orden previo: primero las reservables con precio completo, como siempre, y dentro de
+ * cada bloque las que encajan con la mercancía. Así las tarifas de animales vivos o perecederos no encabezan la
+ * lista por ser las más baratas.
+ */
+export function sortByGoods(
+  rates: NormalizedRate[],
+  goods: string,
+): NormalizedRate[] {
+  const firm = (r: NormalizedRate): number =>
+    isDirectBooking(r.source) && !r.price_incomplete ? 0 : 1;
+  return [...rates].sort(
+    (a, b) => firm(a) - firm(b) || goodsRank(a, goods) - goodsRank(b, goods),
+  );
+}
+
 function groupKeyOf(r: NormalizedRate): string {
   const airline = (r.airline_code || "??").toUpperCase();
   const stops = Number(r.stopovers ?? 0);
@@ -1967,7 +2011,7 @@ function groupKeyOf(r: NormalizedRate): string {
     price > 0
       ? Math.round(Math.log(price) / Math.log(1 + SIMILARITY_PRICE_TOLERANCE))
       : 0;
-  return `${airline}|${stops}|${band}|${arrivalBucket(r)}`;
+  return `${airline}|${stops}|${band}|${arrivalBucket(r)}|${publishedCategory(r)}`;
 }
 
 /**

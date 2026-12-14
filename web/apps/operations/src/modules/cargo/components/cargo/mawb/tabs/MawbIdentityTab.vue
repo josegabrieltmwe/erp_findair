@@ -73,7 +73,10 @@
       <v-col cols="12">
         <v-textarea
           :model-value="
-            draft.displayValue('issuing_carrier', mawb.issuing_carrier)
+            draft.displayValue(
+              'issuing_carrier',
+              htmlToPlain(mawb.issuing_carrier ?? ''),
+            )
           "
           :label="t('cargo.mawbv2.issuing_carrier')"
           density="compact"
@@ -116,6 +119,7 @@ import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { storeToRefs } from "pinia";
 import FormSection from "@shared/ui/FormSection.vue";
+import { htmlToPlain } from "@shared/utils/html";
 import CargoAwbStockPicker from "@cargo/components/cargo/awb/CargoAwbStockPicker.vue";
 import { useCargoStore } from "@cargo/stores/cargo.store";
 import type { CargoMawb } from "@cargo/services/cargo_mawb.types";

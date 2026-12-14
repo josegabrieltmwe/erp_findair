@@ -45,13 +45,13 @@
       <v-btn
         size="small"
         variant="tonal"
-        :color="dgrUnrActive ? 'warning' : undefined"
+        :color="dgrPending ? 'warning' : undefined"
         prepend-icon="mdi-hazard-lights"
         @click="ui.openModal('dgr')"
       >
         {{ t("cargo.acccompliance.declare_dgr") }}
       </v-btn>
-      <span v-if="dgrUnrActive" class="acc-dgr__hint">
+      <span v-if="dgrPending" class="acc-dgr__hint">
         {{ t("shipment.dgr.banner") }}
       </span>
     </div>
@@ -59,11 +59,12 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useCargoStore } from "@cargo/stores/cargo.store";
 import { useUiStore } from "@cargo/stores/ui.store";
 import CardHeader from "@cargo/components/shell/CardHeader.vue";
+import { dgrService } from "@cargo/services/dgr.service";
 import type { Cargo } from "@cargo/services/cargo.types";
 
 type AccFlag = "acc_dryice" | "acc_danggoods" | "acc_bancale";
@@ -77,6 +78,25 @@ const ui = useUiStore();
 // clase, régimen) se gestiona aparte en el diálogo DGR.
 const dgrUnrActive = computed<boolean>(
   () => isOn("acc_danggoods") || isOn("acc_dryice"),
+);
+
+/** Declaraciones ya guardadas: se releen al cambiar de cargo y al cerrar el diálogo DGR. */
+const declared = ref(false);
+const dgrPending = computed(() => dgrUnrActive.value && !declared.value);
+watch(
+  [() => cargo.id, () => ui.activeModal === "dgr"],
+  async ([shipmentId, dialogOpen]) => {
+    if (dialogOpen) return;
+    declared.value = false;
+    if (!shipmentId) return;
+    try {
+      const rows = await dgrService.getDeclarations(shipmentId);
+      if (shipmentId === cargo.id) declared.value = rows.length > 0;
+    } catch {
+      // Sin poder leerlas se deja el aviso: es el lado seguro.
+    }
+  },
+  { immediate: true },
 );
 
 /**

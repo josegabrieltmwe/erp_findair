@@ -76,6 +76,7 @@
       "preview_error": "Die Abrechenbarkeit konnte nicht geprüft werden. Bitte erneut versuchen.",
       "partial_errors": "mit Fehlern",
       "not_billable": {
+        "NO_SHIP_DATE": "Die Sendung hat kein Abflugdatum. Bitte vor der Abrechnung eintragen.",
         "NOT_CONTROLLED": "Die Sendung ist nicht als kontrolliert markiert. Vor der Abrechnung als kontrolliert markieren.",
         "NOT_ACCEPTED": "Das Frachtangebot wurde nicht angenommen. Nur angenommene Angebote werden abgerechnet.",
         "NOT_ACTIVE": "Die Sendung ist nicht aktiv und kann nicht abgerechnet werden.",

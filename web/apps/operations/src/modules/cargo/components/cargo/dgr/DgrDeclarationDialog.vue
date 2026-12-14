@@ -288,6 +288,9 @@ async function save(): Promise<void> {
     } else {
       toasts.push("error", res?.error ?? t("shipment.dgr.save_error"));
     }
+  } catch (e) {
+    // 422 de la validación (p. ej. régimen completo sin cantidad): se avisa y el diálogo sigue abierto.
+    toasts.push("error", (e as Error)?.message || t("shipment.dgr.save_error"));
   } finally {
     saving.value = false;
   }
