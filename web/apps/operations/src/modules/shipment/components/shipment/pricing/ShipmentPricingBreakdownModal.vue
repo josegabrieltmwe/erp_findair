@@ -3,7 +3,7 @@
     name="pricing_breakdown"
     :title="t('shipment.modals.pricing.title')"
     icon="mdi-calculator"
-    :max-width="820"
+    :max-width="960"
   >
     <v-skeleton-loader v-if="loading" type="article, table-tbody" />
 
@@ -20,7 +20,7 @@
     <template v-else-if="breakdown">
       <!-- KPI row -->
       <v-row dense class="mb-2">
-        <v-col cols="6" md="3">
+        <v-col v-if="breakdown.totals.costo !== null" cols="6" md="3">
           <div class="pb-kpi">
             <div class="pb-kpi__lbl">
               {{ t("shipment.modals.pricing.costo") }}
@@ -36,7 +36,7 @@
             <div class="pb-kpi__val">{{ fmt(breakdown.totals.carico) }}</div>
           </div>
         </v-col>
-        <v-col cols="6" md="3">
+        <v-col v-if="breakdown.totals.profit_perc !== null" cols="6" md="3">
           <div class="pb-kpi">
             <div class="pb-kpi__lbl">
               {{ t("shipment.modals.pricing.profit_perc") }}
@@ -46,7 +46,7 @@
             </div>
           </div>
         </v-col>
-        <v-col cols="6" md="3">
+        <v-col v-if="breakdown.totals.utile_previsto !== null" cols="6" md="3">
           <div class="pb-kpi">
             <div class="pb-kpi__lbl">
               {{ t("shipment.modals.pricing.expected_profit") }}
@@ -59,6 +59,9 @@
       </v-row>
 
       <v-tabs v-model="tab" density="compact" color="primary">
+        <v-tab value="composizione">{{
+          t("shipment.modals.pricing.composition.tab")
+        }}</v-tab>
         <v-tab value="costo">{{
           t("shipment.modals.pricing.tab_costo")
         }}</v-tab>
@@ -72,6 +75,14 @@
       <v-divider />
 
       <v-window v-model="tab" class="mt-3">
+        <v-window-item value="composizione">
+          <PriceComposition
+            :data="composition"
+            :loading="compositionLoading"
+            :error="compositionError"
+          />
+        </v-window-item>
+
         <!-- COSTO TAB — supplier side -->
         <v-window-item value="costo">
           <div class="text-caption font-weight-bold mb-2">
@@ -274,12 +285,14 @@ import { useUiStore } from "@shipment/stores/ui.store";
 import { useShipmentStore } from "@shipment/stores/shipment.store";
 import {
   shipmentPricingService,
+  type ShipmentPriceComposition,
   type ShipmentPricingBreakdown,
 } from "@shipment/services/shipment_pricing.service";
 import ModalWrapper from "../modals/ModalWrapper.vue";
+import PriceComposition from "./PriceComposition.vue";
 import { formatMoney } from "@shipment/utils/currency";
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const ui = useUiStore();
 const store = useShipmentStore();
 const { id } = storeToRefs(store);
@@ -287,7 +300,12 @@ const { id } = storeToRefs(store);
 const breakdown = ref<ShipmentPricingBreakdown | null>(null);
 const loading = ref(false);
 const loadError = ref<string | null>(null);
-const tab = ref<"costo" | "carico" | "conversione">("costo");
+const tab = ref<"composizione" | "costo" | "carico" | "conversione">(
+  "composizione",
+);
+const composition = ref<ShipmentPriceComposition | null>(null);
+const compositionLoading = ref(false);
+const compositionError = ref(false);
 
 const utileColorClass = computed(() => {
   const v = breakdown.value?.totals.utile_previsto ?? 0;
@@ -309,17 +327,38 @@ async function load(): Promise<void> {
   }
 }
 
+async function loadComposition(): Promise<void> {
+  const shipmentId = Number(id.value);
+  composition.value = null;
+  compositionError.value = false;
+  if (!shipmentId) return;
+  compositionLoading.value = true;
+  try {
+    const result = await shipmentPricingService.composition(
+      shipmentId,
+      locale.value,
+    );
+    // A slow answer for a shipment the user already left is discarded.
+    if (shipmentId === Number(id.value)) composition.value = result;
+  } catch {
+    compositionError.value = true;
+  } finally {
+    compositionLoading.value = false;
+  }
+}
+
 watch(
   () => ui.activeModal,
   (n) => {
     if (n === "pricing_breakdown") {
-      tab.value = "costo";
+      tab.value = "composizione";
       void load();
+      void loadComposition();
     }
   },
 );
 
-function fmt(v: number, valuta = "EUR"): string {
+function fmt(v: number | null, valuta = "EUR"): string {
   return formatMoney(v, valuta);
 }
 </script>
