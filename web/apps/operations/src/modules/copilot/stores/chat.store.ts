@@ -447,7 +447,11 @@ export const useChatStore = defineStore("copilotChat", () => {
         httpStatus: outcome.httpStatus,
         error: outcome.error,
         notCompared: outcome.notCompared,
-        createdId: outcome.createdId,
+        // El id de la respuesta solo es una expedición NUEVA al crear (al cancelar o editar es la de siempre).
+        createdId:
+          view.proposal.action === "create_shipment"
+            ? outcome.createdId
+            : undefined,
       };
     } catch (e) {
       const c = classifyConfirmError(e);

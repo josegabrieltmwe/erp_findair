@@ -286,6 +286,24 @@ describe("propuestas y confirmacion", () => {
     expect(history.at(-1)!.content).toContain("321");
   });
 
+  it("cancelar no se presenta como expedicion nueva aunque la respuesta traiga el id", async () => {
+    const { store, bubble } = await storeWithProposal({
+      ...rawProposal(),
+      action: "cancel_express",
+      ruta: "ext_shipment_cancel",
+      payload: { id: 77 },
+    });
+    httpMock.mockResolvedValueOnce({
+      success: true,
+      executed: true,
+      result: { success: true, data: { data: { id: 77 } } },
+      readback: { status: "verified" },
+    });
+    await store.confirm(bubble.id, true);
+    expect(bubble.proposal?.status).toBe("verified");
+    expect(bubble.proposal?.outcome?.createdId).toBeUndefined();
+  });
+
   it.each(["mismatch", "unverified"])(
     "readback %s NO es verificado",
     async (status) => {
