@@ -411,6 +411,12 @@
       @update:model-value="setDrawerOpen"
     />
 
+    <BulkForceDeleteDialog
+      v-model="forceDeleteDialogOpen"
+      :count="selectedIds.length"
+      @pick="onForceDeletePicked"
+    />
+
     <BulkAddSupplementDialog
       v-model="addSupplementDialogOpen"
       :count="selectedIds.length"
@@ -469,6 +475,7 @@ import { useUiStore } from "@shipment/stores/ui.store";
 import ShipmentFilterPanel from "@shipment/components/shipment/ShipmentFilterPanel.vue";
 import ShipmentExportMenu from "@shipment/components/shipment/ShipmentExportMenu.vue";
 import ShipmentDetailOverlay from "@shipment/components/shipment/ShipmentDetailOverlay.vue";
+import BulkForceDeleteDialog from "@shipment/components/shipment/listing/BulkForceDeleteDialog.vue";
 import BulkAddSupplementDialog from "@shipment/components/shipment/listing/BulkAddSupplementDialog.vue";
 import SendAwbEmailDialog from "@shipment/components/shipment/listing/SendAwbEmailDialog.vue";
 import SendLdvMittenteDialog from "@shipment/components/shipment/listing/SendLdvMittenteDialog.vue";
@@ -1112,15 +1119,29 @@ const BULK_ACTION_META: Record<
   cod_bank: { icon: "mdi-bank-transfer" },
   cod_annul: { icon: "mdi-cash-remove", danger: true },
   delete: { icon: "mdi-delete-outline", danger: true },
+  delete_force: { icon: "mdi-delete-alert-outline", danger: true },
   add_supplement: { icon: "mdi-tag-plus-outline" },
   send_label_email: { icon: "mdi-email-arrow-right-outline" },
   send_ldv_mittente: { icon: "mdi-email-fast-outline" },
   create_prese: { icon: "mdi-package-variant-plus" },
 };
 
-const availableBulkActions = computed<readonly ShipmentBulkActionId[]>(() =>
-  shipmentBulkActionsFor(state.value.type),
-);
+/**
+ * «Elimina forzato» (salta la guarda: facturada, AWB enviado, entregada) solo para el personal TMWE y no mientras
+ * suplanta a un partner (el API lo rechaza: ahi actua como el partner). El API vuelve a comprobarlo.
+ */
+const canForceDelete = computed(() => {
+  const ctx = window.__TMWE_OPERATIONS__;
+  return Boolean(ctx?.isTmwe) && !ctx?.impersonating;
+});
+
+const availableBulkActions = computed<readonly ShipmentBulkActionId[]>(() => {
+  const actions = shipmentBulkActionsFor(state.value.type);
+  if (!canForceDelete.value || !actions.includes("delete")) return actions;
+  return actions.flatMap((a) =>
+    a === "delete" ? [a, "delete_force" as const] : [a],
+  );
+});
 
 /** Cada acción llama a UN endpoint con el set completo; el API autoriza todo o nada (403 si un id no es del usuario). */
 function bulkRunner(
@@ -1169,6 +1190,10 @@ function runBulkAction(action: ShipmentBulkActionId): Promise<void> {
     addSupplementDialogOpen.value = true;
     return Promise.resolve();
   }
+  if (action === "delete_force") {
+    forceDeleteDialogOpen.value = true;
+    return Promise.resolve();
+  }
   if (action === "send_label_email") {
     sendAwbEmailDialogOpen.value = true;
     return Promise.resolve();
@@ -1203,6 +1228,23 @@ function runBulkAction(action: ShipmentBulkActionId): Promise<void> {
  * recuento, aplicar, resumen de aplicadas/omitidas).
  */
 const addSupplementDialogOpen = ref(false);
+
+/** delete_force: el dialogo recoge el motivo; despues entra al flujo estandar de useBulkRun (confirmacion y resumen). */
+const forceDeleteDialogOpen = ref(false);
+
+function onForceDeletePicked(reason: string): Promise<void> {
+  forceDeleteDialogOpen.value = false;
+  currentActionLeaves = actionLeavesQueue(state.value.type, "delete_force");
+  return bulkRun.execute({
+    label: t("listing.bulk.act.delete_force") as string,
+    run: (ids) => shipmentService.bulkDelete(ids, { force: true, reason }),
+    danger: true,
+    successMessage: (n) => t("listing.bulk.done", { count: n }) as string,
+    skippedMessage: (done, skipped) =>
+      t("listing.bulk.done_skipped", { done, skipped }) as string,
+    failedMessage: t("listing.bulk.failed") as string,
+  });
+}
 
 function onSupplementPicked(payload: {
   supplementId: number;

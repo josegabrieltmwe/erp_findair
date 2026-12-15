@@ -188,14 +188,20 @@ export const shipmentService = {
   },
 
   /**
-   * Borrado logico por lote (`op: "delete"` de api_shipment_bulk). Sin via de
-   * "forzar": lo que la guarda de negocio bloquea (facturado, AWB enviado,
-   * entregado) se omite y vuelve en `skipped` con el motivo; el resto se aplica.
+   * Borrado logico por lote (`op: "delete"` de api_shipment_bulk, stato='O'; nada se destruye). Normal: lo que la
+   * guarda de negocio bloquea (facturado, AWB enviado, entregado) se omite y vuelve en `skipped` con el motivo.
+   * Con `force` (solo personal TMWE, el API lo exige y pide `reason`) se salta esa guarda y lo saltado vuelve en
+   * `forced` con lo que la guarda habria dicho.
    */
-  bulkDelete(ids: number[]): Promise<SetFlagResult> {
+  bulkDelete(
+    ids: number[],
+    opts?: { force?: boolean; reason?: string },
+  ): Promise<SetFlagResult> {
     return http<SetFlagResult>("/api_shipment_bulk", {
       method: "POST",
-      body: { id: ids, op: "delete" },
+      body: opts?.force
+        ? { id: ids, op: "delete", force: 1, reason: opts.reason ?? "" }
+        : { id: ids, op: "delete" },
     });
   },
 
