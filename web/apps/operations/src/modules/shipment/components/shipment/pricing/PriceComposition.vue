@@ -1,5 +1,5 @@
 <template>
-  <v-skeleton-loader v-if="loading" type="table-tbody" />
+  <v-skeleton-loader v-if="loading" type="article, table-tbody" />
   <v-alert
     v-else-if="error || !data"
     type="warning"
@@ -10,114 +10,118 @@
   </v-alert>
 
   <div v-else>
-    <div class="text-caption text-medium-emphasis mb-3">
-      {{ t(`${K}.recalculated`) }}
+    <div class="d-flex align-center flex-wrap ga-2 mb-3">
+      <v-chip
+        size="small"
+        variant="tonal"
+        :color="differences ? 'warning' : 'success'"
+        :prepend-icon="
+          differences ? 'mdi-alert-circle-outline' : 'mdi-check-circle-outline'
+        "
+      >
+        {{
+          differences
+            ? t(`${K}.differs_stored`, { n: differences })
+            : t(`${K}.matches_stored`)
+        }}
+      </v-chip>
+      <span class="pc-sub">{{ t(`${K}.recalculated`) }}</span>
     </div>
 
     <v-row dense>
-      <v-col
-        v-for="s in sides"
-        :key="s.key"
-        cols="12"
-        :md="sides.length > 1 ? 6 : 12"
-      >
-        <div class="pc-side">
-          <div class="text-subtitle-2">{{ t(`${K}.${s.key}`) }}</div>
+      <v-col cols="12" :md="data.margins ? 6 : 12">
+        <PriceSideCard :title="t(`${K}.sale`)" :side="data.sale" />
+      </v-col>
+      <v-col v-if="data.margins" cols="12" md="6">
+        <PriceSideCard :title="t(`${K}.cost`)" :side="data.cost">
+          <div class="mt-2">
+            <v-btn
+              size="small"
+              variant="tonal"
+              prepend-icon="mdi-flash-outline"
+              :loading="liveLoading"
+              @click="loadLive"
+            >
+              {{ t(`${K}.live_button`) }}
+            </v-btn>
+            <div class="pc-sub mt-1">{{ t(`${K}.live_hint`) }}</div>
 
-          <div v-if="!s.side" class="text-caption">
-            {{ t(`${K}.no_service`) }}
-          </div>
-          <div v-else-if="!s.side.steps" class="text-caption">
-            {{ t(`${K}.unavailable`) }}
-          </div>
-          <template v-else>
-            <div class="text-caption">
-              {{ s.side.service?.name }} · {{ s.side.service?.courier }}
-            </div>
             <v-alert
-              v-if="!s.side.available"
-              type="warning"
+              v-if="liveMessage"
+              type="info"
               density="compact"
               variant="tonal"
-              class="my-1"
+              class="mt-2"
             >
-              {{ s.side.reason }}
+              {{ liveMessage }}
             </v-alert>
-
-            <dl class="pc-facts">
-              <template v-for="f in facts(s.side)" :key="f.label">
-                <dt>{{ f.label }}</dt>
-                <dd>{{ f.value }}</dd>
-              </template>
-            </dl>
-
-            <v-table density="compact">
-              <thead>
-                <tr>
-                  <th>{{ t(`${K}.step`) }}</th>
-                  <th class="text-right">{{ t(`${K}.amount`) }}</th>
-                  <th class="text-right">{{ t(`${K}.subtotal`) }}</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="(step, i) in s.side.steps" :key="i">
-                  <td>{{ step.name || t(`${K}.${step.type}`) }}</td>
-                  <td class="pc-num">
-                    {{ formatMoney(step.amount, s.side.currency) }}
-                  </td>
-                  <td class="pc-num">
-                    {{ formatMoney(step.subtotal, s.side.currency) }}
-                  </td>
-                </tr>
-                <tr v-if="s.side.fuel">
-                  <td>
-                    {{ t(`${K}.fuel`, { percent: num(s.side.fuel.percent) }) }}
-                    <div
-                      v-if="s.side.fuel.client_percent"
-                      class="text-caption text-medium-emphasis"
-                    >
-                      {{
-                        t(`${K}.fuel_detail`, {
-                          service: num(s.side.fuel.service_percent),
-                          client: num(s.side.fuel.client_percent),
-                        })
-                      }}
-                    </div>
-                  </td>
-                  <td class="pc-num">
-                    {{ formatMoney(s.side.fuel.amount, s.side.currency) }}
-                  </td>
-                  <td class="pc-num">
-                    {{ formatMoney(s.side.total, s.side.currency) }}
-                  </td>
-                </tr>
-                <tr class="font-weight-bold">
-                  <td>{{ t(`${K}.total`) }}</td>
-                  <td />
-                  <td class="pc-num">
-                    {{ formatMoney(s.side.total, s.side.currency) }}
-                    <div
-                      v-if="s.side.currency !== 'EUR'"
-                      class="text-caption text-medium-emphasis"
-                    >
-                      {{ formatMoney(s.side.total_eur) }}
-                    </div>
-                  </td>
-                </tr>
-              </tbody>
-            </v-table>
-          </template>
-        </div>
+            <div v-else-if="live?.rates.length" class="mt-2">
+              <div
+                v-for="(r, i) in live.rates"
+                :key="`${r.code}-${i}`"
+                class="pc-rate"
+                :class="{ 'pc-rate--match': r.matches }"
+              >
+                <div>
+                  <div>{{ r.name || r.code }}</div>
+                  <div v-if="r.matches" class="pc-sub">
+                    {{ t(`${K}.live_matches`) }}
+                  </div>
+                </div>
+                <div class="pc-num">
+                  {{ formatMoney(r.total, r.currency) }}
+                  <div class="pc-sub">
+                    {{ formatMoney(r.net, r.currency) }} +
+                    {{ formatMoney(r.fuel, r.currency) }}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </PriceSideCard>
       </v-col>
     </v-row>
 
-    <div class="text-subtitle-2 mt-4">{{ t(`${K}.comparison`) }}</div>
-    <v-table density="compact">
+    <template v-if="data.margins">
+      <div class="pc-title">
+        {{ t(`${K}.margins`) }}
+        <span class="pc-sub">
+          {{
+            t(`${K}.with_fuel`, { sale: formatMoney(data.margins.sale_total) })
+          }}
+        </span>
+      </div>
+      <v-row dense>
+        <v-col v-for="p in profits" :key="p.key" cols="12" sm="6">
+          <div class="pc-profit">
+            <div>
+              <div class="pc-kicker">{{ t(`${K}.${p.key}`) }}</div>
+              <div class="pc-sub">
+                {{ t(`${K}.cost`) }} {{ formatMoney(p.value.cost) }}
+              </div>
+              <div class="pc-sub">
+                {{ t(`${K}.legacy`) }}: {{ formatMoney(p.legacy) }}
+              </div>
+            </div>
+            <div
+              class="pc-num"
+              :class="p.value.profit < 0 ? 'text-error' : 'text-success'"
+            >
+              <div class="pc-big">{{ formatMoney(p.value.profit) }}</div>
+              {{ num(p.value.percent) }}%
+            </div>
+          </div>
+        </v-col>
+      </v-row>
+    </template>
+
+    <div class="pc-title">{{ t(`${K}.comparison`) }}</div>
+    <table class="pc-table">
       <thead>
         <tr>
           <th />
-          <th class="text-right">{{ t(`${K}.stored`) }}</th>
-          <th class="text-right">{{ t(`${K}.now`) }}</th>
+          <th>{{ t(`${K}.stored`) }}</th>
+          <th>{{ t(`${K}.now`) }}</th>
         </tr>
       </thead>
       <tbody>
@@ -126,86 +130,63 @@
           :key="row.key"
           :class="{ 'pc-differs': row.differs }"
         >
+          <td>{{ t(`${K}.${row.key}`) }}</td>
+          <td>{{ formatMoney(row.stored) }}</td>
           <td>
-            <v-icon
-              v-if="row.differs"
-              icon="mdi-alert-circle-outline"
-              color="warning"
-              size="14"
-              class="mr-1"
-            />
-            {{ t(`${K}.${row.key}`) }}
-          </td>
-          <td class="pc-num">{{ formatMoney(row.stored) }}</td>
-          <td class="pc-num">
             {{
               row.recalculated === null ? "—" : formatMoney(row.recalculated)
             }}
           </td>
         </tr>
       </tbody>
-    </v-table>
-
-    <template v-if="data.margins">
-      <div class="text-subtitle-2 mt-4">{{ t(`${K}.margins`) }}</div>
-      <div class="text-caption text-medium-emphasis">
-        {{
-          t(`${K}.with_fuel`, { sale: formatMoney(data.margins.sale_total) })
-        }}
-      </div>
-      <v-table density="compact">
-        <thead>
-          <tr>
-            <th />
-            <th class="text-right">{{ t(`${K}.cost`) }}</th>
-            <th class="text-right">{{ t(`${K}.margins`) }}</th>
-            <th class="text-right">%</th>
-            <th class="text-right">{{ t(`${K}.legacy`) }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="row in profits" :key="row.key">
-            <td>{{ t(`${K}.${row.key}`) }}</td>
-            <td class="pc-num">{{ formatMoney(row.value.cost) }}</td>
-            <td
-              class="pc-num"
-              :class="row.value.profit < 0 ? 'text-error' : 'text-success'"
-            >
-              {{ formatMoney(row.value.profit) }}
-            </td>
-            <td class="pc-num">{{ num(row.value.percent) }}%</td>
-            <td class="pc-num">{{ formatMoney(row.legacy) }}</td>
-          </tr>
-        </tbody>
-      </v-table>
-    </template>
+    </table>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import type {
-  PriceSide,
-  ShipmentPriceComposition,
+import {
+  shipmentPricingService,
+  type LiveRates,
+  type ShipmentPriceComposition,
 } from "@shipment/services/shipment_pricing.service";
 import { formatMoney } from "@shipment/utils/currency";
+import PriceSideCard from "./PriceSideCard.vue";
 
 const props = defineProps<{
   data: ShipmentPriceComposition | null;
   loading: boolean;
   error: boolean;
+  shipmentId: number;
 }>();
 
 const K = "shipment.modals.pricing.composition";
 const { t, locale } = useI18n();
 
-// Without margins the user may not see supplier costs: only the sale side.
-const sides = computed(() => {
-  if (!props.data) return [];
-  const list = [{ key: "sale", side: props.data.sale }];
-  if (props.data.margins) list.push({ key: "cost", side: props.data.cost });
-  return list;
+const live = ref<LiveRates | null>(null);
+const liveLoading = ref(false);
+const liveFailed = ref(false);
+
+watch(
+  () => props.data,
+  () => {
+    live.value = null;
+    liveFailed.value = false;
+  },
+);
+
+const differences = computed(
+  () => props.data?.comparison.filter((r) => r.differs).length ?? 0,
+);
+
+const liveMessage = computed(() => {
+  if (liveFailed.value) return t(`${K}.live_error`);
+  if (!live.value) return "";
+  if (live.value.rates.length) return "";
+  return t(
+    `${K}.${live.value.error === "NO_RATES_RETURNED" || live.value.success ? "live_none" : "live_error"}`,
+  );
 });
 
 const profits = computed(() => {
@@ -215,11 +196,7 @@ const profits = computed(() => {
     { key: "expected", value: m.expected, legacy: m.legacy_expected },
   ];
   if (m.real) {
-    rows.push({
-      key: "invoiced",
-      value: m.real,
-      legacy: m.legacy_real ?? 0,
-    });
+    rows.push({ key: "invoiced", value: m.real, legacy: m.legacy_real ?? 0 });
   }
   return rows;
 });
@@ -228,94 +205,90 @@ function num(v: number): string {
   return v.toLocaleString(locale.value, { maximumFractionDigits: 2 });
 }
 
-// Same dd/mm/yyyy as the shipment header.
-function date(iso: string): string {
-  return iso.slice(0, 10).split("-").reverse().join("/");
-}
-
-function facts(side: PriceSide): { label: string; value: string }[] {
-  const out: { label: string; value: string }[] = [];
-  const add = (key: string, parts: (string | false | undefined)[]) => {
-    const value = parts.filter(Boolean).join(" · ");
-    if (value) out.push({ label: t(`${K}.${key}`), value });
-  };
-
-  if (side.route) {
-    out.push({
-      label: date(side.route.date),
-      value: `${side.route.origin} → ${side.route.destination}`,
-    });
+async function loadLive(): Promise<void> {
+  const shipmentId = props.shipmentId;
+  liveLoading.value = true;
+  liveFailed.value = false;
+  live.value = null;
+  try {
+    const result = await shipmentPricingService.liveRates(shipmentId);
+    if (shipmentId !== props.shipmentId) return;
+    live.value = result;
+    liveFailed.value = result === null;
+  } catch {
+    liveFailed.value = true;
+  } finally {
+    liveLoading.value = false;
   }
-  add(
-    "packages",
-    (side.route?.packages ?? []).map((p) =>
-      [
-        `${p.quantity} ×`,
-        p.weight > 0 && `${num(p.weight)} kg`,
-        p.length + p.width + p.height > 0 &&
-          `${num(p.length)}×${num(p.width)}×${num(p.height)} cm`,
-      ]
-        .filter(Boolean)
-        .join(" "),
-    ),
-  );
-  if (side.price_list) {
-    add("price_list", [side.price_list.name, side.price_list.currency]);
-  }
-  if (side.zone) {
-    add("zone", [
-      [side.zone.code, side.zone.subzone].filter(Boolean).join(" / "),
-      side.zone.km > 0 && `${num(side.zone.km)} km`,
-      side.zone.remote && t(`${K}.remote`),
-      side.zone.south_italy && t(`${K}.south`),
-    ]);
-  }
-  if (side.weight) {
-    const w = side.weight;
-    add("weight", [
-      w.declared > 0 && `${t(`${K}.declared`)} ${num(w.declared)} kg`,
-      w.measured > 0 && `${t(`${K}.measured`)} ${num(w.measured)} kg`,
-      (w.supplier ?? 0) > 0 &&
-        `${t(`${K}.supplier_weight`)} ${num(w.supplier ?? 0)} kg`,
-      `${t(`${K}.volumetric`)} ${num(w.volumetric)} kg`,
-      w.coefficient > 0 && `${t(`${K}.coefficient`)} ${num(w.coefficient)}`,
-      `${t(`${K}.billable`)} ${num(w.billable)} kg`,
-      w.minimum_applied && t(`${K}.minimum`),
-    ]);
-  }
-  if (side.bracket) {
-    add("bracket", [
-      side.bracket.weight > 0 && `${num(side.bracket.weight)} kg`,
-      side.bracket.approximate && t(`${K}.approximate`),
-      side.bracket.minimum_cost_applied && t(`${K}.min_cost`),
-    ]);
-  }
-  return out;
 }
 </script>
 
 <style scoped>
-.pc-side {
-  padding: 8px;
-  border-radius: 6px;
-  background: rgb(var(--v-theme-surface-variant), 0.25);
+.pc-title {
+  font-size: 13px;
+  font-weight: 700;
+  margin: 16px 0 6px;
 }
-.pc-facts {
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: 2px 8px;
-  margin: 6px 0;
-  font-size: 12px;
-}
-.pc-facts dt {
+.pc-sub {
+  font-size: 11px;
+  font-weight: 400;
   opacity: 0.65;
+}
+.pc-kicker {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
 }
 .pc-num {
   text-align: right;
   white-space: nowrap;
   font-feature-settings: "tnum";
 }
+.pc-big {
+  font-size: 22px;
+  font-weight: 700;
+}
+.pc-profit {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+}
+.pc-rate {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 8px;
+  font-size: 12px;
+  border-radius: 6px;
+}
+.pc-rate--match {
+  background: rgba(var(--v-theme-primary), 0.1);
+  font-weight: 600;
+}
+.pc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.pc-table th {
+  font-size: 10px;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+.pc-table th,
+.pc-table td {
+  padding: 4px 8px;
+  text-align: right;
+  border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+}
+.pc-table td:first-child {
+  text-align: left;
+}
 .pc-differs {
-  background: rgb(var(--v-theme-warning), 0.08);
+  background: rgba(var(--v-theme-warning), 0.1);
 }
 </style>
