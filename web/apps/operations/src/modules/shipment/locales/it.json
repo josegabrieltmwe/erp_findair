@@ -2054,8 +2054,13 @@
         "add_supplement": "Aggiungi supplemento",
         "send_label_email": "Invia etichetta per email",
         "send_ldv_mittente": "Invia etichetta al mittente",
-        "create_prese": "Crea prese"
+        "create_prese": "Crea prese",
+        "delete_force": "Elimina forzato"
       },
+      "force_delete_title": "Eliminazione forzata",
+      "force_delete_warning": "Si eliminano {count} spedizioni anche se sono fatturate, con AWB inviato o già consegnate. L'eliminazione è logica (le spedizioni si possono recuperare) e resta registrata con il motivo.",
+      "force_delete_reason": "Motivo",
+      "force_delete_reason_hint": "Obbligatorio: resta registrato",
       "add_supplement_dialog_title": "Aggiungi supplemento",
       "add_supplement_dialog_sub": "Si applica a {count} spedizioni selezionate",
       "add_supplement_pick": "Supplemento",

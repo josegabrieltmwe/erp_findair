@@ -83,6 +83,7 @@ export type ShipmentBulkActionId =
   | "cod_bank"
   | "cod_annul"
   | "delete"
+  | "delete_force"
   | "add_supplement"
   | "send_label_email"
   | "send_ldv_mittente"
@@ -179,6 +180,6 @@ export function actionLeavesQueue(
   if (action === "pickup_failed")
     return type === "presefornN" || type === "presefornW";
   if (action === "pickup_reset") return type === "presefornF";
-  if (action === "delete") return true;
+  if (action === "delete" || action === "delete_force") return true;
   return false;
 }
