@@ -87,6 +87,8 @@ export type ReadbackStatus = "verified" | "mismatch" | "unverified";
 /** Response shape of POST api_copilot_write_proposal (HTTP 200). */
 export interface ConfirmResponse {
   success?: boolean;
+  /** true = no clear answer from the ERP, the write may have happened. */
+  uncertain?: boolean;
   executed?: boolean;
   result?: {
     success?: boolean;

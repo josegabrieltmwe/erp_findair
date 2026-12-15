@@ -248,6 +248,44 @@ describe("propuestas y confirmacion", () => {
     expect(bubble.proposal?.outcome?.error).toBe("solo el mismo día");
   });
 
+  it("sin respuesta del ERP es incierto, no rechazado", async () => {
+    const { store, bubble } = await storeWithProposal();
+    httpMock.mockResolvedValueOnce({
+      success: true,
+      executed: false,
+      uncertain: true,
+      result: { success: false, http_status: 502, error: "erp_unreachable" },
+    });
+    await store.confirm(bubble.id);
+    expect(bubble.proposal?.status).toBe("error");
+    expect(bubble.proposal?.errorKind).toBe("uncertain");
+    expect(bubble.proposal?.retryable).toBe(false);
+  });
+
+  it("el resultado de la confirmacion va en el historial del siguiente turno", async () => {
+    const { store, bubble } = await storeWithProposal();
+    httpMock.mockResolvedValueOnce({
+      success: true,
+      executed: true,
+      result: { success: true, data: { data: { id: 321 } } },
+      readback: { status: "verified" },
+    });
+    await store.confirm(bubble.id);
+    // Copia en el momento de la llamada: el store sigue añadiendo turnos al mismo array.
+    let history: Array<{ role: string; content: string }> = [];
+    httpMock.mockImplementationOnce(
+      async (_u: string, o: { body: { history: typeof history } }) => {
+        history = JSON.parse(JSON.stringify(o.body.history));
+        return ok({});
+      },
+    );
+    await store.send("¿se creó?");
+
+    expect(history.at(-1)!.role).toBe("assistant");
+    expect(history.at(-1)!.content).toContain("done and verified");
+    expect(history.at(-1)!.content).toContain("321");
+  });
+
   it.each(["mismatch", "unverified"])(
     "readback %s NO es verificado",
     async (status) => {

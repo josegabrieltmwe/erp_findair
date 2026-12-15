@@ -15,6 +15,7 @@ import {
   classifyConfirmError,
   confirmProposal,
   interpretConfirmResponse,
+  outcomeNote,
   newView,
   parseProposal,
   remainingSeconds,
@@ -438,7 +439,9 @@ export const useChatStore = defineStore("copilotChat", () => {
       const outcome = interpretConfirmResponse(
         await confirmProposal(view.proposal),
       );
-      view.status = outcome.status;
+      view.status = outcome.status === "uncertain" ? "error" : outcome.status;
+      view.errorKind =
+        outcome.status === "uncertain" ? "uncertain" : undefined;
       view.retryable = false;
       view.outcome = {
         httpStatus: outcome.httpStatus,
@@ -451,6 +454,12 @@ export const useChatStore = defineStore("copilotChat", () => {
       view.status = "error";
       view.errorKind = c.kind;
       view.retryable = c.retryable;
+    }
+
+    // Solo si la conversación sigue siendo la misma (no se ha reiniciado mientras tanto).
+    const note = outcomeNote(view.proposal, view);
+    if (note && bubbles.value.some((b) => b.proposal === view)) {
+      history.value.push({ role: "assistant", content: note });
     }
   }
 

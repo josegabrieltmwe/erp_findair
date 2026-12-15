@@ -144,7 +144,12 @@ export async function confirmProposal(
   });
 }
 
-export type OutcomeStatus = "verified" | "unverified" | "mismatch" | "rejected";
+export type OutcomeStatus =
+  | "verified"
+  | "unverified"
+  | "mismatch"
+  | "rejected"
+  | "uncertain";
 
 export interface Outcome {
   status: OutcomeStatus;
@@ -164,6 +169,7 @@ function plainText(v: unknown): string | undefined {
  * Interpret a 200 answer. ONLY `executed === true` AND `readback.status === "verified"` is a confirmed write.
  * Anything else is reported as NOT confirmed with the real state:
  *  - executed:false          -> the ERP rejected it (the proposal is spent: propose again)
+ *  - uncertain:true          -> no clear answer from the ERP: the write MAY have happened
  *  - readback mismatch       -> the ERP said OK but what it holds differs from what was asked
  *  - readback unverified/…   -> executed, could not be checked
  */
@@ -174,6 +180,10 @@ export function interpretConfirmResponse(res: unknown): Outcome {
   const notCompared = Array.isArray(readback.not_compared)
     ? readback.not_compared.filter((x): x is string => typeof x === "string")
     : [];
+
+  if (r.executed !== true && r.uncertain === true) {
+    return { status: "uncertain", notCompared };
+  }
 
   if (r.executed !== true || r.success === false) {
     return {
@@ -287,6 +297,46 @@ export function classifyConfirmError(e: unknown): ConfirmError {
   )
     return make("uncertain");
   return make("unknown");
+}
+
+/**
+ * What happened with a confirmation, for the conversation history: without it the model cannot answer
+ * "was it created?". Not shown to the user. Null = nothing was decided (the card can be retried).
+ */
+export function outcomeNote(
+  p: CopilotProposal,
+  view: Pick<ProposalView, "status" | "errorKind" | "retryable" | "outcome">,
+): string | null {
+  if (view.retryable) return null;
+  const unknown =
+    "UNKNOWN, it may or may not have been done; the user must check the ERP before asking again";
+  let result: string;
+  switch (view.status) {
+    case "verified":
+      result = "done and verified";
+      if (view.outcome?.createdId)
+        result += `, new shipment id ${view.outcome.createdId}`;
+      break;
+    case "unverified":
+      result = "executed but not verified";
+      break;
+    case "mismatch":
+      result = "executed but the ERP data does not match what was asked";
+      break;
+    case "rejected":
+      result = `NOT done, rejected by the ERP: ${(view.outcome?.error ?? "no detail").slice(0, 200)}`;
+      break;
+    case "error":
+      result =
+        view.errorKind === "uncertain" || view.errorKind === "already_executed"
+          ? unknown
+          : `NOT done (${view.errorKind ?? "unknown"})`;
+      break;
+    default:
+      return null;
+  }
+  const target = targetLabel(p);
+  return `[Confirmation result for ${p.action}${target ? ` ${target}` : ""}: ${result}]`;
 }
 
 // ── Human-readable description ────────────────────────────────────────────
