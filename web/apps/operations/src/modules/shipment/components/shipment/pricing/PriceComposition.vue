@@ -190,7 +190,6 @@ import type {
   ShipmentPriceComposition,
 } from "@shipment/services/shipment_pricing.service";
 import { formatMoney } from "@shipment/utils/currency";
-import { formatDateLocal } from "@shared/utils/format";
 
 const props = defineProps<{
   data: ShipmentPriceComposition | null;
@@ -229,6 +228,11 @@ function num(v: number): string {
   return v.toLocaleString(locale.value, { maximumFractionDigits: 2 });
 }
 
+// Same dd/mm/yyyy as the shipment header.
+function date(iso: string): string {
+  return iso.slice(0, 10).split("-").reverse().join("/");
+}
+
 function facts(side: PriceSide): { label: string; value: string }[] {
   const out: { label: string; value: string }[] = [];
   const add = (key: string, parts: (string | false | undefined)[]) => {
@@ -238,7 +242,7 @@ function facts(side: PriceSide): { label: string; value: string }[] {
 
   if (side.route) {
     out.push({
-      label: formatDateLocal(side.route.date, locale.value),
+      label: date(side.route.date),
       value: `${side.route.origin} → ${side.route.destination}`,
     });
   }
@@ -269,7 +273,10 @@ function facts(side: PriceSide): { label: string; value: string }[] {
   if (side.weight) {
     const w = side.weight;
     add("weight", [
-      `${t(`${K}.real`)} ${num(w.real)} kg`,
+      w.declared > 0 && `${t(`${K}.declared`)} ${num(w.declared)} kg`,
+      w.measured > 0 && `${t(`${K}.measured`)} ${num(w.measured)} kg`,
+      (w.supplier ?? 0) > 0 &&
+        `${t(`${K}.supplier_weight`)} ${num(w.supplier ?? 0)} kg`,
       `${t(`${K}.volumetric`)} ${num(w.volumetric)} kg`,
       w.coefficient > 0 && `${t(`${K}.coefficient`)} ${num(w.coefficient)}`,
       `${t(`${K}.billable`)} ${num(w.billable)} kg`,

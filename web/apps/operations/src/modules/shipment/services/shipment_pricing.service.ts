@@ -82,7 +82,11 @@ export interface PriceSide {
     south_italy: boolean;
   } | null;
   weight?: {
-    real: number;
+    declared: number;
+    /** Sum of the parcel weights. */
+    measured: number;
+    /** Reported by the supplier; not sent to users who cannot see costs. */
+    supplier?: number;
     volumetric: number;
     billable: number;
     coefficient: number;
