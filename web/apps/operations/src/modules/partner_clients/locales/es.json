@@ -750,6 +750,11 @@
       "secure_credential": {
         "label": "Credencial segura (solo FindAir)",
         "hint": "Contraseña cifrada: no se puede ver, regenerar ni enviar. Para cambiarla, envía el enlace de acceso."
+      },
+      "booking_mail": {
+        "col": "Confirmación de reservas",
+        "enabled": "Este contacto recibirá la confirmación de sus reservas.",
+        "disabled": "Este contacto ya no recibirá la confirmación de sus reservas."
       }
     },
     "sections": {

@@ -7,7 +7,8 @@
     "elevenlabs_credentials": "ElevenLabs-inloggegevens",
     "datos_fiscales": "Fiscale gegevens",
     "partner_smtp": "SMTP (uitgaande e-mail)",
-    "forward_air_accounts": "Forward Air"
+    "forward_air_accounts": "Forward Air",
+    "booking_mail": "Boekingsmeldingen"
   },
   "common": {
     "cancel": "Annuleren",

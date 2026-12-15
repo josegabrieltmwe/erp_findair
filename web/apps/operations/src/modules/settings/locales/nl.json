@@ -2859,5 +2859,20 @@
         "id_pagam_scad": "betalingstermijn (instellingen)"
       }
     }
+  },
+  "booking_mail": {
+    "hint": "Deze adressen krijgen een melding wanneer een klant van de partner een boeking maakt.",
+    "add": "E-mail toevoegen",
+    "edit": "E-mail bewerken",
+    "col_email": "E-mail",
+    "col_enabled": "Actief",
+    "col_updated": "Laatste wijziging",
+    "empty": "Nog geen adressen.",
+    "fallback": "Zonder actief adres gaan de meldingen naar {email}.",
+    "saved": "Wijzigingen opgeslagen.",
+    "deleted": "Adres verwijderd.",
+    "confirm_delete_title": "Adres verwijderen",
+    "confirm_delete_message": "{email} wordt uit de boekingsmeldingen verwijderd.",
+    "unavailable": "Boekingsmeldingen zijn op deze server nog niet ingeschakeld."
   }
 }
