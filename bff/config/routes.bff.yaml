@@ -989,6 +989,57 @@ routes:
       action: api_booking_postcharge
     limits: { body: 4k, timeout: 60 } # calcula la vista previa de la postfactura y puede emitirla
 
+  # Quién recibe los correos de reserva (ficha de anagrafica). Añadidas a mano por el mismo motivo que la de abajo.
+  # El BFF solo deja pasar; el API autoriza y acota por partner.
+  - id: get.api_anagrafica_contact_booking_mail
+    method: GET
+    path: /api_anagrafica_contact_booking_mail
+    upstream:
+      action: api_anagrafica_contact_booking_mail
+      forward_query: [id_anagrafica]
+  - id: post.api_anagrafica_contact_booking_mail
+    method: POST
+    path: /api_anagrafica_contact_booking_mail
+    upstream:
+      action: api_anagrafica_contact_booking_mail
+      forward_query: '*'
+    limits:
+      body: 1m
+      timeout: 30
+  - id: get.api_anagrafica_booking_mail
+    method: GET
+    path: /api_anagrafica_booking_mail
+    upstream:
+      action: api_anagrafica_booking_mail
+      forward_query: [id_partner]
+  - id: post.api_anagrafica_booking_mail
+    method: POST
+    path: /api_anagrafica_booking_mail
+    upstream:
+      action: api_anagrafica_booking_mail
+      forward_query: '*'
+    limits:
+      body: 1m
+      timeout: 30
+  - id: put.api_anagrafica_booking_mail
+    method: PUT
+    path: /api_anagrafica_booking_mail
+    upstream:
+      action: api_anagrafica_booking_mail
+      forward_query: '*'
+    limits:
+      body: 1m
+      timeout: 30
+  - id: delete.api_anagrafica_booking_mail
+    method: DELETE
+    path: /api_anagrafica_booking_mail
+    upstream:
+      action: api_anagrafica_booking_mail
+      forward_query: '*'
+    limits:
+      body: 1m
+      timeout: 30
+
   # Clientes sin margen configurado (P91). Añadida a mano: no regenerar el manifiesto (quita rutas en uso).
   # Mismo modelo que get.api_anagrafica_scaglioni (routes.spa.yaml): el BFF solo deja pasar; el API autoriza con el
   # módulo margenes_clientes (margins:read) y acota por partner (TMWE todos; partner solo id_anagr_titolare = el suyo).
