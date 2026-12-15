@@ -83,10 +83,10 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onBeforeUnmount } from 'vue';
+import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue';
 import { useI18n } from 'vue-i18n';
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 
 interface NotificationAction {
   kind: 'navigate' | 'open_modal' | 'dismiss';
@@ -142,7 +142,8 @@ async function fetchInbox(): Promise<void> {
   try {
     const r = await fetch('/bff/v1/api_notifications', {
       credentials: 'include',
-      headers: { Accept: 'application/json' },
+      // Idioma de la interfaz (no el del perfil): el API compone el texto de cada aviso en él.
+      headers: { Accept: 'application/json', 'X-Tmwe-Lang': String(locale.value) },
     });
     if (!r.ok) return;
     const body = await r.json();
@@ -229,6 +230,11 @@ function onWindowClick(ev: MouseEvent): void {
 function onKey(ev: KeyboardEvent): void {
   if (ev.key === 'Escape' && open.value) open.value = false;
 }
+
+// Al cambiar el idioma de la interfaz, la bandeja se vuelve a pedir en el idioma nuevo.
+watch(locale, () => {
+  void fetchInbox();
+});
 
 onMounted(() => {
   void fetchInbox();
