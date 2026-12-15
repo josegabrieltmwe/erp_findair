@@ -7,6 +7,7 @@ import FornitoriAccntPartnerTab from "@shared/fornitori_accnt/feature/FornitoriA
 import AiCredentialsPartnerTab from "@shared/ai_credentials/feature/AiCredentialsPartnerTab.vue";
 import PartnerSmtpPartnerTab from "@shared/partner_smtp/feature/PartnerSmtpPartnerTab.vue";
 import ForwardAirAccountsPartnerTab from "@shared/forward_air_accounts/feature/ForwardAirAccountsPartnerTab.vue";
+import BookingMailPartnerTab from "@shared/booking_mail/feature/BookingMailPartnerTab.vue";
 import DatosFiscalesAnagraficaTab from "@/modules/invoicing/components/fiscal/DatosFiscalesAnagraficaTab.vue";
 
 /**
@@ -110,6 +111,18 @@ export function anagraficaExtraTabs(): AnagraficaExtraTab[] {
       group: "integrations",
       visible: (record) =>
         ["P", "I"].includes(String(record.tipo ?? "").toUpperCase()),
+    },
+    {
+      // Correos del partner que reciben los avisos de reserva (api_anagrafica_booking_mail: TMWE o el
+      // administrador de ese partner). Partners y la anagrafica de TMWE (id 1).
+      key: "booking_mail",
+      label: t("anagrafica_tabs.booking_mail") as string,
+      icon: "mdi-email-check-outline",
+      component: markRaw(BookingMailPartnerTab),
+      group: "relations",
+      visible: (record) =>
+        String(record.tipo ?? "").toUpperCase() === "P" ||
+        Number(record.id) === 1,
     },
     {
       // «Datos fiscales» (DISENO §5): ajustes con vigencia y datos que exige

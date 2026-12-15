@@ -25,6 +25,9 @@ vi.mock("@shared/ai_credentials/feature/AiCredentialsPartnerTab.vue", () => ({
 vi.mock("@shared/partner_smtp/feature/PartnerSmtpPartnerTab.vue", () => ({
   default: {},
 }));
+vi.mock("@shared/booking_mail/feature/BookingMailPartnerTab.vue", () => ({
+  default: {},
+}));
 vi.mock(
   "@/modules/invoicing/components/fiscal/DatosFiscalesAnagraficaTab.vue",
   () => ({ default: {} }),
@@ -49,7 +52,7 @@ afterEach(() => {
   delete (globalThis as unknown as { window?: unknown }).window;
 });
 
-function visibility(record: { tipo?: string } = { tipo: "P" }) {
+function visibility(record: { tipo?: string; id?: number } = { tipo: "P" }) {
   const tabs = anagraficaExtraTabs();
   const out: Record<string, boolean> = {};
   for (const tab of tabs) {
@@ -78,6 +81,13 @@ describe("anagraficaExtraTabs", () => {
     const v = visibility();
     expect(v.webcargo).toBe(false);
     expect(v.fornitori_accnt).toBe(false);
+  });
+
+  it("los avisos de reserva solo salen en partners y en la anagrafica de TMWE", () => {
+    setWindow(false);
+    expect(visibility({ tipo: "P", id: 9 }).booking_mail).toBe(true);
+    expect(visibility({ tipo: "I", id: 1 }).booking_mail).toBe(true);
+    expect(visibility({ tipo: "C", id: 77 }).booking_mail).toBe(false);
   });
 
   it("las demás pestañas no cambian con el flag TMWE", () => {

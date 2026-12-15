@@ -7,7 +7,8 @@
     "elevenlabs_credentials": "Credenziali ElevenLabs",
     "datos_fiscales": "Dati fiscali",
     "partner_smtp": "SMTP (posta in uscita)",
-    "forward_air_accounts": "Forward Air"
+    "forward_air_accounts": "Forward Air",
+    "booking_mail": "Avvisi di prenotazione"
   },
   "common": {
     "cancel": "Annulla",

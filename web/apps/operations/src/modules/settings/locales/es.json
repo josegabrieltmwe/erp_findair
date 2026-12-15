@@ -2879,5 +2879,20 @@
         "id_pagam_scad": "vencimiento de pago (configuración)"
       }
     }
+  },
+  "booking_mail": {
+    "hint": "Estos correos reciben un aviso cuando un cliente del partner crea una reserva.",
+    "add": "Añadir correo",
+    "edit": "Editar correo",
+    "col_email": "Correo",
+    "col_enabled": "Activo",
+    "col_updated": "Último cambio",
+    "empty": "Todavía no hay correos.",
+    "fallback": "Sin correos activos, los avisos van a {email}.",
+    "saved": "Cambios guardados.",
+    "deleted": "Correo eliminado.",
+    "confirm_delete_title": "Eliminar correo",
+    "confirm_delete_message": "Se eliminará {email} de los avisos de reserva.",
+    "unavailable": "Los avisos de reserva todavía no están activados en este servidor."
   }
 }

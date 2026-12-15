@@ -750,6 +750,11 @@
       "secure_credential": {
         "label": "Secure credential (FindAir only)",
         "hint": "Hashed password: it cannot be viewed, regenerated or sent. To change it, send the access link."
+      },
+      "booking_mail": {
+        "col": "Booking confirmation",
+        "enabled": "This contact will receive the confirmation of their bookings.",
+        "disabled": "This contact will no longer receive the confirmation of their bookings."
       }
     },
     "sections": {

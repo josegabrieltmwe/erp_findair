@@ -750,6 +750,11 @@
       "secure_credential": {
         "label": "Veilige inloggegevens (alleen FindAir)",
         "hint": "Versleuteld wachtwoord: het kan niet worden bekeken, opnieuw gegenereerd of verzonden. Stuur de toegangslink om het te wijzigen."
+      },
+      "booking_mail": {
+        "col": "Boekingsbevestiging",
+        "enabled": "Deze contactpersoon ontvangt de bevestiging van zijn boekingen.",
+        "disabled": "Deze contactpersoon ontvangt de bevestiging van zijn boekingen niet meer."
       }
     },
     "sections": {

@@ -104,6 +104,20 @@
         <span v-if="(item as Record<string, unknown>).ruolo">{{ (item as Record<string, unknown>).ruolo }}</span>
         <span v-else class="cm-text-muted">—</span>
       </template>
+      <template #cell.booking_mail="{ item }">
+        <v-switch
+          :model-value="!bookingMailDisabled.has(Number((item as ContattoRow).id))"
+          :loading="bookingMailBusy[(item as ContattoRow).id]"
+          :disabled="bookingMailBusy[(item as ContattoRow).id]"
+          :aria-label="t('anagrafiche.booking_mail.col')"
+          :data-testid="`contact-booking-mail-${(item as ContattoRow).id}`"
+          color="primary"
+          density="compact"
+          hide-details
+          class="d-inline-flex"
+          @update:model-value="(v) => toggleBookingMail(item as ContattoRow, !!v)"
+        />
+      </template>
       <!-- Rol API por contacto (contatti_oauth_role). El switch activa el
            acceso con el rol del grupo del contacto (TMWE → tmwe_staff_portal,
            partner → partner_staff, cliente → findair_basic) o lo revoca; el menú
@@ -233,6 +247,7 @@ import type { ContattoRow } from '../services/anagrafica.service';
 import { contattiService, type FindairLevel, type ApiRoleState, type ContattoLite } from '../services/contatti.service';
 import { oauthRolesService, isInternalOnlyRole, roleConflictMessage, type OAuthRole } from '../../oauth_roles/services/oauthRoles.service';
 import { contactOptionsService } from '../services/contactOptions.service';
+import { bookingMailService, isBookingMailUnavailable } from '../../booking_mail/services/bookingMail.service';
 import { useAnagraficaContext } from '../composables/useAnagraficaContext';
 import { sediInterneService } from '../services/sediInterne.service';
 import { useDebouncedCallback } from '../composables/useDebouncedRef';
@@ -520,6 +535,40 @@ async function setApiRole(row: ContattoRow, role: OAuthRole): Promise<void> {
   }
 }
 
+// ── Confirmación de reservas por contacto ─────────────────────────────────
+// La reciben todos salvo los desactivados. La columna solo aparece si el API la tiene activada (si no, 501).
+const bookingMailAvailable = ref(false);
+const bookingMailDisabled = ref(new Set<number>());
+const bookingMailBusy = reactive<Record<number, boolean>>({});
+
+async function loadBookingMail(): Promise<void> {
+  bookingMailAvailable.value = false;
+  try {
+    bookingMailDisabled.value = new Set(await bookingMailService.disabledContacts(props.idAnagrafica));
+    bookingMailAvailable.value = true;
+  } catch (e) {
+    if (!isBookingMailUnavailable(e)) toast.error(e instanceof Error ? e.message : (t('common.error') as string));
+  }
+}
+watch(() => props.idAnagrafica, loadBookingMail, { immediate: true });
+
+async function toggleBookingMail(row: ContattoRow, enabled: boolean): Promise<void> {
+  const id = Number(row.id);
+  bookingMailBusy[id] = true;
+  try {
+    await bookingMailService.setContact(id, enabled);
+    const next = new Set(bookingMailDisabled.value);
+    if (enabled) next.delete(id);
+    else next.add(id);
+    bookingMailDisabled.value = next;
+    toast.success(enabled ? t('anagrafiche.booking_mail.enabled') : t('anagrafiche.booking_mail.disabled'));
+  } catch (e) {
+    toast.error(e instanceof Error ? e.message : (t('common.error') as string));
+  } finally {
+    bookingMailBusy[id] = false;
+  }
+}
+
 const headers = computed(() => [
   { title: t('anagrafiche.col_id'), key: 'id', width: 80 },
   { title: t('anagrafiche.fields.nome'), key: 'nome' },
@@ -527,6 +576,9 @@ const headers = computed(() => [
   { title: t('anagrafiche.fields.login'), key: 'loginn', width: 140 },
   { title: t('anagrafiche.fields.ruolo'), key: 'ruolo' },
   { title: t('anagrafiche.findair.col'), key: 'findair', sortable: false, width: 200, align: 'center' as const },
+  ...(bookingMailAvailable.value
+    ? [{ title: t('anagrafiche.booking_mail.col'), key: 'booking_mail', sortable: false, width: 170, align: 'center' as const }]
+    : []),
   { title: t('common.actions'), key: 'actions', sortable: false, width: 140, align: 'end' as const },
 ]);
 

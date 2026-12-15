@@ -2879,5 +2879,20 @@
         "id_pagam_scad": "scadenza di pagamento (configurazione)"
       }
     }
+  },
+  "booking_mail": {
+    "hint": "Questi indirizzi ricevono un avviso quando un cliente del partner crea una prenotazione.",
+    "add": "Aggiungi e-mail",
+    "edit": "Modifica e-mail",
+    "col_email": "E-mail",
+    "col_enabled": "Attivo",
+    "col_updated": "Ultima modifica",
+    "empty": "Ancora nessun indirizzo.",
+    "fallback": "Senza indirizzi attivi, gli avvisi vanno a {email}.",
+    "saved": "Modifiche salvate.",
+    "deleted": "Indirizzo eliminato.",
+    "confirm_delete_title": "Elimina indirizzo",
+    "confirm_delete_message": "{email} sarà rimosso dagli avvisi di prenotazione.",
+    "unavailable": "Gli avvisi di prenotazione non sono ancora attivi su questo server."
   }
 }

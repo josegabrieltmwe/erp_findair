@@ -750,6 +750,11 @@
       "secure_credential": {
         "label": "Sichere Zugangsdaten (nur FindAir)",
         "hint": "Verschlüsseltes Passwort: Es kann weder angezeigt noch neu erzeugt oder gesendet werden. Zum Ändern den Zugangslink senden."
+      },
+      "booking_mail": {
+        "col": "Buchungsbestätigung",
+        "enabled": "Dieser Kontakt erhält die Bestätigung seiner Buchungen.",
+        "disabled": "Dieser Kontakt erhält die Bestätigung seiner Buchungen nicht mehr."
       }
     },
     "sections": {

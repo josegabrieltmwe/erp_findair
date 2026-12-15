@@ -2879,5 +2879,20 @@
         "id_pagam_scad": "Zahlungsziel (Einstellungen)"
       }
     }
+  },
+  "booking_mail": {
+    "hint": "Diese Adressen werden benachrichtigt, wenn ein Kunde des Partners eine Buchung anlegt.",
+    "add": "E-Mail hinzufügen",
+    "edit": "E-Mail bearbeiten",
+    "col_email": "E-Mail",
+    "col_enabled": "Aktiv",
+    "col_updated": "Letzte Änderung",
+    "empty": "Noch keine Adressen.",
+    "fallback": "Ohne aktive Adresse gehen die Hinweise an {email}.",
+    "saved": "Änderungen gespeichert.",
+    "deleted": "Adresse gelöscht.",
+    "confirm_delete_title": "Adresse löschen",
+    "confirm_delete_message": "{email} wird aus den Buchungshinweisen entfernt.",
+    "unavailable": "Buchungshinweise sind auf diesem Server noch nicht aktiviert."
   }
 }

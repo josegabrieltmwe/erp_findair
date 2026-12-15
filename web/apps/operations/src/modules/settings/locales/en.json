@@ -2879,5 +2879,20 @@
         "id_pagam_scad": "payment terms (settings)"
       }
     }
+  },
+  "booking_mail": {
+    "hint": "These addresses get an alert when a customer of the partner creates a booking.",
+    "add": "Add email",
+    "edit": "Edit email",
+    "col_email": "Email",
+    "col_enabled": "Active",
+    "col_updated": "Last change",
+    "empty": "No addresses yet.",
+    "fallback": "With no active address, alerts go to {email}.",
+    "saved": "Changes saved.",
+    "deleted": "Address deleted.",
+    "confirm_delete_title": "Delete address",
+    "confirm_delete_message": "{email} will be removed from the booking alerts.",
+    "unavailable": "Booking alerts are not enabled on this server yet."
   }
 }
