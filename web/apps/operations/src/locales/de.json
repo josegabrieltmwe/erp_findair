@@ -495,7 +495,7 @@
     "imperial": "Imperial",
     "api_chip": "API-Preis",
     "api_prices_notice": "Den Preis dieses Pakets liefert die API des Anbieters bei jedem Angebot. Es gibt keine Preistabelle.",
-    "api_supplements_notice": "Zuschläge auf den API-Preis werden noch nicht angewendet.",
+    "api_supplements_notice": "Diese Zuschläge werden zu den API-Kosten addiert. Beträge in der Währung des Packs angeben und keinen Treibstoffzuschlag hinzufügen: er ist bereits enthalten.",
     "select_pack_for_prices": "Wählen Sie im Tab Pack eine Pack-Variante aus, um die Preismatrix anzuzeigen.",
     "select_pack_for_supplements": "Wählen Sie im Tab Pack eine Pack-Variante aus, um die Zuschläge anzuzeigen.",
     "export_excel": "Nach Excel exportieren",

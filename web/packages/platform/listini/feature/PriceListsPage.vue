@@ -579,11 +579,14 @@
         <div v-if="!selectedPack" class="cm-detail-hint">
           {{ t('price_lists.select_pack_for_supplements') }}
         </div>
-        <v-alert v-else-if="selectedPack.api === 'S'" type="info" variant="tonal" density="compact">
-          {{ t('price_lists.api_supplements_notice') }}
-        </v-alert>
         <template v-else>
-          <SupplementsEditor :pack-id="selectedPack.id" @saved="loadMatrix(selectedPack.id)" />
+          <v-alert v-if="selectedPack.api === 'S'" type="info" variant="tonal" density="compact" class="mb-2">
+            {{ t('price_lists.api_supplements_notice') }}
+          </v-alert>
+          <SupplementsEditor
+            :pack-id="selectedPack.id"
+            @saved="selectedPack.api !== 'S' && loadMatrix(selectedPack.id)"
+          />
         </template>
       </div>
 

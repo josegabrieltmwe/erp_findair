@@ -561,4 +561,4 @@ Origen: pedido directo — poder enviar por correo las AWB ya generadas de un cl
 
 ## AF. Listinos de proveedor con precio por API (2026-12-14)
 
-`GET api_listini_packs` devuelve en cada pack `api: 'S' | 'N'`. Con `'S'` (hoy Forward Air) el precio lo da la API del proveedor: la pantalla no muestra matriz, importación ni editor de suplementos, y el API responde 409 `PACK_PRICED_BY_API` a la escritura o importación de precios. Requiere la migración `20261217_forward_air_listini_api` de `tmwe_api`; sin ella todos son `'N'`. Estado: en el código de `sandbox`, sin desplegar.
+`GET api_listini_packs` devuelve en cada pack `api: 'S' | 'N'`. Con `'S'` (hoy Forward Air) el precio lo da la API del proveedor: la pantalla no muestra matriz ni importación, y el API responde 409 `PACK_PRICED_BY_API` a la escritura o importación de precios. El editor de suplementos sí se muestra: lo que se configure ahí se suma al coste de la API, en la divisa del pack (2026-12-15). Requiere la migración `20261217_forward_air_listini_api` de `tmwe_api`; sin ella todos son `'N'`. Estado: en el código de `sandbox`, sin desplegar.

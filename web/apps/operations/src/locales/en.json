@@ -449,7 +449,7 @@
     "imperial": "Imperial",
     "api_chip": "API price",
     "api_prices_notice": "The supplier API gives the price of this pack on every quote. It has no price table.",
-    "api_supplements_notice": "Supplements on top of the API price are not applied yet.",
+    "api_supplements_notice": "These supplements are added to the API cost. Enter amounts in the pack currency and do not add fuel: it is already included.",
     "select_pack_for_prices": "Select a pack variant from the Packs tab to view its price matrix.",
     "select_pack_for_supplements": "Select a pack variant from the Packs tab to view its supplements.",
     "export_excel": "Export Excel",

@@ -449,7 +449,7 @@
     "imperial": "Imperial",
     "api_chip": "Precio por API",
     "api_prices_notice": "El precio de este pack lo da la API del proveedor en cada cotización. No tiene tabla de precios.",
-    "api_supplements_notice": "Los suplementos sobre el precio de la API todavía no se aplican.",
+    "api_supplements_notice": "Estos suplementos se suman al coste de la API. Indica los importes en la divisa del pack y no añadas carburante: ya viene incluido.",
     "select_pack_for_prices": "Selecciona una variante de pack en la pestaña Packs para ver su matriz de precios.",
     "select_pack_for_supplements": "Selecciona una variante de pack en la pestaña Packs para ver sus suplementos.",
     "export_excel": "Exportar Excel",

@@ -495,7 +495,7 @@
     "imperial": "Imperiaal",
     "api_chip": "API-prijs",
     "api_prices_notice": "De prijs van dit pakket komt bij elke offerte uit de API van de leverancier. Er is geen prijstabel.",
-    "api_supplements_notice": "Toeslagen op de API-prijs worden nog niet toegepast.",
+    "api_supplements_notice": "Deze toeslagen worden bij de API-kosten opgeteld. Geef bedragen op in de valuta van het pack en voeg geen brandstof toe: die is al inbegrepen.",
     "select_pack_for_prices": "Selecteer een packvariant op het tabblad Pack om de prijsmatrix te bekijken.",
     "select_pack_for_supplements": "Selecteer een packvariant op het tabblad Pack om de toeslagen te bekijken.",
     "export_excel": "Exporteren naar Excel",
