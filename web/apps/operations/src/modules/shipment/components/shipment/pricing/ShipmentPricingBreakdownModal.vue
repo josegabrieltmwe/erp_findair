@@ -3,7 +3,7 @@
     name="pricing_breakdown"
     :title="t('shipment.modals.pricing.title')"
     icon="mdi-calculator"
-    :max-width="960"
+    :max-width="1100"
   >
     <v-skeleton-loader v-if="loading" type="article, table-tbody" />
 
@@ -80,6 +80,7 @@
             :data="composition"
             :loading="compositionLoading"
             :error="compositionError"
+            :shipment-id="Number(id)"
           />
         </v-window-item>
 

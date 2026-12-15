@@ -51,6 +51,39 @@ export interface PriceStep {
   subtotal: number;
 }
 
+export interface PriceCheck {
+  id: number;
+  name: string;
+  /** true: any condition triggers it; false: all of them. */
+  any: boolean;
+  conditions: { key: string; value: number }[];
+  applied: boolean;
+}
+
+export interface PriceLimit {
+  key: string;
+  limit: number;
+  value: number;
+  exceeded: boolean;
+}
+
+/** What the supplier's courier returns today; only on request. */
+export interface LiveRates {
+  success: boolean;
+  courier: string;
+  error: string | null;
+  rates: {
+    code: string;
+    name: string;
+    net: number;
+    fuel: number;
+    total: number;
+    currency: string;
+    /** The rate maps to this shipment's supplier service. */
+    matches: boolean;
+  }[];
+}
+
 /** One side of the recalculation. Only `available`/`reason` when it could not be priced. */
 export interface PriceSide {
   available: boolean;
@@ -108,6 +141,8 @@ export interface PriceSide {
   /** Currency of the price list: steps, fuel and total are expressed in it. */
   currency?: string;
   total_eur?: number;
+  checks?: PriceCheck[];
+  limits?: PriceLimit[];
 }
 
 export interface PriceProfit {
@@ -187,5 +222,12 @@ export const shipmentPricingService = {
       { query: { shipment_id, composition: 1, lang: lang.toUpperCase() } },
     );
     return res.composition ?? null;
+  },
+  async liveRates(shipment_id: number): Promise<LiveRates | null> {
+    const res = await http<{ live_rates?: LiveRates | null }>(
+      "/api_shipment_pricing_breakdown",
+      { query: { shipment_id, live: 1 } },
+    );
+    return res.live_rates ?? null;
   },
 };
