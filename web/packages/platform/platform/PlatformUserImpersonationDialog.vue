@@ -32,6 +32,26 @@
           @update:model-value="onPickPartner"
         />
 
+        <!-- Solo FindAir: el usuario es de un CLIENTE del partner (o del propio partner, que es la opción 0). -->
+        <v-autocomplete
+          v-if="mode === 'findair' && partnerId !== null && partnerId !== 1"
+          :model-value="customerId"
+          :items="customerItems"
+          item-title="title"
+          item-value="id"
+          :label="t('platform.user_impersonation.customer')"
+          :loading="loadingCustomers"
+          :no-data-text="customersFailed ? t('platform.user_impersonation.load_failed') : t('platform.user_impersonation.no_customers')"
+          no-filter
+          density="comfortable"
+          variant="outlined"
+          hide-details
+          class="mb-3"
+          data-testid="user-impersonation-customer"
+          @update:model-value="onPickCustomer"
+          @update:search="onCustomerSearch"
+        />
+
         <v-text-field
           v-if="partnerId !== null"
           :model-value="query"
@@ -120,6 +140,7 @@ import {
   ineligibleKey,
   listEligibleUsers,
   listFindairClients,
+  listPartnerCustomers,
   listPartners,
   openFindairWithTicket,
   requestFindairTicket,
@@ -127,6 +148,7 @@ import {
   type EligibleUser,
   type FindairClient,
   type ImpersonablePartner,
+  type PartnerCustomer,
 } from './userImpersonationApi';
 
 const props = defineProps<{ modelValue: boolean }>();
@@ -137,6 +159,11 @@ const { t } = useI18n();
 const partners = ref<ImpersonablePartner[]>([]);
 const loadingPartners = ref(false);
 const partnerId = ref<number | null>(null);
+// 0 = los usuarios del propio partner; otro valor = la anagrafica cliente elegida.
+const customerId = ref<number>(0);
+const customers = ref<PartnerCustomer[]>([]);
+const loadingCustomers = ref(false);
+const customersFailed = ref(false);
 const users = ref<EligibleUser[]>([]);
 const loadingUsers = ref(false);
 const loadFailed = ref(false);
@@ -152,7 +179,17 @@ const starting = ref(false);
 const error = ref('');
 
 let debounce: number | undefined;
+let customerDebounce: number | undefined;
+let customerAborter: AbortController | null = null;
 let aborter: AbortController | null = null;
+
+const customerItems = computed(() => [
+  { id: 0, title: t('platform.user_impersonation.customer_own_users') },
+  ...customers.value.map((c) => ({ id: c.id, title: `${c.name || c.legal_name} (${c.users})` })),
+]);
+
+/** Anagrafica cuyos usuarios se listan: el cliente elegido (solo en FindAir) o, si no, el partner. */
+const usersOf = computed<number | null>(() => (mode.value === 'findair' && customerId.value > 0 ? customerId.value : partnerId.value));
 
 const reasonLength = computed(() => reason.value.trim().length);
 const reasonOk = computed(() => reasonLength.value >= 10 && reasonLength.value <= 500);
@@ -174,13 +211,14 @@ function chipReasonKey(u: EligibleUser): string {
 const reasonRule = (): true | string => (reasonLength.value >= 10 && reasonLength.value <= 500) || t('platform.user_impersonation.err_reason');
 
 async function loadUsers(): Promise<void> {
-  if (partnerId.value === null) return;
+  const anagrafica = usersOf.value;
+  if (anagrafica === null) return;
   aborter?.abort();
   aborter = new AbortController();
   loadingUsers.value = true;
   loadFailed.value = false;
   try {
-    users.value = await listEligibleUsers(partnerId.value, query.value ?? '', aborter.signal);
+    users.value = await listEligibleUsers(anagrafica, query.value ?? '', aborter.signal);
     if (userId.value !== null && !users.value.some((u) => u.id === userId.value && selectable(u))) userId.value = null;
   } catch (e) {
     if ((e as Error).name === 'AbortError') return;
@@ -191,12 +229,48 @@ async function loadUsers(): Promise<void> {
   }
 }
 
+async function loadCustomers(search = ''): Promise<void> {
+  customerAborter?.abort();
+  customersFailed.value = false;
+  if (mode.value !== 'findair' || partnerId.value === null || partnerId.value === 1) {
+    customers.value = [];
+    return;
+  }
+  customerAborter = new AbortController();
+  loadingCustomers.value = true;
+  try {
+    customers.value = await listPartnerCustomers(partnerId.value, search, customerAborter.signal);
+  } catch (e) {
+    if ((e as Error).name === 'AbortError') return;
+    customers.value = [];
+    customersFailed.value = true;
+  } finally {
+    loadingCustomers.value = false;
+  }
+}
+
 function onPickPartner(id: number | null): void {
   partnerId.value = id;
+  customerId.value = 0;
+  customers.value = [];
   userId.value = null;
   query.value = '';
   users.value = [];
   void loadUsers();
+  void loadCustomers();
+}
+
+function onPickCustomer(id: number | null): void {
+  customerId.value = id ?? 0;
+  userId.value = null;
+  query.value = '';
+  users.value = [];
+  void loadUsers();
+}
+
+function onCustomerSearch(value: string | null): void {
+  window.clearTimeout(customerDebounce);
+  customerDebounce = window.setTimeout(() => void loadCustomers(value ?? ''), 300);
 }
 
 function onQuery(value: string | null): void {
@@ -271,7 +345,9 @@ watch([userId, mode], () => void loadClients());
 watch(mode, () => {
   // Al cambiar de modo la elegibilidad cambia: se recarga la lista y se descarta lo elegido.
   userId.value = null;
+  customerId.value = 0;
   void loadUsers();
+  void loadCustomers();
 });
 
 watch(
@@ -279,6 +355,8 @@ watch(
   async (open) => {
     if (!open) return;
     partnerId.value = null;
+    customerId.value = 0;
+    customers.value = [];
     users.value = [];
     userId.value = null;
     mode.value = 'erp';
