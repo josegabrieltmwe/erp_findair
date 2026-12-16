@@ -412,7 +412,15 @@
       "err_rate": "Zu viele Versuche. Bitte warten Sie einen Moment.",
       "err_reason": "Der Grund muss zwischen 10 und 500 Zeichen lang sein.",
       "err_generic": "Die Übernahme konnte nicht gestartet werden.",
-      "load_failed": "Die Benutzer konnten nicht geladen werden."
+      "load_failed": "Die Benutzer konnten nicht geladen werden.",
+      "mode_erp": "Im ERP anmelden",
+      "mode_findair": "FindAir öffnen",
+      "findair_intro": "FindAir wird 60 Minuten lang als der gewählte Benutzer in einem neuen Fenster geöffnet. Ihre ERP-Sitzung bleibt unverändert. Alles wird unter Ihrem Namen protokolliert.",
+      "findair_client": "FindAir-Anwendung",
+      "findair_no_clients": "Dieser Benutzer hat keine FindAir-Anwendung, in der er sich anmelden kann.",
+      "findair_clients_failed": "Die FindAir-Anwendungen konnten nicht geladen werden.",
+      "findair_open": "FindAir als dieser Benutzer öffnen",
+      "err_findair_url": "FindAir konnte nicht geöffnet werden. Erlauben Sie Pop-ups und versuchen Sie es erneut."
     }
   },
   "sections": {

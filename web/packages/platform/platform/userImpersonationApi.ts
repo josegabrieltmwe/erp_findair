@@ -16,6 +16,18 @@ export interface ImpersonablePartner {
   rag_soc: string;
 }
 
+export interface FindairClient {
+  id: number;
+  name: string;
+  origin: string;
+}
+
+export interface FindairTicket {
+  ticket: string;
+  entry_url: string;
+  expires_in: number;
+}
+
 const ENDPOINT = '/bff/impersonation/user';
 
 /** Código de error del BFF → clave i18n bajo `platform.user_impersonation`. */
@@ -86,6 +98,73 @@ export async function startUserImpersonation(userId: number, reason: string): Pr
   } catch {
     return { ok: false, key: 'err_generic' };
   }
+}
+
+/** Clients de FindAir a los que se puede entrar como el usuario (vacío si no hay ninguno). */
+export async function listFindairClients(userId: number, signal?: AbortSignal): Promise<FindairClient[]> {
+  const params = new URLSearchParams({ user_id: String(userId) });
+  const r = await fetch(`${ENDPOINT}/findair-clients?${params.toString()}`, { credentials: 'include', headers: { Accept: 'application/json' }, signal });
+  if (!r.ok) throw new Error(`findair-clients: ${r.status}`);
+  const body = await jsonOf(r);
+  const clients = Array.isArray(body.clients) ? (body.clients as FindairClient[]) : [];
+  return clients
+    .map((c) => ({ id: Number(c.id), name: String(c.name ?? ''), origin: String(c.origin ?? '') }))
+    .filter((c) => c.id > 0);
+}
+
+export type TicketResult = ({ ok: true } & FindairTicket) | { ok: false; key: string };
+
+/** Pide el ticket de entrada a FindAir. No cambia la sesión del ERP: el administrador sigue siendo él. */
+export async function requestFindairTicket(userId: number, clientId: number, reason: string): Promise<TicketResult> {
+  try {
+    const r = await fetch(`${ENDPOINT}/findair`, {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ user_id: userId, client_id: clientId, reason }),
+    });
+    const body = await jsonOf(r);
+    if (r.ok && typeof body.ticket === 'string' && typeof body.entry_url === 'string' && body.ticket !== '') {
+      return { ok: true, ticket: body.ticket, entry_url: body.entry_url, expires_in: Number(body.expires_in ?? 60) };
+    }
+    return { ok: false, key: errorKey(typeof body.code === 'string' ? body.code : undefined, r.status) };
+  } catch {
+    return { ok: false, key: 'err_generic' };
+  }
+}
+
+/**
+ * Abre FindAir en una ventana NUEVA con un POST de formulario: el ticket va en el cuerpo, nunca en la URL (no queda en
+ * historial, logs ni Referer). `entry_url` debe ser https. El formulario lleva `rel="noopener"`: FindAir no recibe
+ * `window.opener`. Se retira del DOM al instante para que el ticket no quede en la página.
+ */
+export function openFindairWithTicket(entryUrl: string, ticket: string, doc: Document = document): boolean {
+  let url: URL;
+  try {
+    url = new URL(entryUrl);
+  } catch {
+    return false;
+  }
+  if (url.protocol !== 'https:') return false;
+
+  const form = doc.createElement('form');
+  form.method = 'POST';
+  form.action = url.toString();
+  form.target = '_blank';
+  form.rel = 'noopener';
+  form.style.display = 'none';
+  const input = doc.createElement('input');
+  input.type = 'hidden';
+  input.name = 'ticket';
+  input.value = ticket;
+  form.appendChild(input);
+  doc.body.appendChild(form);
+  try {
+    form.submit();
+  } finally {
+    doc.body.removeChild(form);
+  }
+  return true;
 }
 
 /** Termina la suplantación y devuelve la sesión al administrador real. */

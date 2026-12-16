@@ -412,7 +412,15 @@
       "err_rate": "Too many attempts. Please wait a moment.",
       "err_reason": "The reason must be between 10 and 500 characters.",
       "err_generic": "Could not start the impersonation.",
-      "load_failed": "Could not load the users."
+      "load_failed": "Could not load the users.",
+      "mode_erp": "Enter the ERP",
+      "mode_findair": "Open FindAir",
+      "findair_intro": "FindAir opens in a new window as the chosen user for 60 minutes. Your ERP session does not change. Everything is recorded in your name.",
+      "findair_client": "FindAir application",
+      "findair_no_clients": "This user has no FindAir application to sign in to.",
+      "findair_clients_failed": "The FindAir applications could not be loaded.",
+      "findair_open": "Open FindAir as this user",
+      "err_findair_url": "FindAir could not be opened. Allow pop-ups and try again."
     }
   },
   "price_lists": {
