@@ -115,6 +115,83 @@ final class UserImpersonationController
         return $this->json($response, $this->state($session));
     }
 
+    /** Clients de FindAir a los que se puede entrar como {user_id}. Solo el administrador real, no durante una suplantación. */
+    public function findairClients(Request $request, ResponseInterface $response): ResponseInterface
+    {
+        $requestId = (string) $request->getAttribute('request_id', '');
+        $session = $this->session($request);
+        if ($denied = $this->gate($session, $requestId)) {
+            return $denied;
+        }
+        $userId = $request->getQueryParams()['user_id'] ?? null;
+        if (!is_string($userId) || !ctype_digit($userId) || (int) $userId <= 0) {
+            return ProblemDetails::response(422, 'invalid_user', 'Usuario no válido', 'user_id debe ser un entero positivo.', $requestId);
+        }
+
+        $result = $this->impersonator->findairClients($this->tokens($request)->accessToken, (int) $userId, $requestId);
+        if ($result['status'] !== 200) {
+            return $this->upstreamFailure($result, $requestId);
+        }
+        $clients = [];
+        foreach (is_array($result['data']['clients'] ?? null) ? $result['data']['clients'] : [] as $client) {
+            if (is_array($client) && isset($client['id'])) {
+                $clients[] = ['id' => (int) $client['id'], 'name' => (string) ($client['name'] ?? ''), 'origin' => (string) ($client['origin'] ?? '')];
+            }
+        }
+
+        return $this->json($response, ['clients' => $clients]);
+    }
+
+    /**
+     * Pide un ticket para entrar a FindAir como {user_id} en el client {client_id}. NO cambia la sesión del administrador:
+     * el ERP sigue siendo él. El ticket (60 s, un solo uso) solo se devuelve al SPA; ni se guarda en sesión ni se registra.
+     */
+    public function findairTicket(Request $request, ResponseInterface $response): ResponseInterface
+    {
+        $requestId = (string) $request->getAttribute('request_id', '');
+        $session = $this->session($request);
+        if (!$this->csrf->tokenIsValid($request, $session)) {
+            return ProblemDetails::response(403, 'csrf_invalid', 'Token CSRF no válido', null, $requestId);
+        }
+        if ($denied = $this->gate($session, $requestId)) {
+            return $denied;
+        }
+
+        $body = json_decode((string) $request->getBody(), true);
+        $userId = is_array($body) ? ($body['user_id'] ?? null) : null;
+        $clientId = is_array($body) ? ($body['client_id'] ?? null) : null;
+        $reason = is_array($body) && is_string($body['reason'] ?? null) ? trim($body['reason']) : '';
+        if (!(is_int($userId) || (is_string($userId) && ctype_digit($userId))) || (int) $userId <= 0) {
+            return ProblemDetails::response(422, 'invalid_user', 'Usuario no válido', 'user_id debe ser un entero.', $requestId);
+        }
+        if (!(is_int($clientId) || (is_string($clientId) && ctype_digit($clientId))) || (int) $clientId <= 0) {
+            return ProblemDetails::response(422, 'invalid_client', 'Aplicación no válida', 'client_id debe ser un entero.', $requestId);
+        }
+        $length = mb_strlen($reason);
+        if ($length < 10 || $length > 500) {
+            return ProblemDetails::response(422, 'reason_invalid', 'Motivo no válido', 'El motivo debe tener entre 10 y 500 caracteres.', $requestId);
+        }
+
+        $result = $this->impersonator->findairTicket($this->tokens($request)->accessToken, (int) $userId, (int) $clientId, $reason, $requestId);
+        $ticket = $result['data']['ticket'] ?? null;
+        $entryUrl = $result['data']['entry_url'] ?? null;
+        if ($result['status'] !== 200 || !is_string($ticket) || $ticket === '' || !is_string($entryUrl) || !str_starts_with($entryUrl, 'https://')) {
+            // Sin el ticket en el log: solo el estado y el código.
+            $this->logger->warning('user_impersonation_ticket_rejected', ['status' => $result['status'], 'code' => $result['code'], 'request_id' => $requestId]);
+
+            return $this->upstreamFailure($result, $requestId);
+        }
+        $this->logger->info('user_impersonation_ticket_issued', ['target_user_id' => (int) $userId, 'client_id' => (int) $clientId, 'request_id' => $requestId]);
+
+        return $this->json($response, [
+            'ticket' => $ticket,
+            'entry_url' => $entryUrl,
+            'expires_in' => (int) ($result['data']['expires_in'] ?? 60),
+            'client' => is_array($result['data']['client'] ?? null) ? $result['data']['client'] : new \stdClass(),
+            'target' => is_array($result['data']['target'] ?? null) ? $result['data']['target'] : new \stdClass(),
+        ]);
+    }
+
     /** Termina la suplantación y devuelve la sesión al administrador real. */
     public function end(Request $request, ResponseInterface $response): ResponseInterface
     {

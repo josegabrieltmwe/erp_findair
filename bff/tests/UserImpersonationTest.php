@@ -306,4 +306,119 @@ final class UserImpersonationTest extends AppTestCase
         self::assertContains('target-token', $revoked);
         self::assertContains('access-1', $revoked);
     }
+
+    // ---- Entrada a FindAir con ticket (plan §9) ------------------------------------------------------------
+
+    private const CLIENTS = '{"success":true,"data":{"clients":[{"id":40,"name":"FindAir Care4Cargo","origin":"https://care4cargo.findair.net"}]}}';
+    private const TICKET_OK = '{"success":true,"data":{"ticket":"TICKET-SECRETO","expires_in":60,"entry_url":"https://care4cargo.findair.net/?action=impersonate","client":{"id":40,"name":"FindAir Care4Cargo"},"target":{"id":900,"name":"Ana Cliente","anagrafica_id":7794,"partner_name":"Care 4 Cargo GmbH"}}}';
+
+    private function ticket(string $sid, string $body = '{"user_id":900,"client_id":40,"reason":"Revisar la reserva del cliente"}'): \Psr\Http\Message\ResponseInterface
+    {
+        return $this->send($this->request('POST', '/bff/impersonation/user/findair', $sid, $this->unsafeHeaders(), $body));
+    }
+
+    public function testFindairClientsListsTheEligibleClients(): void
+    {
+        $this->boot([$this->upstreamOk(self::CLIENTS)]);
+        $response = $this->send($this->request('GET', '/bff/impersonation/user/findair-clients?user_id=900', $this->adminSession()));
+
+        self::assertSame(200, $response->getStatusCode());
+        self::assertSame([['id' => 40, 'name' => 'FindAir Care4Cargo', 'origin' => 'https://care4cargo.findair.net']], $this->json($response)['clients']);
+        $uri = (string) $this->history[0]['request']->getUri();
+        self::assertStringContainsString('action=api_user_impersonate_ticket', $uri);
+        self::assertStringContainsString('user_id=900', $uri);
+        self::assertSame('Bearer access-1', $this->history[0]['request']->getHeaderLine('Authorization'));
+    }
+
+    public function testFindairClientsValidatesTheUserAndNeedsRealTmwe(): void
+    {
+        $this->boot();
+        $sid = $this->adminSession();
+        self::assertSame(422, $this->send($this->request('GET', '/bff/impersonation/user/findair-clients?user_id=0', $sid))->getStatusCode());
+        self::assertSame(422, $this->send($this->request('GET', '/bff/impersonation/user/findair-clients?user_id=9x', $sid))->getStatusCode());
+        $client = $this->loginSession(null, ['user' => ['is_tmwe' => false], 'capabilities' => []]);
+        self::assertSame('not_tmwe', $this->json($this->send($this->request('GET', '/bff/impersonation/user/findair-clients?user_id=900', $client)))['code']);
+        self::assertCount(0, $this->history, 'no consulta al backend');
+    }
+
+    public function testFindairTicketRequiresCsrfAndRealTmwe(): void
+    {
+        $this->boot();
+        $sid = $this->adminSession();
+        $noCsrf = $this->send($this->request('POST', '/bff/impersonation/user/findair', $sid, ['Origin' => self::ORIGIN, 'Content-Type' => 'application/json'], '{"user_id":900,"client_id":40,"reason":"Revisar la reserva"}'));
+        self::assertSame('csrf_invalid', $this->json($noCsrf)['code']);
+        $client = $this->loginSession(null, ['user' => ['is_tmwe' => false], 'capabilities' => []]);
+        self::assertSame('not_tmwe', $this->json($this->ticket($client))['code']);
+        self::assertCount(0, $this->history);
+    }
+
+    public function testFindairTicketValidatesInputBeforeCallingTheBackend(): void
+    {
+        $this->boot();
+        $sid = $this->adminSession();
+        self::assertSame('invalid_user', $this->json($this->ticket($sid, '{"user_id":"9; DROP","client_id":40,"reason":"Revisar la reserva"}'))['code']);
+        self::assertSame('invalid_client', $this->json($this->ticket($sid, '{"user_id":900,"client_id":"x","reason":"Revisar la reserva"}'))['code']);
+        self::assertSame('invalid_client', $this->json($this->ticket($sid, '{"user_id":900,"reason":"Revisar la reserva"}'))['code']);
+        self::assertSame('reason_invalid', $this->json($this->ticket($sid, '{"user_id":900,"client_id":40,"reason":"corto"}'))['code']);
+        self::assertCount(0, $this->history);
+    }
+
+    public function testFindairTicketReturnsTheTicketAndKeepsTheAdminSession(): void
+    {
+        $this->boot([$this->upstreamOk(self::TICKET_OK)]);
+        $sid = $this->adminSession();
+        $response = $this->ticket($sid);
+        $body = $this->json($response);
+
+        self::assertSame(200, $response->getStatusCode());
+        self::assertSame('TICKET-SECRETO', $body['ticket']);
+        self::assertSame('https://care4cargo.findair.net/?action=impersonate', $body['entry_url']);
+        self::assertSame(60, $body['expires_in']);
+        self::assertSame('Ana Cliente', $body['target']['name']);
+        self::assertSame('no-store', $response->getHeaderLine('Cache-Control'));
+        $payload = json_decode((string) $this->history[0]['request']->getBody(), true);
+        self::assertSame(['user_id' => 900, 'client_id' => 40, 'reason' => 'Revisar la reserva del cliente'], $payload);
+        self::assertSame('POST', $this->history[0]['request']->getMethod());
+        self::assertStringContainsString('action=api_user_impersonate_ticket', (string) $this->history[0]['request']->getUri());
+
+        // El administrador sigue siendo él: misma sesion, mismos tokens, sin suplantacion ni ticket guardado.
+        self::assertSame('', (string) ($response->getHeaderLine('Set-Cookie')), 'no rota la sesion');
+        $stored = $this->stored($sid);
+        self::assertArrayNotHasKey('user_impersonation', $stored);
+        self::assertSame('access-1', $this->accessOf($stored['tokens']));
+        self::assertStringNotContainsString('TICKET-SECRETO', json_encode($stored, JSON_THROW_ON_ERROR), 'el ticket no se guarda en sesion');
+    }
+
+    public function testFindairTicketRejectionsDoNotLeakTheReasonOrTheTicket(): void
+    {
+        $sid = null;
+        foreach ([[403, 403, 'impersonation_not_allowed'], [404, 404, 'user_impersonation_unavailable'], [429, 429, 'rate_limited'], [422, 422, 'reason_invalid'], [500, 502, 'upstream_error']] as [$upstream, $status, $code]) {
+            $this->boot([$this->upstreamOk('{"success":false,"error":{"code":"IMPERSONATION_DENIED","message":"client_not_eligible"}}', $upstream)]);
+            $sid = $this->adminSession();
+            $response = $this->ticket($sid);
+            self::assertSame($status, $response->getStatusCode(), (string) $upstream);
+            self::assertSame($code, $this->json($response)['code'], (string) $upstream);
+            self::assertStringNotContainsString('client_not_eligible', (string) $response->getBody());
+        }
+    }
+
+    public function testFindairTicketRejectsAnInsecureEntryUrlOrAMissingTicket(): void
+    {
+        foreach (['{"success":true,"data":{"ticket":"T","entry_url":"http://x.findair.net/?action=impersonate"}}', '{"success":true,"data":{"entry_url":"https://x.findair.net/"}}', '{"success":true,"data":{}}'] as $upstream) {
+            $this->boot([$this->upstreamOk($upstream)]);
+            $response = $this->ticket($this->adminSession());
+            self::assertSame(502, $response->getStatusCode());
+            self::assertStringNotContainsString('"ticket"', (string) $response->getBody());
+        }
+    }
+
+    public function testFindairEntryIsClosedDuringAUserImpersonation(): void
+    {
+        [$sid, $csrf] = $this->begin();
+        $response = $this->send($this->request('POST', '/bff/impersonation/user/findair', $sid, ['X-CSRF-Token' => $csrf] + $this->unsafeHeaders(), '{"user_id":901,"client_id":40,"reason":"Revisar la reserva"}'));
+        self::assertSame(409, $response->getStatusCode());
+        self::assertSame('already_impersonating', $this->json($response)['code']);
+        $list = $this->send($this->request('GET', '/bff/impersonation/user/findair-clients?user_id=901', $sid));
+        self::assertSame('already_impersonating', $this->json($list)['code']);
+    }
 }
