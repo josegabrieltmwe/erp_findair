@@ -22,7 +22,7 @@ import { ApiError } from '../../anagrafiche/services/api.types';
  * nunca el valor. Los ids son públicos (`pga_…`, `prf_…`).
  */
 
-export const PAY_PROVIDERS = ['stripe'] as const;
+export const PAY_PROVIDERS = ['stripe', 'mollie'] as const;
 export type PayProvider = (typeof PAY_PROVIDERS)[number];
 export type PayEnvironment = 'production' | 'sandbox';
 export const PAY_METHODS = ['card', 'sepa_debit', 'bank_transfer', 'paypal', 'satispay'] as const;

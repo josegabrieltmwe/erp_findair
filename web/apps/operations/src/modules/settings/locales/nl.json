@@ -2615,10 +2615,11 @@
     "hint_environment": "Gebruik testsleutels in de sandbox en echte sleutels alleen in productie.",
     "hint_no_cards": "TMWE slaat geen kaartnummers op: de klant voert ze in op de pagina van de aanbieder en hier blijft alleen een verwijzing.",
     "hint_secret_write_only": "Alleen schrijven: versleuteld opgeslagen en nooit meer getoond; u ziet alleen de laatste 4 tekens.",
-    "hint_webhook_secret": "Ondertekeningsgeheim van de webhook (nu optioneel, nodig om meldingen te ontvangen).",
+    "hint_webhook_secret": "Ondertekeningsgeheim van de webhook (nu optioneel, bij Stripe nodig om meldingen te ontvangen; Mollie gebruikt het niet).",
     "hint_webhook_rotation": "Enkele minuten blijven meldingen die met het vorige geheim zijn ondertekend geldig.",
     "hint_use_rotate": "Gebruik «Geheimen roteren» om de sleutels te wijzigen.",
     "provider_stripe": "Stripe",
+    "provider_mollie": "Mollie",
     "env_production": "Productie",
     "env_sandbox": "Sandbox (testomgeving)",
     "method_card": "Kaart",
@@ -2800,7 +2801,7 @@
       "out_of_range": "Buiten bereik (0-10000)",
       "turnstile_not_configured_on_server": "Turnstile is niet ingesteld op de server",
       "unknown_payment_schedule": "Betalingstermijn niet beschikbaar voor deze houder",
-      "no_card_gateway": "Deze verkoper heeft eerst een actief Stripe-account nodig dat kaartbetalingen accepteert"
+      "no_card_gateway": "Deze verkoper heeft eerst een actief gateway-account (Stripe of Mollie) nodig dat kaartbetalingen accepteert"
     },
     "errors": {
       "generic": "De bewerking kon niet worden voltooid.",

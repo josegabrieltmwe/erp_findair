@@ -2615,10 +2615,11 @@
     "hint_environment": "Use test keys in sandbox and live keys only in production.",
     "hint_no_cards": "TMWE does not store card numbers: the customer enters them on the provider's page and only a reference is kept here.",
     "hint_secret_write_only": "Write-only: stored encrypted and never shown again; you will only see its last 4 characters.",
-    "hint_webhook_secret": "Webhook signing secret (optional now, required to receive notices).",
+    "hint_webhook_secret": "Webhook signing secret (optional now, required to receive notices on Stripe; Mollie does not use it).",
     "hint_webhook_rotation": "For a few minutes, notices signed with the previous secret remain valid.",
     "hint_use_rotate": "To change the keys use \"Rotate secrets\".",
     "provider_stripe": "Stripe",
+    "provider_mollie": "Mollie",
     "env_production": "Production",
     "env_sandbox": "Sandbox (testing)",
     "method_card": "Card",
@@ -2800,7 +2801,7 @@
       "out_of_range": "Out of range (0-10000)",
       "turnstile_not_configured_on_server": "Turnstile is not configured on the server",
       "unknown_payment_schedule": "Payment terms not available for this titular",
-      "no_card_gateway": "This seller needs an active Stripe account that accepts card payments first"
+      "no_card_gateway": "This seller needs an active gateway account (Stripe or Mollie) that accepts card payments first"
     },
     "errors": {
       "generic": "The operation could not be completed.",
