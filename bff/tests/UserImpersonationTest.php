@@ -88,6 +88,37 @@ final class UserImpersonationTest extends AppTestCase
         self::assertSame('Bearer access-1', $this->history[0]['request']->getHeaderLine('Authorization'));
     }
 
+    public function testCustomersListsTheClientsOfThePartner(): void
+    {
+        $this->boot([$this->upstreamOk('{"success":true,"data":{"customers":[{"id":95,"name":"Cli95","legal_name":"Cliente 95 SRL","users":3}]}}')]);
+        $response = $this->send($this->request('GET', '/bff/impersonation/user/customers?partner_id=9069&q=cli', $this->adminSession()));
+
+        self::assertSame(200, $response->getStatusCode());
+        self::assertSame(95, $this->json($response)['customers'][0]['id']);
+        $uri = (string) $this->history[0]['request']->getUri();
+        self::assertStringContainsString('action=api_user_impersonate', $uri);
+        self::assertStringContainsString('customers_of=9069', $uri);
+        self::assertSame('Bearer access-1', $this->history[0]['request']->getHeaderLine('Authorization'));
+    }
+
+    public function testCustomersRejectsInvalidPartnersWithoutCallingTheApi(): void
+    {
+        $this->boot([$this->upstreamOk('{"success":true,"data":{"customers":[]}}')]);
+        $sid = $this->adminSession();
+        foreach (['', '?partner_id=0', '?partner_id=1', '?partner_id=9x', '?partner_id=-3'] as $qs) {
+            self::assertSame(422, $this->send($this->request('GET', '/bff/impersonation/user/customers' . $qs, $sid))->getStatusCode(), $qs);
+        }
+        self::assertCount(0, $this->history);
+    }
+
+    public function testCustomersNeedsRealTmwe(): void
+    {
+        $this->boot();
+        $client = $this->loginSession(null, ['user' => ['is_tmwe' => false], 'capabilities' => []]);
+        self::assertSame('not_tmwe', $this->json($this->send($this->request('GET', '/bff/impersonation/user/customers?partner_id=9069', $client)))['code']);
+        self::assertCount(0, $this->history, 'no consulta al backend');
+    }
+
     public function testEligibleAcceptsTmweAnagraficaButRejectsZeroAndNonNumeric(): void
     {
         $this->boot([$this->upstreamOk(self::USERS)]);

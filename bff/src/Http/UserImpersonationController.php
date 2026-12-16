@@ -56,6 +56,30 @@ final class UserImpersonationController
         return $this->json($response, ['users' => is_array($result['data']['users'] ?? null) ? $result['data']['users'] : []]);
     }
 
+    /** Clientes (anagrafiche) de un partner, con su número de usuarios. Misma puerta que eligible(): solo el administrador real. */
+    public function customers(Request $request, ResponseInterface $response): ResponseInterface
+    {
+        $requestId = (string) $request->getAttribute('request_id', '');
+        $session = $this->session($request);
+        if ($denied = $this->gate($session, $requestId)) {
+            return $denied;
+        }
+        $query = $request->getQueryParams();
+        $partner = $query['partner_id'] ?? null;
+        // El 1 (TMWE) no es un partner con clientes.
+        if (!is_string($partner) || !ctype_digit($partner) || (int) $partner < 2) {
+            return ProblemDetails::response(422, 'invalid_partner', 'Partner no válido', 'partner_id debe ser un entero mayor que 1.', $requestId);
+        }
+        $q = is_string($query['q'] ?? null) ? $query['q'] : '';
+
+        $result = $this->impersonator->customers($this->tokens($request)->accessToken, (int) $partner, $q, $requestId);
+        if ($result['status'] !== 200) {
+            return $this->upstreamFailure($result, $requestId);
+        }
+
+        return $this->json($response, ['customers' => is_array($result['data']['customers'] ?? null) ? $result['data']['customers'] : []]);
+    }
+
     /** Inicia la suplantación de {user_id, reason}. */
     public function start(Request $request, ResponseInterface $response): ResponseInterface
     {

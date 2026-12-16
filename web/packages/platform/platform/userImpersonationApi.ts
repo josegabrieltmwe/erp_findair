@@ -22,6 +22,14 @@ export interface FindairClient {
   origin: string;
 }
 
+/** Anagrafica cliente de un partner (segundo autocomplete del modo FindAir). */
+export interface PartnerCustomer {
+  id: number;
+  name: string;
+  legal_name: string;
+  users: number;
+}
+
 export interface FindairTicket {
   ticket: string;
   entry_url: string;
@@ -80,6 +88,18 @@ export async function listEligibleUsers(anagraficaId: number, q: string, signal?
   const body = await jsonOf(r);
   const users = Array.isArray(body.users) ? (body.users as EligibleUser[]) : [];
   return users.map((u) => ({ ...u, id: Number(u.id), eligible: u.eligible === true, reason: u.reason ?? null }));
+}
+
+/** Clientes (anagrafiche) de un partner, con su número de usuarios. Búsqueda en el servidor: hay partners con cientos. */
+export async function listPartnerCustomers(partnerId: number, q: string, signal?: AbortSignal): Promise<PartnerCustomer[]> {
+  const params = new URLSearchParams({ partner_id: String(partnerId), q });
+  const r = await fetch(`${ENDPOINT}/customers?${params.toString()}`, { credentials: 'include', headers: { Accept: 'application/json' }, signal });
+  if (!r.ok) throw new Error(`customers: ${r.status}`);
+  const body = await jsonOf(r);
+  const rows = Array.isArray(body.customers) ? (body.customers as PartnerCustomer[]) : [];
+  return rows
+    .map((c) => ({ id: Number(c.id), name: String(c.name ?? ''), legal_name: String(c.legal_name ?? ''), users: Number(c.users ?? 0) }))
+    .filter((c) => c.id > 1);
 }
 
 export type StartResult = { ok: true } | { ok: false; key: string };

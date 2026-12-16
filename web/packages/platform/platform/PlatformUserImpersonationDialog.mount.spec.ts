@@ -25,6 +25,9 @@ function stubBackend(opts: { clients?: unknown[]; ticketStatus?: number } = {}):
       calls.push({ url, method: init?.method ?? 'GET', body: String(init?.body ?? '') });
       const json = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json' } });
       if (url === '/bff/impersonation') return json({ partners: [{ id: 7794, rag_soc: 'Care 4 Cargo GmbH' }, { id: 1, rag_soc: 'TMWE' }] });
+      if (url.startsWith('/bff/impersonation/user/customers')) {
+        return json({ customers: [{ id: 95, name: 'Cli95', legal_name: 'Cliente 95 SRL', users: 3 }] });
+      }
       if (url.startsWith('/bff/impersonation/user/eligible')) {
         return json({ users: [
           { id: 900, name: 'Ana Cliente', login: 'ana', email: 'a@x', eligible: false, reason: 'target_no_erp_access' },
@@ -155,5 +158,54 @@ describe('PlatformUserImpersonationDialog: modo FindAir', () => {
     await flushPromises();
     expect(submit).not.toHaveBeenCalled();
     expect(document.body.querySelector('[role="alert"]')).not.toBeNull();
+  });
+
+  it('el segundo autocomplete (cliente del partner) solo sale en modo FindAir y pide los clientes al servidor', async () => {
+    const calls = stubBackend();
+    const w = await open();
+    await pickPartnerAndMode(w, 'erp');
+    expect(document.body.querySelector('[data-testid="user-impersonation-customer"]')).toBeNull();
+    expect(calls.some((c) => c.url.startsWith('/bff/impersonation/user/customers'))).toBe(false);
+
+    await pickPartnerAndMode(w, 'findair');
+    expect(calls.some((c) => c.url.startsWith('/bff/impersonation/user/customers?partner_id=7794'))).toBe(true);
+    expect(w.findAllComponents(components.VAutocomplete)).toHaveLength(2);
+  });
+
+  it('elegir un cliente lista los usuarios de ESA anagrafica y «propio partner» vuelve a la del partner', async () => {
+    const calls = stubBackend();
+    const w = await open();
+    await pickPartnerAndMode(w, 'findair');
+    const customer = w.findAllComponents(components.VAutocomplete)[1];
+    customer?.vm.$emit('update:modelValue', 95);
+    await flushPromises();
+    const last = () => calls.filter((c) => c.url.startsWith('/bff/impersonation/user/eligible')).at(-1)?.url ?? '';
+    expect(last()).toContain('anagrafica_id=95');
+
+    customer?.vm.$emit('update:modelValue', 0);
+    await flushPromises();
+    expect(last()).toContain('anagrafica_id=7794');
+  });
+
+  it('al volver al modo ERP se descarta el cliente y se listan otra vez los usuarios del partner', async () => {
+    const calls = stubBackend();
+    const w = await open();
+    await pickPartnerAndMode(w, 'findair');
+    w.findAllComponents(components.VAutocomplete)[1]?.vm.$emit('update:modelValue', 95);
+    await flushPromises();
+    w.findComponent(components.VBtnToggle).vm.$emit('update:modelValue', 'erp');
+    await flushPromises();
+    const last = calls.filter((c) => c.url.startsWith('/bff/impersonation/user/eligible')).at(-1)?.url ?? '';
+    expect(last).toContain('anagrafica_id=7794');
+  });
+
+  it('con TMWE como partner no hay selector de clientes', async () => {
+    stubBackend();
+    const w = await open();
+    w.findComponent(components.VBtnToggle).vm.$emit('update:modelValue', 'findair');
+    await flushPromises();
+    w.findComponent(components.VAutocomplete).vm.$emit('update:modelValue', 1);
+    await flushPromises();
+    expect(w.findAllComponents(components.VAutocomplete)).toHaveLength(1);
   });
 });

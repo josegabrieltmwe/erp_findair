@@ -30,6 +30,16 @@ final class UserImpersonator
         return $this->call('GET', $accessToken, $requestId, ['anagrafica_id' => (string) $anagraficaId, 'q' => mb_substr($q, 0, 100)]);
     }
 
+    /**
+     * Anagrafiche clientes de un partner (para el segundo autocomplete del modo FindAir).
+     *
+     * @return array{status: int, data: array<string, mixed>, code: ?string}
+     */
+    public function customers(string $accessToken, int $partnerId, string $q, string $requestId): array
+    {
+        return $this->call('GET', $accessToken, $requestId, ['customers_of' => (string) $partnerId, 'q' => mb_substr($q, 0, 100)]);
+    }
+
     /** @return array{status: int, data: array<string, mixed>, code: ?string} */
     public function start(string $accessToken, int $userId, string $reason, string $requestId): array
     {
