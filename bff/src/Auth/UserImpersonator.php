@@ -15,6 +15,8 @@ use GuzzleHttp\ClientInterface;
 final class UserImpersonator
 {
     private const ACTION = 'api_user_impersonate';
+    /** Entrada a FindAir con un ticket de un solo uso (plan §9 de la suplantación). */
+    private const TICKET_ACTION = 'api_user_impersonate_ticket';
 
     public function __construct(
         private readonly ClientInterface $http,
@@ -34,6 +36,26 @@ final class UserImpersonator
         return $this->call('POST', $accessToken, $requestId, [], ['user_id' => $userId, 'reason' => $reason]);
     }
 
+    /**
+     * Clients de FindAir a los que se puede entrar como el usuario.
+     *
+     * @return array{status: int, data: array<string, mixed>, code: ?string}
+     */
+    public function findairClients(string $accessToken, int $userId, string $requestId): array
+    {
+        return $this->call('GET', $accessToken, $requestId, ['user_id' => (string) $userId], null, self::TICKET_ACTION);
+    }
+
+    /**
+     * Pide un ticket de un solo uso (60 s) para entrar a FindAir como el usuario. El ticket NO es un token y no se guarda.
+     *
+     * @return array{status: int, data: array<string, mixed>, code: ?string}
+     */
+    public function findairTicket(string $accessToken, int $userId, int $clientId, string $reason, string $requestId): array
+    {
+        return $this->call('POST', $accessToken, $requestId, [], ['user_id' => $userId, 'client_id' => $clientId, 'reason' => $reason], self::TICKET_ACTION);
+    }
+
     /** Termina la sesión de suplantación del token (el del suplantado, o el del administrador con su session_id). */
     /** @return array{status: int, data: array<string, mixed>, code: ?string} */
     public function end(string $accessToken, string $requestId, ?int $sessionId = null): array
@@ -46,7 +68,7 @@ final class UserImpersonator
      * @param array<string, mixed>|null $json
      * @return array{status: int, data: array<string, mixed>, code: ?string}
      */
-    private function call(string $method, string $accessToken, string $requestId, array $query = [], ?array $json = null): array
+    private function call(string $method, string $accessToken, string $requestId, array $query = [], ?array $json = null, string $action = self::ACTION): array
     {
         $options = [
             'headers' => ['Authorization' => 'Bearer ' . $accessToken, 'Accept' => 'application/json', 'X-Request-Id' => $requestId],
@@ -58,7 +80,7 @@ final class UserImpersonator
             $options['json'] = $json;
         }
         try {
-            $response = $this->http->request($method, $this->urls->internal(self::ACTION, $query), $options);
+            $response = $this->http->request($method, $this->urls->internal($action, $query), $options);
         } catch (\Throwable) {
             return ['status' => 502, 'data' => [], 'code' => 'upstream_error'];
         }

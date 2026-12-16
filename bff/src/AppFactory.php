@@ -95,6 +95,8 @@ final class AppFactory
 
             // Suplantación de USUARIO (solo personal TMWE real): ver Http/UserImpersonationController.
             $bff->get('/impersonation/user/eligible', [UserImpersonationController::class, 'eligible'])->add(AuthMiddleware::class);
+            $bff->get('/impersonation/user/findair-clients', [UserImpersonationController::class, 'findairClients'])->add(AuthMiddleware::class);
+            $bff->post('/impersonation/user/findair', [UserImpersonationController::class, 'findairTicket'])->add(AuthMiddleware::class);
             $bff->post('/impersonation/user', [UserImpersonationController::class, 'start'])->add(AuthMiddleware::class);
             $bff->delete('/impersonation/user', [UserImpersonationController::class, 'end'])->add(AuthMiddleware::class);
 
