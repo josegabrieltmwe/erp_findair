@@ -2615,10 +2615,11 @@
     "hint_environment": "Usa chiavi di test in sandbox e chiavi reali solo in produzione.",
     "hint_no_cards": "TMWE non conserva numeri di carta: il cliente li inserisce nella pagina del fornitore e qui resta solo un riferimento.",
     "hint_secret_write_only": "Solo scrittura: viene salvato cifrato e non viene più mostrato; vedrai solo gli ultimi 4 caratteri.",
-    "hint_webhook_secret": "Segreto di firma del webhook (facoltativo ora, necessario per ricevere gli avvisi).",
+    "hint_webhook_secret": "Segreto di firma del webhook (facoltativo ora, necessario per ricevere gli avvisi su Stripe; Mollie non lo usa).",
     "hint_webhook_rotation": "Per qualche minuto restano validi gli avvisi firmati con il segreto precedente.",
     "hint_use_rotate": "Per cambiare le chiavi usa «Ruota i segreti».",
     "provider_stripe": "Stripe",
+    "provider_mollie": "Mollie",
     "env_production": "Produzione",
     "env_sandbox": "Sandbox (test)",
     "method_card": "Carta",
@@ -2820,7 +2821,7 @@
       "out_of_range": "Fuori intervallo (0-10000)",
       "turnstile_not_configured_on_server": "Turnstile non è configurato sul server",
       "unknown_payment_schedule": "Scadenza non disponibile per questo titolare",
-      "no_card_gateway": "Prima serve un account Stripe attivo con pagamento con carta per questo titolare"
+      "no_card_gateway": "Prima serve un account gateway attivo (Stripe o Mollie) con pagamento con carta per questo titolare"
     },
     "errors": {
       "generic": "Impossibile completare l'operazione.",
