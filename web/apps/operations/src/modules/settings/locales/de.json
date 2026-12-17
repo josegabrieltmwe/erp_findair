@@ -2912,6 +2912,8 @@
     "saved": "Zugangsdaten gespeichert",
     "deleted": "Zugangsdaten gelöscht",
     "confirm_delete_title": "Ágora-Zugangsdaten löschen",
-    "confirm_delete_message": "Ágora-Zugangsdaten für {env} löschen? Angebote in dieser Umgebung funktionieren dann nicht mehr, sofern keine andere vorhanden ist."
+    "confirm_delete_message": "Ágora-Zugangsdaten für {env} löschen? Angebote in dieser Umgebung funktionieren dann nicht mehr, sofern keine andere vorhanden ist.",
+    "working_partner": "Bearbeiteter Partner: {name} (#{id})",
+    "working_house": "Bearbeitet werden die Haus-Zugangsdaten (gemeinsam)"
   }
 }

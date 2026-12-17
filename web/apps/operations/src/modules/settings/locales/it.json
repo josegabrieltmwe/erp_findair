@@ -2912,6 +2912,8 @@
     "saved": "Credenziale salvata",
     "deleted": "Credenziale eliminata",
     "confirm_delete_title": "Elimina credenziale Ágora",
-    "confirm_delete_message": "Eliminare la credenziale Ágora di {env}? Le quotazioni di quell'ambiente smetteranno di funzionare se non ce n'è un'altra."
+    "confirm_delete_message": "Eliminare la credenziale Ágora di {env}? Le quotazioni di quell'ambiente smetteranno di funzionare se non ce n'è un'altra.",
+    "working_partner": "Stai lavorando sul partner: {name} (#{id})",
+    "working_house": "Stai lavorando sulle credenziali della casa (condivise)"
   }
 }

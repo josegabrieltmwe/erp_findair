@@ -2912,6 +2912,8 @@
     "saved": "Credential saved",
     "deleted": "Credential deleted",
     "confirm_delete_title": "Delete Ágora credential",
-    "confirm_delete_message": "Delete the Ágora credential for {env}? Quotes in that environment will stop working unless another one exists."
+    "confirm_delete_message": "Delete the Ágora credential for {env}? Quotes in that environment will stop working unless another one exists.",
+    "working_partner": "Working on partner: {name} (#{id})",
+    "working_house": "Working on the house credentials (shared)"
   }
 }

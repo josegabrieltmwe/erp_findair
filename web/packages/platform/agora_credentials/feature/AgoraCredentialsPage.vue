@@ -12,11 +12,21 @@
         v-model="idPartner"
         :label="t('agora_credentials.search_partner')"
         clearable
+        @select="onPartnerSelect"
       />
-      <div class="text-caption mt-2">
-        {{ idPartner ? t('agora_credentials.scope_partner_hint') : t('agora_credentials.scope_house_hint') }}
-      </div>
     </v-card>
+
+    <v-alert
+      :type="idPartner ? 'warning' : 'info'"
+      :icon="idPartner ? mdiAccountTie : mdiHomeOutline"
+      variant="tonal"
+      density="comfortable"
+      class="mb-4 agora-scope"
+      data-test="agora-scope"
+    >
+      <div class="text-subtitle-1 font-weight-bold">{{ scopeTitle }}</div>
+      <div class="text-body-2">{{ idPartner ? t('agora_credentials.scope_partner_hint') : t('agora_credentials.scope_house_hint') }}</div>
+    </v-alert>
 
     <v-card v-if="idPartner" variant="outlined" class="mb-4">
       <v-card-text class="d-flex align-center flex-wrap ga-3">
@@ -106,7 +116,9 @@
 
     <v-dialog v-model="formOpen" max-width="520" persistent>
       <v-card>
-        <v-card-title>{{ t('agora_credentials.dialog_title', { env: t(`agora_credentials.env_${formEnv}`) }) }}</v-card-title>
+        <v-card-title class="text-wrap">{{ t('agora_credentials.dialog_title', { env: t(`agora_credentials.env_${formEnv}`) }) }}
+          <div class="text-body-2 text-medium-emphasis">{{ scopeTitle }}</div>
+        </v-card-title>
         <v-card-text>
           <div class="agora-form">
           <v-text-field
@@ -141,9 +153,10 @@
 <script setup lang="ts">
 import { ref, reactive, computed, watch, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { mdiKeyChain, mdiPencil, mdiDelete, mdiCheckNetwork } from '@mdi/js';
+import { mdiKeyChain, mdiPencil, mdiDelete, mdiCheckNetwork, mdiAccountTie, mdiHomeOutline } from '@mdi/js';
 import CmSectionHeader from '../../anagrafiche/components/CmSectionHeader.vue';
 import CmAnagraficaAutocomplete from '../../listini/components/CmAnagraficaAutocomplete.vue';
+import type { AnagraficaLite } from '@shared/anagrafiche/services/anagrafica.service';
 import { useToastStore } from '../../anagrafiche/stores/toast.store';
 import { useConfirm } from '../../anagrafiche/composables/useConfirm';
 import {
@@ -168,6 +181,16 @@ const toast = useToastStore();
 const confirm = useConfirm();
 
 const idPartner = ref<number | null>(null);
+const partnerName = ref('');
+const scopeTitle = computed(() =>
+  idPartner.value
+    ? t('agora_credentials.working_partner', { name: partnerName.value || `#${idPartner.value}`, id: idPartner.value })
+    : t('agora_credentials.working_house'),
+);
+
+function onPartnerSelect(opt: AnagraficaLite | null): void {
+  partnerName.value = opt ? (opt.nome_breve ? `${opt.rag_soc} (${opt.nome_breve})` : opt.rag_soc) : '';
+}
 const rows = ref<ServiceCredential[]>([]);
 const error = ref<string | null>(null);
 const testing = ref<Env | null>(null);
@@ -294,7 +317,8 @@ async function removeRow(env: Env): Promise<void> {
   }
 }
 
-watch(idPartner, () => {
+watch(idPartner, (id) => {
+  if (!id) partnerName.value = '';
   void load();
   void loadPartnerEnv();
 });
