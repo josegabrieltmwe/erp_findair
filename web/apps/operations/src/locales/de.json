@@ -68,7 +68,11 @@
     "saved": "Gespeichert",
     "deleted": "Gelöscht",
     "notes": "Notizen",
-    "created": "Erstellt"
+    "created": "Erstellt",
+    "unsaved_title": "Nicht gespeicherte Änderungen",
+    "unsaved_body": "Es gibt nicht gespeicherte Änderungen. Verwerfen?",
+    "keep_editing": "Weiter bearbeiten",
+    "discard": "Verwerfen"
   },
   "errors": {
     "rateLimit": "Zu viele Anfragen. Bitte einen Moment warten.",
@@ -131,6 +135,14 @@
       "COURIER_UNAVAILABLE": "Versuche es in ein paar Minuten erneut.",
       "READONLY_SHIPMENT": "Klicke auf das Schloss neben „Service & Spediteur“, um den Lieferanten zu entsperren.",
       "category_internal": "Wenn es wieder passiert, kopiere die Details und sende sie an den Support."
+    },
+    "fallback": {
+      "create_failed": "Erstellen fehlgeschlagen",
+      "update_failed": "Aktualisieren fehlgeschlagen",
+      "delete_failed": "Löschen fehlgeschlagen",
+      "terminal_not_found": "Terminal nicht gefunden",
+      "address_save_failed": "Adresse konnte nicht gespeichert werden",
+      "geocode_failed": "Geokodierung fehlgeschlagen"
     }
   },
   "platform": {

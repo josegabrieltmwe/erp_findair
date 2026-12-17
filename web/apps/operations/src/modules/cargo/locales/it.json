@@ -2263,6 +2263,18 @@
       "origin": "Manca l’aeroporto di origine: assegnalo per creare questo tratto.",
       "destination": "Manca l’aeroporto di destinazione: assegnalo per creare questo tratto.",
       "both": "Mancano gli aeroporti di origine e destinazione: assegnali per creare questo tratto."
+    },
+    "notices": {
+      "file_list_failed": "Errore caricamento file",
+      "file_upload_failed": "Errore caricamento",
+      "file_delete_failed": "Errore eliminazione",
+      "file_visibility_failed": "Errore visibilità",
+      "persisting_cancel": "Annullamento prenotazione corrente, pulizia e assegnazione…",
+      "persisting_assign": "Assegnazione tariffa…",
+      "select_failed": "Selezione fallita",
+      "rate_assigned": "Tariffa {airline} assegnata al cargo",
+      "selection_inconsistent": "La tariffa è stata ricevuta, ma il volo non risulta applicato. Riprova senza chiudere questa finestra.",
+      "recalc_failed": "Ricalcolo fallito: {error}"
     }
   },
   "shell": {

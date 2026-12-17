@@ -106,6 +106,8 @@ export function caughtText(e: unknown, fallback = 'Error'): string {
   return fallback;
 }
 
+const KEY_LIKE = /^[a-z][a-z0-9_]*(\.[a-z0-9_]+)+$/;
+
 /**
  * Texto de una excepción del API para el usuario: si el código de negocio tiene traducción en `errors.api.<CODE>`
  * se usa esa (en el idioma de la UI); si no, el mensaje que envía el servidor. `t`/`te` son los de `useI18n()`.
@@ -120,7 +122,10 @@ export function localizedErrorText(
     const key = `errors.api.${code}`;
     if (i18n.te(key)) return i18n.t(key);
   }
-  return caughtText(e, fallback);
+  const text = caughtText(e, fallback);
+  // Los servicios sin acceso a i18n lanzan la CLAVE (`errors.fallback.create_failed`) como mensaje.
+  if (KEY_LIKE.test(text) && i18n.te(text)) return i18n.t(text);
+  return text;
 }
 
 /** Nombre del courier para el texto (`details.courier` llega en minúsculas: fedex, dhl, ups...). */

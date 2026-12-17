@@ -1,3 +1,4 @@
+import { i18n } from "@cargo/plugins/i18n";
 import { watch, onUnmounted, ref } from "vue";
 import { storeToRefs } from "pinia";
 import { useCargoStore } from "@cargo/stores/cargo.store";
@@ -77,7 +78,11 @@ export function usePricingRecalc() {
       });
       lastResult.value = r;
       if (!r.success) {
-        if (r.error) toasts.push("error", `Recalc fallito: ${r.error}`);
+        if (r.error)
+          toasts.push(
+            "error",
+            i18n.global.t("cargo.notices.recalc_failed", { error: r.error }),
+          );
         return r;
       }
       // Backend already wrote to spedizioni_cargo. Re-load to show

@@ -68,7 +68,11 @@
     "saved": "Salvato",
     "deleted": "Eliminato",
     "notes": "Note",
-    "created": "Creato"
+    "created": "Creato",
+    "unsaved_title": "Modifiche non salvate",
+    "unsaved_body": "Ci sono modifiche non salvate. Vuoi scartarle?",
+    "keep_editing": "Continua a modificare",
+    "discard": "Scarta"
   },
   "errors": {
     "rateLimit": "Troppe richieste. Attendi un momento.",
@@ -131,6 +135,14 @@
       "COURIER_UNAVAILABLE": "Riprova tra qualche minuto.",
       "READONLY_SHIPMENT": "Premi il lucchetto accanto a «Servizio e vettore» per sbloccare il fornitore.",
       "category_internal": "Se si ripete, copia il dettaglio e invialo al supporto."
+    },
+    "fallback": {
+      "create_failed": "Creazione non riuscita",
+      "update_failed": "Aggiornamento non riuscito",
+      "delete_failed": "Eliminazione non riuscita",
+      "terminal_not_found": "Terminal non trovato",
+      "address_save_failed": "Salvataggio indirizzo non riuscito",
+      "geocode_failed": "Geocodifica non riuscita"
     }
   },
   "platform": {

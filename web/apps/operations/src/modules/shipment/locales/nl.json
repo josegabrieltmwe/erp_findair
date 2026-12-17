@@ -1808,6 +1808,15 @@
         "colli": "Aantal pakketten",
         "data_sped1": "Verzenddatum"
       }
+    },
+    "notices": {
+      "file_list_failed": "Bestanden konden niet worden geladen",
+      "file_uploaded": "Bestand geüpload",
+      "file_upload_failed": "Bestand uploaden mislukt",
+      "file_deleted": "Bestand verwijderd",
+      "file_delete_failed": "Bestand verwijderen mislukt",
+      "file_visibility_failed": "Zichtbaarheid wijzigen mislukt",
+      "invoiced_locked": "Gefactureerd — formuliervelden vergrendeld"
     }
   },
   "platform": {
@@ -2512,7 +2521,8 @@
     "bulk_apply": "Doorbelasting toepassen ({count})",
     "toast_applied": "Doorbelasting toegepast op {count} zendingen",
     "toast_not_applied": "{count} niet toegepast",
-    "error": "fout"
+    "error": "fout",
+    "load_failed": "Nafactureringslijst kon niet worden geladen"
   },
   "shell": {
     "no_address": "Geen adres",

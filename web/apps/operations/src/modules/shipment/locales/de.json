@@ -1808,6 +1808,15 @@
         "colli": "Packstücke",
         "data_sped1": "Versanddatum"
       }
+    },
+    "notices": {
+      "file_list_failed": "Dateien konnten nicht geladen werden",
+      "file_uploaded": "Datei hochgeladen",
+      "file_upload_failed": "Datei konnte nicht hochgeladen werden",
+      "file_deleted": "Datei gelöscht",
+      "file_delete_failed": "Datei konnte nicht gelöscht werden",
+      "file_visibility_failed": "Sichtbarkeit konnte nicht geändert werden",
+      "invoiced_locked": "Fakturiert — Formularfelder gesperrt"
     }
   },
   "platform": {
@@ -2512,7 +2521,8 @@
     "bulk_apply": "Nachbelastung anwenden ({count})",
     "toast_applied": "Nachbelastung auf {count} Sendungen angewendet",
     "toast_not_applied": "{count} nicht angewendet",
-    "error": "Fehler"
+    "error": "Fehler",
+    "load_failed": "Nachberechnungsliste konnte nicht geladen werden"
   },
   "shell": {
     "no_address": "Keine Adresse",

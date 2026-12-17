@@ -1,3 +1,4 @@
+import { i18n } from "@cargo/plugins/i18n";
 import { defineStore } from "pinia";
 import { ref, computed } from "vue";
 import {
@@ -273,8 +274,7 @@ export const useCargoFlightManagerStore = defineStore(
           (selectionData?.itinerary_applied !== true ||
             selectionData?.current_selection !== true)
         ) {
-          error.value =
-            "La tariffa è stata ricevuta, ma il volo non risulta applicato. Riprova senza chiudere questa finestra.";
+          error.value = i18n.global.t("cargo.notices.selection_inconsistent");
           errorCode.value = "SELECTION_INCONSISTENT";
           return false;
         }

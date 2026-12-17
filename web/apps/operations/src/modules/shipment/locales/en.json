@@ -1808,6 +1808,15 @@
         "colli": "Packages",
         "data_sped1": "Shipping date"
       }
+    },
+    "notices": {
+      "file_list_failed": "Could not load the files",
+      "file_uploaded": "File uploaded",
+      "file_upload_failed": "Could not upload the file",
+      "file_deleted": "File deleted",
+      "file_delete_failed": "Could not delete the file",
+      "file_visibility_failed": "Could not change the visibility",
+      "invoiced_locked": "Invoiced — form fields are locked"
     }
   },
   "platform": {
@@ -2512,7 +2521,8 @@
     "bulk_apply": "Apply recharge ({count})",
     "toast_applied": "Recharge applied to {count} shipments",
     "toast_not_applied": "{count} not applied",
-    "error": "error"
+    "error": "error",
+    "load_failed": "Could not load the post-invoicing list"
   },
   "shell": {
     "no_address": "No address",

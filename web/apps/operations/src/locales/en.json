@@ -68,7 +68,11 @@
     "saved": "Saved",
     "deleted": "Deleted",
     "notes": "Notes",
-    "created": "Created"
+    "created": "Created",
+    "unsaved_title": "Unsaved changes",
+    "unsaved_body": "There are unsaved changes. Discard them?",
+    "keep_editing": "Keep editing",
+    "discard": "Discard"
   },
   "errors": {
     "rateLimit": "Too many requests. Please wait a moment.",
@@ -131,6 +135,14 @@
       "COURIER_UNAVAILABLE": "Try again in a few minutes.",
       "READONLY_SHIPMENT": "Click the lock next to \"Service & carrier\" to unlock the supplier.",
       "category_internal": "If it happens again, copy the details and send them to support."
+    },
+    "fallback": {
+      "create_failed": "Could not create",
+      "update_failed": "Could not update",
+      "delete_failed": "Could not delete",
+      "terminal_not_found": "Terminal not found",
+      "address_save_failed": "Could not save the address",
+      "geocode_failed": "Geocoding failed"
     }
   },
   "platform": {

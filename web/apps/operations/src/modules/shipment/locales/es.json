@@ -1808,6 +1808,15 @@
         "colli": "Bultos",
         "data_sped1": "Fecha de envío"
       }
+    },
+    "notices": {
+      "file_list_failed": "No se pudieron cargar los archivos",
+      "file_uploaded": "Archivo subido",
+      "file_upload_failed": "No se pudo subir el archivo",
+      "file_deleted": "Archivo eliminado",
+      "file_delete_failed": "No se pudo eliminar el archivo",
+      "file_visibility_failed": "No se pudo cambiar la visibilidad",
+      "invoiced_locked": "Facturada — campos bloqueados"
     }
   },
   "platform": {
@@ -2514,7 +2523,8 @@
     "bulk_apply": "Aplicar readeudo ({count})",
     "toast_applied": "Readeudo aplicado a {count} expediciones",
     "toast_not_applied": "{count} no aplicados",
-    "error": "error"
+    "error": "error",
+    "load_failed": "No se pudo cargar la lista de postfacturación"
   },
   "shell": {
     "no_address": "Sin dirección",

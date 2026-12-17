@@ -372,6 +372,7 @@
 <script setup lang="ts">
 import { ref, reactive, h, onMounted, defineComponent } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { localizedErrorText } from '../../utils/apiError';
 import {
   mdiPlus, mdiPencil, mdiMagnify, mdiDelete, mdiAirplane, mdiCheckCircle, mdiCircleOutline,
   mdiMapMarkerCheck, mdiMapMarkerOff,
@@ -396,7 +397,7 @@ import {
   type Flag,
 } from '../services/terminals.service';
 
-const { t } = useI18n();
+const { t, te } = useI18n();
 const toast = useToastStore();
 const confirm = useConfirm();
 
@@ -517,7 +518,7 @@ async function load() {
     rows.value = res.rows;
     total.value = res.total;
   } catch (e) {
-    error.value = e instanceof Error ? e.message : String(e);
+    error.value = localizedErrorText(e, { t, te });
   } finally {
     loading.value = false;
   }
@@ -530,7 +531,7 @@ async function saveField(row: Terminal, field: string, value: string) {
     (row as Record<string, unknown>)[field] = nv;
     toast.success(t('common.saved'));
   } catch (e) {
-    toast.error(e instanceof Error ? e.message : String(e));
+    toast.error(localizedErrorText(e, { t, te }));
     load();
   }
 }
@@ -539,7 +540,7 @@ async function flipField(row: Terminal, field: 'principali') {
     const nv = await terminalsService.updateField(row.id, field, row[field] === 'S' ? 'N' : 'S');
     row[field] = nv as Flag;
   } catch (e) {
-    toast.error(e instanceof Error ? e.message : String(e));
+    toast.error(localizedErrorText(e, { t, te }));
   }
 }
 
@@ -598,7 +599,7 @@ async function doCreate() {
     createOpen.value = false;
     reload();
   } catch (e) {
-    toast.error(e instanceof Error ? e.message : String(e));
+    toast.error(localizedErrorText(e, { t, te }));
   } finally {
     saving.value = false;
   }
@@ -630,7 +631,7 @@ async function saveAddress() {
     addrOpen.value = false;
     load();
   } catch (e) {
-    toast.error(e instanceof Error ? e.message : String(e));
+    toast.error(localizedErrorText(e, { t, te }));
   } finally {
     saving.value = false;
   }
@@ -648,7 +649,7 @@ async function geocode(row: Terminal) {
       toast.error(t('terminals.geocode_fail'));
     }
   } catch (e) {
-    toast.error(e instanceof Error ? e.message : String(e));
+    toast.error(localizedErrorText(e, { t, te }));
   } finally {
     geocoding.value = null;
   }
@@ -666,7 +667,7 @@ async function removeRow(row: Terminal) {
     toast.success(t('common.deleted'));
     load();
   } catch (e) {
-    toast.error(e instanceof Error ? e.message : String(e));
+    toast.error(localizedErrorText(e, { t, te }));
   }
 }
 
