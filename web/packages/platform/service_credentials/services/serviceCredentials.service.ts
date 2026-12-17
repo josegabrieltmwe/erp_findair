@@ -107,6 +107,16 @@ export const serviceCredentialsService = {
     return raw?.data ?? null;
   },
 
+  /** Pide un token OAuth a Agora con la credencial guardada (no gasta cuota de cálculos). */
+  async verify(id: number): Promise<{ ok: boolean; error_code: string | null }> {
+    const raw = await http<{ success?: boolean; error?: string; data?: { ok: boolean; error_code: string | null } }>(ENDPOINT, {
+      method: 'POST',
+      body: { action: 'verify', id },
+    });
+    if (raw?.success === false || !raw?.data) throw new Error(raw?.error || 'Verify failed');
+    return { ok: !!raw.data.ok, error_code: raw.data.error_code ?? null };
+  },
+
   async remove(id: number): Promise<void> {
     const raw = await http<RawWriteResponse>(ENDPOINT, { method: 'DELETE', body: { id } });
     if (raw?.success === false) throw new Error(raw.error || 'Delete failed');

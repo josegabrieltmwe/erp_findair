@@ -920,6 +920,15 @@ const routes: RouteRecordRaw[] = [
       import("@shared/fornitori_accnt/feature/FornitoriAccntPage.vue"),
     meta: { requiresAdmin: true },
   },
+  // Credenciales de Ágora (plataforma multimodal de cotización): una credencial por entorno, secreto cifrado
+  // (api_admin_service_credentials con courier_code 'agora', admin_only).
+  {
+    path: "/settings/agora-credentials",
+    name: "settings-agora-credentials",
+    component: () =>
+      import("@shared/agora_credentials/feature/AgoraCredentialsPage.vue"),
+    meta: { requiresAdmin: true },
+  },
   {
     path: "/settings/forward-air-accounts",
     name: "settings-forward-air-accounts",
