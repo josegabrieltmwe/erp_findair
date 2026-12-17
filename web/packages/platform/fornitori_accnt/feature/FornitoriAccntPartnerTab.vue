@@ -387,4 +387,9 @@ onMounted(() => {
   flex: 1 1 auto;
   min-height: 0;
 }
+/* `.v-alert` trae `flex: 1 1 0%`: dentro de la columna flex arranca con altura 0
+   y solo se ve el padding (aviso aplastado). Altura propia del contenido. */
+.fornitori-accnt-tab > .v-alert {
+  flex: 0 0 auto;
+}
 </style>
