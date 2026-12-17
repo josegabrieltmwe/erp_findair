@@ -344,6 +344,10 @@
         "self_registration_config": {
           "title": "Selbstregistrierung: Einstellungen",
           "description": "Anmeldung über FindAir aktivieren, Links, Benachrichtigungen und Kartenzahlung"
+        },
+        "agora_credentials": {
+          "title": "Ágora-Zugangsdaten",
+          "description": "Multimodale Angebotsplattform: Client-ID und Secret, je Umgebung"
         }
       }
     }

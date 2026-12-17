@@ -344,6 +344,10 @@
         "self_registration_config": {
           "title": "Zelfregistratie: instellingen",
           "description": "Aanmelden via FindAir inschakelen, koppelingen, meldingen en kaartbetaling"
+        },
+        "agora_credentials": {
+          "title": "Ágora-gegevens",
+          "description": "Multimodaal offerteplatform: client-id en secret, per omgeving"
         }
       }
     }
