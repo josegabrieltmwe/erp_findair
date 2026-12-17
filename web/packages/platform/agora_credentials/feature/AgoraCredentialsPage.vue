@@ -108,6 +108,7 @@
       <v-card>
         <v-card-title>{{ t('agora_credentials.dialog_title', { env: t(`agora_credentials.env_${formEnv}`) }) }}</v-card-title>
         <v-card-text>
+          <div class="agora-form">
           <v-text-field
             v-model="form.oauth_client_id"
             :label="t('agora_credentials.client_id')"
@@ -124,7 +125,8 @@
             :rules="[(v) => !!v || !!editingId || t('common.required')]"
           />
           <v-text-field v-model="form.description" :label="t('agora_credentials.description')" autocomplete="off" />
-          <div class="text-caption mt-2">{{ t('agora_credentials.encrypted_hint') }}</div>
+          </div>
+          <div class="text-caption mt-3">{{ t('agora_credentials.encrypted_hint') }}</div>
         </v-card-text>
         <v-card-actions>
           <v-spacer />
@@ -311,6 +313,11 @@ onMounted(load);
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
+}
+.agora-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
 .agora-grid {
   display: grid;
