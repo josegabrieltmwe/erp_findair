@@ -1,11 +1,11 @@
 <template>
-  <div>
+  <div class="fornitori-accnt-page">
     <CmSectionHeader
       :title="t('fornitori_accnt.title')"
       :subtitle="t('fornitori_accnt.subtitle')"
     />
 
-    <v-card class="pa-4 mb-4" variant="outlined">
+    <v-card class="pa-4 mb-4 flex-grow-0" variant="outlined">
       <CmAnagraficaAutocomplete
         v-model="idAnagrafica"
         :label="t('fornitori_accnt.search_partner')"
@@ -35,3 +35,15 @@ import FornitoriAccntPartnerTab from './FornitoriAccntPartnerTab.vue';
 const { t } = useI18n();
 const idAnagrafica = ref<number | null>(null);
 </script>
+
+<style scoped>
+/* Completa la cadena flex entre `.dsh-main` (DashboardShell) y `.sdv-card`
+   (ListingDataView); sin flex:1 1 auto + min-height:0 en cada ancestro la
+   tabla no tiene scroll interno (mismo patron que ForwardAirAccountsPage). */
+.fornitori-accnt-page {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+</style>

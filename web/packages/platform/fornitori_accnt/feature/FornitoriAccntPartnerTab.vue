@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div class="fornitori-accnt-tab">
     <v-alert type="info" variant="tonal" density="compact" class="mb-4">
       {{ t('fornitori_accnt.partner_tab_hint') }}
     </v-alert>
@@ -376,3 +376,15 @@ onMounted(() => {
   void load();
 });
 </script>
+
+<style scoped>
+/* Completa la cadena flex entre `.dsh-main` (DashboardShell) y `.sdv-card`
+   (ListingDataView); sin flex:1 1 auto + min-height:0 en cada ancestro la
+   tabla no tiene scroll interno (mismo patron que ForwardAirAccountsPage). */
+.fornitori-accnt-tab {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+</style>
