@@ -344,6 +344,10 @@
         "self_registration_config": {
           "title": "Self sign-up: settings",
           "description": "Enable FindAir sign-up, links, notifications and card payment"
+        },
+        "service_credentials": {
+          "title": "Service credentials",
+          "description": "Agora, ASL, TACT and shared house credentials"
         }
       }
     }
@@ -1593,7 +1597,11 @@
     "updated": "Credential updated",
     "deleted": "Credential deleted",
     "confirm_delete_title": "Delete credential",
-    "confirm_delete_message": "Delete the credential for {courier}?"
+    "confirm_delete_message": "Delete the credential for {courier}?",
+    "title": "Service credentials",
+    "subtitle": "Agora, ASL, TACT and other service credentials, shared (house) or per partner",
+    "search_partner": "Search client or partner (optional)",
+    "search_partner_hint": "With no selection the shared house credentials are shown. With a partner, its own."
   },
   "b2b": {
     "subtitle": "Per-partner B2B configuration",

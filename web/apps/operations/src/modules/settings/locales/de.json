@@ -344,6 +344,10 @@
         "self_registration_config": {
           "title": "Selbstregistrierung: Einstellungen",
           "description": "Anmeldung über FindAir aktivieren, Links, Benachrichtigungen und Kartenzahlung"
+        },
+        "service_credentials": {
+          "title": "Dienst-Zugangsdaten",
+          "description": "Agora, ASL, TACT und gemeinsame Hauszugangsdaten"
         }
       }
     }
@@ -1593,7 +1597,11 @@
     "updated": "Zugangsdaten aktualisiert",
     "deleted": "Zugangsdaten gelöscht",
     "confirm_delete_title": "Zugangsdaten löschen",
-    "confirm_delete_message": "Zugangsdaten für {courier} löschen?"
+    "confirm_delete_message": "Zugangsdaten für {courier} löschen?",
+    "title": "Dienst-Zugangsdaten",
+    "subtitle": "Zugangsdaten für Agora, ASL, TACT und weitere Dienste, gemeinsam (Haus) oder pro Partner",
+    "search_partner": "Kunde oder Partner suchen (optional)",
+    "search_partner_hint": "Ohne Auswahl werden die gemeinsamen Hauszugangsdaten angezeigt. Mit Partner dessen eigene."
   },
   "b2b": {
     "subtitle": "Per-partner B2B configuration",

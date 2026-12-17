@@ -920,6 +920,15 @@ const routes: RouteRecordRaw[] = [
       import("@shared/fornitori_accnt/feature/FornitoriAccntPage.vue"),
     meta: { requiresAdmin: true },
   },
+  // Credenciales de servicios genéricos (Ágora, ASL, TACT...) y credenciales compartidas de la casa
+  // (api_admin_service_credentials, admin_only): mismo componente que la ficha del partner.
+  {
+    path: "/settings/service-credentials",
+    name: "settings-service-credentials",
+    component: () =>
+      import("@shared/service_credentials/feature/ServiceCredentialsPage.vue"),
+    meta: { requiresAdmin: true },
+  },
   {
     path: "/settings/forward-air-accounts",
     name: "settings-forward-air-accounts",

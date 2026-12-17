@@ -344,6 +344,10 @@
         "self_registration_config": {
           "title": "Zelfregistratie: instellingen",
           "description": "Aanmelden via FindAir inschakelen, koppelingen, meldingen en kaartbetaling"
+        },
+        "service_credentials": {
+          "title": "Servicegegevens",
+          "description": "Agora, ASL, TACT en gedeelde huisgegevens"
         }
       }
     }
@@ -1593,7 +1597,11 @@
     "updated": "Inloggegevens bijgewerkt",
     "deleted": "Inloggegevens verwijderd",
     "confirm_delete_title": "Inloggegevens verwijderen",
-    "confirm_delete_message": "Inloggegevens voor {courier} verwijderen?"
+    "confirm_delete_message": "Inloggegevens voor {courier} verwijderen?",
+    "title": "Servicegegevens",
+    "subtitle": "Inloggegevens voor Agora, ASL, TACT en andere diensten, gedeeld (huis) of per partner",
+    "search_partner": "Klant of partner zoeken (optioneel)",
+    "search_partner_hint": "Zonder selectie worden de gedeelde huisgegevens getoond. Met een partner de eigen gegevens."
   },
   "b2b": {
     "subtitle": "Per-partner B2B configuration",

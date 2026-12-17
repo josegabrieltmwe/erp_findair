@@ -344,6 +344,10 @@
         "self_registration_config": {
           "title": "Autoregistrazione: configurazione",
           "description": "Attivare l'iscrizione da FindAir, collegamenti, avvisi e pagamento con carta"
+        },
+        "service_credentials": {
+          "title": "Credenziali dei servizi",
+          "description": "Agora, ASL, TACT e credenziali condivise della casa"
         }
       }
     }
@@ -1593,7 +1597,11 @@
     "updated": "Credenziale aggiornata",
     "deleted": "Credenziale eliminata",
     "confirm_delete_title": "Elimina credenziale",
-    "confirm_delete_message": "Eliminare la credenziale di {courier}?"
+    "confirm_delete_message": "Eliminare la credenziale di {courier}?",
+    "title": "Credenziali dei servizi",
+    "subtitle": "Credenziali di Agora, ASL, TACT e altri servizi, condivise (della casa) o di un partner",
+    "search_partner": "Cerca cliente o partner (facoltativo)",
+    "search_partner_hint": "Senza selezione vengono mostrate le credenziali condivise della casa. Con un partner, le sue."
   },
   "b2b": {
     "subtitle": "Configurazione B2B per partner",

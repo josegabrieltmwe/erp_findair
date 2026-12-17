@@ -498,6 +498,14 @@ export const SETTINGS_CATALOG: SettingsGroupDef[] = [
         aliases: ['DHL', 'UPS', 'FedEx', 'TNT', 'Palletways', 'MRW', 'DTDC', 'Credenciales courier'],
       },
       {
+        key: 'service_credentials',
+        i18nKey: 'service_credentials',
+        icon: 'mdi-key-chain',
+        routeName: 'settings-service-credentials',
+        subgroup: 'carrier_credentials',
+        aliases: ['Agora', 'ASL', 'TACT', 'Credenciales de servicios', 'Credenciales de la casa'],
+      },
+      {
         key: 'forward_air_accounts',
         i18nKey: 'forward_air_accounts',
         icon: 'mdi-truck-fast-outline',
