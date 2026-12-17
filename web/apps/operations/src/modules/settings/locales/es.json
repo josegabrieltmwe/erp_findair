@@ -344,6 +344,10 @@
         "self_registration_config": {
           "title": "Auto-registro: configuración",
           "description": "Activar el alta desde FindAir, enlaces, avisos y pago con tarjeta"
+        },
+        "agora_credentials": {
+          "title": "Credenciales de Ágora",
+          "description": "Plataforma multimodal de cotización: client id y secret, por entorno"
         }
       }
     }

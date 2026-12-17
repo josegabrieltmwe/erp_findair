@@ -344,6 +344,10 @@
         "self_registration_config": {
           "title": "Self sign-up: settings",
           "description": "Enable FindAir sign-up, links, notifications and card payment"
+        },
+        "agora_credentials": {
+          "title": "Ágora credentials",
+          "description": "Multimodal quoting platform: client id and secret, per environment"
         }
       }
     }
