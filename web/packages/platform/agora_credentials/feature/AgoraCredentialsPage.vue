@@ -2,11 +2,12 @@
   <div class="agora-credentials-page">
     <CmSectionHeader :title="t('agora_credentials.title')" :subtitle="t('agora_credentials.subtitle')" />
 
-    <v-alert type="info" variant="tonal" density="compact" class="mb-4 flex-grow-0 flex-shrink-0">
+    <div class="agora-body">
+    <v-alert type="info" variant="tonal" density="compact" class="mb-4">
       {{ t('agora_credentials.info') }}
     </v-alert>
 
-    <v-card class="pa-4 mb-4 flex-grow-0 flex-shrink-0" variant="outlined">
+    <v-card class="pa-4 mb-4" variant="outlined">
       <CmAnagraficaAutocomplete
         v-model="idPartner"
         :label="t('agora_credentials.search_partner')"
@@ -17,7 +18,7 @@
       </div>
     </v-card>
 
-    <v-card v-if="idPartner" variant="outlined" class="mb-4 flex-grow-0 flex-shrink-0">
+    <v-card v-if="idPartner" variant="outlined" class="mb-4">
       <v-card-text class="d-flex align-center flex-wrap ga-3">
         <div class="flex-grow-1">
           <div class="text-subtitle-2">{{ t('agora_credentials.env_title') }}</div>
@@ -38,8 +39,8 @@
       </v-card-text>
     </v-card>
 
-    <v-row class="flex-grow-0 flex-shrink-0">
-      <v-col v-for="env in ENVIRONMENTS" :key="env" cols="12" md="6">
+    <div class="agora-grid">
+      <div v-for="env in ENVIRONMENTS" :key="env">
         <v-card variant="outlined" :data-test="`agora-card-${env}`">
           <v-card-title class="d-flex align-center ga-2">
             <v-icon :icon="mdiKeyChain" />
@@ -95,12 +96,13 @@
             </v-btn>
           </v-card-actions>
         </v-card>
-      </v-col>
-    </v-row>
+      </div>
+    </div>
 
     <v-alert v-if="error" type="error" variant="tonal" density="compact" class="mt-2" closable @click:close="error = null">
       {{ error }}
     </v-alert>
+    </div>
 
     <v-dialog v-model="formOpen" max-width="520" persistent>
       <v-card>
@@ -303,6 +305,16 @@ onMounted(load);
   flex-direction: column;
   flex: 1 1 auto;
   min-height: 0;
+}
+/* Cuerpo en bloque con scroll propio: los hijos no se encogen como en un contenedor flex. */
+.agora-body {
+  flex: 1 1 auto;
+  min-height: 0;
   overflow-y: auto;
+}
+.agora-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 16px;
 }
 </style>
