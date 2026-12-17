@@ -151,6 +151,7 @@
 <script setup lang="ts">
 import { ref, reactive, computed, h, onMounted, defineComponent } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { localizedErrorText } from '../../utils/apiError';
 import {
   mdiPlus, mdiPencil, mdiMagnify, mdiDelete, mdiPackageVariant,
   mdiClose, mdiContentSave, mdiTagOutline, mdiCheckCircle, mdiCircleOutline, mdiAlertCircle,
@@ -167,7 +168,7 @@ import {
   type Flag,
 } from '../services/goodTypes.service';
 
-const { t } = useI18n();
+const { t, te } = useI18n();
 const toast = useToastStore();
 const confirm = useConfirm();
 
@@ -215,7 +216,7 @@ async function load() {
   try {
     rows.value = await goodTypesService.list();
   } catch (e) {
-    error.value = e instanceof Error ? e.message : String(e);
+    error.value = localizedErrorText(e, { t, te });
   } finally {
     loading.value = false;
   }
@@ -270,7 +271,7 @@ async function openEdit(row: GoodType) {
       });
     }
   } catch (e) {
-    toast.error(e instanceof Error ? e.message : String(e));
+    toast.error(localizedErrorText(e, { t, te }));
   }
 }
 
@@ -302,7 +303,7 @@ async function doSave() {
     dialogOpen.value = false;
     load();
   } catch (e) {
-    toast.error(e instanceof Error ? e.message : String(e));
+    toast.error(localizedErrorText(e, { t, te }));
   } finally {
     saving.value = false;
   }
@@ -319,7 +320,7 @@ async function removeRow(row: GoodType) {
     toast.success(t('common.deleted'));
     load();
   } catch (e) {
-    toast.error(e instanceof Error ? e.message : String(e));
+    toast.error(localizedErrorText(e, { t, te }));
   }
 }
 

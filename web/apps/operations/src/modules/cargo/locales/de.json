@@ -2263,6 +2263,18 @@
       "origin": "Der Abflughafen fehlt: Weise ihn zu, um diese Teilstrecke anzulegen.",
       "destination": "Der Zielflughafen fehlt: Weise ihn zu, um diese Teilstrecke anzulegen.",
       "both": "Abflug- und Zielflughafen fehlen: Weise sie zu, um diese Teilstrecke anzulegen."
+    },
+    "notices": {
+      "file_list_failed": "Dateien konnten nicht geladen werden",
+      "file_upload_failed": "Datei konnte nicht hochgeladen werden",
+      "file_delete_failed": "Datei konnte nicht gelöscht werden",
+      "file_visibility_failed": "Sichtbarkeit konnte nicht geändert werden",
+      "persisting_cancel": "Aktuelle Buchung wird storniert, bereinigt und zugewiesen…",
+      "persisting_assign": "Tarif wird zugewiesen…",
+      "select_failed": "Auswahl fehlgeschlagen",
+      "rate_assigned": "Tarif {airline} der Fracht zugewiesen",
+      "selection_inconsistent": "Der Tarif wurde empfangen, aber der Flug erscheint nicht als angewendet. Versuchen Sie es erneut, ohne dieses Fenster zu schließen.",
+      "recalc_failed": "Neuberechnung fehlgeschlagen: {error}"
     }
   },
   "shell": {

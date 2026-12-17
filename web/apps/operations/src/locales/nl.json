@@ -68,7 +68,11 @@
     "saved": "Opgeslagen",
     "deleted": "Verwijderd",
     "notes": "Notities",
-    "created": "Aangemaakt"
+    "created": "Aangemaakt",
+    "unsaved_title": "Niet-opgeslagen wijzigingen",
+    "unsaved_body": "Er zijn niet-opgeslagen wijzigingen. Verwerpen?",
+    "keep_editing": "Verder bewerken",
+    "discard": "Verwerpen"
   },
   "errors": {
     "rateLimit": "Te veel verzoeken. Wacht even.",
@@ -131,6 +135,14 @@
       "COURIER_UNAVAILABLE": "Probeer het over een paar minuten opnieuw.",
       "READONLY_SHIPMENT": "Klik op het slotje naast \"Service & vervoerder\" om de leverancier te ontgrendelen.",
       "category_internal": "Gebeurt het opnieuw, kopieer de details en stuur ze naar support."
+    },
+    "fallback": {
+      "create_failed": "Aanmaken mislukt",
+      "update_failed": "Bijwerken mislukt",
+      "delete_failed": "Verwijderen mislukt",
+      "terminal_not_found": "Terminal niet gevonden",
+      "address_save_failed": "Adres opslaan mislukt",
+      "geocode_failed": "Geocodering mislukt"
     }
   },
   "platform": {

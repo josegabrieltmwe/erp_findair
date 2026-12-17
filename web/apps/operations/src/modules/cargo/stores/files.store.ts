@@ -40,7 +40,8 @@ export const useCargoFilesStore = defineStore("cargo_files", () => {
         bucket(scope).value = r.files;
       } else {
         bucket(scope).value = [];
-        error.value = r.error ?? "Errore caricamento file";
+        error.value =
+          r.error ?? i18n.global.t("cargo.notices.file_list_failed");
       }
     } catch (e) {
       error.value = (e as Error).message;
@@ -64,10 +65,13 @@ export const useCargoFilesStore = defineStore("cargo_files", () => {
     try {
       const r = await filesService.upload(cargo_id, file, descrizione, scope);
       if (r.success) {
-        toasts.push("success", i18n.global.t("cargo.toast.file_uploaded"));
+        toasts.push("success", i18n.global.t("cargo.notices.file_uploaded"));
         await refresh(cargo_id, scope);
       } else {
-        toasts.push("error", r.error ?? "Errore caricamento");
+        toasts.push(
+          "error",
+          r.error ?? i18n.global.t("cargo.notices.file_upload_failed"),
+        );
       }
     } finally {
       uploading.value = false;
@@ -81,10 +85,13 @@ export const useCargoFilesStore = defineStore("cargo_files", () => {
   ): Promise<void> {
     const r = await filesService.remove(cargo_id, file_id, scope);
     if (r.success) {
-      toasts.push("success", i18n.global.t("cargo.toast.file_deleted"));
+      toasts.push("success", i18n.global.t("cargo.notices.file_deleted"));
       await refresh(cargo_id, scope);
     } else {
-      toasts.push("error", r.error ?? "Errore eliminazione");
+      toasts.push(
+        "error",
+        r.error ?? i18n.global.t("cargo.notices.file_delete_failed"),
+      );
     }
   }
 
@@ -109,7 +116,10 @@ export const useCargoFilesStore = defineStore("cargo_files", () => {
     if (!r.success) {
       if (row && prev !== undefined)
         (row as Record<string, unknown>)[key] = prev;
-      toasts.push("error", r.error ?? "Errore visibilità");
+      toasts.push(
+        "error",
+        r.error ?? i18n.global.t("cargo.notices.file_visibility_failed"),
+      );
     }
   }
 

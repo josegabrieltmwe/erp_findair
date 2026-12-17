@@ -1,3 +1,4 @@
+import { i18n } from "@shipment/plugins/i18n";
 import { computed, toValue, type MaybeRefOrGetter } from "vue";
 import type { Shipment } from "@shipment/services/shipment.types";
 
@@ -35,7 +36,7 @@ export function useShipmentStatus(shipment: MaybeRefOrGetter<Shipment | null>) {
         label: `Invoiced #${s.id_fattura_a}`,
         color: "success",
         icon: "mdi-receipt-text-check",
-        hint: "Fattura emessa — form fields are locked",
+        hint: i18n.global.t("shipment.notices.invoiced_locked"),
       });
     } else if (Number(s.id_fattura_a ?? 0) > 0) {
       out.push({

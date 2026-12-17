@@ -36,7 +36,7 @@
         :disabled="host.saving.value"
         @click="requestClose"
       >
-        {{ cancelLabel }}
+        {{ lbl.cancel }}
       </v-btn>
       <v-btn
         color="primary"
@@ -46,7 +46,7 @@
         :disabled="host.saving.value"
         @click="onSave"
       >
-        {{ saveLabel }}
+        {{ lbl.save }}
       </v-btn>
     </template>
   </AppDialog>
@@ -54,10 +54,10 @@
   <!-- Discard-changes confirmation (shared ConfirmDialog). -->
   <ConfirmDialog
     v-model="confirmOpen"
-    :title="unsavedTitle"
-    :body="unsavedBody"
-    :cancel-label="keepEditingLabel"
-    :confirm-label="discardLabel"
+    :title="lbl.unsavedTitle"
+    :body="lbl.unsavedBody"
+    :cancel-label="lbl.keepEditing"
+    :confirm-label="lbl.discard"
     confirm-color="error"
     @confirm="confirmDiscard"
   />
@@ -65,6 +65,7 @@
 
 <script setup lang="ts">
 import { computed, ref, watch, onUnmounted, useSlots } from "vue";
+import { useI18n } from "vue-i18n";
 import AppDialog, { type AppDialogSize } from "./AppDialog.vue";
 import ConfirmDialog from "./ConfirmDialog.vue";
 import type { ModalDraftHost } from "./form-modal-host";
@@ -115,14 +116,25 @@ const props = withDefaults(
     size: "md",
     maxWidth: undefined,
     alwaysDraft: false,
-    cancelLabel: "Annulla",
-    saveLabel: "Salva",
-    unsavedTitle: "Modifiche non salvate",
-    unsavedBody: "Ci sono modifiche non salvate. Vuoi scartarle?",
-    keepEditingLabel: "Continua a modificare",
-    discardLabel: "Scarta",
+    cancelLabel: undefined,
+    saveLabel: undefined,
+    unsavedTitle: undefined,
+    unsavedBody: undefined,
+    keepEditingLabel: undefined,
+    discardLabel: undefined,
   },
 );
+
+// Sin etiqueta del llamador, se usa el catálogo del idioma activo (nunca texto fijo).
+const { t } = useI18n();
+const lbl = computed(() => ({
+  cancel: props.cancelLabel ?? t("common.cancel"),
+  save: props.saveLabel ?? t("common.save"),
+  unsavedTitle: props.unsavedTitle ?? t("common.unsaved_title"),
+  unsavedBody: props.unsavedBody ?? t("common.unsaved_body"),
+  keepEditing: props.keepEditingLabel ?? t("common.keep_editing"),
+  discard: props.discardLabel ?? t("common.discard"),
+}));
 
 const emit = defineEmits<{ (e: "close"): void }>();
 

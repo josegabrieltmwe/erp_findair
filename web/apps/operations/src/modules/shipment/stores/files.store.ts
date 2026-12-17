@@ -6,6 +6,7 @@ import {
   type FileScope,
   type FileRecipient,
 } from "@shipment/services/files.service";
+import { i18n } from "@shipment/plugins/i18n";
 import { useToastStore } from "./toast.store";
 
 /**
@@ -49,7 +50,8 @@ export const useShipmentFilesStore = defineStore("shipment_files", () => {
           bucket(scope).value = r.files;
         } else {
           bucket(scope).value = [];
-          error.value = r.error ?? "Errore caricamento file";
+          error.value =
+            r.error ?? i18n.global.t("shipment.notices.file_list_failed");
         }
       } catch (e) {
         error.value = (e as Error).message;
@@ -85,10 +87,13 @@ export const useShipmentFilesStore = defineStore("shipment_files", () => {
         scope,
       );
       if (r.success) {
-        toasts.push("success", "File caricato");
+        toasts.push("success", i18n.global.t("shipment.notices.file_uploaded"));
         await refresh(shipment_id, scope);
       } else {
-        toasts.push("error", r.error ?? "Errore caricamento");
+        toasts.push(
+          "error",
+          r.error ?? i18n.global.t("shipment.notices.file_upload_failed"),
+        );
       }
     } finally {
       uploading.value = false;
@@ -102,10 +107,13 @@ export const useShipmentFilesStore = defineStore("shipment_files", () => {
   ): Promise<void> {
     const r = await filesService.remove(shipment_id, file_id, scope);
     if (r.success) {
-      toasts.push("success", "File eliminato");
+      toasts.push("success", i18n.global.t("shipment.notices.file_deleted"));
       await refresh(shipment_id, scope);
     } else {
-      toasts.push("error", r.error ?? "Errore eliminazione");
+      toasts.push(
+        "error",
+        r.error ?? i18n.global.t("shipment.notices.file_delete_failed"),
+      );
     }
   }
 
@@ -129,7 +137,10 @@ export const useShipmentFilesStore = defineStore("shipment_files", () => {
     if (!r.success) {
       if (row && prev !== undefined)
         (row as Record<string, unknown>)[key] = prev;
-      toasts.push("error", r.error ?? "Errore visibilità");
+      toasts.push(
+        "error",
+        r.error ?? i18n.global.t("shipment.notices.file_visibility_failed"),
+      );
     }
   }
 

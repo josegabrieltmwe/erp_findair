@@ -89,16 +89,16 @@ export const goodTypesService = {
 
   async create(payload: GoodTypePayload): Promise<void> {
     const raw = await http<RawWrite>(BASE, { method: 'POST', body: payload });
-    assertOk(raw, 'Creazione fallita');
+    assertOk(raw, 'errors.fallback.create_failed');
   },
 
   async update(sigla: string, payload: Partial<GoodTypePayload>): Promise<void> {
     const raw = await http<RawWrite>(BASE, { method: 'PUT', body: { ...payload, sigla } });
-    assertOk(raw, 'Aggiornamento fallito');
+    assertOk(raw, 'errors.fallback.update_failed');
   },
 
   async remove(sigla: string): Promise<void> {
     const raw = await http<RawWrite>(BASE, { method: 'DELETE', body: { sigla } });
-    assertOk(raw, 'Eliminazione fallita');
+    assertOk(raw, 'errors.fallback.delete_failed');
   },
 };

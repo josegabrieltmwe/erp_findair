@@ -2263,6 +2263,18 @@
       "origin": "Falta el aeropuerto de origen: asígnalo para crear este tramo.",
       "destination": "Falta el aeropuerto de destino: asígnalo para crear este tramo.",
       "both": "Faltan los aeropuertos de origen y destino: asígnalos para crear este tramo."
+    },
+    "notices": {
+      "file_list_failed": "No se pudieron cargar los archivos",
+      "file_upload_failed": "No se pudo subir el archivo",
+      "file_delete_failed": "No se pudo eliminar el archivo",
+      "file_visibility_failed": "No se pudo cambiar la visibilidad",
+      "persisting_cancel": "Anulando la reserva actual, limpiando y asignando…",
+      "persisting_assign": "Asignando la tarifa…",
+      "select_failed": "Falló la selección",
+      "rate_assigned": "Tarifa {airline} asignada al cargo",
+      "selection_inconsistent": "Se recibió la tarifa, pero el vuelo no figura como aplicado. Inténtalo de nuevo sin cerrar esta ventana.",
+      "recalc_failed": "Falló el recálculo: {error}"
     }
   },
   "shell": {

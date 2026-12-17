@@ -100,17 +100,17 @@ export const trackingCodesService = {
 
   async createMapped(payload: TrackingCodePayload): Promise<void> {
     const raw = await http<RawWrite>(DESCR, { method: 'POST', body: payload });
-    assertOk(raw, 'Creazione fallita');
+    assertOk(raw, 'errors.fallback.create_failed');
   },
 
   async updateMapped(id: number, payload: Partial<TrackingCodePayload>): Promise<void> {
     const raw = await http<RawWrite>(DESCR, { method: 'PUT', body: { ...payload, id } });
-    assertOk(raw, 'Aggiornamento fallito');
+    assertOk(raw, 'errors.fallback.update_failed');
   },
 
   async removeMapped(id: number): Promise<void> {
     const raw = await http<RawWrite>(DESCR, { method: 'DELETE', body: { id } });
-    assertOk(raw, 'Eliminazione fallita');
+    assertOk(raw, 'errors.fallback.delete_failed');
   },
 
   /** Catálogo de estados públicos (cualquier tipo) para el selector. */
@@ -127,16 +127,16 @@ export const trackingCodesService = {
 
   async createUnmapped(payload: UnmappedCodePayload): Promise<void> {
     const raw = await http<RawWrite>(ERR, { method: 'POST', body: payload });
-    assertOk(raw, 'Creazione fallita');
+    assertOk(raw, 'errors.fallback.create_failed');
   },
 
   async updateUnmapped(id: number, payload: Partial<UnmappedCodePayload>): Promise<void> {
     const raw = await http<RawWrite>(ERR, { method: 'PUT', body: { ...payload, id } });
-    assertOk(raw, 'Aggiornamento fallito');
+    assertOk(raw, 'errors.fallback.update_failed');
   },
 
   async removeUnmapped(id: number): Promise<void> {
     const raw = await http<RawWrite>(ERR, { method: 'DELETE', body: { id } });
-    assertOk(raw, 'Eliminazione fallita');
+    assertOk(raw, 'errors.fallback.delete_failed');
   },
 };

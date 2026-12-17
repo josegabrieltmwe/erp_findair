@@ -131,7 +131,7 @@ export const useRechargeListStore = defineStore("recharge_list", () => {
         rows.value = append ? [...rows.value, ...r.data] : r.data;
         total.value = r.total ?? r.data.length;
       } else {
-        error.value = r.error ?? "Errore caricamento postfatturazione";
+        error.value = r.error ?? i18n.global.t("recharge.load_failed");
         if (!append) {
           rows.value = [];
           total.value = 0;

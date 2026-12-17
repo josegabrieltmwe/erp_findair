@@ -2263,6 +2263,18 @@
       "origin": "The origin airport is missing: assign it to create this leg.",
       "destination": "The destination airport is missing: assign it to create this leg.",
       "both": "The origin and destination airports are missing: assign them to create this leg."
+    },
+    "notices": {
+      "file_list_failed": "Could not load the files",
+      "file_upload_failed": "Could not upload the file",
+      "file_delete_failed": "Could not delete the file",
+      "file_visibility_failed": "Could not change the visibility",
+      "persisting_cancel": "Cancelling the current booking, cleaning up and assigning…",
+      "persisting_assign": "Assigning the rate…",
+      "select_failed": "Selection failed",
+      "rate_assigned": "Rate {airline} assigned to the cargo",
+      "selection_inconsistent": "The rate was received, but the flight does not appear as applied. Try again without closing this window.",
+      "recalc_failed": "Recalculation failed: {error}"
     }
   },
   "shell": {

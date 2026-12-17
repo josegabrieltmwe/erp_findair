@@ -210,6 +210,7 @@
 <script setup lang="ts">
 import { ref, reactive, watch, computed } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { localizedErrorText } from '../../utils/apiError';
 import {
   mdiPlus, mdiPencil, mdiDelete, mdiClose, mdiContentSave, mdiBarcode,
   mdiMapMarkerPath, mdiFormatListChecks, mdiNoteTextOutline, mdiTruckOutline,
@@ -233,7 +234,7 @@ import {
   type PublicStatus,
 } from '../services/trackingCodes.service';
 
-const { t } = useI18n();
+const { t, te } = useI18n();
 const toast = useToastStore();
 const confirm = useConfirm();
 
@@ -320,7 +321,7 @@ async function load() {
       unmapped.value = await trackingCodesService.listUnmapped(idFornitore.value);
     }
   } catch (e) {
-    error.value = e instanceof Error ? e.message : String(e);
+    error.value = localizedErrorText(e, { t, te });
   } finally {
     loading.value = false;
   }
@@ -341,7 +342,7 @@ watch(idFornitore, async (v) => {
     mapped.value = m;
     unmapped.value = u;
   } catch (e) {
-    error.value = e instanceof Error ? e.message : String(e);
+    error.value = localizedErrorText(e, { t, te });
   } finally {
     loading.value = false;
   }
@@ -397,7 +398,7 @@ async function saveMapped() {
     mappedDialog.value = false;
     await reloadBoth();
   } catch (e) {
-    toast.error(e instanceof Error ? e.message : String(e));
+    toast.error(localizedErrorText(e, { t, te }));
   } finally {
     saving.value = false;
   }
@@ -410,7 +411,7 @@ async function removeMapped(row: TrackingCode) {
     toast.success(t('common.deleted'));
     await reloadBoth();
   } catch (e) {
-    toast.error(e instanceof Error ? e.message : String(e));
+    toast.error(localizedErrorText(e, { t, te }));
   }
 }
 
@@ -441,7 +442,7 @@ async function saveUnmapped() {
     unmappedDialog.value = false;
     await reloadBoth();
   } catch (e) {
-    toast.error(e instanceof Error ? e.message : String(e));
+    toast.error(localizedErrorText(e, { t, te }));
   } finally {
     saving.value = false;
   }
@@ -454,7 +455,7 @@ async function removeUnmapped(row: UnmappedCode) {
     toast.success(t('common.deleted'));
     await reloadBoth();
   } catch (e) {
-    toast.error(e instanceof Error ? e.message : String(e));
+    toast.error(localizedErrorText(e, { t, te }));
   }
 }
 

@@ -1808,6 +1808,15 @@
         "colli": "Colli",
         "data_sped1": "Data spedizione"
       }
+    },
+    "notices": {
+      "file_list_failed": "Errore caricamento file",
+      "file_uploaded": "File caricato",
+      "file_upload_failed": "Errore caricamento",
+      "file_deleted": "File eliminato",
+      "file_delete_failed": "Errore eliminazione",
+      "file_visibility_failed": "Errore visibilità",
+      "invoiced_locked": "Fattura emessa — campi bloccati"
     }
   },
   "platform": {
@@ -2512,7 +2521,8 @@
     "bulk_apply": "Applica riaddebito ({count})",
     "toast_applied": "Riaddebito applicato a {count} spedizioni",
     "toast_not_applied": "{count} non applicati",
-    "error": "errore"
+    "error": "errore",
+    "load_failed": "Errore caricamento postfatturazione"
   },
   "shell": {
     "no_address": "Nessun indirizzo",

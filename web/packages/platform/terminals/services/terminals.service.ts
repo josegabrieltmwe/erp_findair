@@ -131,7 +131,7 @@ export const terminalsService = {
       data?: { terminal: Terminal; address_c: TerminalAddress | null; address_t: TerminalAddress | null };
     }>(ADMIN, { query: { op: 'detail', id } });
     const d = raw?.data;
-    if (!d) throw new Error('Terminal non trovato');
+    if (!d) throw new Error('errors.fallback.terminal_not_found');
     return d;
   },
 
@@ -140,7 +140,7 @@ export const terminalsService = {
       method: 'POST',
       body: payload,
     });
-    assertOk(raw, 'Creazione fallita');
+    assertOk(raw, 'errors.fallback.create_failed');
     return raw?.data?.id ?? 0;
   },
 
@@ -150,19 +150,19 @@ export const terminalsService = {
       method: 'PATCH',
       body: { id, field, value },
     });
-    assertOk(raw, 'Aggiornamento fallito');
+    assertOk(raw, 'errors.fallback.update_failed');
     return raw?.data?.value ?? value;
   },
 
   /** Edición completa de un terminal. */
   async update(id: number, payload: Partial<TerminalCreatePayload>): Promise<void> {
     const raw = await http<RawWrite>(ADMIN, { method: 'PATCH', body: { id, ...payload } });
-    assertOk(raw, 'Aggiornamento fallito');
+    assertOk(raw, 'errors.fallback.update_failed');
   },
 
   async remove(id: number): Promise<void> {
     const raw = await http<RawWrite>(ADMIN, { method: 'DELETE', body: { id } });
-    assertOk(raw, 'Eliminazione fallita');
+    assertOk(raw, 'errors.fallback.delete_failed');
   },
 
   // ── Direcciones C/T ──
@@ -178,7 +178,7 @@ export const terminalsService = {
       method: 'POST',
       body: { id, quale, ...addr },
     });
-    assertOk(raw, 'Salvataggio indirizzo fallito');
+    assertOk(raw, 'errors.fallback.address_save_failed');
     return raw?.data?.esito ?? 'OK';
   },
 
@@ -189,7 +189,7 @@ export const terminalsService = {
       error?: string;
       data?: { latitude: number; longitude: number };
     }>(GEO, { method: 'POST', body: { id } });
-    assertOk(raw, 'Geocodifica fallita');
+    assertOk(raw, 'errors.fallback.geocode_failed');
     return raw?.data ?? null;
   },
 };

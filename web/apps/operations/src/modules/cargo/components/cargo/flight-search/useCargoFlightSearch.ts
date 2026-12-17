@@ -584,8 +584,8 @@ export function useCargoFlightSearch() {
     persisting.value = true;
     persistError.value = null;
     persistingMessage.value = flightManager.hasActiveBooking
-      ? "Annullamento prenotazione corrente, pulizia e assegnazione…"
-      : "Assegnazione tariffa…";
+      ? t("cargo.notices.persisting_cancel")
+      : t("cargo.notices.persisting_assign");
 
     try {
       const ok = await flightManager.selectRate(shortId ?? "", {
@@ -602,11 +602,15 @@ export function useCargoFlightSearch() {
           // La expedición cambió (reserva anulada, vuelo vaciado): se recarga.
           await cargoStore.load(Number(cargo.value.id));
         } else {
-          persistError.value = flightManager.error ?? "Selezione fallita";
+          persistError.value =
+            flightManager.error ?? t("cargo.notices.select_failed");
         }
         return;
       }
-      toasts.push("success", `Tariffa ${rate.airline_code} assegnata al cargo`);
+      toasts.push(
+        "success",
+        t("cargo.notices.rate_assigned", { airline: rate.airline_code }),
+      );
       await cargoStore.load(Number(cargo.value.id));
       step.value = "results";
       selectedRate.value = null;

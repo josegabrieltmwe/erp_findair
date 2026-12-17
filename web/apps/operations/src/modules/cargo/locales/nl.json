@@ -2263,6 +2263,18 @@
       "origin": "De vertrekluchthaven ontbreekt: wijs die toe om dit traject aan te maken.",
       "destination": "De bestemmingsluchthaven ontbreekt: wijs die toe om dit traject aan te maken.",
       "both": "De vertrek- en bestemmingsluchthaven ontbreken: wijs ze toe om dit traject aan te maken."
+    },
+    "notices": {
+      "file_list_failed": "Bestanden konden niet worden geladen",
+      "file_upload_failed": "Bestand uploaden mislukt",
+      "file_delete_failed": "Bestand verwijderen mislukt",
+      "file_visibility_failed": "Zichtbaarheid wijzigen mislukt",
+      "persisting_cancel": "Huidige boeking annuleren, opschonen en toewijzen…",
+      "persisting_assign": "Tarief toewijzen…",
+      "select_failed": "Selectie mislukt",
+      "rate_assigned": "Tarief {airline} aan de vracht toegewezen",
+      "selection_inconsistent": "Het tarief is ontvangen, maar de vlucht lijkt niet toegepast. Probeer het opnieuw zonder dit venster te sluiten.",
+      "recalc_failed": "Herberekening mislukt: {error}"
     }
   },
   "shell": {
