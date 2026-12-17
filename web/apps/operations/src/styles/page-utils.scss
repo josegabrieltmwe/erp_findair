@@ -159,6 +159,18 @@ html, body {
   padding: var(--cm-space-lg) var(--cm-space-xl);
 }
 
+// Separación entre campos apilados. La config global de Vuetify usa hideDetails:"auto" (plugins/vuetify.ts),
+// que quita el hueco que cada campo reserva para mensajes: dos campos seguidos dentro de un v-card-text o un
+// v-form quedaban pegados o solapados. `:where()` mantiene especificidad 0: cualquier mt-*/mb-*/ga-* o CSS
+// propio de la vista sigue ganando.
+:where(.v-card-text, .v-form, .v-card-item) {
+  > .v-input + .v-input,
+  > .v-input + .v-row,
+  > .v-row + .v-input {
+    margin-block-start: 16px;
+  }
+}
+
 .cm-filters {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
