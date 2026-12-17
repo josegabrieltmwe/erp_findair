@@ -5,7 +5,7 @@
       :subtitle="t('fornitori_accnt.subtitle')"
     />
 
-    <v-card class="pa-4 mb-4 flex-grow-0" variant="outlined">
+    <v-card class="pa-4 mb-4 flex-grow-0 flex-shrink-0" variant="outlined">
       <CmAnagraficaAutocomplete
         v-model="idAnagrafica"
         :label="t('fornitori_accnt.search_partner')"

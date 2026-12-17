@@ -1,10 +1,10 @@
 <template>
   <div class="fornitori-accnt-tab">
-    <v-alert type="info" variant="tonal" density="compact" class="mb-4">
+    <v-alert type="info" variant="tonal" density="compact" class="mb-4 flex-shrink-0">
       {{ t('fornitori_accnt.partner_tab_hint') }}
     </v-alert>
 
-    <div class="d-flex justify-end mb-3">
+    <div class="d-flex flex-shrink-0 justify-end mb-3">
       <v-btn color="primary" :prepend-icon="mdiPlus" @click="openCreate">
         {{ t('fornitori_accnt.new_account') }}
       </v-btn>
