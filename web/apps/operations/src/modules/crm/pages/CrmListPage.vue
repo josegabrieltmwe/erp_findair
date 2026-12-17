@@ -455,15 +455,21 @@ watch(
   white-space: nowrap;
 }
 .crm-cell--client {
-  max-width: 220px;
+  max-width: 190px;
 }
 .crm-cell--subject {
-  max-width: 260px;
-}
-.crm-cell--descr {
-  max-width: clamp(220px, 32vw, 520px);
+  max-width: 200px;
 }
 .crm-cell--contact {
-  max-width: 170px;
+  max-width: 150px;
+}
+/* La descripción absorbe el ancho que sobra y se encoge antes que desbordar la tabla (`width:100%` +
+   `max-width:0` en la celda: ancho "elástico" con el contenido cortado por ellipsis). Con un mínimo para que no
+   desaparezca en pantallas estrechas, donde sí habrá scroll horizontal. Sin esto la tabla medía 1600 px en un
+   contenedor de 1323 px y «Estado»/«Borrar» quedaban fuera. */
+.crm-list :deep(td:has(.crm-cell--descr)) {
+  width: 100%;
+  max-width: 0;
+  min-width: 200px;
 }
 </style>
