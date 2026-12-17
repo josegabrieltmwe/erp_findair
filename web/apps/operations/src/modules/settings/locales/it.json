@@ -344,10 +344,6 @@
         "self_registration_config": {
           "title": "Autoregistrazione: configurazione",
           "description": "Attivare l'iscrizione da FindAir, collegamenti, avvisi e pagamento con carta"
-        },
-        "service_credentials": {
-          "title": "Credenziali dei servizi",
-          "description": "Agora, ASL, TACT e credenziali condivise della casa"
         }
       }
     }
@@ -1597,11 +1593,7 @@
     "updated": "Credenziale aggiornata",
     "deleted": "Credenziale eliminata",
     "confirm_delete_title": "Elimina credenziale",
-    "confirm_delete_message": "Eliminare la credenziale di {courier}?",
-    "title": "Credenziali dei servizi",
-    "subtitle": "Credenziali di Agora, ASL, TACT e altri servizi, condivise (della casa) o di un partner",
-    "search_partner": "Cerca cliente o partner (facoltativo)",
-    "search_partner_hint": "Senza selezione vengono mostrate le credenziali condivise della casa. Con un partner, le sue."
+    "confirm_delete_message": "Eliminare la credenziale di {courier}?"
   },
   "b2b": {
     "subtitle": "Configurazione B2B per partner",
@@ -2903,5 +2895,39 @@
     "confirm_delete_title": "Elimina indirizzo",
     "confirm_delete_message": "{email} sarà rimosso dagli avvisi di prenotazione.",
     "unavailable": "Gli avvisi di prenotazione non sono ancora attivi su questo server."
+  },
+  "agora_credentials": {
+    "title": "Credenziali Ágora",
+    "subtitle": "Piattaforma multimodale di quotazione (strada, treno, mare e aereo). Una credenziale per ambiente",
+    "info": "Ágora quota soltanto (nessuna prenotazione). Usa una sola credenziale: client id e secret. Senza partner selezionato si gestisce la credenziale condivisa della casa, usata da tutti i partner che non ne hanno una propria.",
+    "search_partner": "Cerca cliente o partner (facoltativo)",
+    "scope_house_hint": "Nessuna selezione: credenziali condivise della casa.",
+    "scope_partner_hint": "Credenziali proprie di questo partner. Se non ne ha, si usa quella della casa.",
+    "env_title": "Ambiente Ágora del partner",
+    "env_hint": "Quale ambiente usa questo partner quando quota. Senza riga è sandbox.",
+    "env_sandbox": "Sandbox (prove)",
+    "env_production": "Produzione",
+    "env_to_production": "Passa a produzione",
+    "env_to_sandbox": "Torna a sandbox",
+    "env_switched_production": "Partner passato alla produzione di Ágora",
+    "env_switched_sandbox": "Partner riportato alla sandbox di Ágora",
+    "status_loaded": "Caricata",
+    "status_missing": "Non caricata",
+    "client_id": "Client id",
+    "secret": "Secret",
+    "description": "Descrizione",
+    "btn_load": "Carica credenziale",
+    "btn_test": "Prova credenziale",
+    "test_ok": "Ágora ha accettato la credenziale (token ottenuto).",
+    "test_failed": "Ágora ha rifiutato la credenziale o non ha risposto ({code}).",
+    "partner_uses_house": "Questo partner non ha una credenziale propria in questo ambiente: si usa quella della casa.",
+    "house_missing": "Non c'è una credenziale della casa in questo ambiente.",
+    "dialog_title": "Credenziale Ágora · {env}",
+    "secret_keep_hint": "Lascia vuoto per mantenere quella attuale.",
+    "encrypted_hint": "Il secret viene salvato cifrato e non viene più mostrato.",
+    "saved": "Credenziale salvata",
+    "deleted": "Credenziale eliminata",
+    "confirm_delete_title": "Elimina credenziale Ágora",
+    "confirm_delete_message": "Eliminare la credenziale Ágora di {env}? Le quotazioni di quell'ambiente smetteranno di funzionare se non ce n'è un'altra."
   }
 }

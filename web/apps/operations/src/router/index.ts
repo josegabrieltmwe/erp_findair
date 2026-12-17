@@ -920,13 +920,13 @@ const routes: RouteRecordRaw[] = [
       import("@shared/fornitori_accnt/feature/FornitoriAccntPage.vue"),
     meta: { requiresAdmin: true },
   },
-  // Credenciales de servicios genéricos (Ágora, ASL, TACT...) y credenciales compartidas de la casa
-  // (api_admin_service_credentials, admin_only): mismo componente que la ficha del partner.
+  // Credenciales de Ágora (plataforma multimodal de cotización): una credencial por entorno, secreto cifrado
+  // (api_admin_service_credentials con courier_code 'agora', admin_only).
   {
-    path: "/settings/service-credentials",
-    name: "settings-service-credentials",
+    path: "/settings/agora-credentials",
+    name: "settings-agora-credentials",
     component: () =>
-      import("@shared/service_credentials/feature/ServiceCredentialsPage.vue"),
+      import("@shared/agora_credentials/feature/AgoraCredentialsPage.vue"),
     meta: { requiresAdmin: true },
   },
   {

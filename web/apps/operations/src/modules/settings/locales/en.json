@@ -344,10 +344,6 @@
         "self_registration_config": {
           "title": "Self sign-up: settings",
           "description": "Enable FindAir sign-up, links, notifications and card payment"
-        },
-        "service_credentials": {
-          "title": "Service credentials",
-          "description": "Agora, ASL, TACT and shared house credentials"
         }
       }
     }
@@ -1597,11 +1593,7 @@
     "updated": "Credential updated",
     "deleted": "Credential deleted",
     "confirm_delete_title": "Delete credential",
-    "confirm_delete_message": "Delete the credential for {courier}?",
-    "title": "Service credentials",
-    "subtitle": "Agora, ASL, TACT and other service credentials, shared (house) or per partner",
-    "search_partner": "Search client or partner (optional)",
-    "search_partner_hint": "With no selection the shared house credentials are shown. With a partner, its own."
+    "confirm_delete_message": "Delete the credential for {courier}?"
   },
   "b2b": {
     "subtitle": "Per-partner B2B configuration",
@@ -2903,5 +2895,39 @@
     "confirm_delete_title": "Delete address",
     "confirm_delete_message": "{email} will be removed from the booking alerts.",
     "unavailable": "Booking alerts are not enabled on this server yet."
+  },
+  "agora_credentials": {
+    "title": "Ágora credentials",
+    "subtitle": "Multimodal quoting platform (road, rail, sea and air). One credential per environment",
+    "info": "Ágora only quotes (no bookings). It uses a single credential: client id and secret. With no partner selected you manage the shared house credential, used by every partner without its own.",
+    "search_partner": "Search customer or partner (optional)",
+    "scope_house_hint": "No selection: shared house credentials.",
+    "scope_partner_hint": "This partner's own credentials. If it has none, the house one is used.",
+    "env_title": "Partner's Ágora environment",
+    "env_hint": "Which environment this partner uses when quoting. No row means sandbox.",
+    "env_sandbox": "Sandbox (testing)",
+    "env_production": "Production",
+    "env_to_production": "Switch to production",
+    "env_to_sandbox": "Back to sandbox",
+    "env_switched_production": "Partner switched to Ágora production",
+    "env_switched_sandbox": "Partner returned to Ágora sandbox",
+    "status_loaded": "Loaded",
+    "status_missing": "Not loaded",
+    "client_id": "Client id",
+    "secret": "Secret",
+    "description": "Description",
+    "btn_load": "Load credential",
+    "btn_test": "Test credential",
+    "test_ok": "Ágora accepted the credential (token obtained).",
+    "test_failed": "Ágora rejected the credential or did not answer ({code}).",
+    "partner_uses_house": "This partner has no own credential in this environment: the house one is used.",
+    "house_missing": "There is no house credential in this environment.",
+    "dialog_title": "Ágora credential · {env}",
+    "secret_keep_hint": "Leave empty to keep the current one.",
+    "encrypted_hint": "The secret is stored encrypted and is never shown again.",
+    "saved": "Credential saved",
+    "deleted": "Credential deleted",
+    "confirm_delete_title": "Delete Ágora credential",
+    "confirm_delete_message": "Delete the Ágora credential for {env}? Quotes in that environment will stop working unless another one exists."
   }
 }

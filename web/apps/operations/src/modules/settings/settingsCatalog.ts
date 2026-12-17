@@ -498,12 +498,12 @@ export const SETTINGS_CATALOG: SettingsGroupDef[] = [
         aliases: ['DHL', 'UPS', 'FedEx', 'TNT', 'Palletways', 'MRW', 'DTDC', 'Credenciales courier'],
       },
       {
-        key: 'service_credentials',
-        i18nKey: 'service_credentials',
+        key: 'agora_credentials',
+        i18nKey: 'agora_credentials',
         icon: 'mdi-key-chain',
-        routeName: 'settings-service-credentials',
+        routeName: 'settings-agora-credentials',
         subgroup: 'carrier_credentials',
-        aliases: ['Agora', 'ASL', 'TACT', 'Credenciales de servicios', 'Credenciales de la casa'],
+        aliases: ['Agora', 'Ágora', 'Agora Freight', 'Credenciales de Ágora'],
       },
       {
         key: 'forward_air_accounts',

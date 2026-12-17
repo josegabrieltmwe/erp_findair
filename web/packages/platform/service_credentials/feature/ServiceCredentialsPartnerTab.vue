@@ -5,7 +5,7 @@
     </v-alert>
 
     <v-btn-toggle
-      v-if="isAdmin && idAnagrafica > 0"
+      v-if="isAdmin"
       v-model="scope"
       mandatory
       density="compact"
@@ -272,8 +272,7 @@ const { isAdmin } = useListiniAdmin();
 
 // 'house' = credenciales compartidas sin titular (id_partner 0), solo TMWE. El resto de la pestaña
 // trabaja siempre sobre la anagrafica abierta.
-// Sin partner (idAnagrafica 0, pantalla de Ajustes sin selección) solo hay credenciales de la casa.
-const scope = ref<'partner' | 'house'>(props.idAnagrafica > 0 ? 'partner' : 'house');
+const scope = ref<'partner' | 'house'>('partner');
 const ownerId = computed(() => (scope.value === 'house' ? 0 : props.idAnagrafica));
 
 const items = ref<ServiceCredential[]>([]);
@@ -346,10 +345,6 @@ const agoraEnvSaving = ref(false);
 const agoraEnv = computed(() => agoraEnvRow.value?.environment ?? 'sandbox');
 
 async function loadAgoraEnv(): Promise<void> {
-  if (!(props.idAnagrafica > 0)) {
-    agoraEnvRow.value = null;
-    return;
-  }
   try {
     const rows = await partnerCarrierEnvironmentService.list({ partner_id: props.idAnagrafica, carrier_code: AGORA_CARRIER });
     agoraEnvRow.value = rows[0] ?? null;
