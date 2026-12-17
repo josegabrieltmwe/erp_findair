@@ -2932,6 +2932,8 @@
     "saved": "Inlog opgeslagen",
     "deleted": "Inlog verwijderd",
     "confirm_delete_title": "Ágora-inlog verwijderen",
-    "confirm_delete_message": "Ágora-inlog voor {env} verwijderen? Offertes in die omgeving werken dan niet meer zonder andere inlog."
+    "confirm_delete_message": "Ágora-inlog voor {env} verwijderen? Offertes in die omgeving werken dan niet meer zonder andere inlog.",
+    "working_partner": "Je werkt aan partner: {name} (#{id})",
+    "working_house": "Je werkt aan de huisinlog (gedeeld)"
   }
 }
