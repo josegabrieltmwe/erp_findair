@@ -929,6 +929,14 @@ const routes: RouteRecordRaw[] = [
       import("@shared/agora_credentials/feature/AgoraCredentialsPage.vue"),
     meta: { requiresAdmin: true },
   },
+  // Proveedores con coste por API (Forward Air, Ágora...): fuentes, servicios asignados y aprovisionamiento de listinos.
+  {
+    path: "/settings/supplier-sources",
+    name: "settings-supplier-sources",
+    component: () =>
+      import("@shared/supplier_sources/feature/SupplierSourcesPage.vue"),
+    meta: { requiresAdmin: true },
+  },
   {
     path: "/settings/forward-air-accounts",
     name: "settings-forward-air-accounts",

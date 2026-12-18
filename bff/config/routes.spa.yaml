@@ -876,6 +876,67 @@ routes:
       body: 1m
       timeout: 30
   -
+    id: get.api_admin_supplier_listini
+    method: GET
+    path: /api_admin_supplier_listini
+    upstream:
+      action: api_admin_supplier_listini
+      forward_query: '*'
+  -
+    id: post.api_admin_supplier_listini
+    method: POST
+    path: /api_admin_supplier_listini
+    upstream:
+      action: api_admin_supplier_listini
+      forward_query: '*'
+    limits:
+      body: 1m
+      timeout: 30
+  -
+    id: get.api_admin_supplier_services
+    method: GET
+    path: /api_admin_supplier_services
+    upstream:
+      action: api_admin_supplier_services
+      forward_query: '*'
+  -
+    id: post.api_admin_supplier_services
+    method: POST
+    path: /api_admin_supplier_services
+    upstream:
+      action: api_admin_supplier_services
+      forward_query: '*'
+    limits:
+      body: 1m
+      timeout: 30
+  -
+    id: delete.api_admin_supplier_services
+    method: DELETE
+    path: /api_admin_supplier_services
+    upstream:
+      action: api_admin_supplier_services
+      forward_query: '*'
+    limits:
+      body: 1m
+      timeout: 30
+  -
+    id: get.api_admin_supplier_sources
+    method: GET
+    path: /api_admin_supplier_sources
+    upstream:
+      action: api_admin_supplier_sources
+      forward_query: '*'
+  -
+    id: post.api_admin_supplier_sources
+    method: POST
+    path: /api_admin_supplier_sources
+    upstream:
+      action: api_admin_supplier_sources
+      forward_query: '*'
+    limits:
+      body: 1m
+      timeout: 30
+  -
     id: get.api_admin_ups_token_status
     method: GET
     path: /api_admin_ups_token_status

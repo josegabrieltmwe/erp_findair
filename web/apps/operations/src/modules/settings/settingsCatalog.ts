@@ -506,6 +506,14 @@ export const SETTINGS_CATALOG: SettingsGroupDef[] = [
         aliases: ['Agora', 'Ágora', 'Agora Freight', 'Credenciales de Ágora'],
       },
       {
+        key: 'supplier_sources',
+        i18nKey: 'supplier_sources',
+        icon: 'mdi-api',
+        routeName: 'settings-supplier-sources',
+        subgroup: 'carrier_credentials',
+        aliases: ['Proveedores por API', 'Listinos por API', 'Supplier API sources', 'Forward Air', 'Ágora'],
+      },
+      {
         key: 'forward_air_accounts',
         i18nKey: 'forward_air_accounts',
         icon: 'mdi-truck-fast-outline',
