@@ -2038,6 +2038,7 @@
         "NOT_SUPPLIER_PICKUP": "No es una recogida del fornitore",
         "NOT_FOUND": "Expedición no encontrada",
         "LABEL_UNAVAILABLE": "Todavía no se ha generado la etiqueta del courier",
+        "LABEL_PENDING": "La etiqueta del courier se está generando: vuelve a intentarlo en unos instantes (no se envió nada)",
         "ATTACHMENT_TOO_LARGE_OR_UNREADABLE": "El fichero de la etiqueta es demasiado grande o no se puede leer"
       },
       "actions": "Acciones ({count})",

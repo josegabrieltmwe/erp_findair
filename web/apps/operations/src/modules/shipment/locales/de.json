@@ -2038,6 +2038,7 @@
         "NOT_SUPPLIER_PICKUP": "Keine Abholung durch den Lieferanten",
         "NOT_FOUND": "Sendung nicht gefunden",
         "LABEL_UNAVAILABLE": "Noch kein Courier-Label erzeugt",
+        "LABEL_PENDING": "Courier-Label wird erzeugt: bitte gleich erneut versuchen (es wurde nichts gesendet)",
         "ATTACHMENT_TOO_LARGE_OR_UNREADABLE": "Label-Datei zu groß oder nicht lesbar"
       },
       "actions": "Aktionen ({count})",

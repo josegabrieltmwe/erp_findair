@@ -2038,6 +2038,7 @@
         "NOT_SUPPLIER_PICKUP": "Not a supplier pickup",
         "NOT_FOUND": "Shipment not found",
         "LABEL_UNAVAILABLE": "No courier label generated yet",
+        "LABEL_PENDING": "Courier label is being generated: try again in a moment (nothing was sent)",
         "ATTACHMENT_TOO_LARGE_OR_UNREADABLE": "Label file too large or unreadable"
       },
       "actions": "Actions ({count})",
