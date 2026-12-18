@@ -24,7 +24,7 @@ vi.mock('../../anagrafiche/components/CmSectionHeader.vue', () => ({ default: { 
 const forwardAir = { code: 'forward_air', supplier_id: 6, supplier_name: 'Forward Air', flag: 'FORWARD_AIR_RATES', enabled: false, capabilities: { bookable: true, quote_only: false }, services_total: 27 };
 
 function mountPage() {
-  const i18n = createI18n({ legacy: false, locale: 'es', missingWarn: false, fallbackWarn: false, messages: { es: {} } });
+  const i18n = createI18n({ legacy: false, locale: 'es', missingWarn: false, fallbackWarn: false, messages: { es: { supplier_sources: { services_count: '{n} servicios' } } } });
   return mount(SupplierSourcesPage, { global: { plugins: [i18n, createVuetify({ components, directives }), createPinia()] } });
 }
 
@@ -41,7 +41,7 @@ describe('SupplierSourcesPage', () => {
     const card = w.find('[data-test="source-forward_air"]');
     expect(card.exists()).toBe(true);
     expect(card.text()).toContain('FORWARD_AIR_RATES');
-    expect(card.text()).toContain('27');
+    expect(card.text()).toContain('27 servicios');
   });
 
   it('al elegir una fuente carga sus servicios y ofrece aprovisionar solo los que no tienen listino', async () => {
