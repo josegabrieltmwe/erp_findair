@@ -22,29 +22,61 @@
           class="mb-3"
         />
 
-        <v-radio-group v-model="method" inline density="comfortable" hide-details class="mb-3">
-          <v-radio :label="t('payments.authorizations.method.card')" value="card" />
-          <v-radio :label="t('payments.authorizations.method.sepa_debit')" value="sepa_debit" />
+        <v-radio-group
+          v-model="method"
+          inline
+          density="comfortable"
+          hide-details
+          class="mb-3"
+        >
+          <v-radio
+            :label="t('payments.authorizations.method.card')"
+            value="card"
+          />
+          <v-radio
+            :label="t('payments.authorizations.method.sepa_debit')"
+            value="sepa_debit"
+          />
         </v-radio-group>
 
         <!-- Texto de consentimiento vigente con las cifras del vendedor: lo lee el cliente antes de aceptar. -->
         <div v-if="consentLoading" class="d-flex justify-center pa-4">
           <v-progress-circular indeterminate color="primary" size="24" />
         </div>
-        <v-alert v-else-if="consentError" type="error" variant="tonal" density="compact" data-testid="consent-error">
+        <v-alert
+          v-else-if="consentError"
+          type="error"
+          variant="tonal"
+          density="compact"
+          data-testid="consent-error"
+        >
           {{ t(`payments.surcharges.errors.${consentError}`) }}
         </v-alert>
         <template v-else-if="consent">
-          <div class="text-subtitle-2 mb-1">{{ t("payments.authorizations.create.consent_title") }}</div>
-          <div class="text-caption text-medium-emphasis mb-1">
-            {{ t("payments.authorizations.create.version", { version: consent.version }) }}
+          <div class="text-subtitle-2 mb-1">
+            {{ t("payments.authorizations.create.consent_title") }}
           </div>
-          <div class="consent-box" data-testid="consent-body">{{ consent.body }}</div>
+          <div class="text-caption text-medium-emphasis mb-1">
+            {{
+              t("payments.authorizations.create.version", {
+                version: consent.version,
+              })
+            }}
+          </div>
+          <div class="consent-box" data-testid="consent-body">
+            {{ consent.body }}
+          </div>
           <div class="text-body-2 mt-2" data-testid="consent-terms">
             {{
               t("payments.authorizations.create.terms", {
-                charge: formatMinor(consent.terms.max_charge_minor, consent.terms.currency),
-                month: formatMinor(consent.terms.max_month_minor, consent.terms.currency),
+                charge: formatMinor(
+                  consent.terms.max_charge_minor,
+                  consent.terms.currency,
+                ),
+                month: formatMinor(
+                  consent.terms.max_month_minor,
+                  consent.terms.currency,
+                ),
                 notice: consent.terms.notice_days,
                 dispute: consent.terms.dispute_days,
               })
@@ -61,7 +93,14 @@
           />
         </template>
 
-        <v-alert v-if="errorKind" type="error" variant="tonal" density="compact" class="mt-3" data-testid="create-error">
+        <v-alert
+          v-if="errorKind"
+          type="error"
+          variant="tonal"
+          density="compact"
+          class="mt-3"
+          data-testid="create-error"
+        >
           {{ t(`payments.surcharges.errors.${errorKind}`) }}
         </v-alert>
       </v-card-text>
@@ -75,16 +114,40 @@
         <div class="text-body-2 text-medium-emphasis mb-3">
           {{ t("payments.authorizations.create.processing_hint") }}
         </div>
-        <v-alert v-if="replayedNoUrl" type="info" variant="tonal" density="compact" class="mb-3">
+        <v-alert
+          v-if="replayedNoUrl"
+          type="info"
+          variant="tonal"
+          density="compact"
+          class="mb-3"
+        >
           {{ t("payments.authorizations.create.replayed") }}
         </v-alert>
-        <v-alert v-if="blocked" type="warning" variant="tonal" density="compact" class="mb-3">
+        <v-alert
+          v-if="blocked"
+          type="warning"
+          variant="tonal"
+          density="compact"
+          class="mb-3"
+        >
           {{ t("payments.online.popup_blocked") }}
         </v-alert>
-        <v-alert v-if="expired" type="warning" variant="tonal" density="compact" class="mb-3">
+        <v-alert
+          v-if="expired"
+          type="warning"
+          variant="tonal"
+          density="compact"
+          class="mb-3"
+        >
           {{ t("payments.authorizations.create.expired") }}
         </v-alert>
-        <v-alert v-if="gaveUp" type="info" variant="tonal" density="compact" class="mb-3">
+        <v-alert
+          v-if="gaveUp"
+          type="info"
+          variant="tonal"
+          density="compact"
+          class="mb-3"
+        >
           {{ t("payments.online.gave_up") }}
         </v-alert>
         <div class="d-flex flex-wrap ga-2">
@@ -98,7 +161,12 @@
           >
             {{ t("payments.online.open_again") }}
           </v-btn>
-          <v-btn size="small" variant="text" :loading="refreshing" @click="refreshNow">
+          <v-btn
+            size="small"
+            variant="text"
+            :loading="refreshing"
+            @click="refreshNow"
+          >
             {{ t("payments.online.refresh") }}
           </v-btn>
         </div>
@@ -106,7 +174,12 @@
 
       <!-- Fase 3: resultado definitivo -->
       <v-card-text v-else>
-        <v-alert :type="outcome === 'active' ? 'success' : 'error'" variant="tonal" density="compact" data-testid="create-outcome">
+        <v-alert
+          :type="outcome === 'active' ? 'success' : 'error'"
+          variant="tonal"
+          density="compact"
+          data-testid="create-outcome"
+        >
           {{ t(`payments.authorizations.create.result.${outcome}`) }}
         </v-alert>
       </v-card-text>
@@ -114,7 +187,9 @@
       <v-card-actions>
         <v-spacer />
         <v-btn variant="text" @click="close">
-          {{ phase === "form" ? t("common.cancel") : t("payments.online.close") }}
+          {{
+            phase === "form" ? t("common.cancel") : t("payments.online.close")
+          }}
         </v-btn>
         <v-btn
           v-if="phase === 'form'"
@@ -126,7 +201,11 @@
         >
           {{ t("payments.authorizations.create.submit") }}
         </v-btn>
-        <v-btn v-else-if="phase === 'done' && outcome !== 'active'" color="primary" @click="reset">
+        <v-btn
+          v-else-if="phase === 'done' && outcome !== 'active'"
+          color="primary"
+          @click="reset"
+        >
           {{ t("payments.online.retry") }}
         </v-btn>
       </v-card-actions>
@@ -161,6 +240,7 @@
  */
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
+import { apiErrorStatus } from "@shared/utils/apiError";
 import {
   payAuthorizations,
   type PayAuthorization,
@@ -168,12 +248,34 @@ import {
   type PayConsentText,
 } from "@shared/payment_gateways/services/paymentGateways.service";
 import CustomerPicker from "./CustomerPicker.vue";
-import { isAuthorizationSettled, newAuthorizationKey } from "./authorizationsModel";
-import { POLL_MAX_ATTEMPTS, isCheckoutExpired, isSafeCheckoutUrl, pollDelay } from "./payOnlineModel";
-import { classifySurchargeError, formatMinor, type SurchargeErrorKind } from "./surchargesModel";
+import {
+  isAuthorizationSettled,
+  newAuthorizationKey,
+} from "./authorizationsModel";
+import {
+  POLL_MAX_ATTEMPTS,
+  isCheckoutExpired,
+  isSafeCheckoutUrl,
+  pollDelay,
+} from "./payOnlineModel";
+import {
+  classifySurchargeError,
+  formatMinor,
+  type SurchargeErrorKind,
+} from "./surchargesModel";
 
-/** Idioma del texto de consentimiento que se pide y se acepta (formato `xx-XX`). */
-const CONSENT_LOCALE = "es-ES";
+/**
+ * Idioma del texto de consentimiento (formato `xx-XX`): el de la interfaz. Si el vendedor aún no lo ha publicado en ese
+ * idioma (404), se prueba inglés y después español; el idioma realmente mostrado es el que devuelve el API y es el que se acepta.
+ */
+const CONSENT_LOCALE_BY_UI: Record<string, string> = {
+  it: "it-IT",
+  en: "en-GB",
+  es: "es-ES",
+  nl: "nl-NL",
+  de: "de-DE",
+};
+const CONSENT_FALLBACK_LOCALES = ["en-GB", "es-ES"];
 
 const props = defineProps<{ modelValue: boolean }>();
 const emit = defineEmits<{
@@ -181,7 +283,7 @@ const emit = defineEmits<{
   created: [];
 }>();
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 
 const phase = ref<"form" | "processing" | "done">("form");
 const customerId = ref<number | null>(null);
@@ -205,10 +307,19 @@ let timer: ReturnType<typeof setTimeout> | null = null;
 let attempt = 0;
 
 const canSubmit = computed(
-  () => !!customerId.value && !!consent.value && accepted.value && !saving.value && !consentLoading.value,
+  () =>
+    !!customerId.value &&
+    !!consent.value &&
+    accepted.value &&
+    !saving.value &&
+    !consentLoading.value,
 );
-const expired = computed(() => isCheckoutExpired(authorization.value?.expires_at));
-const canReopen = computed(() => isSafeCheckoutUrl(authorization.value?.checkout_url) && !expired.value);
+const expired = computed(() =>
+  isCheckoutExpired(authorization.value?.expires_at),
+);
+const canReopen = computed(
+  () => isSafeCheckoutUrl(authorization.value?.checkout_url) && !expired.value,
+);
 
 /** Carga el texto de consentimiento vigente; un error se explica y deja el formulario sin poder enviarse. */
 async function loadConsent(): Promise<void> {
@@ -216,7 +327,24 @@ async function loadConsent(): Promise<void> {
   consentError.value = null;
   consent.value = null;
   try {
-    consent.value = await payAuthorizations.consentText(CONSENT_LOCALE);
+    const preferred =
+      CONSENT_LOCALE_BY_UI[String(locale.value).slice(0, 2)] ?? "en-GB";
+    const candidates = [
+      preferred,
+      ...CONSENT_FALLBACK_LOCALES.filter((l) => l !== preferred),
+    ];
+    let lastError: unknown = null;
+    for (const candidate of candidates) {
+      try {
+        consent.value = await payAuthorizations.consentText(candidate);
+        lastError = null;
+        break;
+      } catch (e) {
+        lastError = e;
+        if (apiErrorStatus(e) !== 404) break;
+      }
+    }
+    if (lastError) throw lastError;
   } catch (e) {
     consentError.value = classifySurchargeError(e);
   } finally {
@@ -306,7 +434,8 @@ async function submit(): Promise<void> {
       accepted.value = false;
       void loadConsent();
     }
-    if (kind === "conflict" || kind === "consent_stale") idempotencyKey.value = newAuthorizationKey();
+    if (kind === "conflict" || kind === "consent_stale")
+      idempotencyKey.value = newAuthorizationKey();
   } finally {
     saving.value = false;
   }
@@ -329,7 +458,12 @@ async function poll(): Promise<void> {
   if (!id || phase.value !== "processing") return;
   try {
     const fresh = await payAuthorizations.get(id);
-    authorization.value = { ...authorization.value, ...fresh, checkout_url: authorization.value?.checkout_url, expires_at: authorization.value?.expires_at };
+    authorization.value = {
+      ...authorization.value,
+      ...fresh,
+      checkout_url: authorization.value?.checkout_url,
+      expires_at: authorization.value?.expires_at,
+    };
     if (isAuthorizationSettled(fresh.status)) {
       finish(fresh.status as typeof outcome.value);
       return;
@@ -370,7 +504,8 @@ function onToggle(v: boolean): void {
 
 // Al volver a la pestaña del ERP tras firmar en la otra ventana se consulta de inmediato.
 function onVisible(): void {
-  if (document.visibilityState === "visible" && phase.value === "processing") void poll();
+  if (document.visibilityState === "visible" && phase.value === "processing")
+    void poll();
 }
 document.addEventListener("visibilitychange", onVisible);
 onBeforeUnmount(() => {
