@@ -2038,6 +2038,7 @@
         "NOT_SUPPLIER_PICKUP": "Non è un ritiro del fornitore",
         "NOT_FOUND": "Spedizione non trovata",
         "LABEL_UNAVAILABLE": "Etichetta del corriere non ancora generata",
+        "LABEL_PENDING": "Etichetta del corriere in generazione: riprova tra qualche istante (non è stato inviato nulla)",
         "ATTACHMENT_TOO_LARGE_OR_UNREADABLE": "File dell'etichetta troppo grande o illeggibile"
       },
       "actions": "Azioni ({count})",

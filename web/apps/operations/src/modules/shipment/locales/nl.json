@@ -2038,6 +2038,7 @@
         "NOT_SUPPLIER_PICKUP": "Geen ophaling door de leverancier",
         "NOT_FOUND": "Zending niet gevonden",
         "LABEL_UNAVAILABLE": "Nog geen courierlabel gegenereerd",
+        "LABEL_PENDING": "Courierlabel wordt gegenereerd: probeer het zo opnieuw (er is niets verzonden)",
         "ATTACHMENT_TOO_LARGE_OR_UNREADABLE": "Labelbestand te groot of onleesbaar"
       },
       "actions": "Acties ({count})",
