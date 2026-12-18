@@ -26,5 +26,9 @@ describe("panel «Chats sin leer» de la home", () => {
     expect(page).toContain("<HomeChatPanel />");
     const panel = readFileSync(here("./components/HomeChatPanel.vue"), "utf8");
     expect(panel).toContain("/bff/v1/web_chat_unread_list");
+    // Sin chats pendientes el panel sigue a la vista, con el icono gris.
+    expect(panel).not.toContain('<section v-if="items.length"');
+    expect(panel).toContain("'grey'");
+    expect(panel).toContain("chatService.markRead(");
   });
 });

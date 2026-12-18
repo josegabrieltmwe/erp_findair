@@ -334,7 +334,10 @@
             "cargo": "Cargo",
             "express_list": "Ver Express",
             "cargo_list": "Ver Cargo",
-            "more": "{count} más con mensajes sin leer"
+            "more": "{count} más con mensajes sin leer",
+            "empty": "No hay chats sin leer",
+            "mark_read": "Marcar como leído",
+            "mark_all": "Marcar todo como leído"
         }
     },
     "kpi": {
