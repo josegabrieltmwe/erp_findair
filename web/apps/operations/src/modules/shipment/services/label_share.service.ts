@@ -1,4 +1,9 @@
 import { http } from "./http";
+import {
+  LabelShareJobError,
+  pollLabelShareJob,
+  type LabelShareJob,
+} from "./label_share.logic";
 
 /**
  * Share the courier label by email — recipients (client contacts) + send.
@@ -72,22 +77,61 @@ export const labelShareService = {
   },
 
   /**
-   * Bulk send of the courier label (AWB) already generated for each shipment.
-   * `grouping=per_shipment` (default): one email per shipment. `combined`:
-   * one email, every shipment's label attached separately (capped at 25
-   * shipments server-side). Shipments without a generated label are reported
-   * in `skipped`, same applied/skipped pattern as the other bulk actions.
+   * Envío masivo por correo del documento elegido: la etiqueta (AWB) del courier o la LDV. Se hace SIEMPRE en
+   * segundo plano: la petición encola y la pantalla consulta el avance (ver label_share.logic). Así el envío
+   * aguanta la demora del worker de imágenes y la carga del servidor sin retener la petición. Las expediciones que
+   * no se pudieron enviar vuelven en `skipped` con su motivo; si alguna etiqueta aún se está generando no se envía
+   * nada (LABEL_PENDING) y se puede reintentar al momento.
+   * `grouping=per_shipment`: un correo por expedición. `combined`: un correo con un adjunto por expedición (máx. 25).
    */
-  sendBulk(
+  async sendBulk(
     ids: number[],
     recipients: string[],
     cc: string[] = [],
     format: LabelShareFormat = "pdf",
     grouping: LabelShareGrouping = "per_shipment",
+    docType: "courier_label" | "ldv" = "courier_label",
+    onProgress?: (done: number, total: number) => void,
   ): Promise<LabelShareBulkResult> {
-    return http<LabelShareBulkResult>("/api_courier_label_email_bulk", {
+    const queued = await http<unknown>("/api_courier_label_email_bulk", {
       method: "POST",
-      body: { id: ids, recipients, cc, format, grouping },
+      body: {
+        id: ids,
+        recipients,
+        cc,
+        format,
+        grouping,
+        doc_type: docType,
+        async: 1,
+      },
     });
+    const q = unwrapEnvelope<{ job_id?: number }>(queued);
+    const jobId = Number(q?.job_id ?? 0);
+    if (!jobId) {
+      return { success: false, error: "label_share_not_queued" };
+    }
+    try {
+      const r = await pollLabelShareJob(jobId, {
+        status: async (id) => {
+          const res = await http<unknown>("/api_courier_label_email_bulk", {
+            query: { job_id: id },
+          });
+          return unwrapEnvelope<{ job: LabelShareJob }>(res).job;
+        },
+        sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+        onProgress,
+      });
+      return { success: true, applied: r.applied, skipped: r.skipped };
+    } catch (e) {
+      if (e instanceof LabelShareJobError) {
+        return { success: false, error: e.message };
+      }
+      throw e;
+    }
   },
 };
+
+function unwrapEnvelope<T>(res: unknown): T {
+  const r = res as { data?: T } | T;
+  return ((r as { data?: T })?.data ?? r) as T;
+}

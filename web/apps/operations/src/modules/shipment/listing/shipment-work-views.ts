@@ -86,6 +86,7 @@ export type ShipmentBulkActionId =
   | "delete_force"
   | "add_supplement"
   | "send_label_email"
+  | "send_ldv_email"
   | "send_ldv_mittente"
   | "create_prese";
 
@@ -138,7 +139,7 @@ const OUT_QUEUES: ReadonlySet<string> = new Set([
 export function shipmentBulkActionsFor(
   type: string,
 ): readonly ShipmentBulkActionId[] {
-  // "delete", "add_supplement" y "send_label_email" se ofrecen en todas las
+  // "delete", "add_supplement", "send_label_email" y "send_ldv_email" se ofrecen en todas las
   // colas; el backend decide fila a fila si procede (facturado, AWB enviado
   // o entregado se omiten con el motivo; sin AWB generado, sin etiqueta que
   // enviar se omite igual).
@@ -146,6 +147,7 @@ export function shipmentBulkActionsFor(
     "delete",
     "add_supplement",
     "send_label_email",
+    "send_ldv_email",
     "send_ldv_mittente",
   ];
   if (type === "offert") return ["archive", ...EXTRA]; // una oferta se confirma desde su ficha, no se «controla» en bloque

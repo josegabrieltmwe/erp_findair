@@ -429,6 +429,13 @@
       @pick="onSendAwbEmailPicked"
     />
 
+    <SendAwbEmailDialog
+      v-model="sendLdvEmailDialogOpen"
+      doc-type="ldv"
+      :count="selectedIds.length"
+      @pick="onSendLdvEmailPicked"
+    />
+
     <SendLdvMittenteDialog
       v-model="sendLdvDialogOpen"
       :ids="ldvIds"
@@ -1122,6 +1129,7 @@ const BULK_ACTION_META: Record<
   delete_force: { icon: "mdi-delete-alert-outline", danger: true },
   add_supplement: { icon: "mdi-tag-plus-outline" },
   send_label_email: { icon: "mdi-email-arrow-right-outline" },
+  send_ldv_email: { icon: "mdi-file-send-outline" },
   send_ldv_mittente: { icon: "mdi-email-fast-outline" },
   create_prese: { icon: "mdi-package-variant-plus" },
 };
@@ -1196,6 +1204,10 @@ function runBulkAction(action: ShipmentBulkActionId): Promise<void> {
   }
   if (action === "send_label_email") {
     sendAwbEmailDialogOpen.value = true;
+    return Promise.resolve();
+  }
+  if (action === "send_ldv_email") {
+    sendLdvEmailDialogOpen.value = true;
     return Promise.resolve();
   }
   if (action === "create_prese") {
@@ -1278,6 +1290,8 @@ function onSupplementPicked(payload: {
  * generado se omiten con su motivo (LABEL_UNAVAILABLE), no bloquean el resto.
  */
 const sendAwbEmailDialogOpen = ref(false);
+/** Igual que el anterior pero para la LDV (documento de viaje de TMWE): mismos pasos y mismo sondeo. */
+const sendLdvEmailDialogOpen = ref(false);
 
 /**
  * send_ldv_mittente: el modal pide la vista previa, deja confirmar el destinatario de cada envío y las copias y
@@ -1322,16 +1336,26 @@ async function onLdvSent(applied: number[]): Promise<void> {
   await afterBulk(applied);
 }
 
-function onSendAwbEmailPicked(payload: {
+type LabelEmailPick = {
   recipients: string[];
   cc: string[];
   format: "pdf" | "image";
   grouping: "per_shipment" | "combined";
-}): Promise<void> {
-  sendAwbEmailDialogOpen.value = false;
+};
+
+/**
+ * Envío masivo por correo de la AWB (etiqueta del courier) o de la LDV. El API lo hace en segundo plano y esta
+ * pantalla sondea el avance: `run` solo termina cuando el trabajo acaba, así que useBulkRun muestra «ocupado» y al
+ * final el resumen de enviadas/omitidas, igual que el resto de acciones masivas.
+ */
+function runLabelEmail(
+  payload: LabelEmailPick,
+  docType: "courier_label" | "ldv",
+  label: string,
+): Promise<void> {
   currentActionLeaves = false;
   return bulkRun.execute({
-    label: t("listing.bulk.act.send_label_email") as string,
+    label,
     run: (ids) =>
       labelShareService.sendBulk(
         ids,
@@ -1339,12 +1363,31 @@ function onSendAwbEmailPicked(payload: {
         payload.cc,
         payload.format,
         payload.grouping,
+        docType,
       ),
     successMessage: (n) => t("listing.bulk.done", { count: n }) as string,
     skippedMessage: (done, skipped) =>
       t("listing.bulk.done_skipped", { done, skipped }) as string,
     failedMessage: t("listing.bulk.failed") as string,
   });
+}
+
+function onSendAwbEmailPicked(payload: LabelEmailPick): Promise<void> {
+  sendAwbEmailDialogOpen.value = false;
+  return runLabelEmail(
+    payload,
+    "courier_label",
+    t("listing.bulk.act.send_label_email") as string,
+  );
+}
+
+function onSendLdvEmailPicked(payload: LabelEmailPick): Promise<void> {
+  sendLdvEmailDialogOpen.value = false;
+  return runLabelEmail(
+    payload,
+    "ldv",
+    t("listing.bulk.act.send_ldv_email") as string,
+  );
 }
 
 async function onBulkTracking(): Promise<void> {
