@@ -334,7 +334,10 @@
             "cargo": "Cargo",
             "express_list": "All Express",
             "cargo_list": "All Cargo",
-            "more": "{count} more with unread messages"
+            "more": "{count} more with unread messages",
+            "empty": "No unread chats",
+            "mark_read": "Mark as read",
+            "mark_all": "Mark all as read"
         }
     },
     "kpi": {
