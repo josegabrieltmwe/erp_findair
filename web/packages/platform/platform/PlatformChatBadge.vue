@@ -17,8 +17,10 @@
       @click="open = !open"
     >
       <v-icon icon="mdi-message-text-outline" size="18" />
-      <span v-if="total > 0" class="ptb-chat-dot">
-        {{ total > 99 ? '99+' : total }}
+      <!-- Rojo: chats de expedición (Express + Cargo). Gris: solo CRM pendiente, para que
+           los cientos de CRM no tapen un chat nuevo. -->
+      <span v-if="shown > 0" class="ptb-chat-dot" :class="{ 'ptb-chat-dot--crm': chatTotal === 0 }" data-testid="chat-badge-dot">
+        {{ shown > 99 ? '99+' : shown }}
       </span>
     </button>
 
@@ -63,6 +65,8 @@ const open = ref(false);
 let pollHandle: number | null = null;
 
 const total = computed(() => counts.value.total ?? 0);
+const chatTotal = computed(() => (counts.value.express ?? 0) + (counts.value.cargo ?? 0));
+const shown = computed(() => (chatTotal.value > 0 ? chatTotal.value : (counts.value.crm ?? 0)));
 const totalTitle = computed(() =>
   total.value === 0
     ? (t('platform.chat.title_none') as string)
@@ -180,6 +184,10 @@ onBeforeUnmount(() => {
   line-height: 16px;
   text-align: center;
   letter-spacing: 0.02em;
+}
+
+.ptb-chat-dot--crm {
+  background: rgb(var(--v-theme-on-surface-variant));
 }
 
 .ptb-chat-panel {
