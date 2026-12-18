@@ -327,17 +327,6 @@
                     "desc": "mindestens eine überfällige Rate: mahnen"
                 }
             }
-        },
-        "chat": {
-            "title": "Ungelesene Chats",
-            "express": "Express",
-            "cargo": "Cargo",
-            "express_list": "Alle Express",
-            "cargo_list": "Alle Cargo",
-            "more": "{count} weitere mit ungelesenen Nachrichten",
-            "empty": "Keine ungelesenen Chats",
-            "mark_read": "Als gelesen markieren",
-            "mark_all": "Alle als gelesen markieren"
         }
     },
     "kpi": {

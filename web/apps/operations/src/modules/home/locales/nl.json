@@ -327,17 +327,6 @@
                     "desc": "minstens één vervallen termijn: aanmanen"
                 }
             }
-        },
-        "chat": {
-            "title": "Ongelezen chats",
-            "express": "Express",
-            "cargo": "Cargo",
-            "express_list": "Alle Express",
-            "cargo_list": "Alle Cargo",
-            "more": "Nog {count} met ongelezen berichten",
-            "empty": "Geen ongelezen chats",
-            "mark_read": "Markeren als gelezen",
-            "mark_all": "Alles als gelezen markeren"
         }
     },
     "kpi": {

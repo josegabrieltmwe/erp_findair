@@ -219,7 +219,9 @@
       "title_count": "Messaggi non letti: {count}",
       "express": "Spedizioni express",
       "cargo": "Cargo",
-      "crm": "CRM"
+      "crm": "CRM",
+      "crm_none": "CRM (nessuno aperto)",
+      "crm_count": "CRM aperti: {count}"
     },
     "search": {
       "placeholder": "Cerca cargo, spedizione, AWB, cliente…",

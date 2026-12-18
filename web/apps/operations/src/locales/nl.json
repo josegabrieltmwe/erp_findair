@@ -219,7 +219,9 @@
       "title_count": "Ongelezen berichten: {count}",
       "express": "Expreszendingen",
       "cargo": "Cargo",
-      "crm": "CRM"
+      "crm": "CRM",
+      "crm_none": "CRM (geen open)",
+      "crm_count": "Open CRM: {count}"
     },
     "search": {
       "placeholder": "Zoek cargo, zending, AWB, klant…",

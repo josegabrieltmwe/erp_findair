@@ -9,40 +9,44 @@
     Backend already exists: Chat_Unread_Counter_Service + the web/api
     controllers. No new endpoint needed.
   -->
-  <div class="ptb-chat" :class="{ 'ptb-chat--open': open }">
-    <button
-      type="button"
-      class="ptb-iconbtn ptb-chat-btn"
-      :title="totalTitle"
-      @click="open = !open"
-    >
-      <v-icon icon="mdi-message-text-outline" size="18" />
-      <!-- Rojo: chats de expedición (Express + Cargo). Gris: solo CRM pendiente, para que
-           los cientos de CRM no tapen un chat nuevo. -->
-      <span v-if="shown > 0" class="ptb-chat-dot" :class="{ 'ptb-chat-dot--crm': chatTotal === 0 }" data-testid="chat-badge-dot">
-        {{ shown > 99 ? '99+' : shown }}
-      </span>
-    </button>
+  <div class="ptb-chat-group">
+    <!-- Chats de expedición (Express + Cargo): icono de chat, contador rojo y desplegable. -->
+    <div class="ptb-chat" :class="{ 'ptb-chat--open': open }">
+      <button type="button" class="ptb-iconbtn ptb-chat-btn" :title="chatTitle" data-testid="chat-btn" @click="open = !open">
+        <v-icon icon="mdi-chat-outline" size="18" />
+        <span v-if="chatTotal > 0" class="ptb-chat-dot" data-testid="chat-badge-dot">
+          {{ chatTotal > 99 ? '99+' : chatTotal }}
+        </span>
+      </button>
 
-    <div v-if="open" class="ptb-chat-panel" @click.stop>
-      <div class="ptb-chat-panel-title">{{ t('platform.chat.unread_title') }}</div>
+      <div v-if="open" class="ptb-chat-panel" @click.stop>
+        <div class="ptb-chat-panel-title">{{ t('platform.chat.unread_title') }}</div>
 
-      <a
-        v-for="row in rows"
-        :key="row.key"
-        class="ptb-chat-row"
-        :href="row.href"
-        :class="{ 'ptb-chat-row--zero': row.count === 0 }"
-      >
-        <v-icon :icon="row.icon" size="18" :color="row.count > 0 ? row.color : undefined" />
-        <span class="ptb-chat-row-label">{{ row.label }}</span>
-        <span class="ptb-chat-row-count">{{ row.count }}</span>
-      </a>
+        <a
+          v-for="row in rows"
+          :key="row.key"
+          class="ptb-chat-row"
+          :href="row.href"
+          :class="{ 'ptb-chat-row--zero': row.count === 0 }"
+        >
+          <v-icon :icon="row.icon" size="18" :color="row.count > 0 ? row.color : undefined" />
+          <span class="ptb-chat-row-label">{{ row.label }}</span>
+          <span class="ptb-chat-row-count">{{ row.count }}</span>
+        </a>
 
-      <div v-if="total === 0" class="ptb-chat-empty">
-        {{ t('platform.chat.empty') }}
+        <div v-if="chatTotal === 0" class="ptb-chat-empty">
+          {{ t('platform.chat.empty') }}
+        </div>
       </div>
     </div>
+
+    <!-- CRM aparte: son cientos y taparían un chat nuevo. Enlace directo a los CRM abiertos. -->
+    <a class="ptb-iconbtn ptb-chat-btn" href="/crm?ti=open" :title="crmTitle" data-testid="crm-btn">
+      <v-icon icon="mdi-message-text-outline" size="18" />
+      <span v-if="crmTotal > 0" class="ptb-chat-dot ptb-chat-dot--crm" data-testid="crm-badge-dot">
+        {{ crmTotal > 99 ? '99+' : crmTotal }}
+      </span>
+    </a>
   </div>
 </template>
 
@@ -64,13 +68,17 @@ const counts = ref<UnreadCounter>({ express: 0, cargo: 0, crm: 0, total: 0 });
 const open = ref(false);
 let pollHandle: number | null = null;
 
-const total = computed(() => counts.value.total ?? 0);
 const chatTotal = computed(() => (counts.value.express ?? 0) + (counts.value.cargo ?? 0));
-const shown = computed(() => (chatTotal.value > 0 ? chatTotal.value : (counts.value.crm ?? 0)));
-const totalTitle = computed(() =>
-  total.value === 0
+const crmTotal = computed(() => counts.value.crm ?? 0);
+const chatTitle = computed(() =>
+  chatTotal.value === 0
     ? (t('platform.chat.title_none') as string)
-    : (t('platform.chat.title_count', { count: total.value }) as string)
+    : (t('platform.chat.title_count', { count: chatTotal.value }) as string)
+);
+const crmTitle = computed(() =>
+  crmTotal.value === 0
+    ? (t('platform.chat.crm_none') as string)
+    : (t('platform.chat.crm_count', { count: crmTotal.value }) as string)
 );
 
 interface RowDescriptor {
@@ -98,15 +106,6 @@ const rows = computed<RowDescriptor[]>(() => [
     color: 'primary',
     count: counts.value.cargo ?? 0,
     href: '/cargo/list?chat_unread=1',
-  },
-  {
-    key: 'crm',
-    label: t('platform.chat.crm') as string,
-    icon: 'mdi-clipboard-text-outline',
-    color: 'warning',
-    count: counts.value.crm ?? 0,
-    // ti=open == legacy winbody.php?pp=crm&ti=open.
-    href: '/crm?ti=open',
   },
 ]);
 
@@ -160,6 +159,12 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped lang="scss">
+.ptb-chat-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px; /* holgura para que el número, que sobresale, no pise al icono vecino */
+}
+
 .ptb-chat {
   position: relative;
   display: inline-flex;
@@ -167,21 +172,23 @@ onBeforeUnmount(() => {
 
 .ptb-chat-btn {
   position: relative;
+  text-decoration: none;
 }
 
 .ptb-chat-dot {
   position: absolute;
-  top: 2px;
-  right: 2px;
-  min-width: 16px;
-  height: 16px;
+  top: -3px;
+  right: -9px; /* sobresale por la esquina: el icono de 18px queda visible */
+  min-width: 15px;
+  height: 15px;
   padding: 0 4px;
   border-radius: 8px;
+  box-sizing: border-box;
   background: rgb(var(--v-theme-error));
   color: white;
-  font-size: 10px;
+  font-size: 9px;
   font-weight: 700;
-  line-height: 16px;
+  line-height: 15px;
   text-align: center;
   letter-spacing: 0.02em;
 }

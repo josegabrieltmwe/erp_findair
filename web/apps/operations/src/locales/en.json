@@ -219,7 +219,9 @@
       "title_count": "Unread messages: {count}",
       "express": "Express shipments",
       "cargo": "Cargo",
-      "crm": "CRM"
+      "crm": "CRM",
+      "crm_none": "CRM (none open)",
+      "crm_count": "CRM open: {count}"
     },
     "search": {
       "placeholder": "Search cargo, shipment, AWB, customer…",
