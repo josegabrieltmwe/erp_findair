@@ -219,7 +219,9 @@
       "title_count": "Ungelesene Nachrichten: {count}",
       "express": "Expresssendungen",
       "cargo": "Cargo",
-      "crm": "CRM"
+      "crm": "CRM",
+      "crm_none": "CRM (keine offen)",
+      "crm_count": "Offene CRM: {count}"
     },
     "search": {
       "placeholder": "Cargo, Sendung, AWB, Kunde suchen…",

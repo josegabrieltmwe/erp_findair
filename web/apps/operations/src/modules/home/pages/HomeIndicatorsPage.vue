@@ -18,7 +18,6 @@
         {{ t('home.landing.refresh') }}
       </v-btn>
     </div>
-    <HomeChatPanel />
     <HomePage ref="dashboard" :categories="categories" :hide-zero="true" />
   </div>
 </template>
@@ -27,7 +26,6 @@
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import HomePage from '@shared/dashboard/HomePage.vue';
-import HomeChatPanel from '../components/HomeChatPanel.vue';
 import type { KpiCategory } from '@shared/dashboard/home_kpi_catalog';
 
 const { t, locale } = useI18n();
