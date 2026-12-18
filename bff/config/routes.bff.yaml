@@ -321,6 +321,13 @@ routes:
       action: web_chat_unread_counter
       forward_query: '*'
     throttle: web_chat
+  - id: get.web_chat_unread_list
+    method: GET
+    path: /web_chat_unread_list
+    upstream:
+      action: web_chat_unread_list
+      forward_query: '*'
+    throttle: web_chat
   - id: post.web_chat_translate_message
     method: POST
     path: /web_chat_translate_message

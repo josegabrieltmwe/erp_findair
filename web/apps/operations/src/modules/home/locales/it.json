@@ -327,6 +327,14 @@
                     "desc": "almeno una rata scaduta: sollecita"
                 }
             }
+        },
+        "chat": {
+            "title": "Chat non lette",
+            "express": "Express",
+            "cargo": "Cargo",
+            "express_list": "Tutte Express",
+            "cargo_list": "Tutte Cargo",
+            "more": "Altre {count} con messaggi non letti"
         }
     },
     "kpi": {

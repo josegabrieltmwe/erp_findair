@@ -327,6 +327,14 @@
                     "desc": "al menos una cuota vencida: reclama"
                 }
             }
+        },
+        "chat": {
+            "title": "Chats sin leer",
+            "express": "Express",
+            "cargo": "Cargo",
+            "express_list": "Ver Express",
+            "cargo_list": "Ver Cargo",
+            "more": "{count} más con mensajes sin leer"
         }
     },
     "kpi": {
