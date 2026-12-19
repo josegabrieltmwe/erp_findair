@@ -152,8 +152,21 @@ export interface ListFornitoreResponse {
     shipment_id: number;
     services: FornitoreServiceOption[] | Array<Record<string, unknown>>;
     total_services?: number;
+    /** Por qué no hay servicios (solo cuando la lista viene vacía). */
+    notice?: FornitoreEmptyNotice | null;
   };
   error?: string;
+}
+
+/**
+ * Motivo de una lista de proveedores vacía: NO_ZONE_RESOLVED (los candidatos se descartaron por zona sin resolver, p. ej.
+ * el transportista no responde o rechaza las credenciales), NO_CANDIDATES (la ruta no tiene servicios) o NO_RATES.
+ */
+export interface FornitoreEmptyNotice {
+  code: "NO_ZONE_RESOLVED" | "NO_CANDIDATES" | "NO_RATES";
+  candidates: number;
+  without_zone: number;
+  calc_errors: number;
 }
 
 /** `supplier.changed` true = el proveedor cambió de verdad (no LDV fija). */

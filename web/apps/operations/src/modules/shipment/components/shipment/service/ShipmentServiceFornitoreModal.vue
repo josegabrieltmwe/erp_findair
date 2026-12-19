@@ -96,7 +96,7 @@
         v-else-if="!store.fornitoreServices.length"
         icon="mdi-truck-remove-outline"
         :title="t('shipment.service.fornitore_empty_title')"
-        :text="t('shipment.service.fornitore_empty_text')"
+        :text="fornitoreEmptyText"
       />
 
       <template v-else>
@@ -639,6 +639,20 @@ const { t, locale } = useI18n();
 const shipmentStore = useShipmentStore();
 const { id, shipment } = storeToRefs(shipmentStore);
 const store = useServiceSelectionStore();
+
+/** Texto de la lista vacía según el motivo que da el API (por defecto, el genérico). */
+const fornitoreEmptyText = computed(() => {
+  switch (store.fornitoreNotice?.code) {
+    case "NO_ZONE_RESOLVED":
+      return t("shipment.service.fornitore_empty_no_zone");
+    case "NO_CANDIDATES":
+      return t("shipment.service.fornitore_empty_no_candidates");
+    case "NO_RATES":
+      return t("shipment.service.fornitore_empty_no_rates");
+    default:
+      return t("shipment.service.fornitore_empty_text");
+  }
+});
 
 // "Servicio económico" (id_servforn_eco): id del servicio de courier más barato
 // retenido para recálculos. Campo numérico plano (paridad legacy), persistido
