@@ -683,6 +683,7 @@
     "filters_clear": "Pulisci",
     "f_id": "ID",
     "f_problems": "Con problemi",
+    "f_price_api": "Prezzo via API",
     "col_clients": "Clienti",
     "col_created": "Creato",
     "clients_title": "Clienti che usano \"{name}\"",

@@ -729,6 +729,7 @@
     "filters_clear": "Zurücksetzen",
     "f_id": "ID",
     "f_problems": "Mit Problemen",
+    "f_price_api": "Preis per API",
     "col_clients": "Kunden",
     "col_created": "Erstellt",
     "clients_title": "Kunden mit \"{name}\"",

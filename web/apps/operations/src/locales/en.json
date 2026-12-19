@@ -683,6 +683,7 @@
     "filters_clear": "Clear",
     "f_id": "ID",
     "f_problems": "With problems",
+    "f_price_api": "Priced by API",
     "col_clients": "Clients",
     "col_created": "Created",
     "clients_title": "Clients using \"{name}\"",

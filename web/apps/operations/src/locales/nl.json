@@ -729,6 +729,7 @@
     "filters_clear": "Wissen",
     "f_id": "ID",
     "f_problems": "Met problemen",
+    "f_price_api": "Prijs via API",
     "col_clients": "Klanten",
     "col_created": "Aangemaakt",
     "clients_title": "Klanten met \"{name}\"",

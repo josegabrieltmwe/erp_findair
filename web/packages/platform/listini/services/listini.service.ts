@@ -53,6 +53,8 @@ export interface ListinoFilters {
   maggiorazione?: 'S' | 'N' | '';
   cod?: string;
   problemi?: 'S' | '';
+  /** Solo listas con algun pack cuyo precio da la API del proveedor. */
+  price_api?: 'S' | '';
   sort?: string;
   dir?: 'asc' | 'desc';
   list_id?: number;
@@ -374,7 +376,7 @@ export const listiniService = {
     if (filters.attivo) query.attivo = filters.attivo;
     if (filters.id_fornitore) query.id_fornitore = filters.id_fornitore;
     if (filters.listino_base) query.listino_base = filters.listino_base;
-    for (const k of ['base_profile', 'pack', 'paese_part', 'paese_dest', 'valuta_sigla', 'maggiorazione', 'cod', 'problemi', 'sort', 'dir', 'list_id'] as const) {
+    for (const k of ['base_profile', 'pack', 'paese_part', 'paese_dest', 'valuta_sigla', 'maggiorazione', 'cod', 'problemi', 'price_api', 'sort', 'dir', 'list_id'] as const) {
       const v = filters[k];
       if (v) query[k] = v as string | number;
     }

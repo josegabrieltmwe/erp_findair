@@ -112,6 +112,7 @@
           <v-select v-model="adv.maggiorazione" :items="yesNoItems" item-title="title" item-value="value" :label="t('price_lists.f_markup')" density="compact" hide-details clearable style="max-width: 130px" @update:model-value="onAdvChange" />
           <v-select v-model="adv.base_profile" :items="baseProfileItems" item-title="title" item-value="value" :label="t('price_lists.base_profiles')" density="compact" hide-details clearable style="max-width: 170px" @update:model-value="onAdvChange" />
           <v-switch v-model="adv.problemi" true-value="S" false-value="" :label="t('price_lists.f_problems')" density="compact" hide-details color="primary" @update:model-value="onAdvChange" />
+          <v-switch v-model="adv.price_api" true-value="S" false-value="" :label="t('price_lists.f_price_api')" density="compact" hide-details color="primary" @update:model-value="onAdvChange" />
           <v-btn size="small" variant="text" @click="clearAdvanced">{{ t('price_lists.filters_clear') }}</v-btn>
         </div>
       </v-card>
@@ -945,6 +946,7 @@ const adv = reactive({
   maggiorazione: '' as '' | 'S' | 'N',
   base_profile: '' as '' | BasePerfil,
   problemi: '' as '' | 'S',
+  price_api: '' as '' | 'S',
 });
 const advancedCount = computed(() => Object.values(adv).filter((v) => v !== '' && v !== null && v !== undefined).length);
 const packFilterItems = computed(() => [
@@ -970,7 +972,7 @@ function onAdvChange(): void {
   advTimer = setTimeout(() => void loadLists(1), 350);
 }
 function clearAdvanced(): void {
-  Object.assign(adv, { list_id: '', pack: '', paese_part: '', paese_dest: '', valuta_sigla: '', cod: '', maggiorazione: '', base_profile: '', problemi: '' });
+  Object.assign(adv, { list_id: '', pack: '', paese_part: '', paese_dest: '', valuta_sigla: '', cod: '', maggiorazione: '', base_profile: '', problemi: '', price_api: '' });
   void loadLists(1);
 }
 
@@ -1013,6 +1015,7 @@ async function loadLists(page = 1): Promise<void> {
       maggiorazione: adv.maggiorazione || undefined,
       cod: adv.cod.trim() || undefined,
       problemi: adv.problemi || undefined,
+      price_api: adv.price_api || undefined,
       sort: sortKey.value,
       dir: sortDir.value,
       ...(adv.list_id !== '' && Number(adv.list_id) > 0 ? { list_id: Number(adv.list_id) } : {}),
