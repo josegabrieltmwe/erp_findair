@@ -18,9 +18,6 @@ vi.mock('../../service_credentials/services/serviceCredentials.service', () => (
     remove: vi.fn(),
   },
 }));
-vi.mock('../../air_carrier_credentials/services/partnerCarrierEnvironment.service', () => ({
-  partnerCarrierEnvironmentService: { list: vi.fn().mockResolvedValue([]), create: vi.fn(), update: vi.fn() },
-}));
 vi.mock('../../listini/components/CmAnagraficaAutocomplete.vue', () => ({ default: { template: '<div />' } }));
 vi.mock('../../anagrafiche/components/CmSectionHeader.vue', () => ({ default: { template: '<div />' } }));
 
@@ -39,13 +36,17 @@ describe('AgoraCredentialsPage', () => {
     verify.mockReset();
   });
 
-  it('sin partner pide solo las credenciales de la casa de Agora y pinta una tarjeta por entorno', async () => {
-    list.mockResolvedValue([{ id: 5, courier_code: 'agora', environment: 'sandbox', oauth_client_id: 'client_x', oauth_client_secret: '********' }]);
+  it('sin partner pide solo las credenciales de la casa de Agora y pinta una única tarjeta, la de producción', async () => {
+    list.mockResolvedValue([
+      { id: 4, courier_code: 'agora', environment: 'sandbox', oauth_client_id: 'old_sandbox', oauth_client_secret: '********' },
+      { id: 5, courier_code: 'agora', environment: 'production', oauth_client_id: 'client_x', oauth_client_secret: '********' },
+    ]);
     const w = mountPage();
     await flushPromises();
     expect(list).toHaveBeenCalledWith({ courier_code: 'agora', house: true });
-    expect(w.find('[data-test="agora-card-sandbox"]').text()).toContain('client_x');
-    expect(w.find('[data-test="agora-card-sandbox"]').text()).not.toContain('secreT');
-    expect(w.find('[data-test="agora-card-production"]').exists()).toBe(true);
+    const card = w.find('[data-test="agora-card-production"]');
+    expect(card.text()).toContain('client_x');
+    expect(card.text()).not.toContain('old_sandbox');
+    expect(w.find('[data-test="agora-card-sandbox"]').exists()).toBe(false);
   });
 });
