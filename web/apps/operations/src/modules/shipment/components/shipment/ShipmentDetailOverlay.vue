@@ -67,6 +67,16 @@
         <v-spacer />
 
         <v-btn
+          variant="text"
+          size="small"
+          icon="mdi-chat-outline"
+          :title="t('shipment.chat.partner_title')"
+          :aria-label="t('shipment.chat.partner_title')"
+          data-testid="sdo-chat-btn"
+          :disabled="!store.shipment || Number(store.shipment?.id) !== viewId"
+          @click="ui.openChat()"
+        />
+        <v-btn
           :href="fullPageHref"
           target="_blank"
           rel="noopener"
@@ -106,6 +116,10 @@
     <!-- Sub-modales de edición (cliente, costi, dest, supplements…). Leen
        el mismo shipment.store; se teleportan a body y flotan sobre el modal. -->
     <ShipmentModals />
+
+    <!-- Chat de la expedición abierta (el mismo cajón que el detalle completo): lee el
+         id del shipment.store, que este panel ya carga, y se dibuja encima del panel. -->
+    <ChatDrawer />
   </v-navigation-drawer>
 </template>
 
@@ -120,6 +134,7 @@ import { useUiStore } from "@shipment/stores/ui.store";
 import { useRecordNavigator } from "@shipment/composables/useRecordNavigator";
 import ShipmentOverviewV2 from "@shipment/components/shipment/overview/ShipmentOverviewV2.vue";
 import ShipmentModals from "@shipment/components/shipment/modals/ShipmentModals.vue";
+import ChatDrawer from "@shipment/components/shipment/drawers/ChatDrawer.vue";
 import CargoParentChip from "@shipment/components/shipment/relations/CargoParentChip.vue";
 
 const props = defineProps<{
@@ -183,6 +198,7 @@ watch(
       void loadView();
     } else {
       ui.closeModal(); // cierra cualquier sub-modal que quedara abierto
+      ui.closeAllDrawers(); // y el cajón de chat
     }
   },
 );
