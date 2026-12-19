@@ -3,6 +3,7 @@ import { ref } from "vue";
 import {
   serviceSelectionService,
   type ClientServiceOption,
+  type FornitoreEmptyNotice,
   type FornitoreServiceOption,
   type LiveCourierSummary,
   type RateDebugTrace,
@@ -39,6 +40,8 @@ function timedOutCouriers(live: LiveCourierSummary | null): string[] {
 export const useServiceSelectionStore = defineStore("service_selection", () => {
   const clientServices = ref<ClientServiceOption[]>([]);
   const fornitoreServices = ref<FornitoreServiceOption[]>([]);
+  /** Motivo de que la lista de proveedores venga vacía (lo da el API); null si hay servicios. */
+  const fornitoreNotice = ref<FornitoreEmptyNotice | null>(null);
   const loadingClient = ref(false);
   const loadingFornitore = ref(false);
   const selecting = ref(false);
@@ -165,11 +168,13 @@ export const useServiceSelectionStore = defineStore("service_selection", () => {
   ): Promise<void> {
     loadingFornitore.value = true;
     error.value = null;
+    fornitoreNotice.value = null;
     try {
       const r = await serviceSelectionService.listFornitore(shipment_id, {
         include_unavailable: includeUnavailable,
       });
       if (r.success && r.data) {
+        fornitoreNotice.value = r.data.notice ?? null;
         // The endpoint may return either grouped-by-fornitore or a flat list;
         // accept both shapes.
         const raw = r.data.services as unknown[];
@@ -357,6 +362,7 @@ export const useServiceSelectionStore = defineStore("service_selection", () => {
   function reset(): void {
     clientServices.value = [];
     fornitoreServices.value = [];
+    fornitoreNotice.value = null;
     error.value = null;
     costReviewNotice.value = null;
     clientSeq++; // invalida cualquier petición en vuelo
@@ -441,6 +447,7 @@ export const useServiceSelectionStore = defineStore("service_selection", () => {
   return {
     clientServices,
     fornitoreServices,
+    fornitoreNotice,
     loadingClient,
     loadingFornitore,
     selecting,
