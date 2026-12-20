@@ -112,7 +112,7 @@
     -->
     <v-dialog
       :model-value="!wizardOpen && !!lastQuery"
-      max-width="1100"
+      max-width="1320"
       scrollable
       persistent
     >

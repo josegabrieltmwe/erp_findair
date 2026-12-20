@@ -64,6 +64,7 @@
 
     <!-- Lo que esta filtrado, a la vista y en la misma fila que el boton. -->
     <ActiveFilterChips
+      v-if="activeFilterChips.length > 0"
       :filters="activeFilterChips"
       class="fsf-chips"
       @remove="removeFilter"

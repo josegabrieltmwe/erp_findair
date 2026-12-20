@@ -1685,7 +1685,8 @@
       "facet_with_notes": "Met notities",
       "facet_with_warnings": "Met belangrijke waarschuwingen",
       "side_notes": "Notities",
-      "sources_toggle": "Bronnen"
+      "sources_toggle": "Bronnen",
+      "goods_dgr_all": "DGR (alle)"
     },
     "wizard": {
       "title": "Vlucht aan zending toewijzen",

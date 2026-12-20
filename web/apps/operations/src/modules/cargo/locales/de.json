@@ -1685,7 +1685,8 @@
       "facet_with_notes": "Mit Hinweisen",
       "facet_with_warnings": "Mit wichtigen Warnungen",
       "side_notes": "Hinweise",
-      "sources_toggle": "Quellen"
+      "sources_toggle": "Quellen",
+      "goods_dgr_all": "Gefahrgut (alle)"
     },
     "wizard": {
       "title": "Flug der Sendung zuweisen",

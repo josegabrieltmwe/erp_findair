@@ -1685,7 +1685,8 @@
       "facet_with_notes": "Con note",
       "facet_with_warnings": "Con avvisi importanti",
       "side_notes": "Note",
-      "sources_toggle": "Fonti"
+      "sources_toggle": "Fonti",
+      "goods_dgr_all": "DGR (tutte)"
     },
     "wizard": {
       "title": "Assegna volo alla spedizione",
