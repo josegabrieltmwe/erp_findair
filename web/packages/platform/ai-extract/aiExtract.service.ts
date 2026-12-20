@@ -71,7 +71,9 @@ interface AiExtractState {
 }
 
 /** Mismo orden de magnitud que el chat (COPILOT_ASYNC), pero más corto: aquí no hay conversación que seguir. */
-const POLL = { maxDurationMs: 2 * 60_000, defaultPollMs: 1000, minPollMs: 300 };
+// El API da 6-10 min a una extracción (se encola aunque el worker de IA se esté reiniciando): la ventana de sondeo
+// cubre el plazo mínimo (330 s + 30 s) con margen; si el API la da por caducada responde `expired` antes.
+const POLL = { maxDurationMs: 6.5 * 60_000, defaultPollMs: 1000, minPollMs: 300 };
 
 const sleep = (ms: number) =>
   new Promise<void>((resolve) => setTimeout(resolve, ms));
