@@ -1670,7 +1670,22 @@
       "detail_pricing": "Desglose de precio",
       "detail_tier": "Tramo aplicado",
       "detail_base": "Tarifa base",
-      "detail_surcharges": "Recargos"
+      "detail_surcharges": "Recargos",
+      "notes_chip": "Notas: {n}",
+      "notes_more": "y {n} más en el detalle",
+      "notes_title": "Notas y condiciones del carrier",
+      "note_origin_rate": "Nota de la tarifa",
+      "note_origin_surcharge": "Condición del recargo",
+      "note_origin_promo": "Promoción",
+      "note_origin_remarks": "Observación del carrier",
+      "note_origin_additional": "Información adicional",
+      "note_origin_carrier": "Aviso del carrier",
+      "note_dir_export": "Exportación",
+      "note_dir_import": "Importación",
+      "facet_with_notes": "Con notas",
+      "facet_with_warnings": "Con avisos importantes",
+      "side_notes": "Notas",
+      "sources_toggle": "Fuentes"
     },
     "wizard": {
       "title": "Asignar vuelo al envío",
