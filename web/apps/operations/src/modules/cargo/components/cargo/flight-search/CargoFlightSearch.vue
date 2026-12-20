@@ -166,22 +166,66 @@
               {{ lastQuery?.weight ?? params.weight ?? "—" }} kg ·
               {{ lastQuery?.date ?? params.date ?? "—" }}
             </v-btn>
-            <v-tooltip location="top" :text="t('cargo.flight.search_again')">
-              <template #activator="{ props: rp }">
-                <v-btn
-                  v-bind="rp"
-                  size="small"
-                  variant="text"
-                  icon="mdi-refresh"
-                  :disabled="searching"
-                  @click="startSearch"
-                />
-              </template>
-            </v-tooltip>
+            <v-btn
+              size="small"
+              variant="tonal"
+              color="primary"
+              prepend-icon="mdi-refresh"
+              :disabled="searching"
+              data-testid="search-again"
+              @click="startSearch"
+            >
+              {{ t("cargo.flight.search_again") }}
+            </v-btn>
             <v-spacer />
-            <span v-if="rates.length" class="text-caption text-medium-emphasis">
+            <!-- Estado por fuente: oculto por defecto, a demanda. Un error en una
+                 fuente lo tiñe de rojo para que no pase desapercibido. -->
+            <v-btn
+              v-if="sourceProgress.length"
+              size="small"
+              variant="text"
+              :color="sourceHasError ? 'error' : undefined"
+              :prepend-icon="sourceHasError ? 'mdi-alert-circle' : 'mdi-radar'"
+              :append-icon="sourcesOpen ? 'mdi-chevron-up' : 'mdi-chevron-down'"
+              :aria-expanded="sourcesOpen"
+              data-testid="toggle-sources"
+              @click="sourcesOpen = !sourcesOpen"
+            >
+              {{ t("cargo.flight.sources_toggle") }}
+            </v-btn>
+            <span v-if="rates.length" class="text-body-2 text-medium-emphasis">
               {{ rates.length }} {{ t("cargo.flight.rates_count") }}
             </span>
+          </div>
+
+          <!-- Filtros junto a la busqueda: boton, contador, reset y chips de lo
+               filtrado en UNA zona, en vez de una fila suelta mas abajo. -->
+          <FlightFilters
+            v-if="rates.length > 0"
+            v-model="filters"
+            :rates="rates"
+          />
+
+          <!-- Estado por fuente, a demanda (boton "Fuentes" de arriba). -->
+          <div
+            v-if="sourceProgress.length && sourcesOpen"
+            class="source-progress mt-1"
+            data-testid="source-progress"
+          >
+            <v-chip
+              v-for="sp in sourceProgress"
+              :key="sp.key"
+              size="small"
+              variant="tonal"
+              :color="sourceColor(sp)"
+              :class="[
+                'me-1',
+                { 'source-chip-running': sp.state === 'running' && searching },
+              ]"
+            >
+              <v-icon :icon="sourceIcon(sp)" size="14" class="me-1" />
+              {{ sp.label }}<span v-if="sp.count"> · {{ sp.count }}</span>
+            </v-chip>
           </div>
 
           <!-- Progress bar while streaming -->
@@ -399,23 +443,6 @@
         el operador se pregunta por que faltan opciones. Mantenerlos evita
         ademas que la fila salte al desaparecer.
       -->
-          <div v-if="sourceProgress.length" class="source-progress mt-1">
-            <v-chip
-              v-for="sp in sourceProgress"
-              :key="sp.key"
-              size="x-small"
-              variant="tonal"
-              :color="sourceColor(sp)"
-              :class="[
-                'me-1',
-                { 'source-chip-running': sp.state === 'running' && searching },
-              ]"
-            >
-              <v-icon :icon="sourceIcon(sp)" size="12" class="me-1" />
-              {{ sp.label }}<span v-if="sp.count"> · {{ sp.count }}</span>
-            </v-chip>
-          </div>
-
           <v-divider class="my-3" />
 
           <!-- Error banner -->
@@ -477,13 +504,6 @@
           >
             {{ t("cargo.flight.no_margin_results") }}
           </v-alert>
-
-          <!-- Filters (visible as soon as anything arrives) -->
-          <FlightFilters
-            v-if="rates.length > 0"
-            v-model="filters"
-            :rates="rates"
-          />
 
           <!-- Results table -->
           <!--
@@ -805,6 +825,12 @@ const wizardOpen = computed<boolean>(
 );
 
 const paramsOpen = ref(true);
+
+/** Bloque de estado por fuente: cerrado por defecto, se abre con el boton. */
+const sourcesOpen = ref(false);
+const sourceHasError = computed(() =>
+  sourceProgress.value.some((sp) => sp.state === "error"),
+);
 
 /** Cierra el formulario en cuanto arranca una busqueda de verdad. */
 watch(searching, (now, before) => {

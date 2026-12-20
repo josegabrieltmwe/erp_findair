@@ -186,6 +186,31 @@
         </div>
       </div>
 
+      <!-- Notas y condiciones del carrier: lo que hay que avisar al cliente. -->
+      <div v-if="notes.length" class="mb-3" data-testid="detail-notes">
+        <div class="text-subtitle-2 mb-2">
+          <v-icon icon="mdi-note-text-outline" size="18" class="me-1" />
+          {{ t("cargo.flight.notes_title") }} ({{ notes.length }})
+        </div>
+        <v-alert
+          v-for="(nt, i) in notes"
+          :key="i"
+          :type="nt.severity === 'warning' ? 'warning' : 'info'"
+          variant="tonal"
+          density="compact"
+          class="mb-2 detail-note"
+        >
+          <div class="detail-note-origin">
+            {{ t(nt.originKey) }}
+            <template v-if="nt.scope"> · {{ nt.scope }}</template>
+            <template v-if="nt.direction">
+              · {{ directionLabel(nt.direction) }}
+            </template>
+          </div>
+          {{ nt.text }}
+        </v-alert>
+      </div>
+
       <!-- Routing / segments — SOLO para fuentes que asignan vuelo.
            Una tarifa de catalogo (`published` / `klm`) no tiene tramos porque
            no tiene vuelo: es un precio de contrato. Pintar aqui la seccion con
@@ -489,6 +514,7 @@
 
 <script setup lang="ts">
 import { computed, h } from "vue";
+import { notesOf } from "./rateNotes";
 import {
   aircraftIcon,
   aircraftOf,
@@ -590,6 +616,12 @@ function marginLevelText(level: string): string {
   }
 }
 
+const notes = computed(() => (props.rate ? notesOf(props.rate) : []));
+function directionLabel(d: "export" | "import"): string {
+  return d === "export"
+    ? t("cargo.flight.note_dir_export")
+    : t("cargo.flight.note_dir_import");
+}
 const typeInfo = computed(() => rateTypeOf(props.rate?.source ?? ""));
 const aircraft = computed(() =>
   props.rate
@@ -754,6 +786,17 @@ const Metric = (mProps: {
 <style scoped>
 .metric-tile {
   padding: 6px 0;
+}
+.detail-note {
+  font-size: 14px;
+}
+.detail-note-origin {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  opacity: 0.8;
+  margin-bottom: 2px;
 }
 .detail-label {
   min-width: 90px;

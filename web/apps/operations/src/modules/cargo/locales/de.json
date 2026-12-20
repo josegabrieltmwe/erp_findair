@@ -1670,7 +1670,22 @@
       "detail_pricing": "Preisaufschlüsselung",
       "detail_tier": "Angewandte Staffel",
       "detail_base": "Basistarif",
-      "detail_surcharges": "Zuschläge"
+      "detail_surcharges": "Zuschläge",
+      "notes_chip": "Hinweise: {n}",
+      "notes_more": "und {n} weitere in den Details",
+      "notes_title": "Hinweise und Bedingungen des Carriers",
+      "note_origin_rate": "Tarifhinweis",
+      "note_origin_surcharge": "Zuschlagsbedingung",
+      "note_origin_promo": "Aktion",
+      "note_origin_remarks": "Carrier-Bemerkung",
+      "note_origin_additional": "Zusatzinformation",
+      "note_origin_carrier": "Carrier-Hinweis",
+      "note_dir_export": "Export",
+      "note_dir_import": "Import",
+      "facet_with_notes": "Mit Hinweisen",
+      "facet_with_warnings": "Mit wichtigen Warnungen",
+      "side_notes": "Hinweise",
+      "sources_toggle": "Quellen"
     },
     "wizard": {
       "title": "Flug der Sendung zuweisen",

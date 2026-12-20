@@ -71,6 +71,29 @@
         </v-list-item>
       </v-list>
 
+      <div class="fsrt-side-title">{{ t("cargo.flight.side_notes") }}</div>
+      <v-list density="compact" nav class="fsrt-side-list">
+        <v-list-item
+          v-for="f in notesFacets"
+          :key="f.key"
+          :active="notesFacet === f.key"
+          color="primary"
+          rounded="lg"
+          :data-testid="`side-notes-${f.key}`"
+          @click="notesFacet = notesFacet === f.key ? 'all' : f.key"
+        >
+          <template #prepend>
+            <v-icon :icon="f.icon" size="18" />
+          </template>
+          <v-list-item-title class="fsrt-side-item">{{
+            t(f.labelKey)
+          }}</v-list-item-title>
+          <template #append>
+            <v-chip size="small" variant="tonal">{{ f.count }}</v-chip>
+          </template>
+        </v-list-item>
+      </v-list>
+
       <div class="fsrt-side-title">{{ t("cargo.flight.side_aircraft") }}</div>
       <v-list density="compact" nav class="fsrt-side-list">
         <v-list-item
@@ -538,6 +561,58 @@
                   <v-icon :icon="goodsOf(item).icon" size="14" class="me-1" />
                   {{ goodsOf(item).code }} · {{ t(goodsOf(item).labelKey) }}
                 </v-chip>
+
+                <!-- Notas y condiciones del carrier: se avisan SIEMPRE que existan. -->
+                <v-tooltip
+                  v-if="notesFor(item).length"
+                  location="top"
+                  max-width="420"
+                >
+                  <template #activator="{ props: ntProps }">
+                    <v-chip
+                      v-bind="ntProps"
+                      size="small"
+                      variant="tonal"
+                      :color="
+                        notesSummary(notesFor(item)).warnings
+                          ? 'warning'
+                          : 'info'
+                      "
+                      class="fs-info-chip"
+                      data-testid="rate-notes"
+                    >
+                      <v-icon
+                        :icon="
+                          notesSummary(notesFor(item)).warnings
+                            ? 'mdi-alert'
+                            : 'mdi-information-outline'
+                        "
+                        size="14"
+                        class="me-1"
+                      />
+                      {{
+                        t("cargo.flight.notes_chip", {
+                          n: notesFor(item).length,
+                        })
+                      }}
+                    </v-chip>
+                  </template>
+                  <div
+                    v-for="(nt, i) in notesFor(item).slice(0, 4)"
+                    :key="i"
+                    class="fs-note-tip"
+                  >
+                    <strong v-if="nt.scope">{{ nt.scope }}: </strong
+                    >{{ nt.text }}
+                  </div>
+                  <div v-if="notesFor(item).length > 4" class="fs-note-tip">
+                    {{
+                      t("cargo.flight.notes_more", {
+                        n: notesFor(item).length - 4,
+                      })
+                    }}
+                  </div>
+                </v-tooltip>
               </div>
 
               <!--
@@ -968,6 +1043,7 @@ import {
   type RateGroup,
 } from "@cargo/services/flight_search.service";
 import SimilarFlightsDialog from "./SimilarFlightsDialog.vue";
+import { notesOf, notesSummary, type RateNote } from "./rateNotes";
 import {
   aircraftIcon,
   aircraftOf,
@@ -1100,6 +1176,41 @@ function tabIcon(key: string): string {
 
 /** "all" = sin filtro; "dgr" agrupa peligrosa + radiactiva + baterias. */
 const goodsFacet = ref<string>("all");
+const notesFacet = ref<"all" | "with" | "warning">("all");
+const notesFacets = computed(() => {
+  let withNotes = 0;
+  let warnings = 0;
+  for (const r of props.rates) {
+    const sm = notesSummary(notesFor(r));
+    if (sm.count) withNotes += 1;
+    if (sm.warnings) warnings += 1;
+  }
+  return [
+    {
+      key: "all",
+      labelKey: "cargo.flight.facet_all",
+      icon: "mdi-format-list-bulleted",
+      count: props.rates.length,
+    },
+    {
+      key: "with",
+      labelKey: "cargo.flight.facet_with_notes",
+      icon: "mdi-information-outline",
+      count: withNotes,
+    },
+    {
+      key: "warning",
+      labelKey: "cargo.flight.facet_with_warnings",
+      icon: "mdi-alert",
+      count: warnings,
+    },
+  ] as Array<{
+    key: "all" | "with" | "warning";
+    labelKey: string;
+    icon: string;
+    count: number;
+  }>;
+});
 const aircraftFacet = ref<"all" | "with" | "freighter" | "none">("all");
 
 const goodsFacets = computed(() => {
@@ -1196,6 +1307,11 @@ const facetRates = computed<NormalizedRate[]>(() =>
       ) {
         return false;
       }
+    }
+    if (notesFacet.value !== "all") {
+      const sm = notesSummary(notesFor(r));
+      if (notesFacet.value === "with" && !sm.count) return false;
+      if (notesFacet.value === "warning" && !sm.warnings) return false;
     }
     if (aircraftFacet.value !== "all") {
       const a = aircraftOf(r);
@@ -1473,6 +1589,17 @@ const flightLabel = flightLabelOf;
 /* Etiqueta y color del chip de procedencia: definidos en el servicio para que
    el wizard de seleccion muestre exactamente lo mismo que el listado. */
 const sourceShort = sourceShortLabel;
+
+/** Notas por tarifa, calculadas una vez (la fila las pide varias veces al pintar). */
+const noteCache = new WeakMap<NormalizedRate, RateNote[]>();
+function notesFor(r: NormalizedRate): RateNote[] {
+  let v = noteCache.get(r);
+  if (!v) {
+    v = notesOf(r);
+    noteCache.set(r, v);
+  }
+  return v;
+}
 
 /** Banda de color de la fila segun el tipo de tarifa (published / real time…). */
 function rowClassFor(row: Record<string, unknown>): string {
@@ -1867,6 +1994,11 @@ function accountShort(r: NormalizedRate): string {
   font-size: 12px;
   font-weight: 600;
   padding-inline: 8px;
+}
+.fs-note-tip {
+  font-size: 13px;
+  line-height: 1.4;
+  margin-bottom: 4px;
 }
 .fs-info-muted {
   font-size: 12px;

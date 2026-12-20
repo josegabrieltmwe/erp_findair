@@ -10,14 +10,14 @@
     13 controls, several of them range sliders and chip multiselects: it becomes
     a modal inside the modal, with its own scroll.
   -->
-  <div class="filters-bar d-flex align-center ga-2 mb-2">
+  <div class="filters-bar d-flex align-center flex-wrap ga-2 mb-2">
     <!--
       Ningun campo de filtrado aqui: todos viven en el drawer, que es el unico
       lugar donde se filtra. Sobre la tabla quedan solo el acceso al drawer con
       su contador, el reset y el recuento.
     -->
     <v-btn
-      size="small"
+      size="default"
       variant="tonal"
       :color="activeFilterCount > 0 ? 'primary' : undefined"
       prepend-icon="mdi-filter-variant"
@@ -53,7 +53,7 @@
       </template>
     </v-tooltip>
 
-    <span class="text-caption text-medium-emphasis">
+    <span class="text-body-2 text-medium-emphasis">
       {{
         t("cargo.flight.filtered_count", {
           shown: filteredCount,
@@ -61,18 +61,20 @@
         })
       }}
     </span>
+
+    <!-- Lo que esta filtrado, a la vista y en la misma fila que el boton. -->
+    <ActiveFilterChips
+      :filters="activeFilterChips"
+      class="fsf-chips"
+      @remove="removeFilter"
+      @clear="resetAll"
+    />
   </div>
 
   <!--
     Mismo componente de chips que los listados del ERP: hace visible que hay un
     filtro puesto y permite quitarlo de uno en uno, sin abrir el drawer.
   -->
-  <ActiveFilterChips
-    :filters="activeFilterChips"
-    class="mb-2"
-    @remove="removeFilter"
-    @clear="resetAll"
-  />
 
   <!--
     v-dialog, not v-navigation-drawer. A navigation drawer anchors itself to the

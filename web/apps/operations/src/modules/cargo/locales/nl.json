@@ -1670,7 +1670,22 @@
       "detail_pricing": "Prijsopbouw",
       "detail_tier": "Toegepaste staffel",
       "detail_base": "Basistarief",
-      "detail_surcharges": "Toeslagen"
+      "detail_surcharges": "Toeslagen",
+      "notes_chip": "Notities: {n}",
+      "notes_more": "en nog {n} in de details",
+      "notes_title": "Notities en voorwaarden van de carrier",
+      "note_origin_rate": "Tariefnotitie",
+      "note_origin_surcharge": "Toeslagvoorwaarde",
+      "note_origin_promo": "Promotie",
+      "note_origin_remarks": "Opmerking van de carrier",
+      "note_origin_additional": "Aanvullende informatie",
+      "note_origin_carrier": "Mededeling van de carrier",
+      "note_dir_export": "Export",
+      "note_dir_import": "Import",
+      "facet_with_notes": "Met notities",
+      "facet_with_warnings": "Met belangrijke waarschuwingen",
+      "side_notes": "Notities",
+      "sources_toggle": "Bronnen"
     },
     "wizard": {
       "title": "Vlucht aan zending toewijzen",

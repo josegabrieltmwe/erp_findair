@@ -1670,7 +1670,22 @@
       "detail_pricing": "Dettaglio prezzo",
       "detail_tier": "Scaglione applicato",
       "detail_base": "Tariffa base",
-      "detail_surcharges": "Supplementi"
+      "detail_surcharges": "Supplementi",
+      "notes_chip": "Note: {n}",
+      "notes_more": "e altre {n} nel dettaglio",
+      "notes_title": "Note e condizioni del vettore",
+      "note_origin_rate": "Nota della tariffa",
+      "note_origin_surcharge": "Condizione del supplemento",
+      "note_origin_promo": "Promozione",
+      "note_origin_remarks": "Osservazione del vettore",
+      "note_origin_additional": "Informazioni aggiuntive",
+      "note_origin_carrier": "Avviso del vettore",
+      "note_dir_export": "Esportazione",
+      "note_dir_import": "Importazione",
+      "facet_with_notes": "Con note",
+      "facet_with_warnings": "Con avvisi importanti",
+      "side_notes": "Note",
+      "sources_toggle": "Fonti"
     },
     "wizard": {
       "title": "Assegna volo alla spedizione",
