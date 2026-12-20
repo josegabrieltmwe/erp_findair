@@ -80,4 +80,18 @@ describe("summarizeExtraction", () => {
     expect(text).not.toContain("- note:");
     expect(text).toContain("- city: Roma");
   });
+
+  it("con varios ficheros lo dice y avisa si no se usaron todos", () => {
+    const text = summarizeExtraction(["factura.pdf", "pl.pdf", "awb.pdf"], {
+      extracted: { a: 1 },
+      warnings: [],
+      missingFields: [],
+      filesUsed: 2,
+      filesTotal: 3,
+    });
+    expect(text).toContain(
+      "3 documentos de una misma expedición (factura.pdf, pl.pdf, awb.pdf)",
+    );
+    expect(text).toContain("Solo se han podido usar 2 de los 3 documentos.");
+  });
 });

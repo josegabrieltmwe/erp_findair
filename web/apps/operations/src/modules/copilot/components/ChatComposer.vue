@@ -1,15 +1,53 @@
 <template>
   <div class="composer-wrap">
-    <div v-if="attachment" class="attachment-preview">
-      <v-icon icon="mdi-paperclip" size="16" class="mr-1" />
-      <span class="filename">{{ attachment.filename }}</span>
-      <v-btn
-        icon="mdi-close"
-        size="x-small"
-        variant="text"
-        :aria-label="t('copilot.chat.remove_attachment')"
-        @click="emit('remove-attachment')"
-      />
+    <div v-if="attachments.length" class="attachment-list">
+      <div
+        v-for="(item, index) in attachments"
+        :key="`${item.filename}-${index}`"
+        class="attachment-preview"
+      >
+        <v-icon icon="mdi-paperclip" size="16" class="mr-1" />
+        <span class="filename">{{ item.filename }}</span>
+        <v-btn
+          icon="mdi-close"
+          size="small"
+          variant="text"
+          :aria-label="`${t('copilot.chat.remove_attachment')}: ${item.filename}`"
+          @click="emit('remove-attachment', index)"
+        />
+      </div>
+      <div class="text-caption text-medium-emphasis attachment-limits">
+        {{
+          t("copilot.chat.attachments_limits", {
+            count: attachments.length,
+            max: maxAttachments,
+            mb: maxTotalMb,
+          })
+        }}
+      </div>
+      <fieldset v-if="attachments.length > 1" class="grouping">
+        <legend class="text-body-2 font-weight-medium">
+          {{ t("copilot.chat.grouping_title") }}
+        </legend>
+        <label class="grouping-option">
+          <input type="radio" name="copilot-grouping" checked />
+          <span>
+            <strong>{{ t("copilot.chat.grouping_single") }}</strong>
+            <span class="text-caption text-medium-emphasis d-block">{{
+              t("copilot.chat.grouping_single_hint")
+            }}</span>
+          </span>
+        </label>
+        <label class="grouping-option grouping-disabled">
+          <input type="radio" name="copilot-grouping" disabled />
+          <span>
+            <strong>{{ t("copilot.chat.grouping_per_file") }}</strong>
+            <span class="text-caption d-block">{{
+              t("copilot.chat.grouping_per_file_soon")
+            }}</span>
+          </span>
+        </label>
+      </fieldset>
     </div>
 
     <div
@@ -25,6 +63,7 @@
         type="file"
         class="hidden-file-input"
         :accept="ACCEPTED_FILE_EXTENSIONS"
+        multiple
         @change="onFilePicked"
       />
       <v-btn
@@ -62,7 +101,9 @@
         icon="mdi-send"
         color="primary"
         size="large"
-        :disabled="disabled || (draft.trim() === '' && !attachment)"
+        :disabled="
+          disabled || (draft.trim() === '' && attachments.length === 0)
+        "
         :aria-label="t('copilot.chat.send')"
         @click="submit"
       />
@@ -73,23 +114,32 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
+import {
+  MAX_ATTACHMENTS,
+  MAX_TOTAL_ATTACHMENT_BYTES,
+} from "../stores/chat.store";
 
 /** Igual que ACCEPTED_ATTACHMENT_MIME_TYPES del store (chat.store.ts): solo pista visual del selector de fichero,
  * la validación real (tamaño y tipo) la hace attachFile(). */
 const ACCEPTED_FILE_EXTENSIONS = ".pdf,.png,.jpg,.jpeg,.gif,.webp,.docx,.txt";
 
-const props = defineProps<{
-  disabled?: boolean;
-  voiceSupported?: boolean;
-  listening?: boolean;
-  attachment?: { filename: string; mimeType: string } | null;
-}>();
+const props = withDefaults(
+  defineProps<{
+    disabled?: boolean;
+    voiceSupported?: boolean;
+    listening?: boolean;
+    attachments?: Array<{ filename: string; mimeType: string }>;
+  }>(),
+  { attachments: () => [] },
+);
 const emit = defineEmits<{
   (e: "send", value: string): void;
   (e: "mic"): void;
-  (e: "attach", file: File): void;
-  (e: "remove-attachment"): void;
+  (e: "attach", files: File[]): void;
+  (e: "remove-attachment", index: number): void;
 }>();
+const maxAttachments = MAX_ATTACHMENTS;
+const maxTotalMb = MAX_TOTAL_ATTACHMENT_BYTES / (1024 * 1024);
 const { t } = useI18n();
 
 const draft = ref("");
@@ -101,26 +151,26 @@ const showLongTextHint = computed(() => draft.value.trim().length > 500);
 
 function submit(): void {
   const text = draft.value.trim();
-  if ((text === "" && !props.attachment) || props.disabled) return;
+  if ((text === "" && props.attachments.length === 0) || props.disabled) return;
   emit("send", text);
   draft.value = "";
 }
 
 function onFilePicked(event: Event): void {
   const input = event.target as HTMLInputElement;
-  const file = input.files?.[0];
-  if (file) emit("attach", file);
+  const files = Array.from(input.files ?? []);
+  if (files.length) emit("attach", files);
   input.value = "";
 }
 
 /** Una imagen pegada del portapapeles se trata como adjunto, no como texto (evita volcar basura en el textarea). */
 function onPaste(event: ClipboardEvent): void {
-  const file = Array.from(event.clipboardData?.files ?? []).find((f) =>
+  const images = Array.from(event.clipboardData?.files ?? []).filter((f) =>
     f.type.startsWith("image/"),
   );
-  if (!file) return;
+  if (images.length === 0) return;
   event.preventDefault();
-  emit("attach", file);
+  emit("attach", images);
 }
 </script>
 
@@ -152,6 +202,33 @@ function onPaste(event: ClipboardEvent): void {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.attachment-list {
+  padding: 4px 0 0;
+}
+.attachment-limits {
+  padding: 0 16px;
+}
+.grouping {
+  margin: 8px 16px 0;
+  padding: 8px 12px;
+  border: 1px solid rgb(var(--v-theme-on-surface-variant) / 0.25);
+  border-radius: 8px;
+}
+.grouping-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 0;
+  cursor: pointer;
+}
+.grouping-option input {
+  margin-top: 4px;
+}
+.grouping-disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
 }
 .long-text-hint {
   padding: 4px 16px 0;

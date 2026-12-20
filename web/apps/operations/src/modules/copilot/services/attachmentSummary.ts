@@ -46,7 +46,7 @@ export interface SummaryOptions {
 const TRUNCATED = "\n(Hay más datos que no caben en este mensaje.)";
 
 export function summarizeExtraction(
-  filename: string,
+  filenames: string | string[],
   result: AiExtractResult,
   { hasRequest = false, maxChars = 4000 }: SummaryOptions = {},
 ): string {
@@ -56,11 +56,18 @@ export function summarizeExtraction(
   const instruction = hasRequest
     ? "úsalo para responder a lo que te pido arriba y no prepares una expedición si no te lo pido"
     : "prepárame la expedición con estos datos si tiene sentido, y pregúntame si falta algo importante";
-  let text =
-    `He adjuntado un documento (${filename}). Esto es lo que se ha podido leer automáticamente; ` +
-    `${instruction}:`;
+  const names = Array.isArray(filenames) ? filenames : [filenames];
+  const intro =
+    names.length > 1
+      ? `He adjuntado ${names.length} documentos de una misma expedición (${names.join(", ")}). Esto es lo que se ha podido leer automáticamente combinándolos`
+      : `He adjuntado un documento (${names[0]}). Esto es lo que se ha podido leer automáticamente`;
+  let text = `${intro}; ${instruction}:`;
 
   let tail = "";
+  const total = result.filesTotal ?? names.length;
+  if (names.length > 1 && (result.filesUsed ?? total) < total) {
+    tail += `\n\nSolo se han podido usar ${result.filesUsed} de los ${total} documentos.`;
+  }
   if (result.missingFields.length) {
     tail += `\n\nCampos que no se pudieron leer: ${result.missingFields.join(", ")}.`;
   }

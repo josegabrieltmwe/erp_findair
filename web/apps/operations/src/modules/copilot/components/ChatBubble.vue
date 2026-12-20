@@ -23,9 +23,13 @@
       </div>
 
       <template v-else>
-        <div v-if="bubble.attachment" class="attachment-chip">
+        <div
+          v-for="(file, i) in bubble.attachments ?? []"
+          :key="`${file.filename}-${i}`"
+          class="attachment-chip"
+        >
           <v-icon icon="mdi-paperclip" size="14" class="mr-1" />
-          <span>{{ bubble.attachment.filename }}</span>
+          <span>{{ file.filename }}</span>
         </div>
 
         <!-- Plain text only (textContent): no raw HTML, no markdown, no auto-links. -->
