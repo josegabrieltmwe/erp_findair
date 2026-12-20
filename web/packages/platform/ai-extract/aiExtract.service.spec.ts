@@ -146,3 +146,67 @@ describe("extractShipment", () => {
     expect(httpMock).not.toHaveBeenCalled();
   });
 });
+
+describe("extractShipment con varios ficheros (grouping)", () => {
+  beforeEach(() => {
+    httpMock.mockReset();
+  });
+
+  const f = (name: string) => ({ content: "QQ==", mimeType: "application/pdf", filename: name });
+  const combinedBody = {
+    success: true,
+    data: { extracted_data: { destination: { city: "Milano" } }, confidence: { overall: 0.9 }, warnings: ["peso distinto"], missing_fields: [] },
+    metadata: { files_used: 3, grouping: { requested: "single", applied: "single" } },
+  };
+
+  it("con 2 o más ficheros envía files y grouping=single por defecto, sin content", async () => {
+    httpMock.mockResolvedValueOnce(combinedBody);
+
+    const r = await extractShipment({ mode: "cargo", files: [f("a.pdf"), f("b.pdf"), f("c.pdf")] });
+
+    const [, options] = httpMock.mock.calls[0];
+    expect(options.body.grouping).toBe("single");
+    expect(options.body.files).toEqual([
+      { content: "QQ==", mime_type: "application/pdf", filename: "a.pdf" },
+      { content: "QQ==", mime_type: "application/pdf", filename: "b.pdf" },
+      { content: "QQ==", mime_type: "application/pdf", filename: "c.pdf" },
+    ]);
+    expect(options.body.content).toBeUndefined();
+    expect(r).toMatchObject({ confidence: 0.9, warnings: ["peso distinto"], filesUsed: 3, filesTotal: 3, groupingApplied: "single" });
+    expect(r.extracted).toEqual({ destination: { city: "Milano" } });
+  });
+
+  it("con un solo fichero en files no manda grouping y se comporta como file", async () => {
+    httpMock.mockResolvedValueOnce({ success: true, data: { extracted_data: { a: 1 } } });
+
+    const r = await extractShipment({ mode: "express", files: [f("a.pdf")], grouping: "single" });
+
+    const [, options] = httpMock.mock.calls[0];
+    expect(options.body.grouping).toBeUndefined();
+    expect(options.body.files).toBeUndefined();
+    expect(options.body).toMatchObject({ content: "QQ==", filename: "a.pdf" });
+    expect(r).toMatchObject({ filesUsed: 1, filesTotal: 1 });
+  });
+
+  it("si el API no combinó (un resultado por fichero) usa el primero con datos y lo dice", async () => {
+    httpMock.mockResolvedValueOnce({
+      success: true,
+      data: { results: [{ status: "error" }, { status: "success", extracted_data: { origin: { city: "Roma" } }, confidence: { overall: 0.8 } }] },
+      metadata: { grouping: { requested: "single", applied: "per_file" } },
+    });
+
+    const r = await extractShipment({ mode: "cargo", files: [f("a.pdf"), f("b.pdf")] });
+
+    expect(r.extracted).toEqual({ origin: { city: "Roma" } });
+    expect(r).toMatchObject({ filesUsed: 1, filesTotal: 2, groupingApplied: "per_file", confidence: 0.8 });
+  });
+
+  it("lee la forma real del API ({success, data:{extracted_data}}) sin anidar extracted_data en los campos", async () => {
+    httpMock.mockResolvedValueOnce({ success: true, data: { extracted_data: { parcel_info: { total_weight: 5 } }, confidence: { overall: 0.7 } } });
+
+    const r = await extractShipment({ mode: "cargo", text: "x" });
+
+    expect(r.extracted).toEqual({ parcel_info: { total_weight: 5 } });
+    expect(r.confidence).toBe(0.7);
+  });
+});

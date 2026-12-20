@@ -1,6 +1,6 @@
 # Plan: extracción por IA de datos de expedición desde el ERP (courier, cargo y consolidata)
 
-> **Estado:** borrador · **Última modificación:** 2026-11-24
+> **Estado:** borrador · **Última modificación:** 2026-12-20
 
 Objetivo: que el staff pueda pegar texto, una foto, un PDF o (más adelante) un audio describiendo un envío, y que el
 ERP le prepare la expedición (courier, cargo) o el proyecto de consolidata ya rellenado — sin crear nada
@@ -177,6 +177,13 @@ fuera de alcance aquí).
   extraiga" en la misma pantalla es, con casi total seguridad, una complejidad de UX que no compensa — no se incluye
   salvo que el staff lo pida explícitamente tras usar Fase 1/2.
 - Nada de `unified_consolidation_extract`/consolidata — sigue el diseño de panel ya existente, no se toca aquí.
+
+### 2.x Varios ficheros (2026-12-20)
+
+`api_ai_extract` acepta `grouping` (`single` = todos los ficheros son UNA expedición; `per_file` = una por fichero, el comportamiento histórico). Contrato y razones: `tmwe_api/docs/03-diseno/extraccion_ia_multiarchivo/PLAN.md`.
+
+- **Hecho:** `extractShipment` admite `files[]` y `grouping` (`single` por defecto con 2 o más), y `parseResult` lee la forma real del API (`data.extracted_data`, `confidence.overall`) más `filesUsed`, `filesTotal` y `groupingApplied`. Con un solo fichero nada cambia.
+- **Pendiente:** el composer del Copilot adjunta un único fichero (`pendingAttachment`). Para varios hace falta una lista de adjuntos, la pregunta «¿una expedición o una por fichero?» y el resumen por fichero.
 
 ## 3. Fases
 
