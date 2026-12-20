@@ -183,7 +183,8 @@ fuera de alcance aquí).
 `api_ai_extract` acepta `grouping` (`single` = todos los ficheros son UNA expedición; `per_file` = una por fichero, el comportamiento histórico). Contrato y razones: `tmwe_api/docs/03-diseno/extraccion_ia_multiarchivo/PLAN.md`.
 
 - **Hecho:** `extractShipment` admite `files[]` y `grouping` (`single` por defecto con 2 o más), y `parseResult` lee la forma real del API (`data.extracted_data`, `confidence.overall`) más `filesUsed`, `filesTotal` y `groupingApplied`. Con un solo fichero nada cambia.
-- **Pendiente:** el composer del Copilot adjunta un único fichero (`pendingAttachment`). Para varios hace falta una lista de adjuntos, la pregunta «¿una expedición o una por fichero?» y el resumen por fichero.
+- **Hecho (2026-12-20):** el composer del Copilot admite varios adjuntos (`pendingAttachments`, hasta 10 ficheros, 10 MB cada uno y 20 MB en total; selección múltiple, arrastrar y pegar). Con 2 o más se muestra el bloque «¿Cómo trato estos archivos?» con «Una sola expedición» activa y «Una expedición por archivo» desactivada («Próximamente»); se envía `files[]` con `grouping: "single"` y el resumen que lee el Copilot nombra los documentos y avisa si no se usaron todos.
+- **Pendiente:** activar «una expedición por archivo» (resumen por fichero y salida: preparar los seleccionados, elegir uno o importación masiva); decisión abierta, igual que en FindAir.
 
 ## 3. Fases
 

@@ -93,7 +93,7 @@
         :disabled="store.sending"
         :voice-supported="voice.sttSupported.value"
         :listening="voice.listening.value"
-        :attachment="store.pendingAttachment"
+        :attachments="store.pendingAttachments"
         @send="onSend"
         @mic="onMic"
         @attach="onAttach"
@@ -196,33 +196,38 @@ const attachError = ref<string | undefined>();
 
 async function onSend(message: string): Promise<void> {
   voiceTurn.value = false;
-  if (store.pendingAttachment) {
+  if (store.pendingAttachments.length > 0) {
     await store.sendWithAttachment(message, chatContext());
   } else {
     await store.send(message, chatContext());
   }
 }
 
-async function onAttach(file: File): Promise<void> {
+const ATTACH_ERROR_KEYS = {
+  too_large: "copilot.chat.attachment_too_large",
+  unsupported_type: "copilot.chat.attachment_unsupported_type",
+  too_many: "copilot.chat.attachment_too_many",
+  total_too_large: "copilot.chat.attachment_total_too_large",
+} as const;
+
+/** Adjunta cada fichero por orden; el aviso es el del último que falló (los válidos sí quedan adjuntos). */
+async function onAttach(files: File[]): Promise<void> {
   attachError.value = undefined;
-  const err = await store.attachFile(file);
-  if (err === "too_large")
-    attachError.value = "copilot.chat.attachment_too_large";
-  else if (err === "unsupported_type")
-    attachError.value = "copilot.chat.attachment_unsupported_type";
+  for (const file of files) {
+    const err = await store.attachFile(file);
+    if (err) attachError.value = ATTACH_ERROR_KEYS[err];
+  }
 }
 
-/** Arrastrar y soltar: mismo camino que el botón de adjuntar; de momento un fichero por mensaje. */
+/** Arrastrar y soltar: mismo camino que el botón de adjuntar. */
 const drop = useFileDrop(async (files) => {
   if (store.sending) return;
-  await onAttach(files[0]);
-  if (files.length > 1 && !attachError.value)
-    attachError.value = "copilot.chat.one_file_only";
+  await onAttach(files);
 });
 
-function onRemoveAttachment(): void {
+function onRemoveAttachment(index: number): void {
   attachError.value = undefined;
-  store.clearAttachment();
+  store.removeAttachment(index);
 }
 
 async function onMic(): Promise<void> {

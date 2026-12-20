@@ -128,8 +128,8 @@ export interface ChatBubble {
   files?: CopilotFile[];
   /** Confirmation card state for this assistant turn. */
   proposal?: ProposalView;
-  /** Metadata of the file this turn attached (AI Extract, docs/plan-extraccion-ia-erp.md §2.3). Content is never kept here. */
-  attachment?: { filename: string; mimeType: string };
+  /** Metadata of the files this turn attached (AI Extract, docs/plan-extraccion-ia-erp.md §2.3). Content is never kept here. */
+  attachments?: Array<{ filename: string; mimeType: string }>;
 }
 
 /**
@@ -144,7 +144,11 @@ export interface PendingAttachment {
 }
 
 /** Why `attachFile()` refused a file (validated client-side before reading it). */
-export type AttachError = "too_large" | "unsupported_type";
+export type AttachError =
+  | "too_large"
+  | "unsupported_type"
+  | "too_many"
+  | "total_too_large";
 
 export type ProposalStatus =
   | "pending"

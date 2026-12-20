@@ -31,6 +31,8 @@ vi.mock("@tmwe/shared-frontend/files/fileToBase64", () => ({
 import {
   ACCEPTED_ATTACHMENT_MIME_TYPES,
   MAX_ATTACHMENT_BYTES,
+  MAX_ATTACHMENTS,
+  MAX_TOTAL_ATTACHMENT_BYTES,
   useChatStore,
 } from "./chat.store";
 
@@ -54,7 +56,7 @@ describe("adjuntos del Copilot (AI Extract)", () => {
       fakeFile("grande.pdf", "application/pdf", MAX_ATTACHMENT_BYTES + 1),
     );
     expect(result).toBe("too_large");
-    expect(store.pendingAttachment).toBeNull();
+    expect(store.pendingAttachments).toEqual([]);
     expect(fileToBase64Mock).not.toHaveBeenCalled();
   });
 
@@ -71,9 +73,9 @@ describe("adjuntos del Copilot (AI Extract)", () => {
     fileToBase64Mock.mockResolvedValue("QQ==");
     const store = useChatStore();
     for (const mime of ACCEPTED_ATTACHMENT_MIME_TYPES) {
-      const result = await store.attachFile(fakeFile("f", mime, 100));
+      const result = await store.attachFile(fakeFile(`f-${mime}`, mime, 100));
       expect(result).toBeNull();
-      expect(store.pendingAttachment?.mimeType).toBe(mime);
+      expect(store.pendingAttachments.at(-1)?.mimeType).toBe(mime);
     }
   });
 
@@ -84,21 +86,23 @@ describe("adjuntos del Copilot (AI Extract)", () => {
       fakeFile("f.pdf", "application/pdf", 100),
     );
     expect(result).toBeNull();
-    expect(store.pendingAttachment).toEqual({
-      filename: "f.pdf",
-      mimeType: "application/pdf",
-      base64: "QQ==",
-      sizeBytes: 100,
-    });
+    expect(store.pendingAttachments).toEqual([
+      {
+        filename: "f.pdf",
+        mimeType: "application/pdf",
+        base64: "QQ==",
+        sizeBytes: 100,
+      },
+    ]);
   });
 
-  it("clearAttachment limpia el adjunto pendiente", async () => {
+  it("clearAttachments limpia los adjuntos pendientes", async () => {
     fileToBase64Mock.mockResolvedValueOnce("QQ==");
     const store = useChatStore();
     await store.attachFile(fakeFile("f.pdf", "application/pdf", 100));
-    expect(store.pendingAttachment).not.toBeNull();
-    store.clearAttachment();
-    expect(store.pendingAttachment).toBeNull();
+    expect(store.pendingAttachments).toHaveLength(1);
+    store.clearAttachments();
+    expect(store.pendingAttachments).toEqual([]);
   });
 
   it("sendWithAttachment: extrae, resume y manda el resumen como mensaje de copilot_chat", async () => {
@@ -120,13 +124,12 @@ describe("adjuntos del Copilot (AI Extract)", () => {
     await store.attachFile(fakeFile("factura.pdf", "application/pdf", 100));
     await store.sendWithAttachment("aquí va esto");
 
-    expect(store.pendingAttachment).toBeNull();
+    expect(store.pendingAttachments).toEqual([]);
     const userBubble = store.bubbles[0];
     expect(userBubble.text).toBe("aquí va esto");
-    expect(userBubble.attachment).toEqual({
-      filename: "factura.pdf",
-      mimeType: "application/pdf",
-    });
+    expect(userBubble.attachments).toEqual([
+      { filename: "factura.pdf", mimeType: "application/pdf" },
+    ]);
 
     const [, httpOptions] = httpMock.mock.calls[0];
     expect(httpOptions.body.message).toContain("aquí va esto");
@@ -163,7 +166,7 @@ describe("adjuntos del Copilot (AI Extract)", () => {
     await store.sendWithAttachment("");
 
     expect(store.bubbles[0].text).toBe("");
-    expect(store.bubbles[0].attachment?.filename).toBe("f.png");
+    expect(store.bubbles[0].attachments?.[0]?.filename).toBe("f.png");
     expect(httpMock.mock.calls[0][1].body.message).toContain("- x: y");
   });
 
@@ -181,7 +184,7 @@ describe("adjuntos del Copilot (AI Extract)", () => {
     const bubble = store.bubbles.at(-1)!;
     expect(bubble.error).toBe(true);
     expect(bubble.errorKey).toBe("copilot.errors.ai_budget");
-    expect(store.pendingAttachment?.filename).toBe("f.pdf");
+    expect(store.pendingAttachments[0]?.filename).toBe("f.pdf");
     expect(store.sending).toBe(false);
   });
 
@@ -201,7 +204,7 @@ describe("adjuntos del Copilot (AI Extract)", () => {
     expect(httpMock.mock.calls[0][1].body.message.length).toBeLessThanOrEqual(
       4000,
     );
-    expect(store.pendingAttachment?.filename).toBe("f.pdf");
+    expect(store.pendingAttachments[0]?.filename).toBe("f.pdf");
   });
 
   it("sin adjunto pendiente, sendWithAttachment no hace nada", async () => {
@@ -210,5 +213,130 @@ describe("adjuntos del Copilot (AI Extract)", () => {
     expect(httpMock).not.toHaveBeenCalled();
     expect(extractShipmentMock).not.toHaveBeenCalled();
     expect(store.bubbles).toHaveLength(0);
+  });
+
+  describe("varios adjuntos de una misma expedición", () => {
+    const okResult = {
+      extracted: { destination: { city: "Dubai" } },
+      warnings: [],
+      missingFields: [],
+    };
+    const chatAnswer = {
+      answer: "ok",
+      actions: [],
+      proposals: [],
+      provider: "x",
+      tools_used: [],
+    };
+
+    it("acumula ficheros, ignora el repetido y permite quitar uno", async () => {
+      fileToBase64Mock.mockResolvedValue("QQ==");
+      const store = useChatStore();
+      await store.attachFile(fakeFile("a.pdf", "application/pdf", 100));
+      await store.attachFile(fakeFile("b.pdf", "application/pdf", 200));
+      expect(
+        await store.attachFile(fakeFile("a.pdf", "application/pdf", 100)),
+      ).toBeNull();
+      expect(store.pendingAttachments.map((a) => a.filename)).toEqual([
+        "a.pdf",
+        "b.pdf",
+      ]);
+      store.removeAttachment(0);
+      expect(store.pendingAttachments.map((a) => a.filename)).toEqual([
+        "b.pdf",
+      ]);
+    });
+
+    it("rechaza el fichero número 11 y el que supera el total", async () => {
+      fileToBase64Mock.mockResolvedValue("QQ==");
+      const store = useChatStore();
+      for (let i = 0; i < MAX_ATTACHMENTS; i++) {
+        expect(
+          await store.attachFile(fakeFile(`f${i}.pdf`, "application/pdf", 10)),
+        ).toBeNull();
+      }
+      expect(
+        await store.attachFile(fakeFile("extra.pdf", "application/pdf", 10)),
+      ).toBe("too_many");
+
+      const big = useChatStore();
+      big.reset();
+      await big.attachFile(
+        fakeFile("g1.pdf", "application/pdf", MAX_ATTACHMENT_BYTES),
+      );
+      await big.attachFile(
+        fakeFile("g2.pdf", "application/pdf", MAX_ATTACHMENT_BYTES),
+      );
+      expect(
+        await big.attachFile(
+          fakeFile(
+            "g3.pdf",
+            "application/pdf",
+            MAX_TOTAL_ATTACHMENT_BYTES - 2 * MAX_ATTACHMENT_BYTES + 1,
+          ),
+        ),
+      ).toBe("total_too_large");
+    });
+
+    it("con 2 o más ficheros manda files[] con grouping single y resume los nombres", async () => {
+      fileToBase64Mock.mockResolvedValue("QQ==");
+      extractShipmentMock.mockResolvedValueOnce({
+        ...okResult,
+        filesUsed: 2,
+        filesTotal: 2,
+      });
+      httpMock.mockResolvedValueOnce(chatAnswer);
+
+      const store = useChatStore();
+      await store.attachFile(fakeFile("factura.pdf", "application/pdf", 100));
+      await store.attachFile(fakeFile("pl.pdf", "application/pdf", 100));
+      await store.sendWithAttachment("");
+
+      const [args] = extractShipmentMock.mock.calls[0];
+      expect(args.grouping).toBe("single");
+      expect(args.file).toBeUndefined();
+      expect(args.files.map((f: { filename: string }) => f.filename)).toEqual([
+        "factura.pdf",
+        "pl.pdf",
+      ]);
+      expect(store.bubbles[0].attachments).toHaveLength(2);
+      const message = httpMock.mock.calls[0][1].body.message;
+      expect(message).toContain(
+        "2 documentos de una misma expedición (factura.pdf, pl.pdf)",
+      );
+      expect(store.pendingAttachments).toEqual([]);
+    });
+
+    it("con un solo fichero sigue mandando file, sin grouping", async () => {
+      fileToBase64Mock.mockResolvedValue("QQ==");
+      extractShipmentMock.mockResolvedValueOnce(okResult);
+      httpMock.mockResolvedValueOnce(chatAnswer);
+
+      const store = useChatStore();
+      await store.attachFile(fakeFile("solo.pdf", "application/pdf", 100));
+      await store.sendWithAttachment("");
+
+      const [args] = extractShipmentMock.mock.calls[0];
+      expect(args.files).toBeUndefined();
+      expect(args.grouping).toBeUndefined();
+      expect(args.file.filename).toBe("solo.pdf");
+    });
+
+    it("si falla la extracción, todos los ficheros vuelven al composer", async () => {
+      fileToBase64Mock.mockResolvedValue("QQ==");
+      extractShipmentMock.mockRejectedValueOnce(
+        new FakeAiExtractError("caído", "failed"),
+      );
+
+      const store = useChatStore();
+      await store.attachFile(fakeFile("a.pdf", "application/pdf", 100));
+      await store.attachFile(fakeFile("b.pdf", "application/pdf", 100));
+      await store.sendWithAttachment("");
+
+      expect(store.pendingAttachments.map((a) => a.filename)).toEqual([
+        "a.pdf",
+        "b.pdf",
+      ]);
+    });
   });
 });

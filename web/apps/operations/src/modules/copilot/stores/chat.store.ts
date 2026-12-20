@@ -30,6 +30,9 @@ import type {
 
 /** Igual que el límite del backend (D-C5, docs/plan-extraccion-ia-erp.md), antes de codificar a base64. */
 export const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
+/** Varios ficheros en un mismo mensaje: mismos topes que el plugin FindAir (10 ficheros) y 20 MB entre todos. */
+export const MAX_ATTACHMENTS = 10;
+export const MAX_TOTAL_ATTACHMENT_BYTES = 20 * 1024 * 1024;
 
 /** Longitud máxima del mensaje que admite `copilot_chat` (Conversation_Service::MAX_MESSAGE_CHARS). */
 export const MAX_MESSAGE_CHARS = 4000;
@@ -197,8 +200,8 @@ export const useChatStore = defineStore("copilotChat", () => {
   const history = ref<ChatMessage[]>([]);
   const sending = ref(false);
   const lastProvider = ref<string>("");
-  /** Fichero leído en cliente, pendiente de mandar con el siguiente turno (AI Extract). */
-  const pendingAttachment = ref<PendingAttachment | null>(null);
+  /** Ficheros leídos en cliente, pendientes de mandar con el siguiente turno (AI Extract). */
+  const pendingAttachments = ref<PendingAttachment[]>([]);
 
   let nextId = 1;
 
@@ -206,7 +209,7 @@ export const useChatStore = defineStore("copilotChat", () => {
     bubbles.value = [];
     history.value = [];
     lastProvider.value = "";
-    pendingAttachment.value = null;
+    pendingAttachments.value = [];
     nextId = 1;
   }
 
@@ -308,29 +311,49 @@ export const useChatStore = defineStore("copilotChat", () => {
   }
 
   /**
-   * Valida y lee un fichero adjuntado en el composer (no lo manda: solo queda en `pendingAttachment` hasta el
+   * Valida y lee un fichero adjuntado en el composer (no lo manda: solo queda en `pendingAttachments` hasta el
    * próximo `sendWithAttachment`). docs/plan-extraccion-ia-erp.md §2.3.
    */
   async function attachFile(file: File): Promise<AttachError | null> {
     if (file.size > MAX_ATTACHMENT_BYTES) return "too_large";
     if (!ACCEPTED_ATTACHMENT_MIME_TYPES.has(file.type))
       return "unsupported_type";
+    // El mismo fichero dos veces (nombre y tamaño) no se añade otra vez: no es un error.
+    if (
+      pendingAttachments.value.some(
+        (a) => a.filename === file.name && a.sizeBytes === file.size,
+      )
+    )
+      return null;
+    if (pendingAttachments.value.length >= MAX_ATTACHMENTS) return "too_many";
+    const total = pendingAttachments.value.reduce((n, a) => n + a.sizeBytes, 0);
+    if (total + file.size > MAX_TOTAL_ATTACHMENT_BYTES)
+      return "total_too_large";
     const base64 = await fileToBase64(file);
-    pendingAttachment.value = {
-      filename: file.name,
-      mimeType: file.type,
-      base64,
-      sizeBytes: file.size,
-    };
+    pendingAttachments.value = [
+      ...pendingAttachments.value,
+      {
+        filename: file.name,
+        mimeType: file.type,
+        base64,
+        sizeBytes: file.size,
+      },
+    ];
     return null;
   }
 
-  function clearAttachment(): void {
-    pendingAttachment.value = null;
+  function removeAttachment(index: number): void {
+    pendingAttachments.value = pendingAttachments.value.filter(
+      (_, i) => i !== index,
+    );
+  }
+
+  function clearAttachments(): void {
+    pendingAttachments.value = [];
   }
 
   /**
-   * Envía el adjunto pendiente: extrae campos (`api_ai_extract`), los resume en texto y continúa el turno de
+   * Envía los adjuntos pendientes (uno o varios de una misma expedición): extrae campos (`api_ai_extract`), los resume en texto y continúa el turno de
    * chat de siempre (`runTurn`) — el Copilot ve un mensaje largo, no un contrato nuevo. `caption` es lo que el
    * usuario escribió junto al adjunto (puede ir vacío) y es lo único que se muestra en su burbuja.
    */
@@ -338,19 +361,19 @@ export const useChatStore = defineStore("copilotChat", () => {
     caption: string,
     ctx: SendContext = {},
   ): Promise<void> {
-    const attachment = pendingAttachment.value;
-    if (!attachment || sending.value) return;
-    pendingAttachment.value = null;
+    const attachments = pendingAttachments.value;
+    if (attachments.length === 0 || sending.value) return;
+    pendingAttachments.value = [];
     const displayText = caption.trim();
 
     bubbles.value.push({
       id: nextId++,
       role: "user",
       text: displayText,
-      attachment: {
-        filename: attachment.filename,
-        mimeType: attachment.mimeType,
-      },
+      attachments: attachments.map((a) => ({
+        filename: a.filename,
+        mimeType: a.mimeType,
+      })),
     });
     const pendingId = nextId++;
     bubbles.value.push({
@@ -358,28 +381,40 @@ export const useChatStore = defineStore("copilotChat", () => {
       role: "assistant",
       text: "",
       pending: true,
-      pendingLabelKey: "copilot.chat.extracting",
+      pendingLabelKey:
+        attachments.length > 1
+          ? "copilot.chat.extracting_many"
+          : "copilot.chat.extracting",
     });
 
     sending.value = true;
     try {
       let summary: string;
       try {
+        const toInput = (a: PendingAttachment) => ({
+          content: a.base64,
+          mimeType: a.mimeType,
+          filename: a.filename,
+        });
         const result = await extractShipment({
           // D-C1 (docs/plan-extraccion-ia-erp.md): valor por defecto por ahora; si es cargo, se corrige
           // hablando con el Copilot en vez de pedírselo al usuario antes de adjuntar.
           mode: "express",
-          file: {
-            content: attachment.base64,
-            mimeType: attachment.mimeType,
-            filename: attachment.filename,
+          // Varios ficheros: todos son UNA expedición (`grouping: "single"`). «Una por fichero» no está
+          // activa todavía (docs/plan-extraccion-ia-erp.md §2.x).
+          ...(attachments.length > 1
+            ? { files: attachments.map(toInput), grouping: "single" as const }
+            : { file: toInput(attachments[0]) }),
+        });
+        summary = summarizeExtraction(
+          attachments.map((a) => a.filename),
+          result,
+          {
+            hasRequest: displayText !== "",
+            maxChars:
+              MAX_MESSAGE_CHARS - (displayText ? displayText.length + 2 : 0),
           },
-        });
-        summary = summarizeExtraction(attachment.filename, result, {
-          hasRequest: displayText !== "",
-          maxChars:
-            MAX_MESSAGE_CHARS - (displayText ? displayText.length + 2 : 0),
-        });
+        );
       } catch (e) {
         const bubble = bubbles.value.find((b) => b.id === pendingId);
         if (bubble) {
@@ -390,7 +425,7 @@ export const useChatStore = defineStore("copilotChat", () => {
           bubble.text = e instanceof Error ? e.message : "Error";
         }
         // El adjunto vuelve al composer para reintentar sin buscar el fichero otra vez.
-        pendingAttachment.value = attachment;
+        pendingAttachments.value = attachments;
         return;
       }
 
@@ -400,7 +435,7 @@ export const useChatStore = defineStore("copilotChat", () => {
       await runTurn(backendMessage, pendingId, ctx);
       // Un turno fallido no entra en el historial: sin el adjunto, el documento se habría perdido.
       if (bubbles.value.find((b) => b.id === pendingId)?.error) {
-        pendingAttachment.value = attachment;
+        pendingAttachments.value = attachments;
       }
     } finally {
       sending.value = false;
@@ -440,8 +475,7 @@ export const useChatStore = defineStore("copilotChat", () => {
         await confirmProposal(view.proposal),
       );
       view.status = outcome.status === "uncertain" ? "error" : outcome.status;
-      view.errorKind =
-        outcome.status === "uncertain" ? "uncertain" : undefined;
+      view.errorKind = outcome.status === "uncertain" ? "uncertain" : undefined;
       view.retryable = false;
       view.outcome = {
         httpStatus: outcome.httpStatus,
@@ -481,11 +515,12 @@ export const useChatStore = defineStore("copilotChat", () => {
     history,
     sending,
     lastProvider,
-    pendingAttachment,
+    pendingAttachments,
     send,
     sendWithAttachment,
     attachFile,
-    clearAttachment,
+    removeAttachment,
+    clearAttachments,
     reset,
     confirm,
     dismiss,
