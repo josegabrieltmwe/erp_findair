@@ -240,6 +240,16 @@
             </div>
           </div>
         </v-card>
+
+        <!-- Resto de campos del formulario del legado (fnt_serv): visibilidad, cargos, límites, mercancía, suplementos por país -->
+        <ServiceFieldSections
+          class="mt-4"
+          :values="editMode ? advForm : (selected as Record<string, unknown>)"
+          :editing="editMode"
+          :is-own="isOwnService"
+          :country-groups="countryGroups"
+          @change="onAdvancedChange"
+        />
       </div>
 
       <!-- SUPPLEMENTS -->
@@ -485,6 +495,14 @@
             :clearable="false"
             class="mb-3"
           />
+          <CmSupplierServiceAutocomplete
+            v-if="createForm.id_fornitore && createForm.id_fornitore !== TMWE_FORNITORE_ID"
+            v-model="createForm.id_servizio"
+            :label="t('carrier_services.f_linked_service')"
+            :hint="t('carrier_services.f_linked_service_hint')"
+            :clearable="false"
+            class="mb-3"
+          />
           <div class="cm-grid mb-3">
             <v-select
               v-model="createForm.tipo"
@@ -525,7 +543,7 @@
           <v-btn
             color="primary"
             :loading="creating"
-            :disabled="!createForm.descr || !createForm.id_fornitore"
+            :disabled="!createForm.descr || !createForm.id_fornitore || (createForm.id_fornitore !== TMWE_FORNITORE_ID && !createForm.id_servizio)"
             @click="createService"
           >
             {{ t('common.create') }}
@@ -643,6 +661,10 @@ import CmSectionHeader from '../../anagrafiche/components/CmSectionHeader.vue';
 import CmEmptyState from '../../anagrafiche/components/CmEmptyState.vue';
 import CmAnagraficaAutocomplete from '../../listini/components/CmAnagraficaAutocomplete.vue';
 import CmSupplementAutocomplete from '../components/CmSupplementAutocomplete.vue';
+import CmSupplierServiceAutocomplete from '../components/CmSupplierServiceAutocomplete.vue';
+import ServiceFieldSections from '../components/ServiceFieldSections.vue';
+import { SERVICE_FIELD_KEYS, TMWE_FORNITORE_ID } from '../services/serviceFields';
+import { geographicConfigService } from '../../geographic_config/services/geographicConfig.service';
 import CmPaesiSelect from '../../geographic_config/components/CmPaesiSelect.vue';
 import ListingDataView from '../../listing/ListingDataView.vue';
 import { useClientSideListSource } from '../../listing/useClientSideListSource';
@@ -827,6 +849,28 @@ const editForm = reactive<ServiceFormState>({
   zone_km_daqui: '',
 });
 
+// ── Resto de campos del formulario del legado ──
+// Se editan en ServiceFieldSections; al guardar solo se envían los que cambian, para no pisar
+// valores que la pantalla no haya cargado.
+const advForm = reactive<Record<string, unknown>>({});
+const advOriginal: Record<string, unknown> = {};
+const countryGroups = ref<Array<{ id: number; nome: string }>>([]);
+const isOwnService = computed(() => Number(selected.value?.id_fornitore) === TMWE_FORNITORE_ID);
+
+function onAdvancedChange(key: string, value: string | number): void {
+  advForm[key] = value;
+}
+
+async function loadCountryGroups(): Promise<void> {
+  if (countryGroups.value.length) return;
+  try {
+    const list = await geographicConfigService.listGroups();
+    countryGroups.value = list.map((g) => ({ id: g.id, nome: g.nome_EN || g.nome || `#${g.id}` }));
+  } catch {
+    countryGroups.value = [];
+  }
+}
+
 /** El form expone la zona KM con switches booleanos; el backend espera 'S'/'N'. */
 const kmEnabled = computed({
   get: () => editForm.zone_dist_km === 'S',
@@ -848,6 +892,7 @@ function selectService(sv: CarrierService): void {
   viewState.value = 'detail';
   void loadSupplements(sv.id);
   void loadZones(1);
+  void loadCountryGroups();
 }
 
 function backToLanding(): void {
@@ -878,6 +923,11 @@ function startEdit(): void {
   editForm.zone_km_moltipl = (s.zone_km_moltipl as string) || 'N';
   editForm.zone_km_duplica = (s.zone_km_duplica as string) || 'N';
   editForm.zone_km_daqui = (s.zone_km_daqui as string) || '';
+  for (const k of SERVICE_FIELD_KEYS) {
+    advForm[k] = s[k];
+    advOriginal[k] = s[k];
+  }
+  void loadCountryGroups();
   editMode.value = true;
 }
 
@@ -885,8 +935,12 @@ async function saveService(): Promise<void> {
   if (!selected.value) return;
   savingService.value = true;
   try {
-    await supplierServiceService.update({ id: selected.value.id, ...editForm });
-    Object.assign(selected.value, editForm);
+    const changed: Record<string, unknown> = {};
+    for (const k of SERVICE_FIELD_KEYS) {
+      if (advForm[k] !== undefined && advForm[k] !== advOriginal[k]) changed[k] = advForm[k];
+    }
+    await supplierServiceService.update({ id: selected.value.id, ...editForm, ...changed });
+    Object.assign(selected.value, editForm, changed);
     toast.success(t('carrier_services.service_updated'));
     editMode.value = false;
   } catch (e) {
@@ -1255,6 +1309,7 @@ const creating = ref(false);
 interface CreateFormState {
   descr: string;
   id_fornitore: number | null;
+  id_servizio: number | null;
   tipo: ServiceTipo;
   way: ServiceWay;
   from_paese_iso: string;
@@ -1263,6 +1318,7 @@ interface CreateFormState {
 const createForm = reactive<CreateFormState>({
   descr: '',
   id_fornitore: null,
+  id_servizio: null,
   tipo: 'EXP',
   way: 'A',
   from_paese_iso: 'IT',
@@ -1272,6 +1328,7 @@ const createForm = reactive<CreateFormState>({
 function openCreate(): void {
   createForm.descr = '';
   createForm.id_fornitore = filterFornitore.value;
+  createForm.id_servizio = null;
   createForm.tipo = 'EXP';
   createForm.way = 'A';
   createForm.from_paese_iso = 'IT';
@@ -1286,6 +1343,7 @@ async function createService(): Promise<void> {
     const payload: CarrierServicePayload = {
       descr: createForm.descr,
       id_fornitore: createForm.id_fornitore,
+      ...(createForm.id_servizio ? { id_servizio: createForm.id_servizio } : {}),
       tipo: createForm.tipo,
       way: createForm.way,
       from_paese_iso: createForm.from_paese_iso,
