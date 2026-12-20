@@ -73,6 +73,39 @@ describe("extractShipment", () => {
     vi.useRealTimers();
   });
 
+  it("sigue sondeando más de 2 minutos: la extracción puede esperar a que vuelva un worker reiniciado", async () => {
+    vi.useFakeTimers();
+    httpMock.mockResolvedValueOnce({ status: "waiting", request_id: 44, poll_after_ms: 30_000 });
+    for (let i = 0; i < 6; i++) {
+      httpMock.mockResolvedValueOnce({ status: "waiting", request_id: 44, poll_after_ms: 30_000 });
+    }
+    httpMock.mockResolvedValueOnce({
+      status: "done",
+      request_id: 44,
+      result: { extracted_data: { destination: { city: "Roma" } } },
+    });
+
+    const p = extractShipment({ mode: "express", text: "x" });
+    await vi.runAllTimersAsync();
+    const result = await p;
+
+    expect(result.extracted).toEqual({ destination: { city: "Roma" } });
+    // 7 sondeos de 30 s = 3,5 min (más el envío): con la ventana anterior de 2 min se habría dado por perdida.
+    expect(httpMock).toHaveBeenCalledTimes(8);
+    vi.useRealTimers();
+  });
+
+  it("deja de sondear al agotar la ventana y lo comunica como no disponible", async () => {
+    vi.useFakeTimers();
+    httpMock.mockResolvedValue({ status: "waiting", request_id: 45, poll_after_ms: 30_000 });
+
+    const p = extractShipment({ mode: "express", text: "x" });
+    const assertion = expect(p).rejects.toThrow();
+    await vi.runAllTimersAsync();
+    await assertion;
+    vi.useRealTimers();
+  });
+
   it("un estado distinto de waiting/running (p. ej. failed) corta el polling con error", async () => {
     vi.useFakeTimers();
     httpMock
