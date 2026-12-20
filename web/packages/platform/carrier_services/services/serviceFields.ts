@@ -5,7 +5,10 @@
  * Documentación: docs/03-diseno/paridad_servizi_fornitori/REGLAS_Y_CATALOGO.md (repo del API).
  */
 
-export type ServiceFieldKind = 'switch' | 'select' | 'tri' | 'int' | 'float' | 'text' | 'group';
+export type ServiceFieldKind = 'switch' | 'select' | 'tri' | 'int' | 'float' | 'text' | 'group' | 'ref';
+
+/** Campos que apuntan a otro servicio: variante, zonas/precios por API, recogida y entrega. */
+export type ServiceRefType = 'variant' | 'zone' | 'pickup' | 'delivery';
 
 export type ServiceFieldGroup =
   | 'identification'
@@ -22,6 +25,8 @@ export interface ServiceFieldDef {
   group: ServiceFieldGroup;
   /** Valores de un `select` (la etiqueta sale de `carrier_services.opt.<campo>.<valor>`). */
   options?: string[];
+  /** Solo para kind 'ref': qué servicios se ofrecen en el selector. */
+  refType?: ServiceRefType;
   /** Cambia el precio o la disponibilidad del servicio: se marca en la pantalla. */
   price?: boolean;
   /** Solo se edita para los servicios propios (id_fornitore = 1). */
@@ -64,9 +69,10 @@ export const SERVICE_FIELDS: ServiceFieldDef[] = [
   sw('anche_API', 'identification', true),
   { key: 'zone_subzone', kind: 'select', group: 'identification', price: true, options: ['ZON', 'SUB', 'APIZ', 'APIP'] },
   sw('bidirez', 'identification', true),
-  { key: 'id_servizio_presa', kind: 'int', group: 'identification' },
-  { key: 'id_servizio_cons', kind: 'int', group: 'identification' },
-  { key: 'id_servizio_zone', kind: 'int', group: 'identification', price: true },
+  { key: 'variante_id_servizio', kind: 'ref', refType: 'variant', group: 'identification' },
+  { key: 'id_servizio_presa', kind: 'ref', refType: 'pickup', group: 'identification' },
+  { key: 'id_servizio_cons', kind: 'ref', refType: 'delivery', group: 'identification' },
+  { key: 'id_servizio_zone', kind: 'ref', refType: 'zone', group: 'identification', price: true },
   // Precio y cargos propios
   sw('costo_a_collo', 'pricing', true),
   sw('suppl_prov', 'pricing', true),

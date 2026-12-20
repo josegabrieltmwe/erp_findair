@@ -22,6 +22,8 @@ export interface ServiceListFilters {
   anche_API: string;
   listini: '' | 'yes' | 'no';
   linked: string;
+  /** Id de un servicio base: muestra él y sus variantes por país. */
+  family: string;
   goodsField: string;
   goodsValue: string;
   includeTmwe: boolean;
@@ -30,7 +32,7 @@ export interface ServiceListFilters {
 export function emptyFilters(): ServiceListFilters {
   return {
     search: '', carrier: null, tipo: '', geozona: '', way: '', origin: '', zone_subzone: '', prioritario: '',
-    livello: '', master: '', manuale: '', utilizza: '', lst_gest: '', anche_API: '', listini: '', linked: '',
+    livello: '', master: '', manuale: '', utilizza: '', lst_gest: '', anche_API: '', listini: '', linked: '', family: '',
     goodsField: '', goodsValue: '', includeTmwe: false,
   };
 }
@@ -62,6 +64,8 @@ export function applyServiceFilters(list: CarrierService[], f: ServiceListFilter
     if (f.listini === 'yes' && n === 0) return false;
     if (f.listini === 'no' && n > 0) return false;
     if (linked && !`${sv.id_servizio ?? ''} ${sv.servizio_cliente ?? ''}`.toLowerCase().includes(linked)) return false;
+    const fam = f.family.trim();
+    if (fam && String(sv.id) !== fam && String(sv.variante_id_servizio ?? '') !== fam) return false;
     if (f.goodsField && f.goodsValue && String(sv[f.goodsField] ?? '') !== f.goodsValue) return false;
     return true;
   });
@@ -81,7 +85,7 @@ export const COLUMN_GROUPS: Record<ColumnGroupId, ColumnDef[]> = {
     { key: 'livello', kind: 'text' }, { key: 'utilizza', kind: 'switch' }, { key: 'master', kind: 'switch' },
     { key: 'manuale', kind: 'switch' }, { key: 'lst_gest', kind: 'switch' }, { key: 'anche_API', kind: 'switch' },
     { key: 'ore', kind: 'number' }, { key: 'coefficiente', kind: 'number' }, { key: 'fuel_surc', kind: 'number' },
-    { key: 'servizio_cliente', kind: 'text' }, { key: 'n_listini', kind: 'number' },
+    { key: 'servizio_cliente', kind: 'text' }, { key: 'n_listini', kind: 'number' }, { key: 'variante_id_servizio', kind: 'number' },
   ],
   limits: ['peso_min', 'peso_max'].map((key) => ({ key, kind: 'number' as const })),
   goods: fieldsOfGroup('goods').map((f) => ({ key: f.key, kind: 'tri' as const })),

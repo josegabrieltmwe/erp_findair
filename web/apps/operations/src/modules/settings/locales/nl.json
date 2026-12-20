@@ -646,7 +646,8 @@
       "opz_adr_excepted": "ADR vrijgestelde hoeveelheden",
       "opz_adr_limited": "ADR beperkte hoeveelheden",
       "spp_from": "van groep",
-      "spp_to": "naar groep"
+      "spp_to": "naar groep",
+      "variante_id_servizio": "Variant van dienst"
     },
     "grp": {
       "identification": "Identificatie en zichtbaarheid",
@@ -719,6 +720,14 @@
         "N": "Alleen colli",
         "S": "Colli en pallets",
         "B": "Alleen pallets"
+      },
+      "ref": {
+        "none_variant": "Geen variant (basisdienst)",
+        "none_zone": "Kies de dienst waarvan zones/prijzen gebruikt worden",
+        "none_pickup": "Niet voorzien",
+        "none_delivery": "Niet voorzien",
+        "is_pickup": "Is een ophaaldienst",
+        "is_delivery": "Is een bezorgdienst"
       }
     },
     "own_only": "Alleen voor eigen diensten (TMWE)",
@@ -746,7 +755,8 @@
       "c_listini": "Prijslijsten",
       "c_hours": "Cut-off (u)",
       "c_suppl": "Toeslagen",
-      "any": "Alle"
+      "any": "Alle",
+      "family": "Variantenfamilie (id basisdienst)"
     },
     "bulk": {
       "edit": "Selectie bewerken",
@@ -773,7 +783,54 @@
       "field": "Veld",
       "previous": "Vorige waarde",
       "user": "Gebruiker"
-    }
+    },
+    "lock": {
+      "title": "Blokkade bij klanten",
+      "status": "Geblokkeerd bij {locked} van {total} actieve klanten",
+      "check": "Controleren",
+      "lock_all": "Bij alle klanten blokkeren",
+      "unlock_all": "Blokkades bij klanten opheffen",
+      "hint": "Een geblokkeerde dienst wordt niet aan die klant aangeboden. Alleen actieve klanten.",
+      "confirm_title_lock": "Dienst bij alle klanten blokkeren",
+      "confirm_title_unlock": "Blokkades bij klanten opheffen",
+      "preview_lock": "De dienst wordt bij {n} extra klanten geblokkeerd (van {total} actieve).",
+      "preview_unlock": "De blokkade wordt bij {n} klanten opgeheven.",
+      "preview_hint": "Elke wijziging wordt in de geschiedenis vastgelegd.",
+      "apply": "Bevestigen",
+      "done_lock": "Geblokkeerd bij {locked} van {total} klanten",
+      "done_unlock": "Nog {locked} klanten geblokkeerd (van {total})"
+    },
+    "clone_dlg": {
+      "title": "Dienst klonen",
+      "new_origin": "Land van herkomst van de nieuwe dienst (optioneel)",
+      "link_variant": "Koppelen als variant van deze dienst",
+      "hint_variant": "De kopie behoudt alle instellingen en toeslagen en wordt aan de basisdienst gekoppeld. Slechts één variant per land van herkomst.",
+      "hint_plain": "Een onafhankelijke kopie met dezelfde instellingen en toeslagen."
+    },
+    "master": {
+      "confirm_title": "Standaarddienst wijzigen",
+      "confirm_replace": "Dit wordt de standaarddienst (master) voor zijn geozone, herkomst en type. {name} (ID {id}) is het dan niet meer.",
+      "confirm_set": "Dit wordt de standaarddienst (master) voor zijn geozone, herkomst en type."
+    },
+    "sc": {
+      "rule": "Regel",
+      "min_kg": "Min. kg",
+      "sides": "Zijden (cm)",
+      "girth": "Omtrek (cm)",
+      "pieces": "Pakketten"
+    },
+    "f_lato2_sup": "Tweede langste zijde > (cm)",
+    "f_min_ptax_kg": "Minimaal belastbaar gewicht (kg)",
+    "f_once_collo": "Toepassen",
+    "f_num_colli_qta": "Getelde colli",
+    "f_lperimetro_min": "Lengte + omtrek min (cm)",
+    "f_lperimetro_max": "Lengte + omtrek max (cm)",
+    "once_sped": "Eén keer per zending",
+    "once_colli": "Per passend collo",
+    "numq_all": "Alle colli",
+    "numq_over": "Alleen die boven het minimum",
+    "numq_all_short": "ALLE",
+    "numq_over_short": "BOVEN"
   },
   "terminals": {
     "edit": "Edit terminal",

@@ -43,6 +43,26 @@ export interface CarrierService {
   [k: string]: unknown;
 }
 
+export interface MasterCheck {
+  id: number;
+  master: string;
+  own: boolean;
+  previous: { id: number; descr: string } | null;
+}
+
+export interface LockStatus {
+  locked: number;
+  customers: number;
+}
+
+export interface LockResult extends Partial<LockStatus> {
+  mode?: string;
+  dry_run?: boolean;
+  inserted?: number;
+  reactivated?: number;
+  removed?: number;
+}
+
 export interface BulkResult {
   updated?: number[];
   unchanged?: number[];
@@ -230,6 +250,39 @@ export const supplierServiceService = {
   async history(id: number): Promise<ServiceHistoryEntry[]> {
     const raw = await http<unknown>(SERVICES, { query: { view: 'history', id: String(id) } });
     return asArray<ServiceHistoryEntry>(raw);
+  },
+
+  /** Clona a otro país de origen; con `linkVariant` el clon queda como variante del servicio (o de su base). */
+  async cloneTo(id: number, opts: { fromPaeseIso?: string; linkVariant?: boolean }): Promise<number | null> {
+    const raw = await http<RawWriteResponse>(SERVICES, {
+      method: 'POST',
+      body: { action: 'clone', id, from_paese_iso: opts.fromPaeseIso ?? '', link_variant: opts.linkVariant ? 1 : 0 },
+    });
+    assertOk(raw, 'Clone failed');
+    const data = asObject<{ service_id?: number }>(raw?.data ?? raw);
+    return data?.service_id ?? null;
+  },
+
+  /** Qué servicio propio es hoy el master de la combinación (aviso antes de cambiar de master). */
+  async masterCheck(id: number): Promise<MasterCheck | null> {
+    const raw = await http<unknown>(SERVICES, { query: { view: 'master_check', id: String(id) } });
+    return asArray<MasterCheck>(raw)[0] ?? null;
+  },
+
+  /** Clientes activos con el servicio bloqueado y total de clientes activos. */
+  async lockStatus(id: number): Promise<LockStatus> {
+    const raw = await http<unknown>(SERVICES, { query: { view: 'lock_status', id: String(id) } });
+    return asArray<LockStatus>(raw)[0] ?? { locked: 0, customers: 0 };
+  },
+
+  /** Bloquea o libera el servicio en todos los clientes activos. `dryRun` solo cuenta lo que haría. */
+  async lockCustomers(id: number, mode: 'lock' | 'unlock', dryRun = false): Promise<LockResult> {
+    const raw = await http<RawWriteResponse>(SERVICES, {
+      method: 'POST',
+      body: { action: 'lock_customers', id, mode, dry_run: dryRun ? 1 : 0 },
+    });
+    assertOk(raw, 'Lock failed');
+    return (asObject<LockResult>(raw?.data ?? raw) ?? {}) as LockResult;
   },
 
   async remove(id: number): Promise<void> {

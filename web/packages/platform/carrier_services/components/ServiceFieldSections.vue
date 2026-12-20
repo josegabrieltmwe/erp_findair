@@ -37,6 +37,16 @@
               @update:model-value="(v: string) => emit('change', f.key, f.key === 'livello' ? Number(v) : v)"
             />
             <v-select
+              v-else-if="f.kind === 'ref'"
+              :model-value="Number(value(f)) || 0"
+              :items="refOptions(f)"
+              item-title="title"
+              item-value="value"
+              :label="label(f)"
+              density="compact"
+              @update:model-value="(v: number) => emit('change', f.key, v)"
+            />
+            <v-select
               v-else-if="f.kind === 'group'"
               :model-value="Number(value(f)) || 0"
               :items="groupItems"
@@ -81,6 +91,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { isFieldHidden, refItems } from '../services/serviceFormRules';
+import type { CarrierService } from '../services/supplierService.service';
 import {
   SERVICE_FIELD_GROUPS,
   SERVICE_FIELDS,
@@ -97,8 +109,14 @@ interface Props {
   isOwn?: boolean;
   /** Grupos de países para los suplementos geográficos: [{ id, nome }]. */
   countryGroups?: Array<{ id: number; nome: string }>;
+  /** Todos los servicios (para los selectores de variante, zona por API, recogida y entrega). */
+  services?: CarrierService[];
+  /** Id del servicio que se muestra (0 si todavía no existe). */
+  serviceId?: number;
+  /** Proveedor del servicio. */
+  fornitoreId?: number;
 }
-const props = withDefaults(defineProps<Props>(), { editing: false, isOwn: false, countryGroups: () => [] });
+const props = withDefaults(defineProps<Props>(), { editing: false, isOwn: false, countryGroups: () => [], services: () => [], serviceId: 0, fornitoreId: 0 });
 const emit = defineEmits<{ (e: 'change', key: string, value: string | number): void }>();
 
 const { t } = useI18n();
@@ -110,8 +128,24 @@ function carriage(): string {
   return String(props.values.anche_bancali ?? 'N');
 }
 
-function fieldsFor(g: ServiceFieldGroup): ServiceFieldDef[] {
-  return SERVICE_FIELDS.filter((f) => f.group === g && (!f.whenCarriage || f.whenCarriage.includes(carriage())));
+function zoneMode(): string {
+  return String(props.values.zone_subzone ?? 'ZON');
+}
+
+function fieldsFor(g: ServiceFieldDef['group']): ServiceFieldDef[] {
+  const ctx = { own: props.isOwn, zoneMode: zoneMode() };
+  return SERVICE_FIELDS.filter((f) => f.group === g && (!f.whenCarriage || f.whenCarriage.includes(carriage())) && !isFieldHidden(f.key, ctx));
+}
+
+/** Selector de un campo que apunta a otro servicio: 0 = no previsto y, en recogida/entrega, -1 = es ese tipo de servicio. */
+function refOptions(f: ServiceFieldDef): Array<{ title: string; value: number }> {
+  const type = f.refType ?? 'variant';
+  const head = [{ title: t(`carrier_services.opt.ref.none_${type}`), value: 0 }];
+  if (type === 'pickup' || type === 'delivery') head.push({ title: t(`carrier_services.opt.ref.is_${type}`), value: -1 });
+  const items = refItems(type, { id: props.serviceId, id_fornitore: props.fornitoreId, zoneMode: zoneMode() }, props.services);
+  const current = Number(props.values[f.key] ?? 0);
+  if (current > 0 && !items.some((i) => i.value === current)) items.push({ title: `#${current}`, value: current });
+  return [...head, ...items];
 }
 
 function value(f: ServiceFieldDef): unknown {
@@ -142,6 +176,7 @@ const groupItems = computed(() => [
 
 function display(f: ServiceFieldDef): string {
   const v = value(f);
+  if (f.kind === 'ref') return refOptions(f).find((o) => o.value === Number(v))?.title ?? String(v);
   if (f.kind === 'switch') return v === 'S' ? t('carrier_services.opt.yes') : t('carrier_services.opt.no');
   if (f.kind === 'tri') return t(`carrier_services.opt.tri.${String(v)}`);
   if (f.kind === 'select') return t(`carrier_services.opt.${f.key}.${String(v)}`);

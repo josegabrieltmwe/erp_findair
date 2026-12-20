@@ -646,7 +646,8 @@
       "opz_adr_excepted": "ADR quantità esenti",
       "opz_adr_limited": "ADR quantità limitata",
       "spp_from": "dal gruppo",
-      "spp_to": "al gruppo"
+      "spp_to": "al gruppo",
+      "variante_id_servizio": "Variante del servizio"
     },
     "grp": {
       "identification": "Identificazione e visibilità",
@@ -719,6 +720,14 @@
         "N": "Solo colli",
         "S": "Colli e bancali",
         "B": "Solo bancali"
+      },
+      "ref": {
+        "none_variant": "Non è una variante (servizio base)",
+        "none_zone": "Seleziona il servizio di cui usare zone/prezzi",
+        "none_pickup": "Non previsto",
+        "none_delivery": "Non previsto",
+        "is_pickup": "È un servizio di presa",
+        "is_delivery": "È un servizio di consegna"
       }
     },
     "own_only": "Solo per servizi propri (TMWE)",
@@ -746,7 +755,8 @@
       "c_listini": "Listini",
       "c_hours": "Cut-off (h)",
       "c_suppl": "Supplementi",
-      "any": "Qualsiasi"
+      "any": "Qualsiasi",
+      "family": "Famiglia di varianti (id servizio base)"
     },
     "bulk": {
       "edit": "Modifica selezionati",
@@ -773,7 +783,54 @@
       "field": "Campo",
       "previous": "Valore precedente",
       "user": "Utente"
-    }
+    },
+    "lock": {
+      "title": "Blocco nei clienti",
+      "status": "Bloccato in {locked} di {total} clienti attivi",
+      "check": "Verifica",
+      "lock_all": "Bloccalo in tutti i clienti",
+      "unlock_all": "Rimuovi i blocchi dai clienti",
+      "hint": "Un servizio bloccato non viene offerto a quel cliente. Riguarda solo i clienti attivi.",
+      "confirm_title_lock": "Blocca il servizio in tutti i clienti",
+      "confirm_title_unlock": "Rimuovi i blocchi dai clienti",
+      "preview_lock": "Il servizio verrà bloccato in altri {n} clienti (su {total} attivi).",
+      "preview_unlock": "Il blocco verrà rimosso da {n} clienti.",
+      "preview_hint": "Ogni modifica viene registrata nello storico.",
+      "apply": "Conferma",
+      "done_lock": "Bloccato in {locked} di {total} clienti",
+      "done_unlock": "Restano {locked} clienti bloccati (su {total})"
+    },
+    "clone_dlg": {
+      "title": "Clona servizio",
+      "new_origin": "Paese mittente del nuovo servizio (facoltativo)",
+      "link_variant": "Collega come variante di questo servizio",
+      "hint_variant": "La copia mantiene tutte le impostazioni e i supplementi ed è collegata al servizio base. È ammessa una sola variante per paese mittente.",
+      "hint_plain": "Una copia indipendente con le stesse impostazioni e supplementi."
+    },
+    "master": {
+      "confirm_title": "Cambia il servizio predefinito",
+      "confirm_replace": "Questo diventerà il servizio predefinito (master) per la sua geozona, origine e tipo. {name} (ID {id}) non lo sarà più.",
+      "confirm_set": "Questo diventerà il servizio predefinito (master) per la sua geozona, origine e tipo."
+    },
+    "sc": {
+      "rule": "Regola",
+      "min_kg": "Min kg",
+      "sides": "Lati (cm)",
+      "girth": "Perimetro (cm)",
+      "pieces": "Colli"
+    },
+    "f_lato2_sup": "Secondo lato più lungo > (cm)",
+    "f_min_ptax_kg": "Peso minimo tassabile (kg)",
+    "f_once_collo": "Applica",
+    "f_num_colli_qta": "Colli conteggiati",
+    "f_lperimetro_min": "Lunghezza + perimetro min (cm)",
+    "f_lperimetro_max": "Lunghezza + perimetro max (cm)",
+    "once_sped": "Una volta per spedizione",
+    "once_colli": "Per ogni collo corrispondente",
+    "numq_all": "Tutti i colli",
+    "numq_over": "Solo quelli oltre il minimo",
+    "numq_all_short": "TUTTI",
+    "numq_over_short": "OLTRE"
   },
   "terminals": {
     "edit": "Modifica terminal",

@@ -39,6 +39,13 @@
               hide-details
             />
             <v-text-field
+              v-else-if="d.kind === 'text'"
+              v-model="values[d.key]"
+              :label="d.label"
+              density="compact"
+              hide-details
+            />
+            <v-text-field
               v-else
               v-model.number="values[d.key]"
               type="number"
@@ -116,7 +123,7 @@ const { t } = useI18n();
 interface Def {
   key: string;
   label: string;
-  kind: 'switch' | 'select' | 'int' | 'float';
+  kind: 'switch' | 'select' | 'int' | 'float' | 'text';
   items?: Array<{ title: string; value: string | number }>;
   price?: boolean;
 }
@@ -134,6 +141,11 @@ const basicDefs = computed<Def[]>(() => [
   { key: 'ore', label: t('carrier_services.f_cutoff_hour'), kind: 'int' },
   { key: 'coefficiente', label: t('carrier_services.f_coefficient'), kind: 'float', price: true },
   { key: 'fuel_surc', label: t('carrier_services.f_fuel_surcharge'), kind: 'float', price: true },
+  { key: 'zone_dist_km', label: t('carrier_services.km_enable'), kind: 'switch' },
+  { key: 'zone_km_fasce', label: t('carrier_services.km_fasce'), kind: 'text' },
+  { key: 'zone_km_moltipl', label: t('carrier_services.km_moltipl'), kind: 'switch' },
+  { key: 'zone_km_duplica', label: t('carrier_services.km_duplica'), kind: 'switch' },
+  { key: 'zone_km_daqui', label: t('carrier_services.km_daqui'), kind: 'text' },
 ]);
 
 function fromField(f: ServiceFieldDef): Def {
@@ -179,7 +191,7 @@ watch(
 watch(chosen, (keys) => {
   for (const d of allDefs.value) {
     if (keys.includes(d.key) && values[d.key] === undefined) {
-      values[d.key] = d.kind === 'switch' ? 'N' : d.kind === 'select' ? (d.items?.[0]?.value ?? '') : 0;
+      values[d.key] = d.kind === 'switch' ? 'N' : d.kind === 'select' ? (d.items?.[0]?.value ?? '') : d.kind === 'text' ? '' : 0;
     }
   }
 });

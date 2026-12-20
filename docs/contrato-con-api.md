@@ -566,3 +566,19 @@ Origen: pedido directo — poder enviar por correo las AWB ya generadas de un cl
 ## AF. Listinos de proveedor con precio por API (2026-12-14)
 
 `GET api_listini_packs` devuelve en cada pack `api: 'S' | 'N'`. Con `'S'` (hoy Forward Air) el precio lo da la API del proveedor: la pantalla no muestra matriz ni importación, y el API responde 409 `PACK_PRICED_BY_API` a la escritura o importación de precios. El editor de suplementos sí se muestra: lo que se configure ahí se suma al coste de la API, en la divisa del pack (2026-12-15). Requiere la migración `20261217_forward_air_listini_api` de `tmwe_api`; sin ella todos son `'N'`. Estado: en el código de `sandbox`, sin desplegar.
+
+## AG. Servicios de proveedor: paridad con `fnt_serv` (2026-12-20)
+
+Todo sobre `api_supplier_services`, ya en `sandbox` (API y SPA). Detalle de reglas y campos en el repo del API: `docs/03-diseno/paridad_servizi_fornitori/`.
+
+| Petición | Qué hace |
+|---|---|
+| `GET ?view=overview[&include_tmwe=1]` | Todos los servicios activos con los 105 campos (sin textos largos), `fornitore_nome`, `servizio_cliente`, `n_listini`, `suppl_auto`. Los propios (`id_fornitore=1`) solo con `include_tmwe=1`. |
+| `GET ?view=history&id=` | Cambios del servicio en `log_modifiche` (`valore` = valor anterior). |
+| `GET ?view=master_check&id=` | `{master, own, previous:{id,descr}}`: qué servicio propio es hoy el master de la combinación. |
+| `GET ?view=lock_status&id=` | `{locked, customers}`: clientes activos con el servicio bloqueado y total. |
+| `POST {action:'bulk_update', ids, fields}` | Edición múltiple (84 campos), solo servicios activos y solo lo que cambia. |
+| `POST {action:'copy_settings', source_id, target_ids, blocks}` | Copiar ajustes: `dimensions`, `auto_suppl`, `goods`, `country_spp`. |
+| `POST {action:'lock_customers', id, mode:'lock'\|'unlock', dry_run?}` | Bloquea o libera el servicio en todos los clientes activos (por conjuntos, con historial). `dry_run` solo cuenta. |
+| `POST {action:'clone', id, from_paese_iso?, link_variant?}` | Clonar a otro país; con `link_variant` queda como variante de la raíz. 409 si el país es el mismo o ya hay una variante. |
+| `POST {item:{id,...}}` | Acepta los 105 campos; `master` solo en servicios propios; un master nuevo deja a los demás de la combinación en `N`. |

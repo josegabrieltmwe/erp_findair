@@ -25,6 +25,10 @@ describe('applyServiceFilters', () => {
     expect(applyServiceFilters(data, { ...emptyFilters(), linked: 'express' }).map((s) => s.id)).toEqual([2]);
     expect(applyServiceFilters(data, { ...emptyFilters(), goodsField: 'opz_pharma', goodsValue: 'A' }).map((s) => s.id)).toEqual([2]);
   });
+  it('filtra la familia de variantes de un servicio base', () => {
+    const fam: CarrierService[] = [sv({ id: 10 }), sv({ id: 11, variante_id_servizio: 10 }), sv({ id: 12, variante_id_servizio: 99 })];
+    expect(applyServiceFilters(fam, { ...emptyFilters(), family: '10' }).map((s) => s.id)).toEqual([10, 11]);
+  });
   it('cuenta los filtros activos', () => {
     expect(activeFilterCount(emptyFilters())).toBe(0);
     expect(activeFilterCount({ ...emptyFilters(), tipo: 'AIR', includeTmwe: true })).toBe(2);

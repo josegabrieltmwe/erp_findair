@@ -5,6 +5,7 @@
       :subtitle="t('carrier_services.subtitle')"
     />
 
+    <ServiceCloneDialog v-model="cloneDialog" :service="cloneTarget" @done="onCloned" />
     <ServiceBulkDialogs v-model:mode="bulkMode" :ids="selectedServices.map((r) => r.id)" :country-groups="countryGroups" @done="onBulkDone" />
 
     <!-- ═══ LANDING ═══ -->
@@ -67,6 +68,7 @@
           <v-select v-model="extra.prioritario" :items="withAny(priorityItems)" :label="t('carrier_services.f_priority')" density="compact" hide-details style="max-width: 150px" />
           <v-select v-model="extra.livello" :items="withAny(livelloItems)" :label="t('carrier_services.fld.livello')" density="compact" hide-details style="max-width: 160px" />
           <v-select v-model="extra.listini" :items="listiniItems" :label="t('carrier_services.flt.listini')" density="compact" hide-details style="max-width: 190px" />
+          <v-text-field v-model="extra.family" :label="t('carrier_services.flt.family')" density="compact" hide-details clearable style="max-width: 200px" />
           <v-text-field v-model="extra.linked" :label="t('carrier_services.flt.linked')" density="compact" hide-details clearable style="max-width: 260px" />
         </div>
         <div v-if="showMore" class="cm-filters mt-3">
@@ -241,6 +243,7 @@
           <div v-else class="cm-grid">
             <v-text-field v-model="editForm.descr" :label="t('carrier_services.f_description')" density="compact" />
             <v-select
+              v-if="isOwnService"
               v-model="editForm.tipo"
               :items="tipoItems"
               item-title="title"
@@ -282,8 +285,8 @@
             <v-text-field v-if="canSeePriceParams" v-model.number="editForm.fuel_surc" :label="t('carrier_services.f_fuel_surcharge')" type="number" step="0.01" density="compact" />
             <v-text-field v-if="canSeePriceParams" v-model.number="editForm.coefficiente" :label="t('carrier_services.f_coefficient')" type="number" step="0.01" density="compact" />
           </div>
-          <!-- Tarificación por distancia (zona KM) -->
-          <div v-if="editMode" class="mt-4 pt-3" style="border-top: 1px solid rgba(0,0,0,0.08)">
+          <!-- Tarificación por distancia (zona KM): no existe en zonas SUB -->
+          <div v-if="editMode && showsKm(currentZoneMode)" class="mt-4 pt-3" style="border-top: 1px solid rgba(0,0,0,0.08)">
             <div class="d-flex align-center mb-2">
               <v-switch
                 v-model="kmEnabled"
@@ -325,8 +328,12 @@
           :editing="editMode"
           :is-own="isOwnService"
           :country-groups="countryGroups"
+          :services="refServices"
+          :service-id="selected.id"
+          :fornitore-id="Number(selected.id_fornitore) || 0"
           @change="onAdvancedChange"
         />
+        <ServiceLockPanel v-if="!editMode" :service-id="selected.id" @notify="onLockNotify" />
       </div>
 
       <!-- SUPPLEMENTS -->
@@ -365,6 +372,15 @@
           </template>
           <template #cell.orderby="{ item }">
             {{ (item as IndexedSupplement).orderby }}
+          </template>
+          <template #cell.rule="{ item }">
+            <span class="cm-cell-hint">{{ supplRule(item as IndexedSupplement) }}</span>
+          </template>
+          <template #cell.min_ptax_kg="{ item }">{{ Number((item as IndexedSupplement).min_ptax_kg) > 0 ? (item as IndexedSupplement).min_ptax_kg : '' }}</template>
+          <template #cell.sides="{ item }">{{ supplSides(item as IndexedSupplement) }}</template>
+          <template #cell.girth="{ item }">{{ supplGirth(item as IndexedSupplement) }}</template>
+          <template #cell.pieces="{ item }">
+            {{ Number((item as IndexedSupplement).num_colli_min) > 0 ? `${(item as IndexedSupplement).num_colli_min} ${(item as IndexedSupplement).num_colli_qta === 'O' ? t('carrier_services.numq_over_short') : t('carrier_services.numq_all_short')}` : '' }}
           </template>
           <template #cell.actions="{ item }">
             <div class="cm-actions-right">
@@ -678,6 +694,21 @@
           </div>
 
           <div class="cm-grid mb-3">
+            <v-text-field v-model.number="supplForm.lato2_sup" :label="t('carrier_services.f_lato2_sup')" type="number" step="0.1" density="compact" />
+            <v-text-field v-model.number="supplForm.min_ptax_kg" :label="t('carrier_services.f_min_ptax_kg')" type="number" step="0.01" density="compact" />
+          </div>
+
+          <div class="cm-grid mb-3">
+            <v-select v-model="supplForm.once_collo" :items="onceColloItems" :label="t('carrier_services.f_once_collo')" density="compact" />
+            <v-select v-model="supplForm.num_colli_qta" :items="numColliQtaItems" :label="t('carrier_services.f_num_colli_qta')" density="compact" />
+          </div>
+
+          <div class="cm-grid mb-3">
+            <v-text-field v-model.number="supplForm.lperimetro_min" :label="t('carrier_services.f_lperimetro_min')" type="number" step="0.1" density="compact" />
+            <v-text-field v-model.number="supplForm.lperimetro_max" :label="t('carrier_services.f_lperimetro_max')" type="number" step="0.1" density="compact" />
+          </div>
+
+          <div class="cm-grid mb-3">
             <v-text-field v-model.number="supplForm.perimetro_min" :label="t('carrier_services.f_perimetro_min')" type="number" step="0.1" density="compact" />
             <v-text-field v-model.number="supplForm.perimetro_max" :label="t('carrier_services.f_perimetro_max')" type="number" step="0.1" density="compact" />
           </div>
@@ -745,6 +776,9 @@ import CmSupplementAutocomplete from '../components/CmSupplementAutocomplete.vue
 import CmSupplierServiceAutocomplete from '../components/CmSupplierServiceAutocomplete.vue';
 import ServiceFieldSections from '../components/ServiceFieldSections.vue';
 import ServiceBulkDialogs from '../components/ServiceBulkDialogs.vue';
+import ServiceLockPanel from '../components/ServiceLockPanel.vue';
+import ServiceCloneDialog from '../components/ServiceCloneDialog.vue';
+import { cleanedValues, showsKm } from '../services/serviceFormRules';
 import { SERVICE_FIELD_KEYS, TMWE_FORNITORE_ID } from '../services/serviceFields';
 import { geographicConfigService } from '../../geographic_config/services/geographicConfig.service';
 import CmPaesiSelect from '../../geographic_config/components/CmPaesiSelect.vue';
@@ -825,6 +859,14 @@ const andOrItems = computed(() => [
   { title: t('carrier_services.and_or_any'), value: 'O' },
   { title: t('carrier_services.and_or_all'), value: 'A' },
 ]);
+const onceColloItems = computed(() => [
+  { title: t('carrier_services.once_sped'), value: 'O' },
+  { title: t('carrier_services.once_colli'), value: 'C' },
+]);
+const numColliQtaItems = computed(() => [
+  { title: t('carrier_services.numq_all'), value: 'T' },
+  { title: t('carrier_services.numq_over'), value: 'O' },
+]);
 const onlyoneItems = computed(() => [
   { title: t('carrier_services.onlyone_all'), value: 'N' },
   { title: t('carrier_services.onlyone_first'), value: 'S' },
@@ -832,6 +874,29 @@ const onlyoneItems = computed(() => [
   { title: t('carrier_services.onlyone_s2'), value: 'S2' },
   { title: t('carrier_services.onlyone_s3'), value: 'S3' },
 ]);
+
+const ONLYONE_SHORT: Record<string, string> = { N: 'ALL', S: 'ONE', S1: 'ONE1', S2: 'ONE2', S3: 'ONE3' };
+const COLLI_PALL_SHORT: Record<string, string> = { C: 'colli', E: 'colli+plt', P: 'plt' };
+/** Resumen de la regla como la lista del legado: ONE/ALL · colli/pallet · SPED/COLLI · AND/OR. */
+function supplRule(s: ServiceSupplement): string {
+  return [
+    ONLYONE_SHORT[String(s.onlyone ?? 'N')] ?? '',
+    COLLI_PALL_SHORT[String(s.colli_pall ?? 'E')] ?? '',
+    s.once_collo === 'C' ? 'COLLI' : 'SPED',
+    s.and_or === 'A' ? 'AND' : 'OR',
+  ].join(' · ');
+}
+function supplSides(s: ServiceSupplement): string {
+  const parts: string[] = [];
+  if (Number(s.lato_sup) > 0) parts.push(`> ${Number(s.lato_sup)}`);
+  if (Number(s.lato2_sup) > 0) parts.push(`2º > ${Number(s.lato2_sup)}`);
+  if (Number(s.lato_a) > 0) parts.push(`${Number(s.lato_a)}×${Number(s.lato_b)}×${Number(s.lato_h)}`);
+  return parts.join(' · ');
+}
+function supplGirth(s: ServiceSupplement): string {
+  const range = (min: unknown, max: unknown): string => [Number(min) > 0 ? `> ${Number(min)}` : '', Number(max) > 0 ? `< ${Number(max)}` : ''].filter(Boolean).join(' ');
+  return [range(s.perimetro_min, s.perimetro_max), range(s.lperimetro_min, s.lperimetro_max)].filter(Boolean).join(' | ');
+}
 
 function wayLabel(way: string | undefined): string {
   return way === 'T' ? t('carrier_services.way_ground') : t('carrier_services.way_air');
@@ -1048,6 +1113,7 @@ function selectService(sv: CarrierService): void {
   void loadSupplements(sv.id);
   void loadZones(1);
   void loadCountryGroups();
+  void loadRefServices();
 }
 
 function backToLanding(): void {
@@ -1083,6 +1149,7 @@ function startEdit(): void {
     advOriginal[k] = s[k];
   }
   void loadCountryGroups();
+  void loadRefServices();
   editMode.value = true;
 }
 
@@ -1093,6 +1160,23 @@ async function saveService(): Promise<void> {
     const changed: Record<string, unknown> = {};
     for (const k of SERVICE_FIELD_KEYS) {
       if (advForm[k] !== undefined && advForm[k] !== advOriginal[k]) changed[k] = advForm[k];
+    }
+    // Limpieza que el legado hace al guardar (palés/bultos, km en zonas SUB, bidireccional)
+    const finalState: Record<string, unknown> = { ...selected.value, ...editForm, ...advForm };
+    for (const [k, v] of Object.entries(cleanedValues(finalState))) {
+      if (String(finalState[k] ?? '') !== String(v)) changed[k] = v;
+    }
+    // Un master nuevo desplaza al actual de la combinación: se avisa antes (fnt_serv_master_check_ajax)
+    if (changed.master === 'S' && selected.value.master !== 'S') {
+      const check = await supplierServiceService.masterCheck(selected.value.id);
+      const prev = check?.previous;
+      const ok = await confirm.ask({
+        message: prev
+          ? t('carrier_services.master.confirm_replace', { name: prev.descr, id: prev.id })
+          : t('carrier_services.master.confirm_set'),
+        title: t('carrier_services.master.confirm_title'),
+      });
+      if (!ok) return;
     }
     await supplierServiceService.update({ id: selected.value.id, ...editForm, ...changed });
     Object.assign(selected.value, editForm, changed);
@@ -1124,6 +1208,11 @@ const supplementsHeaders: DataTableHeader[] = [
   { title: t('carrier_services.col_supplement') as string, key: 'id_suppl' },
   { title: t('carrier_services.col_weight_range') as string, key: 'weight_range', sortable: false },
   { title: t('carrier_services.col_order') as string, key: 'orderby', width: 80 },
+  { title: t('carrier_services.sc.rule') as string, key: 'rule', sortable: false },
+  { title: t('carrier_services.sc.min_kg') as string, key: 'min_ptax_kg', width: 80, sortable: false },
+  { title: t('carrier_services.sc.sides') as string, key: 'sides', sortable: false },
+  { title: t('carrier_services.sc.girth') as string, key: 'girth', sortable: false },
+  { title: t('carrier_services.sc.pieces') as string, key: 'pieces', width: 90, sortable: false },
   { title: t('common.actions') as string, key: 'actions', width: 90, align: 'end', sortable: false },
 ];
 const supplementsSortKeyMap: Record<string, string> = { id_suppl: 'id_suppl', orderby: 'orderby' };
@@ -1146,6 +1235,12 @@ interface SupplFormState {
   lato_b: number;
   lato_h: number;
   lato_sup: number;       // any side > this (cm)
+  lato2_sup: number;      // second longest side > this (cm)
+  min_ptax_kg: number;    // minimum taxable weight when applied
+  once_collo: string;     // O once per shipment / C per parcel
+  num_colli_qta: string;  // T all parcels / O only those above the minimum
+  lperimetro_min: number; // length + girth range (cm)
+  lperimetro_max: number;
   num_colli_min: number;  // multicollo if pieces > this
   perimetro_min: number;
   perimetro_max: number;
@@ -1166,6 +1261,12 @@ const SUPPL_DEFAULTS: Omit<SupplFormState, 'id' | 'id_servizio'> = {
   lato_b: 0,
   lato_h: 0,
   lato_sup: 0,
+  lato2_sup: 0,
+  min_ptax_kg: 0,
+  once_collo: 'O',
+  num_colli_qta: 'T',
+  lperimetro_min: 0,
+  lperimetro_max: 0,
   num_colli_min: 0,
   perimetro_min: 0,
   perimetro_max: 0,
@@ -1220,6 +1321,12 @@ function openSupplEdit(s: ServiceSupplement): void {
   supplForm.lato_b = num(s.lato_b);
   supplForm.lato_h = num(s.lato_h);
   supplForm.lato_sup = num(s.lato_sup);
+  supplForm.lato2_sup = num(s.lato2_sup);
+  supplForm.min_ptax_kg = num(s.min_ptax_kg);
+  supplForm.once_collo = (s.once_collo as string) ?? 'O';
+  supplForm.num_colli_qta = (s.num_colli_qta as string) ?? 'T';
+  supplForm.lperimetro_min = num(s.lperimetro_min);
+  supplForm.lperimetro_max = num(s.lperimetro_max);
   supplForm.num_colli_min = num(s.num_colli_min);
   supplForm.perimetro_min = num(s.perimetro_min);
   supplForm.perimetro_max = num(s.perimetro_max);
@@ -1521,20 +1628,35 @@ async function createService(): Promise<void> {
 }
 
 // ── Clone ──
-async function openClone(sv: CarrierService): Promise<void> {
-  const ok = await confirm.ask({
-    message: t('carrier_services.confirm_clone', { name: sv.descr || '#' + sv.id }),
-    title: t('carrier_services.confirm_clone_title'),
-  });
-  if (!ok) return;
+const cloneDialog = ref(false);
+const cloneTarget = ref<CarrierService | null>(null);
+function openClone(sv: CarrierService): void {
+  cloneTarget.value = sv;
+  cloneDialog.value = true;
+}
+async function onCloned(): Promise<void> {
+  toast.success(t('carrier_services.service_cloned'));
+  refServicesLoaded = false;
+  await loadServices();
+}
+
+// Servicios de referencia (selectores de variante, zona por API, recogida y entrega): incluye los propios
+const refServices = ref<CarrierService[]>([]);
+let refServicesLoaded = false;
+async function loadRefServices(): Promise<void> {
+  if (refServicesLoaded) return;
   try {
-    await supplierServiceService.clone(sv.id);
-    toast.success(t('carrier_services.service_cloned'));
-    await loadServices();
-  } catch (e) {
-    toast.error(e instanceof Error ? e.message : String(e));
+    refServices.value = await supplierServiceService.listOverview(true);
+    refServicesLoaded = true;
+  } catch {
+    refServices.value = [];
   }
 }
+function onLockNotify(kind: 'success' | 'error', message: string): void {
+  if (kind === 'success') toast.success(message);
+  else toast.error(message);
+}
+const currentZoneMode = computed(() => String((editMode.value ? advForm.zone_subzone : selected.value?.zone_subzone) ?? selected.value?.zone_subzone ?? 'ZON'));
 
 // ── Delete ──
 async function openDelete(sv: CarrierService): Promise<void> {

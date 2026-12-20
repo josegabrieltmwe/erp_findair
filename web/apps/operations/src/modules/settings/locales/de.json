@@ -646,7 +646,8 @@
       "opz_adr_excepted": "ADR freigestellte Mengen",
       "opz_adr_limited": "ADR begrenzte Mengen",
       "spp_from": "von Gruppe",
-      "spp_to": "nach Gruppe"
+      "spp_to": "nach Gruppe",
+      "variante_id_servizio": "Variante von Service"
     },
     "grp": {
       "identification": "Identifikation und Sichtbarkeit",
@@ -719,6 +720,14 @@
         "N": "Nur Pakete",
         "S": "Pakete und Paletten",
         "B": "Nur Paletten"
+      },
+      "ref": {
+        "none_variant": "Keine Variante (Basisservice)",
+        "none_zone": "Service wählen, dessen Zonen/Preise genutzt werden",
+        "none_pickup": "Nicht vorgesehen",
+        "none_delivery": "Nicht vorgesehen",
+        "is_pickup": "Ist ein Abholservice",
+        "is_delivery": "Ist ein Zustellservice"
       }
     },
     "own_only": "Nur für eigene Services (TMWE)",
@@ -746,7 +755,8 @@
       "c_listini": "Preislisten",
       "c_hours": "Cut-off (Std.)",
       "c_suppl": "Zuschläge",
-      "any": "Beliebig"
+      "any": "Beliebig",
+      "family": "Variantenfamilie (ID Basisservice)"
     },
     "bulk": {
       "edit": "Auswahl bearbeiten",
@@ -773,7 +783,54 @@
       "field": "Feld",
       "previous": "Vorheriger Wert",
       "user": "Benutzer"
-    }
+    },
+    "lock": {
+      "title": "Sperre bei Kunden",
+      "status": "Bei {locked} von {total} aktiven Kunden gesperrt",
+      "check": "Prüfen",
+      "lock_all": "Bei allen Kunden sperren",
+      "unlock_all": "Sperren bei Kunden aufheben",
+      "hint": "Ein gesperrter Service wird dem Kunden nicht angeboten. Nur aktive Kunden sind betroffen.",
+      "confirm_title_lock": "Service bei allen Kunden sperren",
+      "confirm_title_unlock": "Sperren bei Kunden aufheben",
+      "preview_lock": "Der Service wird bei {n} weiteren Kunden gesperrt (von {total} aktiven).",
+      "preview_unlock": "Die Sperre wird bei {n} Kunden aufgehoben.",
+      "preview_hint": "Jede Änderung wird im Verlauf erfasst.",
+      "apply": "Bestätigen",
+      "done_lock": "Bei {locked} von {total} Kunden gesperrt",
+      "done_unlock": "Noch {locked} Kunden gesperrt (von {total})"
+    },
+    "clone_dlg": {
+      "title": "Service klonen",
+      "new_origin": "Herkunftsland des neuen Service (optional)",
+      "link_variant": "Als Variante dieses Service verknüpfen",
+      "hint_variant": "Die Kopie behält alle Einstellungen und Zuschläge und wird mit dem Basisservice verknüpft. Pro Herkunftsland ist nur eine Variante erlaubt.",
+      "hint_plain": "Eine unabhängige Kopie mit denselben Einstellungen und Zuschlägen."
+    },
+    "master": {
+      "confirm_title": "Standardservice ändern",
+      "confirm_replace": "Dieser wird der Standardservice (Master) für Geozone, Herkunft und Typ. {name} (ID {id}) ist es dann nicht mehr.",
+      "confirm_set": "Dieser wird der Standardservice (Master) für Geozone, Herkunft und Typ."
+    },
+    "sc": {
+      "rule": "Regel",
+      "min_kg": "Min. kg",
+      "sides": "Seiten (cm)",
+      "girth": "Umfang (cm)",
+      "pieces": "Pakete"
+    },
+    "f_lato2_sup": "Zweitlängste Seite > (cm)",
+    "f_min_ptax_kg": "Mindestberechnungsgewicht (kg)",
+    "f_once_collo": "Anwenden",
+    "f_num_colli_qta": "Gezählte Pakete",
+    "f_lperimetro_min": "Länge + Umfang min (cm)",
+    "f_lperimetro_max": "Länge + Umfang max (cm)",
+    "once_sped": "Einmal pro Sendung",
+    "once_colli": "Für jedes passende Paket",
+    "numq_all": "Alle Pakete",
+    "numq_over": "Nur die über dem Minimum",
+    "numq_all_short": "ALLE",
+    "numq_over_short": "ÜBER"
   },
   "terminals": {
     "edit": "Edit terminal",

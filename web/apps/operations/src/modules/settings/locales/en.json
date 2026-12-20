@@ -646,7 +646,8 @@
       "opz_adr_excepted": "ADR excepted quantities",
       "opz_adr_limited": "ADR limited quantities",
       "spp_from": "from group",
-      "spp_to": "to group"
+      "spp_to": "to group",
+      "variante_id_servizio": "Variant of service"
     },
     "grp": {
       "identification": "Identification and visibility",
@@ -719,6 +720,14 @@
         "N": "Parcels only",
         "S": "Parcels and pallets",
         "B": "Pallets only"
+      },
+      "ref": {
+        "none_variant": "Not a variant (base service)",
+        "none_zone": "Select the service whose zones/prices are used",
+        "none_pickup": "Not foreseen",
+        "none_delivery": "Not foreseen",
+        "is_pickup": "This is a pick-up service",
+        "is_delivery": "This is a delivery service"
       }
     },
     "own_only": "Only for own (TMWE) services",
@@ -746,7 +755,8 @@
       "c_listini": "Price lists",
       "c_hours": "Cut-off (h)",
       "c_suppl": "Supplements",
-      "any": "Any"
+      "any": "Any",
+      "family": "Variant family (base service id)"
     },
     "bulk": {
       "edit": "Edit selected",
@@ -773,7 +783,54 @@
       "field": "Field",
       "previous": "Previous value",
       "user": "User"
-    }
+    },
+    "lock": {
+      "title": "Block in customers",
+      "status": "Blocked in {locked} of {total} active customers",
+      "check": "Check",
+      "lock_all": "Block in all customers",
+      "unlock_all": "Remove blocks from customers",
+      "hint": "A blocked service is not offered to that customer. Only active customers are affected.",
+      "confirm_title_lock": "Block service in all customers",
+      "confirm_title_unlock": "Remove blocks from customers",
+      "preview_lock": "The service will be blocked in {n} more customers (of {total} active).",
+      "preview_unlock": "The block will be removed from {n} customers.",
+      "preview_hint": "Each change is recorded in the history.",
+      "apply": "Confirm",
+      "done_lock": "Blocked in {locked} of {total} customers",
+      "done_unlock": "{locked} customers still blocked (of {total})"
+    },
+    "clone_dlg": {
+      "title": "Clone service",
+      "new_origin": "Origin country of the new service (optional)",
+      "link_variant": "Link as a variant of this service",
+      "hint_variant": "The copy keeps all settings and supplements and is linked to the base service. Only one variant per origin country is allowed.",
+      "hint_plain": "An independent copy with the same settings and supplements."
+    },
+    "master": {
+      "confirm_title": "Change default service",
+      "confirm_replace": "This becomes the default (master) service for its geozone, origin and type. {name} (ID {id}) will stop being the default.",
+      "confirm_set": "This becomes the default (master) service for its geozone, origin and type."
+    },
+    "sc": {
+      "rule": "Rule",
+      "min_kg": "Min kg",
+      "sides": "Sides (cm)",
+      "girth": "Girth (cm)",
+      "pieces": "Parcels"
+    },
+    "f_lato2_sup": "Second longest side > (cm)",
+    "f_min_ptax_kg": "Minimum taxable weight (kg)",
+    "f_once_collo": "Apply",
+    "f_num_colli_qta": "Parcels counted",
+    "f_lperimetro_min": "Length + girth min (cm)",
+    "f_lperimetro_max": "Length + girth max (cm)",
+    "once_sped": "Once per shipment",
+    "once_colli": "For each matching parcel",
+    "numq_all": "All parcels",
+    "numq_over": "Only those above the minimum",
+    "numq_all_short": "ALL",
+    "numq_over_short": "OVER"
   },
   "terminals": {
     "edit": "Edit terminal",
