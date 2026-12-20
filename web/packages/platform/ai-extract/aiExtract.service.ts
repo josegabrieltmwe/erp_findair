@@ -23,11 +23,21 @@ export interface AiExtractFileInput {
   filename: string;
 }
 
+/**
+ * Varios ficheros: `single` = todos son UNA expedición (el API los combina en una sola llamada a la IA);
+ * `per_file` = una por fichero (el comportamiento histórico del API). Ver tmwe_api
+ * docs/03-diseno/extraccion_ia_multiarchivo/PLAN.md.
+ */
+export type AiExtractGrouping = "single" | "per_file";
+
 export interface AiExtractInput {
   mode: AiExtractMode;
-  /** Texto pegado por el usuario. Mutuamente excluyente con `file` (solo uno por extracción). */
+  /** Texto pegado por el usuario. Mutuamente excluyente con `file` y `files` (solo una entrada por extracción). */
   text?: string;
   file?: AiExtractFileInput;
+  /** Varios ficheros de una misma extracción; con 2 o más se envía `grouping` (por defecto `single`). */
+  files?: AiExtractFileInput[];
+  grouping?: AiExtractGrouping;
   /** Si se aborta (p. ej. el usuario sale del chat), se deja de hacer polling; no cancela el job en el backend. */
   signal?: AbortSignal;
 }
@@ -38,6 +48,11 @@ export interface AiExtractResult {
   confidence?: number;
   warnings: string[];
   missingFields: string[];
+  /** Cuántos ficheros entraron en `extracted` (1 si el API no combinó) y cuántos se enviaron. */
+  filesUsed?: number;
+  filesTotal?: number;
+  /** Lo que hizo el API con varios ficheros (`metadata.grouping.applied`). */
+  groupingApplied?: AiExtractGrouping;
 }
 
 export type AiExtractErrorKind =
@@ -102,23 +117,53 @@ function firstStringArray(r: Record<string, unknown>, keys: string[]): string[] 
   return [];
 }
 
-function parseResult(raw: unknown): AiExtractResult {
+function confidenceOf(v: unknown): number | undefined {
+  if (typeof v === "number") return v;
+  if (isRecord(v) && typeof v.overall === "number") return v.overall;
+  return undefined;
+}
+
+function warningTexts(v: unknown): string[] {
+  if (!Array.isArray(v)) return [];
+  return v
+    .map((w) => (typeof w === "string" ? w : isRecord(w) && typeof w.message === "string" ? w.message : ""))
+    .filter(Boolean);
+}
+
+/**
+ * Cuerpo de `api_ai_extract` (`{success, data:{extracted_data, confidence, warnings, missing_fields}, metadata}`) o,
+ * por tolerancia, la forma plana de antes (`{extracted_data, confidence, ...}`). Si el API devolvió un resultado por
+ * fichero (`data.results[]`, no combinó), se usa el primero con datos y `filesUsed` lo dice.
+ */
+function parseResult(raw: unknown, filesTotal = 1): AiExtractResult {
   const r = isRecord(raw) ? raw : {};
-  const extracted = firstRecord(r, ["extracted_data", "data", "fields", "mapped_data"]);
+  const d = isRecord(r.data) ? r.data : r;
+  const meta = isRecord(r.metadata) ? r.metadata : {};
+
+  let source: Record<string, unknown> = d;
+  let extracted = firstRecord(d, ["extracted_data", "fields", "mapped_data"]);
+  if (Object.keys(extracted).length === 0 && Array.isArray(d.results)) {
+    const first = d.results.find(
+      (x): x is Record<string, unknown> => isRecord(x) && x.status === "success" && isRecord(x.extracted_data),
+    );
+    if (first) {
+      source = first;
+      extracted = first.extracted_data as Record<string, unknown>;
+    }
+  }
   if (Object.keys(extracted).length === 0) {
     throw new AiExtractError("La extracción no devolvió ningún campo utilizable.", "no_data");
   }
-  const confidence =
-    typeof r.confidence === "number"
-      ? r.confidence
-      : typeof r.score === "number"
-        ? r.score
-        : undefined;
+  const grouping = isRecord(meta.grouping) ? meta.grouping.applied : undefined;
+  const combined = grouping === "single";
   return {
     extracted,
-    confidence,
-    warnings: firstStringArray(r, ["warnings"]),
-    missingFields: firstStringArray(r, ["missing_fields", "missing"]),
+    confidence: confidenceOf(source.confidence) ?? confidenceOf(source.score),
+    warnings: warningTexts(source.warnings),
+    missingFields: firstStringArray(source, ["missing_fields", "missing"]),
+    filesUsed: combined && typeof meta.files_used === "number" ? meta.files_used : 1,
+    filesTotal,
+    groupingApplied: grouping === "single" || grouping === "per_file" ? grouping : undefined,
   };
 }
 
@@ -185,10 +230,18 @@ async function awaitExtraction(queued: AiExtractQueued, signal?: AbortSignal): P
  */
 export async function extractShipment(input: AiExtractInput): Promise<AiExtractResult> {
   const body: Record<string, unknown> = { extraction_mode: input.mode, async: true };
-  if (input.file) {
-    body.content = input.file.content;
-    body.mime_type = input.file.mimeType;
-    body.filename = input.file.filename;
+  const files = input.files ?? [];
+  let filesTotal = 1;
+  if (files.length > 1) {
+    // Varios ficheros: una sola expedición salvo que se pida otra cosa.
+    body.files = files.map((f) => ({ content: f.content, mime_type: f.mimeType, filename: f.filename }));
+    body.grouping = input.grouping ?? "single";
+    filesTotal = files.length;
+  } else if (files.length === 1 || input.file) {
+    const f = files[0] ?? (input.file as AiExtractFileInput);
+    body.content = f.content;
+    body.mime_type = f.mimeType;
+    body.filename = f.filename;
   } else if (input.text) {
     body.text = input.text;
   } else {
@@ -202,7 +255,7 @@ export async function extractShipment(input: AiExtractInput): Promise<AiExtractR
       signal: input.signal,
     });
     const result = isQueued(first) ? await awaitExtraction(first, input.signal) : first;
-    return parseResult(result);
+    return parseResult(result, filesTotal);
   } catch (e) {
     if (e instanceof AiExtractError) throw e;
     if ((e as { name?: unknown })?.name === "AbortError") throw e;
