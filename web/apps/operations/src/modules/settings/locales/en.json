@@ -723,7 +723,31 @@
     },
     "own_only": "Only for own (TMWE) services",
     "f_linked_service": "Linked own service",
-    "f_linked_service_hint": "The service we sell to customers that this supplier service delivers."
+    "f_linked_service_hint": "The service we sell to customers that this supplier service delivers.",
+    "flt": {
+      "more": "More filters",
+      "clear": "Clear filters",
+      "active": "{n} active",
+      "include_tmwe": "Include own (TMWE) services",
+      "listini": "Price lists",
+      "listini_yes": "With price lists",
+      "listini_no": "Without price lists",
+      "linked": "Linked own service (id or name)",
+      "goods_field": "Goods type",
+      "goods_value": "Handling",
+      "columns": "Columns",
+      "col_config": "Configuration",
+      "col_limits": "Weight limits",
+      "col_goods": "Accepted goods",
+      "col_suppl": "Automatic supplements",
+      "c_id": "ID",
+      "c_carrier": "Carrier",
+      "c_linked": "Own service",
+      "c_listini": "Price lists",
+      "c_hours": "Cut-off (h)",
+      "c_suppl": "Supplements",
+      "any": "Any"
+    }
   },
   "terminals": {
     "edit": "Edit terminal",

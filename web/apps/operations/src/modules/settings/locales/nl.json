@@ -723,7 +723,31 @@
     },
     "own_only": "Alleen voor eigen diensten (TMWE)",
     "f_linked_service": "Gekoppelde eigen dienst",
-    "f_linked_service_hint": "De dienst die we aan klanten verkopen en die deze leveranciersdienst uitvoert."
+    "f_linked_service_hint": "De dienst die we aan klanten verkopen en die deze leveranciersdienst uitvoert.",
+    "flt": {
+      "more": "Meer filters",
+      "clear": "Filters wissen",
+      "active": "{n} actief",
+      "include_tmwe": "Eigen (TMWE) diensten opnemen",
+      "listini": "Prijslijsten",
+      "listini_yes": "Met prijslijsten",
+      "listini_no": "Zonder prijslijsten",
+      "linked": "Gekoppelde dienst (id of naam)",
+      "goods_field": "Soort goederen",
+      "goods_value": "Afhandeling",
+      "columns": "Kolommen",
+      "col_config": "Configuratie",
+      "col_limits": "Gewichtslimieten",
+      "col_goods": "Toegelaten goederen",
+      "col_suppl": "Automatische toeslagen",
+      "c_id": "ID",
+      "c_carrier": "Vervoerder",
+      "c_linked": "Eigen dienst",
+      "c_listini": "Prijslijsten",
+      "c_hours": "Cut-off (u)",
+      "c_suppl": "Toeslagen",
+      "any": "Alle"
+    }
   },
   "terminals": {
     "edit": "Edit terminal",

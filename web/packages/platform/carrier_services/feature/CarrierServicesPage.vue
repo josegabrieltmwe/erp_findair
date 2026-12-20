@@ -50,15 +50,56 @@
             hide-details
             style="max-width: 160px"
           />
+          <v-btn size="small" variant="text" :append-icon="showMore ? mdiChevronUp : mdiChevronDown" @click="showMore = !showMore">
+            {{ t('carrier_services.flt.more') }}
+            <v-chip v-if="extraActiveCount" size="x-small" color="primary" class="ml-2">{{ extraActiveCount }}</v-chip>
+          </v-btn>
+          <v-btn v-if="filterCount" size="small" variant="text" @click="clearFilters">{{ t('carrier_services.flt.clear') }}</v-btn>
           <v-spacer />
           <span class="cm-cell-hint">{{ t('carrier_services.n_services', { n: filteredServices.length }) }}</span>
+        </div>
+        <div v-if="showMore" class="cm-filters mt-3">
+          <v-text-field v-model="extra.origin" :label="t('carrier_services.f_origin')" density="compact" hide-details clearable style="max-width: 120px" />
+          <v-select v-model="extra.way" :items="withAny(wayItems)" :label="t('carrier_services.f_way')" density="compact" hide-details style="max-width: 150px" />
+          <v-select v-model="extra.zone_subzone" :items="withAny(zoneModelItems)" :label="t('carrier_services.fld.zone_subzone')" density="compact" hide-details style="max-width: 190px" />
+          <v-select v-model="extra.prioritario" :items="withAny(priorityItems)" :label="t('carrier_services.f_priority')" density="compact" hide-details style="max-width: 150px" />
+          <v-select v-model="extra.livello" :items="withAny(livelloItems)" :label="t('carrier_services.fld.livello')" density="compact" hide-details style="max-width: 160px" />
+          <v-select v-model="extra.listini" :items="listiniItems" :label="t('carrier_services.flt.listini')" density="compact" hide-details style="max-width: 190px" />
+          <v-text-field v-model="extra.linked" :label="t('carrier_services.flt.linked')" density="compact" hide-details clearable style="max-width: 260px" />
+        </div>
+        <div v-if="showMore" class="cm-filters mt-3">
+          <v-select
+            v-for="k in switchFilterKeys"
+            :key="k"
+            v-model="extra[k]"
+            :items="withAny(yesNoItems)"
+            :label="t('carrier_services.fld.' + k)"
+            density="compact"
+            hide-details
+            style="max-width: 200px"
+          />
+          <v-select v-model="extra.goodsField" :items="goodsFieldItems" :label="t('carrier_services.flt.goods_field')" density="compact" hide-details clearable style="max-width: 240px" />
+          <v-select v-model="extra.goodsValue" :items="withAny(triItems)" :label="t('carrier_services.flt.goods_value')" density="compact" hide-details :disabled="!extra.goodsField" style="max-width: 170px" />
+          <v-checkbox v-model="extra.includeTmwe" :label="t('carrier_services.flt.include_tmwe')" density="compact" hide-details @update:model-value="loadServices" />
+        </div>
+        <div v-if="showMore" class="cm-filters mt-3">
+          <span class="cm-cell-hint">{{ t('carrier_services.flt.columns') }}:</span>
+          <v-checkbox
+            v-for="g in COLUMN_GROUP_IDS"
+            :key="g"
+            v-model="visibleGroups"
+            :value="g"
+            :label="t('carrier_services.flt.col_' + g)"
+            density="compact"
+            hide-details
+          />
         </div>
       </v-card>
 
       <CmEmptyState
         v-if="!servicesLoading && !servicesError && filteredServices.length === 0"
         :icon="mdiTruck"
-        :title="hasFilters ? t('carrier_services.empty_filtered') : t('carrier_services.empty_pick_carrier')"
+        :title="t('carrier_services.empty_filtered')"
       />
       <ListingDataView
         v-else
@@ -97,6 +138,11 @@
         </template>
         <template #cell.tempi="{ item }">
           {{ (item as CarrierService).tempi }}d
+        </template>
+        <template v-for="c in extraColumns" :key="c.key" #[`cell.${c.key}`]="{ item }">
+          <span v-if="c.kind === 'switch'">{{ cellYesNo((item as CarrierService)[c.key]) }}</span>
+          <span v-else-if="c.kind === 'tri'">{{ cellTri((item as CarrierService)[c.key]) }}</span>
+          <span v-else>{{ (item as CarrierService)[c.key] ?? '' }}</span>
         </template>
         <template #cell.actions="{ item }">
           <div class="cm-actions-right">
@@ -645,9 +691,13 @@
 
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted } from 'vue';
+import { applyServiceFilters, activeFilterCount, emptyFilters, COLUMN_GROUPS, COLUMN_GROUP_IDS, type ColumnGroupId, type ColumnDef } from '../services/serviceListFilters';
+import { fieldsOfGroup } from '../services/serviceFields';
 import { useI18n } from 'vue-i18n';
 import {
   mdiPlus,
+  mdiChevronUp,
+  mdiChevronDown,
   mdiPencil,
   mdiDelete,
   mdiMagnify,
@@ -754,42 +804,85 @@ function wayLabel(way: string | undefined): string {
   return way === 'T' ? t('carrier_services.way_ground') : t('carrier_services.way_air');
 }
 
-const hasFilters = computed(() => !!(search.value || filterTipo.value || filterGeozona.value));
+// Filtros avanzados (paridad con la lista de fnt_serv) y columnas opcionales
+const showMore = ref(false);
+const extra = reactive(emptyFilters());
+const visibleGroups = ref<ColumnGroupId[]>([]);
+const switchFilterKeys = ['utilizza', 'master', 'manuale', 'lst_gest', 'anche_API'] as const;
+const yesNoItems = computed(() => [
+  { title: t('carrier_services.opt.yes'), value: 'S' },
+  { title: t('carrier_services.opt.no'), value: 'N' },
+]);
+const triItems = computed(() => ['A', 'S', 'N'].map((v) => ({ title: t(`carrier_services.opt.tri.${v}`), value: v })));
+const zoneModelItems = computed(() => ['ZON', 'SUB', 'APIZ', 'APIP'].map((v) => ({ title: t(`carrier_services.opt.zone_subzone.${v}`), value: v })));
+const livelloItems = computed(() => ['-1', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10'].map((v) => ({ title: t(`carrier_services.opt.livello.${v}`), value: v })));
+const listiniItems = computed(() => [
+  { title: t('carrier_services.flt.any'), value: '' },
+  { title: t('carrier_services.flt.listini_yes'), value: 'yes' },
+  { title: t('carrier_services.flt.listini_no'), value: 'no' },
+]);
+const goodsFieldItems = computed(() => fieldsOfGroup('goods').map((f) => ({ title: t(`carrier_services.fld.${f.key}`), value: f.key })));
+function withAny(items: { title: string; value: string }[]): { title: string; value: string }[] {
+  return [{ title: t('carrier_services.flt.any'), value: '' }, ...items];
+}
+function cellYesNo(v: unknown): string {
+  return v === 'S' ? t('carrier_services.opt.yes') : v === 'N' ? t('carrier_services.opt.no') : '';
+}
+function cellTri(v: unknown): string {
+  return v === 'A' || v === 'S' || v === 'N' ? t(`carrier_services.opt.tri.${v}`) : '';
+}
 
-const filteredServices = computed(() => {
-  let list = services.value;
-  if (search.value) {
-    const s = search.value.toLowerCase();
-    list = list.filter((sv) => (sv.descr || '').toLowerCase().includes(s));
-  }
-  if (filterTipo.value) list = list.filter((sv) => sv.tipo === filterTipo.value);
-  if (filterGeozona.value) list = list.filter((sv) => sv.geozona === filterGeozona.value);
-  return list;
-});
+const extraActiveCount = computed(() => activeFilterCount({ ...extra, search: '', carrier: null, tipo: '', geozona: '', includeTmwe: extra.includeTmwe }));
+const filterCount = computed(() => extraActiveCount.value + (search.value ? 1 : 0) + (filterTipo.value ? 1 : 0) + (filterGeozona.value ? 1 : 0) + (filterFornitore.value ? 1 : 0));
+function clearFilters(): void {
+  Object.assign(extra, emptyFilters(), { includeTmwe: extra.includeTmwe });
+  search.value = '';
+  filterTipo.value = '';
+  filterGeozona.value = '';
+  filterFornitore.value = null;
+}
+
+const filteredServices = computed(() =>
+  applyServiceFilters(services.value, {
+    ...extra,
+    search: search.value ?? '',
+    carrier: filterFornitore.value,
+    tipo: filterTipo.value,
+    geozona: filterGeozona.value,
+  }),
+);
+const extraColumns = computed<ColumnDef[]>(() => visibleGroups.value.flatMap((g) => COLUMN_GROUPS[g]));
 
 const selectedServices = ref<{ id: number }[]>([]);
 const servicesListSource = useClientSideListSource(filteredServices, { loading: servicesLoading });
-const servicesHeaders: DataTableHeader[] = [
+const COLUMN_TITLES: Record<string, string> = {
+  way: 'f_way', prioritario: 'f_priority', ore: 'flt.c_hours', coefficiente: 'f_coefficient', fuel_surc: 'f_fuel_surcharge',
+  servizio_cliente: 'flt.c_linked', n_listini: 'flt.c_listini', suppl_auto: 'flt.c_suppl',
+};
+function columnTitle(key: string): string {
+  return t(COLUMN_TITLES[key] ? `carrier_services.${COLUMN_TITLES[key]}` : `carrier_services.fld.${key}`) as string;
+}
+const servicesHeaders = computed<DataTableHeader[]>(() => [
+  { title: t('carrier_services.flt.c_id') as string, key: 'id', width: 70 },
   { title: t('carrier_services.col_description') as string, key: 'descr' },
+  { title: t('carrier_services.flt.c_carrier') as string, key: 'fornitore_nome', width: 150 },
   { title: t('carrier_services.col_type') as string, key: 'tipo', width: 80 },
   { title: t('carrier_services.col_geozone') as string, key: 'geozona', width: 80 },
   { title: t('carrier_services.col_origin') as string, key: 'from_paese_iso', width: 70 },
   { title: t('carrier_services.col_days') as string, key: 'tempi', width: 60 },
+  ...extraColumns.value.map((c) => ({ title: columnTitle(c.key), key: c.key, width: c.kind === 'tri' ? 110 : undefined })),
   { title: t('common.actions') as string, key: 'actions', width: 200, align: 'end', sortable: false },
-];
-const servicesSortKeyMap: Record<string, string> = {
-  descr: 'descr', tipo: 'tipo', geozona: 'geozona', from_paese_iso: 'from_paese_iso', tempi: 'tempi',
-};
+]);
+const servicesSortKeyMap = computed<Record<string, string>>(() => ({
+  id: 'id', descr: 'descr', fornitore_nome: 'fornitore_nome', tipo: 'tipo', geozona: 'geozona', from_paese_iso: 'from_paese_iso', tempi: 'tempi',
+  ...Object.fromEntries(extraColumns.value.map((c) => [c.key, c.key])),
+}));
 
 async function loadServices(): Promise<void> {
-  if (!filterFornitore.value) {
-    services.value = [];
-    return;
-  }
   servicesLoading.value = true;
   servicesError.value = null;
   try {
-    services.value = await supplierServiceService.listByFornitore(filterFornitore.value);
+    services.value = await supplierServiceService.listOverview(extra.includeTmwe);
   } catch (e) {
     servicesError.value = e instanceof Error ? e.message : String(e);
   } finally {
@@ -798,7 +891,7 @@ async function loadServices(): Promise<void> {
 }
 
 function onFornitoreChange(): void {
-  void loadServices();
+  // La lista completa ya está cargada: el proveedor solo filtra en cliente.
 }
 
 // ── Detail ──
@@ -1424,7 +1517,7 @@ function paeseToIso(p: PaeseLite | null, current: string): string {
 }
 
 onMounted(() => {
-  // Landing starts empty until a carrier is selected (parity with V1).
+  void loadServices();
   void paesiService
     .list()
     .then((list) => {

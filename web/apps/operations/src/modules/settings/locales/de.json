@@ -723,7 +723,31 @@
     },
     "own_only": "Nur für eigene Services (TMWE)",
     "f_linked_service": "Verknüpfter eigener Service",
-    "f_linked_service_hint": "Der Service, den wir Kunden verkaufen und den dieser Lieferantenservice erbringt."
+    "f_linked_service_hint": "Der Service, den wir Kunden verkaufen und den dieser Lieferantenservice erbringt.",
+    "flt": {
+      "more": "Weitere Filter",
+      "clear": "Filter löschen",
+      "active": "{n} aktiv",
+      "include_tmwe": "Eigene (TMWE) Services einbeziehen",
+      "listini": "Preislisten",
+      "listini_yes": "Mit Preislisten",
+      "listini_no": "Ohne Preislisten",
+      "linked": "Verknüpfter Service (ID oder Name)",
+      "goods_field": "Warenart",
+      "goods_value": "Behandlung",
+      "columns": "Spalten",
+      "col_config": "Konfiguration",
+      "col_limits": "Gewichtslimits",
+      "col_goods": "Zugelassene Waren",
+      "col_suppl": "Automatische Zuschläge",
+      "c_id": "ID",
+      "c_carrier": "Frachtführer",
+      "c_linked": "Eigener Service",
+      "c_listini": "Preislisten",
+      "c_hours": "Cut-off (Std.)",
+      "c_suppl": "Zuschläge",
+      "any": "Beliebig"
+    }
   },
   "terminals": {
     "edit": "Edit terminal",

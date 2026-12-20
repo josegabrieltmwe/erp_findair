@@ -723,7 +723,31 @@
     },
     "own_only": "Solo per servizi propri (TMWE)",
     "f_linked_service": "Servizio nostro collegato",
-    "f_linked_service_hint": "Il servizio che vendiamo ai clienti e che questo servizio del fornitore eroga."
+    "f_linked_service_hint": "Il servizio che vendiamo ai clienti e che questo servizio del fornitore eroga.",
+    "flt": {
+      "more": "Più filtri",
+      "clear": "Pulisci filtri",
+      "active": "{n} attivi",
+      "include_tmwe": "Includi servizi propri (TMWE)",
+      "listini": "Listini",
+      "listini_yes": "Con listini",
+      "listini_no": "Senza listini",
+      "linked": "Servizio collegato (id o nome)",
+      "goods_field": "Tipo di merce",
+      "goods_value": "Trattamento",
+      "columns": "Colonne",
+      "col_config": "Configurazione",
+      "col_limits": "Limiti di peso",
+      "col_goods": "Merce ammessa",
+      "col_suppl": "Supplementi automatici",
+      "c_id": "ID",
+      "c_carrier": "Corriere",
+      "c_linked": "Servizio nostro",
+      "c_listini": "Listini",
+      "c_hours": "Cut-off (h)",
+      "c_suppl": "Supplementi",
+      "any": "Qualsiasi"
+    }
   },
   "terminals": {
     "edit": "Modifica terminal",

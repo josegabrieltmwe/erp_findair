@@ -152,6 +152,15 @@ export const supplierServiceService = {
     return asArray<CarrierService>(raw);
   },
 
+  /**
+   * Lista completa de servicios para la rejilla (paridad con la lista de fnt_serv): campos del catálogo más
+   * `fornitore_nome`, `servizio_cliente`, `n_listini` y `suppl_auto`. Los servicios propios (TMWE) solo con `includeTmwe`.
+   */
+  async listOverview(includeTmwe = false): Promise<CarrierService[]> {
+    const raw = await http<unknown>(SERVICES, { query: { view: 'overview', include_tmwe: includeTmwe ? '1' : '0' } });
+    return asArray<CarrierService>(raw);
+  },
+
   async getById(id: number): Promise<CarrierService | null> {
     const raw = await http<unknown>(SERVICES, { query: { id: String(id) } });
     return asObject<CarrierService>(raw);
