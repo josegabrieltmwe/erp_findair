@@ -43,6 +43,22 @@ export interface CarrierService {
   [k: string]: unknown;
 }
 
+export interface BulkResult {
+  updated?: number[];
+  unchanged?: number[];
+  skipped?: number[];
+  copied?: number[];
+  supplements?: number;
+}
+
+export interface ServiceHistoryEntry {
+  id: number;
+  campo: string;
+  valore: string;
+  insert_datetime: string;
+  insert_user: number | string;
+}
+
 export interface CarrierServicePayload {
   id?: number;
   descr?: string;
@@ -191,6 +207,29 @@ export const supplierServiceService = {
       body: { action: 'clone', id },
     });
     assertOk(raw, 'Clone failed');
+  },
+
+  /** Edición múltiple (fnt_serv_mupd): cambia solo los campos indicados en los servicios activos de `ids`. */
+  async bulkUpdate(ids: number[], fields: Record<string, string | number>): Promise<BulkResult> {
+    const raw = await http<RawWriteResponse>(SERVICES, { method: 'POST', body: { action: 'bulk_update', ids, fields } });
+    assertOk(raw, 'Bulk update failed');
+    return (asObject<BulkResult>(raw?.data ?? raw) ?? {}) as BulkResult;
+  },
+
+  /** Copiar ajustes de un servicio a otros (fnt_serv_sppcopia): `blocks` son las claves de COPY_BLOCKS. */
+  async copySettings(sourceId: number, targetIds: number[], blocks: string[]): Promise<BulkResult> {
+    const raw = await http<RawWriteResponse>(SERVICES, {
+      method: 'POST',
+      body: { action: 'copy_settings', source_id: sourceId, target_ids: targetIds, blocks },
+    });
+    assertOk(raw, 'Copy failed');
+    return (asObject<BulkResult>(raw?.data ?? raw) ?? {}) as BulkResult;
+  },
+
+  /** Historial de cambios del servicio (log_modifiche); `valore` es el valor anterior. */
+  async history(id: number): Promise<ServiceHistoryEntry[]> {
+    const raw = await http<unknown>(SERVICES, { query: { view: 'history', id: String(id) } });
+    return asArray<ServiceHistoryEntry>(raw);
   },
 
   async remove(id: number): Promise<void> {

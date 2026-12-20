@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SERVICE_FIELDS, SERVICE_FIELD_KEYS, fieldsOfGroup, COUNTRY_SUPPLEMENT_IDS } from './serviceFields';
+import { SERVICE_FIELDS, SERVICE_FIELD_KEYS, fieldsOfGroup, COUNTRY_SUPPLEMENT_IDS, isMassEditable } from './serviceFields';
 import en from '../../../../apps/operations/src/modules/settings/locales/en.json';
 import es from '../../../../apps/operations/src/modules/settings/locales/es.json';
 import itLoc from '../../../../apps/operations/src/modules/settings/locales/it.json';
@@ -18,6 +18,13 @@ describe('serviceFields', () => {
     expect(fieldsOfGroup('goods')).toHaveLength(24);
     expect(fieldsOfGroup('country_supplements')).toHaveLength(COUNTRY_SUPPLEMENT_IDS.length * 2);
     expect(fieldsOfGroup('max_dimensions')).toHaveLength(12);
+  });
+
+  it('la edición múltiple cubre los campos del catálogo (84 del API menos los 5 de km de zona y 8 básicos)', () => {
+    const keys = SERVICE_FIELDS.filter(isMassEditable).map((f) => f.key);
+    expect(keys).toHaveLength(71);
+    expect(keys).not.toContain('master');
+    expect(keys).not.toContain('descr');
   });
 
   it.each(Object.keys(bundles))('tiene etiqueta y opciones en %s', (lang) => {

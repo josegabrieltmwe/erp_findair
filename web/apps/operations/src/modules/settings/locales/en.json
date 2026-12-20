@@ -747,6 +747,32 @@
       "c_hours": "Cut-off (h)",
       "c_suppl": "Supplements",
       "any": "Any"
+    },
+    "bulk": {
+      "edit": "Edit selected",
+      "copy": "Copy settings to selected",
+      "edit_title": "Edit {n} services",
+      "edit_hint": "Only the fields you pick are changed, and only on active services. Fields that already have that value are left alone. * affects price or availability.",
+      "fields": "Fields to change",
+      "apply": "Apply",
+      "copy_title": "Copy settings to {n} services",
+      "copy_hint": "Choose the service to copy from and what to copy. The same blocks as the old ERP.",
+      "source": "Copy from service",
+      "block_dimensions": "Maximum dimensions (and parcels/pallets setting)",
+      "block_auto_suppl": "Automatic supplements (replaces the target ones)",
+      "block_goods": "Accepted goods, delivery options and suburban surcharge",
+      "block_country_spp": "Supplements by country group",
+      "copy_self": "The source service is in the selection: it will be skipped.",
+      "copy_apply": "Copy",
+      "result": "{done} updated, {same} unchanged, {skipped} skipped"
+    },
+    "hist": {
+      "tab": "History",
+      "empty": "No changes recorded for this service.",
+      "date": "Date",
+      "field": "Field",
+      "previous": "Previous value",
+      "user": "User"
     }
   },
   "terminals": {

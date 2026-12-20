@@ -5,6 +5,8 @@
       :subtitle="t('carrier_services.subtitle')"
     />
 
+    <ServiceBulkDialogs v-model:mode="bulkMode" :ids="selectedServices.map((r) => r.id)" :country-groups="countryGroups" @done="onBulkDone" />
+
     <!-- ═══ LANDING ═══ -->
     <div v-if="viewState === 'landing'">
       <div class="cm-actions-right mb-3">
@@ -108,9 +110,13 @@
         :selected="selectedServices"
         :sort-key-map="servicesSortKeyMap"
         mode="infinite"
-        :selectable="false"
+        :selectable="true"
         @update:selected="selectedServices = $event"
       >
+        <template #bulk-actions>
+          <v-btn size="small" variant="tonal" :prepend-icon="mdiPencil" @click="bulkMode = 'edit'">{{ t('carrier_services.bulk.edit') }}</v-btn>
+          <v-btn size="small" variant="tonal" class="ml-2" :prepend-icon="mdiContentCopy" @click="bulkMode = 'copy'">{{ t('carrier_services.bulk.copy') }}</v-btn>
+        </template>
         <template #cell.descr="{ item }">
           <a class="cm-link" href="#" @click.prevent="selectService(item as CarrierService)">{{ (item as CarrierService).descr }}</a>
           <v-chip
@@ -187,7 +193,32 @@
         <v-tab value="info">{{ t('carrier_services.tab_info') }}</v-tab>
         <v-tab value="supplements">{{ t('carrier_services.tab_supplements', { n: supplements.length }) }}</v-tab>
         <v-tab value="zones">{{ t('carrier_services.tab_zones', { n: zonePage.total }) }}</v-tab>
+        <v-tab value="history">{{ t('carrier_services.hist.tab') }}</v-tab>
       </v-tabs>
+
+      <!-- HISTORIAL (log_modifiche) -->
+      <div v-show="detailTab === 'history'">
+        <v-progress-linear v-if="historyLoading" indeterminate class="mb-2" />
+        <p v-else-if="!history.length" class="cm-cell-hint">{{ t('carrier_services.hist.empty') }}</p>
+        <v-table v-else density="compact">
+          <thead>
+            <tr>
+              <th>{{ t('carrier_services.hist.date') }}</th>
+              <th>{{ t('carrier_services.hist.field') }}</th>
+              <th>{{ t('carrier_services.hist.previous') }}</th>
+              <th>{{ t('carrier_services.hist.user') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="h in history" :key="h.id">
+              <td class="cm-mono">{{ h.insert_datetime }}</td>
+              <td>{{ historyFieldLabel(h.campo) }}</td>
+              <td>{{ h.valore === '' ? '—' : h.valore }}</td>
+              <td>{{ h.insert_user }}</td>
+            </tr>
+          </tbody>
+        </v-table>
+      </div>
 
       <!-- INFO -->
       <div v-show="detailTab === 'info'">
@@ -690,7 +721,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, computed, onMounted } from 'vue';
+import { ref, reactive, computed, onMounted, watch } from 'vue';
 import { applyServiceFilters, activeFilterCount, emptyFilters, COLUMN_GROUPS, COLUMN_GROUP_IDS, type ColumnGroupId, type ColumnDef } from '../services/serviceListFilters';
 import { fieldsOfGroup } from '../services/serviceFields';
 import { useI18n } from 'vue-i18n';
@@ -713,6 +744,7 @@ import CmAnagraficaAutocomplete from '../../listini/components/CmAnagraficaAutoc
 import CmSupplementAutocomplete from '../components/CmSupplementAutocomplete.vue';
 import CmSupplierServiceAutocomplete from '../components/CmSupplierServiceAutocomplete.vue';
 import ServiceFieldSections from '../components/ServiceFieldSections.vue';
+import ServiceBulkDialogs from '../components/ServiceBulkDialogs.vue';
 import { SERVICE_FIELD_KEYS, TMWE_FORNITORE_ID } from '../services/serviceFields';
 import { geographicConfigService } from '../../geographic_config/services/geographicConfig.service';
 import CmPaesiSelect from '../../geographic_config/components/CmPaesiSelect.vue';
@@ -726,6 +758,7 @@ import type { Paginated } from '../../anagrafiche/services/api.types';
 import {
   supplierServiceService,
   type CarrierService,
+  type ServiceHistoryEntry,
   type CarrierServicePayload,
   type ServiceSupplement,
   type ServiceZone,
@@ -736,7 +769,7 @@ import {
   type ServicePriority,
 } from '../services/supplierService.service';
 
-const { t } = useI18n();
+const { t, te } = useI18n();
 const toast = useToastStore();
 const confirm = useConfirm();
 
@@ -896,7 +929,36 @@ function onFornitoreChange(): void {
 
 // ── Detail ──
 const selected = ref<CarrierService | null>(null);
-const detailTab = ref<'info' | 'supplements' | 'zones'>('info');
+const detailTab = ref<'info' | 'supplements' | 'zones' | 'history'>('info');
+
+// Acciones sobre la selección de la rejilla (edición múltiple / copiar ajustes)
+const bulkMode = ref<'edit' | 'copy' | null>(null);
+function onBulkDone(summary: string): void {
+  toast.success(summary);
+  selectedServices.value = [];
+  void loadServices();
+}
+
+// Historial del servicio abierto (log_modifiche)
+const history = ref<ServiceHistoryEntry[]>([]);
+const historyLoading = ref(false);
+async function loadHistory(id: number): Promise<void> {
+  historyLoading.value = true;
+  try {
+    history.value = await supplierServiceService.history(id);
+  } catch {
+    history.value = [];
+  } finally {
+    historyLoading.value = false;
+  }
+}
+function historyFieldLabel(campo: string): string {
+  const key = `carrier_services.fld.${campo}`;
+  return te(key) ? t(key) : campo;
+}
+watch(detailTab, (tab) => {
+  if (tab === 'history' && selected.value) void loadHistory(selected.value.id);
+});
 const editMode = ref(false);
 const savingService = ref(false);
 

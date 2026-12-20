@@ -747,6 +747,32 @@
       "c_hours": "Cut-off (Std.)",
       "c_suppl": "Zuschläge",
       "any": "Beliebig"
+    },
+    "bulk": {
+      "edit": "Auswahl bearbeiten",
+      "copy": "Einstellungen auf Auswahl kopieren",
+      "edit_title": "{n} Services bearbeiten",
+      "edit_hint": "Nur die gewählten Felder werden geändert, und nur bei aktiven Services. Felder mit gleichem Wert bleiben unberührt. * wirkt sich auf Preis oder Verfügbarkeit aus.",
+      "fields": "Zu ändernde Felder",
+      "apply": "Anwenden",
+      "copy_title": "Einstellungen auf {n} Services kopieren",
+      "copy_hint": "Quell-Service und zu kopierende Blöcke wählen. Es sind dieselben Blöcke wie im alten ERP.",
+      "source": "Kopieren von Service",
+      "block_dimensions": "Maximale Maße (und Pakete/Paletten)",
+      "block_auto_suppl": "Automatische Zuschläge (ersetzen die des Ziels)",
+      "block_goods": "Zugelassene Waren, Zustelloptionen und Umlandzuschlag",
+      "block_country_spp": "Zuschläge nach Ländergruppe",
+      "copy_self": "Der Quell-Service ist in der Auswahl: er wird übersprungen.",
+      "copy_apply": "Kopieren",
+      "result": "{done} aktualisiert, {same} unverändert, {skipped} übersprungen"
+    },
+    "hist": {
+      "tab": "Verlauf",
+      "empty": "Keine Änderungen für diesen Service erfasst.",
+      "date": "Datum",
+      "field": "Feld",
+      "previous": "Vorheriger Wert",
+      "user": "Benutzer"
     }
   },
   "terminals": {

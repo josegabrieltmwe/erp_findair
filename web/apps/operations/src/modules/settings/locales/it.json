@@ -747,6 +747,32 @@
       "c_hours": "Cut-off (h)",
       "c_suppl": "Supplementi",
       "any": "Qualsiasi"
+    },
+    "bulk": {
+      "edit": "Modifica selezionati",
+      "copy": "Copia impostazioni sui selezionati",
+      "edit_title": "Modifica {n} servizi",
+      "edit_hint": "Si modificano solo i campi scelti, solo sui servizi attivi. Quelli che hanno già quel valore non vengono toccati. * incide su prezzo o disponibilità.",
+      "fields": "Campi da modificare",
+      "apply": "Applica",
+      "copy_title": "Copia impostazioni su {n} servizi",
+      "copy_hint": "Scegli il servizio di origine e cosa copiare. Sono gli stessi blocchi del vecchio ERP.",
+      "source": "Copia dal servizio",
+      "block_dimensions": "Dimensioni massime (e colli/pallet)",
+      "block_auto_suppl": "Supplementi automatici (sostituiscono quelli di destinazione)",
+      "block_goods": "Merce ammessa, opzioni di consegna e supplemento provincia",
+      "block_country_spp": "Supplementi per gruppo di paesi",
+      "copy_self": "Il servizio di origine è nella selezione: verrà saltato.",
+      "copy_apply": "Copia",
+      "result": "{done} aggiornati, {same} invariati, {skipped} saltati"
+    },
+    "hist": {
+      "tab": "Storico",
+      "empty": "Nessuna modifica registrata per questo servizio.",
+      "date": "Data",
+      "field": "Campo",
+      "previous": "Valore precedente",
+      "user": "Utente"
     }
   },
   "terminals": {

@@ -112,3 +112,17 @@ export function defaultValue(f: ServiceFieldDef): string | number {
   if (f.kind === 'text') return '';
   return 0;
 }
+
+/** Campos que la edición múltiple del legado permite cambiar y que esta pantalla sabe editar (espejo de `Supplier_Service_Bulk`). */
+const MASS_EDIT_FROM_CATALOG = new Set([
+  'manuale', 'utilizza', 'zonab1_piu1gg', 'cargo_local', 'anche_API', 'suppl_prov', 'livello', 'anche_bancali', 'peso_quale',
+  'peso_min', 'peso_max',
+]);
+
+export function isMassEditable(f: ServiceFieldDef): boolean {
+  return MASS_EDIT_FROM_CATALOG.has(f.key) || f.group === 'goods' || f.group === 'max_dimensions' || f.group === 'country_supplements';
+}
+
+/** Bloques de «copiar ajustes» (claves de `Supplier_Service_Bulk::copy_blocks`). */
+export const COPY_BLOCKS = ['dimensions', 'auto_suppl', 'goods', 'country_spp'] as const;
+export type CopyBlock = (typeof COPY_BLOCKS)[number];

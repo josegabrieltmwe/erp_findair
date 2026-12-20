@@ -747,6 +747,32 @@
       "c_hours": "Cut-off (u)",
       "c_suppl": "Toeslagen",
       "any": "Alle"
+    },
+    "bulk": {
+      "edit": "Selectie bewerken",
+      "copy": "Instellingen naar selectie kopiëren",
+      "edit_title": "{n} diensten bewerken",
+      "edit_hint": "Alleen de gekozen velden worden gewijzigd, en alleen bij actieve diensten. Velden met dezelfde waarde blijven ongemoeid. * beïnvloedt prijs of beschikbaarheid.",
+      "fields": "Te wijzigen velden",
+      "apply": "Toepassen",
+      "copy_title": "Instellingen naar {n} diensten kopiëren",
+      "copy_hint": "Kies de brondienst en wat te kopiëren. Dezelfde blokken als in de oude ERP.",
+      "source": "Kopiëren van dienst",
+      "block_dimensions": "Maximale afmetingen (en colli/pallets)",
+      "block_auto_suppl": "Automatische toeslagen (vervangen die van het doel)",
+      "block_goods": "Toegelaten goederen, leveropties en toeslag buitengebied",
+      "block_country_spp": "Toeslagen per landengroep",
+      "copy_self": "De brondienst staat in de selectie: die wordt overgeslagen.",
+      "copy_apply": "Kopiëren",
+      "result": "{done} bijgewerkt, {same} ongewijzigd, {skipped} overgeslagen"
+    },
+    "hist": {
+      "tab": "Geschiedenis",
+      "empty": "Geen wijzigingen geregistreerd voor deze dienst.",
+      "date": "Datum",
+      "field": "Veld",
+      "previous": "Vorige waarde",
+      "user": "Gebruiker"
     }
   },
   "terminals": {
