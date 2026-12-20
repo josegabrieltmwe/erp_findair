@@ -36,7 +36,7 @@
                 {{ rate.airline_name }}
               </span>
               <v-chip
-                size="x-small"
+                size="small"
                 variant="flat"
                 color="white"
                 :style="{
@@ -132,6 +132,59 @@
       </div>
 
       <v-divider class="mb-3" />
+
+      <!-- Avion, mercancia y tramo aplicado: lo que explica la tarifa. -->
+      <div class="mb-3" data-testid="detail-rate-info">
+        <div class="text-subtitle-2 mb-2">
+          <v-icon :icon="typeInfo.icon" size="18" class="me-1" />
+          {{ t(typeInfo.labelKey) }}
+        </div>
+        <div class="d-flex flex-wrap align-center ga-2 mb-2">
+          <span class="detail-label">{{
+            t("cargo.flight.detail_aircraft")
+          }}</span>
+          <v-chip
+            v-for="ac in aircraft.items"
+            :key="ac.code"
+            size="small"
+            variant="tonal"
+          >
+            <v-icon :icon="aircraftIcon(ac.kind)" size="14" class="me-1" />
+            {{ ac.code }} · {{ ac.label }}
+          </v-chip>
+          <span v-if="!aircraft.hasData" class="detail-muted">
+            {{ t("cargo.flight.no_aircraft") }}
+          </span>
+        </div>
+        <div class="d-flex flex-wrap align-center ga-2 mb-2">
+          <span class="detail-label">{{ t("cargo.flight.detail_goods") }}</span>
+          <v-chip size="small" variant="tonal" :color="goods.color">
+            <v-icon :icon="goods.icon" size="14" class="me-1" />
+            {{ goods.code ? `${goods.code} · ` : "" }}{{ t(goods.labelKey) }}
+          </v-chip>
+        </div>
+        <div v-if="tier" class="d-flex flex-wrap align-center ga-2">
+          <span class="detail-label">{{ t("cargo.flight.detail_tier") }}</span>
+          <v-chip size="small" variant="tonal">
+            {{ tier.label }} ·
+            {{ formatRateNumber(tier.price, rate._currency) }}/{{ tier.unit }}
+          </v-chip>
+          <v-chip
+            v-if="expensive"
+            size="small"
+            variant="flat"
+            color="error"
+            data-testid="detail-expensive"
+          >
+            <v-icon icon="mdi-alert-circle" size="14" class="me-1" />
+            {{
+              t("cargo.flight.expensive_base_tier", {
+                tier: expensive.breakpointLabel,
+              })
+            }}
+          </v-chip>
+        </div>
+      </div>
 
       <!-- Routing / segments — SOLO para fuentes que asignan vuelo.
            Una tarifa de catalogo (`published` / `klm`) no tiene tramos porque
@@ -436,6 +489,13 @@
 
 <script setup lang="ts">
 import { computed, h } from "vue";
+import {
+  aircraftIcon,
+  aircraftOf,
+  expensiveBaseTier,
+  goodsOf,
+  rateTypeOf,
+} from "./rateInfo";
 import { useI18n } from "vue-i18n";
 import AppDialog from "@shared/ui/AppDialog.vue";
 import {
@@ -445,6 +505,7 @@ import {
   formatFlightDateTime,
   formatTransitHours,
   formatRateAmount,
+  formatRateNumber,
   transitHoursOf,
   type NormalizedRate,
 } from "@cargo/services/flight_search.service";
@@ -529,6 +590,37 @@ function marginLevelText(level: string): string {
   }
 }
 
+const typeInfo = computed(() => rateTypeOf(props.rate?.source ?? ""));
+const aircraft = computed(() =>
+  props.rate
+    ? aircraftOf(props.rate)
+    : { items: [], hasData: false, freighter: false },
+);
+const goods = computed(() =>
+  props.rate
+    ? goodsOf(props.rate)
+    : goodsOf({ source: "published" } as unknown as NormalizedRate),
+);
+const expensive = computed(() =>
+  props.rate ? expensiveBaseTier(props.rate) : null,
+);
+/** Tramo de precio aplicado (solo las published lo traen). */
+const tier = computed(() => {
+  const bp = (
+    props.rate as {
+      pricing?: {
+        applied_breakpoint?: { label?: string; price?: number; unit?: string };
+      };
+    } | null
+  )?.pricing?.applied_breakpoint;
+  if (!bp || typeof bp.price !== "number") return null;
+  return {
+    label: String(bp.label ?? ""),
+    price: bp.price,
+    unit: String(bp.unit ?? "").replace(/^.*\//, "") || "kg",
+  };
+});
+
 /** Coste real (no el precio repetido) y el usuario puede verlo. */
 const showCost = computed<boolean>(
   () =>
@@ -578,16 +670,14 @@ const isRealtime = computed(() => props.rate?.source === "realtime");
  * duplicar ese formato en el front lo dejaría divergiendo del backend.
  */
 const accountLabel = computed<string>(() => {
-  const r = props.rate as
-    | {
-        account_owner?: {
-          partner_name?: string | null;
-          is_house?: boolean;
-          relationship?: string | null;
-        } | null;
-        account_ref?: { label?: string } | string | null;
-      }
-    | null;
+  const r = props.rate as {
+    account_owner?: {
+      partner_name?: string | null;
+      is_house?: boolean;
+      relationship?: string | null;
+    } | null;
+    account_ref?: { label?: string } | string | null;
+  } | null;
 
   // Nombre del partner primero: "123Logistix.com B.V." dice de quién es la
   // cuenta, que es la pregunta real; "deleg AV4939/DQ5108 (NL)" identifica la
@@ -664,6 +754,19 @@ const Metric = (mProps: {
 <style scoped>
 .metric-tile {
   padding: 6px 0;
+}
+.detail-label {
+  min-width: 90px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.detail-muted {
+  font-size: 13px;
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+}
+/* Tablas de recargos: 13px en vez de los 12px de text-caption. */
+:deep(.v-table .text-caption) {
+  font-size: 0.8125rem !important;
 }
 .metric-mono {
   font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;

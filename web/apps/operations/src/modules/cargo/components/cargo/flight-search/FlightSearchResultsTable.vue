@@ -4,87 +4,162 @@
     cheapest, what is the fastest, and how many can I actually book — without
     scanning ~900 rows to find out.
   -->
-  <!--
-    Barra de pestanas + orden + agrupacion.
-    Solo aparece con MAS DE UNA fuente en juego: con una sola, una pestana
-    unica no aporta nada y solo roba altura al listado.
+  <div class="fsrt-layout">
+    <!--
+    MENU LATERAL (nivel interno). Los tabs principales (Directas / Published /
+    Todas) viven arriba, en CargoFlightSearch; aqui va lo que cambia DENTRO de
+    ellos: la fuente, la mercancia (DGR…) y el avion. Cada entrada lleva su
+    icono y su recuento, para ver de un vistazo cuanto hay antes de pulsar.
   -->
-  <div v-if="tabs.length" class="fsrt-toolbar">
-    <v-tabs
-      :model-value="activeTab?.key"
-      density="compact"
-      show-arrows
-      class="fsrt-tabs"
-      @update:model-value="activeTabKey = String($event)"
+    <aside
+      class="fsrt-side"
+      data-testid="flight-side-menu"
+      :aria-label="t('cargo.flight.side_menu')"
     >
-      <v-tab
-        v-for="tb in tabs"
-        :key="tb.key"
-        :value="tb.key"
-        :disabled="tb.disabled"
-      >
-        {{ t(tb.labelKey) }}
-        <v-chip size="x-small" variant="tonal" class="ms-2">{{
-          tb.count
-        }}</v-chip>
-      </v-tab>
-    </v-tabs>
-    <v-spacer />
-    <!-- En "recomendados" el orden lo fija la propia pestana. -->
-    <v-select
-      v-model="sortBy"
-      :items="sortItems"
-      :disabled="activeTab?.key === 'recommended'"
-      density="compact"
-      variant="outlined"
-      hide-details
-      class="fsrt-sort"
-    />
-    <v-switch
-      v-model="groupSimilar"
-      :label="t('cargo.flight.group_similar')"
-      density="compact"
-      color="primary"
-      hide-details
-      class="fsrt-group"
-    />
-  </div>
+      <template v-if="tabs.length">
+        <div class="fsrt-side-title">{{ t("cargo.flight.side_sources") }}</div>
+        <v-list density="compact" nav class="fsrt-side-list" role="tablist">
+          <v-list-item
+            v-for="tb in tabs"
+            :key="tb.key"
+            :active="activeTab?.key === tb.key"
+            :disabled="tb.disabled"
+            color="primary"
+            rounded="lg"
+            role="tab"
+            :aria-selected="activeTab?.key === tb.key"
+            :data-testid="`side-source-${tb.key}`"
+            @click="activeTabKey = tb.key"
+          >
+            <template #prepend>
+              <v-icon :icon="tabIcon(tb.key)" size="18" />
+            </template>
+            <v-list-item-title class="fsrt-side-item">{{
+              t(tb.labelKey)
+            }}</v-list-item-title>
+            <template #append>
+              <v-chip size="small" variant="tonal">{{ tb.count }}</v-chip>
+            </template>
+          </v-list-item>
+        </v-list>
+      </template>
 
-  <div v-if="summary" class="results-summary mb-2">
-    <v-chip size="small" variant="tonal" color="primary" class="me-1">
-      <v-icon icon="mdi-lightning-bolt" size="13" class="me-1" />
-      {{ summary.bookable }} {{ t("cargo.flight.summary_bookable") }}
-    </v-chip>
-    <v-chip v-if="summary.cheapest" size="small" variant="tonal" class="me-1">
-      <v-icon icon="mdi-tag-outline" size="13" class="me-1" />
-      {{ t("cargo.flight.summary_cheapest") }}
-      {{ formatRateAmount(summary.cheapest, summary.currency) }}
-    </v-chip>
-    <v-chip v-if="summary.fastest" size="small" variant="tonal">
-      <v-icon icon="mdi-clock-fast" size="13" class="me-1" />
-      {{ t("cargo.flight.summary_fastest") }}
-      {{ formatTransit(summary.fastest) }}
-    </v-chip>
-  </div>
+      <div class="fsrt-side-title">{{ t("cargo.flight.side_goods") }}</div>
+      <v-list density="compact" nav class="fsrt-side-list">
+        <v-list-item
+          v-for="g in goodsFacets"
+          :key="g.key"
+          :active="goodsFacet === g.key"
+          color="primary"
+          rounded="lg"
+          :data-testid="`side-goods-${g.key}`"
+          @click="goodsFacet = goodsFacet === g.key ? 'all' : g.key"
+        >
+          <template #prepend>
+            <v-icon
+              :icon="g.icon"
+              size="18"
+              :color="g.color === 'default' ? undefined : g.color"
+            />
+          </template>
+          <v-list-item-title class="fsrt-side-item">{{
+            t(g.labelKey)
+          }}</v-list-item-title>
+          <template #append>
+            <v-chip size="small" variant="tonal">{{ g.count }}</v-chip>
+          </template>
+        </v-list-item>
+      </v-list>
 
-  <!--
+      <div class="fsrt-side-title">{{ t("cargo.flight.side_aircraft") }}</div>
+      <v-list density="compact" nav class="fsrt-side-list">
+        <v-list-item
+          v-for="f in aircraftFacets"
+          :key="f.key"
+          :active="aircraftFacet === f.key"
+          color="primary"
+          rounded="lg"
+          :data-testid="`side-aircraft-${f.key}`"
+          @click="aircraftFacet = aircraftFacet === f.key ? 'all' : f.key"
+        >
+          <template #prepend>
+            <v-icon :icon="f.icon" size="18" />
+          </template>
+          <v-list-item-title class="fsrt-side-item">{{
+            t(f.labelKey)
+          }}</v-list-item-title>
+          <template #append>
+            <v-chip size="small" variant="tonal">{{ f.count }}</v-chip>
+          </template>
+        </v-list-item>
+      </v-list>
+    </aside>
+
+    <div class="fsrt-main">
+      <!-- Orden + agrupacion. Solo con mas de una fuente en juego. -->
+      <div v-if="tabs.length" class="fsrt-toolbar">
+        <v-spacer />
+        <!-- En "recomendados" el orden lo fija la propia fuente. -->
+        <v-select
+          v-model="sortBy"
+          :items="sortItems"
+          :disabled="activeTab?.key === 'recommended'"
+          density="compact"
+          variant="outlined"
+          hide-details
+          class="fsrt-sort"
+        />
+        <v-switch
+          v-model="groupSimilar"
+          :label="t('cargo.flight.group_similar')"
+          density="compact"
+          color="primary"
+          hide-details
+          class="fsrt-group"
+        />
+      </div>
+
+      <div v-if="summary" class="results-summary mb-2">
+        <v-chip size="small" variant="tonal" color="primary" class="me-1">
+          <v-icon icon="mdi-lightning-bolt" size="13" class="me-1" />
+          {{ summary.bookable }} {{ t("cargo.flight.summary_bookable") }}
+        </v-chip>
+        <v-chip
+          v-if="summary.cheapest"
+          size="small"
+          variant="tonal"
+          class="me-1"
+        >
+          <v-icon icon="mdi-tag-outline" size="13" class="me-1" />
+          {{ t("cargo.flight.summary_cheapest") }}
+          {{ formatRateAmount(summary.cheapest, summary.currency) }}
+        </v-chip>
+        <v-chip v-if="summary.fastest" size="small" variant="tonal">
+          <v-icon icon="mdi-clock-fast" size="13" class="me-1" />
+          {{ t("cargo.flight.summary_fastest") }}
+          {{ formatTransit(summary.fastest) }}
+        </v-chip>
+      </div>
+
+      <!--
     Mismo componente base que /ops/cargo/list: hereda cabecera fija, zebra,
     hover, overlay de recarga y el toggle paginado/scroll. Antes era una
     v-data-table pelada que no se parecia a ningun listado del ERP.
   -->
-  <ListingDataView
-    :source="listSource"
-    :headers="headers"
-    :selected="[]"
-    :mode="viewMode"
-    :sort-key-map="sortKeyMap"
-    :selectable="false"
-    row-key="_rowKey"
-    class="flight-results"
-    @update:mode="viewMode = $event"
-    @row-click="onRowClick"
-  >
-    <!--
+      <ListingDataView
+        :source="listSource"
+        :headers="headers"
+        :selected="[]"
+        :mode="viewMode"
+        :sort-key-map="sortKeyMap"
+        :selectable="false"
+        row-key="_rowKey"
+        :row-class="rowClassFor"
+        class="flight-results"
+        @update:mode="viewMode = $event"
+        @row-click="onRowClick"
+      >
+        <!--
       ZONA 1 — QUIEN vuela.
       Linea 1: codigo IATA (el dato que se busca) + marcadores de tarifa.
       Linea 2: nombre de la aerolinea.
@@ -93,16 +168,19 @@
       repetido en 111 filas) pasan a iconos: dicen lo mismo en 16 px y dejan de
       empujar el codigo IATA fuera del golpe de vista.
     -->
-    <template #cell.airline="{ item: rawItem }">
-      <!-- ListingDataView tipa la fila como IdentifiedRow (solo `id`);
+        <template #cell.airline="{ item: rawItem }">
+          <!-- ListingDataView tipa la fila como IdentifiedRow (solo `id`);
            el cast devuelve la tarifa concreta sin tocar el marcado. -->
-      <template v-for="item in [rawItem as NormalizedRate]" :key="item._rowKey">
-        <!-- `align-start`, no `align-center`: con el bloque de similares la
+          <template
+            v-for="item in [rawItem as NormalizedRate]"
+            :key="item._rowKey"
+          >
+            <!-- `align-start`, no `align-center`: con el bloque de similares la
              columna crece a cuatro lineas y el logo se iba al centro, asi que
              quedaba a distinta altura que el de las filas vecinas. Anclado
              arriba acompana siempre al codigo IATA, que es su etiqueta. -->
-        <div class="d-flex align-start ga-2 fs-zone">
-          <!--
+            <div class="d-flex align-start ga-2 fs-zone">
+              <!--
           La cola de la aerolínea. Cuando no hay una propia para ese código,
           AirlineLogo cae a la genérica de TMWE, y si esa tampoco carga pinta
           un avión en su propia caja: nunca colapsa, que es lo que descolocaba
@@ -112,153 +190,170 @@
           colas y pares visualmente parecidos (LH/LX, AF/KL) la imagen sola
           no identifica de forma fiable.
         -->
-          <AirlineLogo :code="item.airline_code" :size="30" class="flex-0-0" />
+              <AirlineLogo
+                :code="item.airline_code"
+                :size="30"
+                class="flex-0-0"
+              />
 
-          <div class="d-flex flex-column min-w-0">
-            <!-- L1: identidad + marcadores -->
-            <div class="d-flex align-center ga-1">
-              <span class="text-subtitle-2 font-weight-bold">{{
-                item.airline_code
-              }}</span>
+              <div class="d-flex flex-column min-w-0">
+                <!-- L1: identidad + marcadores -->
+                <div class="d-flex align-center ga-1">
+                  <span class="text-subtitle-2 font-weight-bold">{{
+                    item.airline_code
+                  }}</span>
 
-              <!--
+                  <!--
               Rayo = vuelo PRIORITARIO (el mas barato / el mas rapido de lo
               visible), no "reservable". Antes lo llevaban las 111 filas
               direct-booking a la vez, asi que no señalaba nada.
             -->
-              <v-tooltip
-                v-if="isPriority(item)"
-                location="top"
-                :text="t('cargo.flight.priority_hint')"
-              >
-                <template #activator="{ props: prProps }">
-                  <v-icon
-                    v-bind="prProps"
-                    icon="mdi-lightning-bolt"
-                    color="amber-darken-2"
-                    size="15"
-                  />
-                </template>
-              </v-tooltip>
+                  <v-tooltip
+                    v-if="isPriority(item)"
+                    location="top"
+                    :text="t('cargo.flight.priority_hint')"
+                  >
+                    <template #activator="{ props: prProps }">
+                      <v-icon
+                        v-bind="prProps"
+                        icon="mdi-lightning-bolt"
+                        color="amber-darken-2"
+                        size="15"
+                      />
+                    </template>
+                  </v-tooltip>
 
-              <!--
+                  <!--
               Direct booking, ahora icono. Conserva el tooltip con el texto
               completo, asi que la informacion no se pierde: solo deja de
               ocupar 96 px en cada fila.
             -->
-              <v-tooltip
-                v-if="isDirectBooking(item.source)"
-                location="top"
-                :text="t('cargo.flight.direct_booking_icon_hint')"
-              >
-                <template #activator="{ props: bookProps }">
-                  <v-icon
-                    v-bind="bookProps"
-                    icon="mdi-flash-alert"
-                    color="primary"
-                    size="15"
-                  />
-                </template>
-              </v-tooltip>
+                  <v-tooltip
+                    v-if="isDirectBooking(item.source)"
+                    location="top"
+                    :text="t('cargo.flight.direct_booking_icon_hint')"
+                  >
+                    <template #activator="{ props: bookProps }">
+                      <v-icon
+                        v-bind="bookProps"
+                        icon="mdi-flash-alert"
+                        color="primary"
+                        size="15"
+                      />
+                    </template>
+                  </v-tooltip>
 
-              <!--
+                  <!--
               Tarifa obtenida con la cuenta de TMWE y no con la delegacion del
               partner (el backend la etiqueta account_origin = "tmwe"). Solo
               se señala aqui: tmwe-wueform, para clientes, no muestra la diferencia.
             -->
-              <v-tooltip
-                v-if="isTmweAccountRate(item)"
-                location="top"
-                :text="
-                  item.account_fallback
-                    ? t('cargo.flight.account_tmwe_fallback_hint')
-                    : t('cargo.flight.account_tmwe_hint')
-                "
-              >
-                <template #activator="{ props: accProps }">
-                  <v-icon
-                    v-bind="accProps"
-                    icon="mdi-account-switch"
-                    color="warning"
-                    size="15"
-                    data-testid="rate-account-tmwe"
-                  />
-                </template>
-              </v-tooltip>
+                  <v-tooltip
+                    v-if="isTmweAccountRate(item)"
+                    location="top"
+                    :text="
+                      item.account_fallback
+                        ? t('cargo.flight.account_tmwe_fallback_hint')
+                        : t('cargo.flight.account_tmwe_hint')
+                    "
+                  >
+                    <template #activator="{ props: accProps }">
+                      <v-icon
+                        v-bind="accProps"
+                        icon="mdi-account-switch"
+                        color="warning"
+                        size="15"
+                        data-testid="rate-account-tmwe"
+                      />
+                    </template>
+                  </v-tooltip>
 
-              <v-tooltip
-                v-if="item._promotional"
-                location="top"
-                :text="t('cargo.flight.promo_rate')"
-              >
-                <template #activator="{ props: tipProps }">
-                  <v-icon
-                    v-bind="tipProps"
-                    icon="mdi-tag"
-                    color="success"
-                    size="14"
-                  />
-                </template>
-              </v-tooltip>
-            </div>
+                  <v-tooltip
+                    v-if="item._promotional"
+                    location="top"
+                    :text="t('cargo.flight.promo_rate')"
+                  >
+                    <template #activator="{ props: tipProps }">
+                      <v-icon
+                        v-bind="tipProps"
+                        icon="mdi-tag"
+                        color="success"
+                        size="14"
+                      />
+                    </template>
+                  </v-tooltip>
+                </div>
 
-            <!-- L2: nombre legible -->
-            <span
-              v-if="
-                item.airline_name && item.airline_name !== item.airline_code
-              "
-              class="text-caption text-medium-emphasis text-truncate"
-            >
-              {{ item.airline_name }}
-            </span>
+                <!-- L2: nombre legible -->
+                <span
+                  v-if="
+                    item.airline_name && item.airline_name !== item.airline_code
+                  "
+                  class="text-caption text-medium-emphasis text-truncate"
+                >
+                  {{ item.airline_name }}
+                </span>
 
-            <!-- L3: procedencia de la tarifa y producto, en tono menor -->
-            <div class="d-flex align-center ga-1 flex-wrap">
-              <!--
+                <!-- L3: procedencia de la tarifa y producto, en tono menor -->
+                <div class="d-flex align-center ga-1 flex-wrap">
+                  <!--
               Only worth showing when the list actually mixes sources. On a
               catalogue-only result the same "PUB" chip repeated on all 162 rows
               carries no information and competes with the carrier code, which is
               what the eye is looking for in this column.
             -->
-              <v-chip
-                v-if="showSourceChip"
-                size="x-small"
-                variant="tonal"
-                :color="sourceColor(item.source)"
-                class="fs-chip-mini"
-              >
-                {{ sourceShort(item.source) }}
-              </v-chip>
-              <!--
+                  <v-tooltip
+                    location="top"
+                    :text="`${t(rateTypeOf(item.source).labelKey)} (${sourceShort(item.source)})`"
+                  >
+                    <template #activator="{ props: typeProps }">
+                      <v-chip
+                        v-bind="typeProps"
+                        size="small"
+                        variant="flat"
+                        :color="rateTypeOf(item.source).color"
+                        class="fs-type-chip"
+                        :data-testid="`rate-type-${rateTypeOf(item.source).key}`"
+                      >
+                        <v-icon
+                          :icon="rateTypeOf(item.source).icon"
+                          size="14"
+                          class="me-1"
+                        />
+                        {{ rateTypeOf(item.source).chip }}
+                      </v-chip>
+                    </template>
+                  </v-tooltip>
+                  <!--
               Con que credencial se cotizo. Mismo criterio que el chip de fuente:
               solo si el listado MEZCLA cuentas, que es cuando el dato distingue
               algo. Con una sola credencial repetirlo en cada fila seria ruido.
             -->
-              <v-tooltip
-                v-if="showAccountChip && item.account_ref?.label"
-                location="top"
-                :text="item.account_ref.label"
-              >
-                <template #activator="{ props: accProps }">
-                  <v-chip
-                    v-bind="accProps"
-                    size="x-small"
-                    variant="tonal"
-                    class="fs-chip-mini"
+                  <v-tooltip
+                    v-if="showAccountChip && item.account_ref?.label"
+                    location="top"
+                    :text="item.account_ref.label"
                   >
-                    {{ accountShort(item) }}
-                  </v-chip>
-                </template>
-              </v-tooltip>
-              <span
-                v-if="item._product_name"
-                class="text-caption text-primary text-truncate"
-              >
-                {{ item._product_name }}
-              </span>
-            </div>
+                    <template #activator="{ props: accProps }">
+                      <v-chip
+                        v-bind="accProps"
+                        size="x-small"
+                        variant="tonal"
+                        class="fs-chip-mini"
+                      >
+                        {{ accountShort(item) }}
+                      </v-chip>
+                    </template>
+                  </v-tooltip>
+                  <span
+                    v-if="item._product_name"
+                    class="text-caption text-primary text-truncate"
+                  >
+                    {{ item._product_name }}
+                  </span>
+                </div>
 
-            <!--
+                <!--
             Cuantos vuelos casi identicos esconde esta fila, y COMO verlos.
 
             Era un <span> de texto: anunciaba "+ otros 4 vuelos similares" sin
@@ -269,170 +364,231 @@
             `@click.stop` es obligatorio: el <tr> entero lleva `row-click` y sin
             el, abrir el grupo dispararia ademas el detalle del lider.
           -->
-            <!-- Mismo vuelo en otro proveedor: su precio y un clic para ver
+                <!-- Mismo vuelo en otro proveedor: su precio y un clic para ver
                  (y asignar) esa oferta. `@click.stop` por el row-click. -->
-            <div
-              v-if="alternativesOf[item._rowKey]?.length"
-              class="d-flex align-center ga-1 flex-wrap"
-              data-testid="same-flight-alternatives"
-            >
-              <v-chip
-                v-for="alt in alternativesOf[item._rowKey]"
-                :key="alt._rowKey"
-                size="x-small"
-                variant="outlined"
-                color="secondary"
-                link
-                @click.stop="emit('detail', alt)"
-              >
-                <v-icon icon="mdi-swap-horizontal" size="14" class="me-1" />
-                {{
-                  t("cargo.flight.also_via", {
-                    provider: providerTitle(alt),
-                    price: alt.price_incomplete
-                      ? t("cargo.flight.no_price")
-                      : formatRateAmount(alt._client_price_n, alt._currency),
-                  })
-                }}
-              </v-chip>
-            </div>
-            <div
-              v-if="similarCount[item._rowKey]"
-              class="d-flex align-center ga-1 flex-wrap"
-            >
-              <v-chip
-                size="x-small"
-                variant="tonal"
-                color="primary"
-                link
-                class="fs-similar-chip"
-                @click.stop="openSimilar(item)"
-              >
-                <v-icon icon="mdi-chevron-down" size="14" class="me-1" />
-                {{
-                  t("cargo.flight.similar_n", { n: similarCount[item._rowKey] })
-                }}
-              </v-chip>
-              <!--
+                <div
+                  v-if="alternativesOf[item._rowKey]?.length"
+                  class="d-flex align-center ga-1 flex-wrap"
+                  data-testid="same-flight-alternatives"
+                >
+                  <v-chip
+                    v-for="alt in alternativesOf[item._rowKey]"
+                    :key="alt._rowKey"
+                    size="x-small"
+                    variant="outlined"
+                    color="secondary"
+                    link
+                    @click.stop="emit('detail', alt)"
+                  >
+                    <v-icon icon="mdi-swap-horizontal" size="14" class="me-1" />
+                    {{
+                      t("cargo.flight.also_via", {
+                        provider: providerTitle(alt),
+                        price: alt.price_incomplete
+                          ? t("cargo.flight.no_price")
+                          : formatRateAmount(
+                              alt._client_price_n,
+                              alt._currency,
+                            ),
+                      })
+                    }}
+                  </v-chip>
+                </div>
+                <div
+                  v-if="similarCount[item._rowKey]"
+                  class="d-flex align-center ga-1 flex-wrap"
+                >
+                  <v-chip
+                    size="x-small"
+                    variant="tonal"
+                    color="primary"
+                    link
+                    class="fs-similar-chip"
+                    @click.stop="openSimilar(item)"
+                  >
+                    <v-icon icon="mdi-chevron-down" size="14" class="me-1" />
+                    {{
+                      t("cargo.flight.similar_n", {
+                        n: similarCount[item._rowKey],
+                      })
+                    }}
+                  </v-chip>
+                  <!--
               El lider se elige por centroide, no por precio: si el grupo
               esconde algo mas barato hay que decirlo, o plegarlo cuesta dinero
               en silencio.
             -->
-              <span
-                v-if="groupBestPrice[item._rowKey]"
-                class="text-caption text-success font-weight-medium"
-              >
-                {{ t("cargo.flight.similar_from") }}
-                {{
-                  formatRateAmount(groupBestPrice[item._rowKey], item._currency)
-                }}
-              </span>
+                  <span
+                    v-if="groupBestPrice[item._rowKey]"
+                    class="text-caption text-success font-weight-medium"
+                  >
+                    {{ t("cargo.flight.similar_from") }}
+                    {{
+                      formatRateAmount(
+                        groupBestPrice[item._rowKey],
+                        item._currency,
+                      )
+                    }}
+                  </span>
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
-      </template>
-    </template>
+          </template>
+        </template>
 
-    <!--
+        <!--
       ZONA 2 — QUE vuelo es. Ruta, horario y coste unitario en tres lineas.
       Antes eran tres columnas de ancho fijo (160+170+140 px) que en una
       busqueda de catalogo mostraban "—" en las tres. Unidas, el bloque se
       colapsa solo cuando no hay dato en vez de reservar 470 px vacios.
     -->
-    <template #cell.flight="{ item: rawItem }">
-      <template v-for="item in [rawItem as NormalizedRate]" :key="item._rowKey">
-        <div class="d-flex flex-column fs-zone ga-0">
-          <!--
+        <template #cell.flight="{ item: rawItem }">
+          <template
+            v-for="item in [rawItem as NormalizedRate]"
+            :key="item._rowKey"
+          >
+            <div class="d-flex flex-column fs-zone ga-0">
+              <!--
           L1: que trayecto es. El par origen→destino NO va aqui: es el mismo
           para las 998 filas —lo fija la busqueda y ya se lee en la cabecera del
           modal—, asi que repetirlo por fila solo gastaria ancho. Lo que si
           distingue una fila de otra es el numero de vuelo y la forma del
           trayecto.
         -->
-          <div class="d-flex align-center ga-2 flex-wrap">
-            <span
-              v-if="flightLabel(item)"
-              class="text-body-2 font-weight-bold fs-route"
-            >
-              {{ flightLabel(item) }}
-            </span>
-            <span
-              v-if="item.direct_flight"
-              class="text-caption text-success font-weight-medium"
-            >
-              <v-icon icon="mdi-airplane" size="12" />
-              {{ t("cargo.flight.direct") }}
-            </span>
-            <span
-              v-else-if="item.stopovers"
-              class="text-caption text-medium-emphasis"
-            >
-              <v-icon icon="mdi-map-marker-path" size="12" />
-              {{ plural("cargo.flight.stops_n", item.stopovers) }}
-            </span>
-            <span
-              v-if="item._via.length"
-              class="text-caption text-medium-emphasis"
-            >
-              {{ t("cargo.flight.via") }} {{ item._via.join(" · ") }}
-            </span>
-            <!-- El recuento de tramos solo cuando NO se listan los vuelos: con
+              <div class="d-flex align-center ga-2 flex-wrap">
+                <span
+                  v-if="flightLabel(item)"
+                  class="text-body-2 font-weight-bold fs-route"
+                >
+                  {{ flightLabel(item) }}
+                </span>
+                <span
+                  v-if="item.direct_flight"
+                  class="text-caption text-success font-weight-medium"
+                >
+                  <v-icon icon="mdi-airplane" size="12" />
+                  {{ t("cargo.flight.direct") }}
+                </span>
+                <span
+                  v-else-if="item.stopovers"
+                  class="text-caption text-medium-emphasis"
+                >
+                  <v-icon icon="mdi-map-marker-path" size="12" />
+                  {{ plural("cargo.flight.stops_n", item.stopovers) }}
+                </span>
+                <span
+                  v-if="item._via.length"
+                  class="text-caption text-medium-emphasis"
+                >
+                  {{ t("cargo.flight.via") }} {{ item._via.join(" · ") }}
+                </span>
+                <!-- El recuento de tramos solo cuando NO se listan los vuelos: con
                  "KL8623 · KL0083 · KL7035E" delante, "3 tratte" cuenta lo que ya
                  esta a la vista. -->
-            <span
-              v-else-if="segCount(item) > 1 && !flightLabel(item)"
-              class="text-caption text-medium-emphasis"
-            >
-              {{ plural("cargo.flight.segments_n", segCount(item)) }}
-            </span>
-          </div>
+                <span
+                  v-else-if="segCount(item) > 1 && !flightLabel(item)"
+                  class="text-caption text-medium-emphasis"
+                >
+                  {{ plural("cargo.flight.segments_n", segCount(item)) }}
+                </span>
+              </div>
 
-          <!--
+              <!-- Avion y mercancia: lo que decide si la tarifa sirve para esta carga.
+               Sin dato de avion se dice, no se deja en blanco. -->
+              <div class="d-flex align-center ga-1 flex-wrap fs-info-line">
+                <v-tooltip
+                  v-for="ac in aircraftOf(item).items"
+                  :key="ac.code"
+                  location="top"
+                  :text="ac.label"
+                >
+                  <template #activator="{ props: acProps }">
+                    <v-chip
+                      v-bind="acProps"
+                      size="small"
+                      variant="tonal"
+                      class="fs-info-chip"
+                      data-testid="rate-aircraft"
+                    >
+                      <v-icon
+                        :icon="aircraftIcon(ac.kind)"
+                        size="14"
+                        class="me-1"
+                      />
+                      {{ ac.code }}
+                    </v-chip>
+                  </template>
+                </v-tooltip>
+                <span
+                  v-if="!aircraftOf(item).hasData"
+                  class="fs-info-muted"
+                  data-testid="rate-no-aircraft"
+                >
+                  <v-icon icon="mdi-airplane" size="14" class="me-1" />
+                  {{ t("cargo.flight.no_aircraft") }}
+                </span>
+                <v-chip
+                  v-if="goodsOf(item).code && goodsOf(item).group !== 'general'"
+                  size="small"
+                  variant="tonal"
+                  :color="goodsOf(item).color"
+                  class="fs-info-chip"
+                  :data-testid="goodsOf(item).isDgr ? 'rate-dgr' : 'rate-goods'"
+                >
+                  <v-icon :icon="goodsOf(item).icon" size="14" class="me-1" />
+                  {{ goodsOf(item).code }} · {{ t(goodsOf(item).labelKey) }}
+                </v-chip>
+              </div>
+
+              <!--
           L2: horarios. La SALIDA lleva la escala semaforo por dias hasta el
           despegue — mismo codigo de color que el countdown del realtime B2B —
           porque en un listado de una semana la fecha por si sola no dice si
           hay margen para preparar la carga.
         -->
-          <!-- `_last_acceptance` cuenta para mostrar la linea: hay tarifas con
+              <!-- `_last_acceptance` cuenta para mostrar la linea: hay tarifas con
                cut-off y sin horarios, y sin el en la condicion ese dato se
                perdia justo en las filas donde es lo unico temporal que hay. -->
-          <div
-            v-if="
-              item.departure ||
-              item.arrival ||
-              item.transit_hours ||
-              item._last_acceptance
-            "
-            class="d-flex align-center ga-3 flex-wrap"
-          >
-            <v-tooltip
-              v-if="item.departure"
-              location="top"
-              :text="departureHint(item.departure)"
-            >
-              <template #activator="{ props: depProps }">
-                <span
-                  v-bind="depProps"
-                  class="text-caption font-weight-medium cursor-help"
-                  :class="`text-${departureColor(item.departure)}`"
+              <div
+                v-if="
+                  item.departure ||
+                  item.arrival ||
+                  item.transit_hours ||
+                  item._last_acceptance
+                "
+                class="d-flex align-center ga-3 flex-wrap"
+              >
+                <v-tooltip
+                  v-if="item.departure"
+                  location="top"
+                  :text="departureHint(item.departure)"
                 >
-                  <v-icon icon="mdi-airplane-takeoff" size="12" />
-                  {{ formatDateTime(String(item.departure)) }}
+                  <template #activator="{ props: depProps }">
+                    <span
+                      v-bind="depProps"
+                      class="text-caption font-weight-medium cursor-help"
+                      :class="`text-${departureColor(item.departure)}`"
+                    >
+                      <v-icon icon="mdi-airplane-takeoff" size="12" />
+                      {{ formatDateTime(String(item.departure)) }}
+                    </span>
+                  </template>
+                </v-tooltip>
+                <span
+                  v-if="item.arrival"
+                  class="text-caption text-medium-emphasis"
+                >
+                  <v-icon icon="mdi-airplane-landing" size="12" />
+                  {{ formatDateTime(String(item.arrival)) }}
                 </span>
-              </template>
-            </v-tooltip>
-            <span v-if="item.arrival" class="text-caption text-medium-emphasis">
-              <v-icon icon="mdi-airplane-landing" size="12" />
-              {{ formatDateTime(String(item.arrival)) }}
-            </span>
-            <span
-              v-if="item.transit_hours"
-              class="text-caption text-medium-emphasis"
-            >
-              <v-icon icon="mdi-clock-outline" size="12" />
-              {{ formatTransit(item.transit_hours) }}
-            </span>
-            <!--
+                <span
+                  v-if="item.transit_hours"
+                  class="text-caption text-medium-emphasis"
+                >
+                  <v-icon icon="mdi-clock-outline" size="12" />
+                  {{ formatTransit(item.transit_hours) }}
+                </span>
+                <!--
             Cut-off: LA fecha que decide si aun se llega a entregar la mercancia
             a tiempo. Estaba normalizado y documentado, pero solo se veia
             abriendo el detalle — un clic por fila para un dato que se compara
@@ -443,265 +599,301 @@
             para ese vuelo, y pintarlos igual haria pasar una estimacion por un
             compromiso firme. Mismo criterio que CargoFlightManagerCard.
           -->
-            <v-tooltip
-              v-if="item._last_acceptance"
-              location="top"
-              :text="
-                item._last_acceptance_estimated
-                  ? t('cargo.flight.cutoff_estimated')
-                  : t('cargo.flight.cutoff')
-              "
-            >
-              <template #activator="{ props: coProps }">
-                <span
-                  v-bind="coProps"
-                  class="text-caption cursor-help"
-                  :class="
+                <v-tooltip
+                  v-if="item._last_acceptance"
+                  location="top"
+                  :text="
                     item._last_acceptance_estimated
-                      ? 'text-medium-emphasis'
-                      : 'text-warning font-weight-medium'
+                      ? t('cargo.flight.cutoff_estimated')
+                      : t('cargo.flight.cutoff')
                   "
                 >
-                  <v-icon icon="mdi-calendar-clock" size="12" />
-                  {{ item._last_acceptance_estimated ? "~" : ""
-                  }}{{ formatDateTime(String(item._last_acceptance)) }}
-                </span>
-              </template>
-            </v-tooltip>
-          </div>
-          <!--
+                  <template #activator="{ props: coProps }">
+                    <span
+                      v-bind="coProps"
+                      class="text-caption cursor-help"
+                      :class="
+                        item._last_acceptance_estimated
+                          ? 'text-medium-emphasis'
+                          : 'text-warning font-weight-medium'
+                      "
+                    >
+                      <v-icon icon="mdi-calendar-clock" size="12" />
+                      {{ item._last_acceptance_estimated ? "~" : ""
+                      }}{{ formatDateTime(String(item._last_acceptance)) }}
+                    </span>
+                  </template>
+                </v-tooltip>
+              </div>
+              <!--
           A catalogue rate has no flight assigned, so these are genuinely
           unknown rather than missing. Saying so stops the dash reading as a
           bug — and as a hint that a firm quote would carry the real times.
         -->
-          <v-tooltip
-            v-else
-            location="top"
-            :text="
-              isDirectBooking(item.source)
-                ? t('cargo.flight.times_unknown')
-                : t('cargo.flight.times_catalogue_hint')
-            "
-          >
-            <template #activator="{ props: naProps }">
-              <span
-                v-bind="naProps"
-                class="text-caption text-medium-emphasis cursor-help"
+              <v-tooltip
+                v-else
+                location="top"
+                :text="
+                  isDirectBooking(item.source)
+                    ? t('cargo.flight.times_unknown')
+                    : t('cargo.flight.times_catalogue_hint')
+                "
               >
-                <v-icon icon="mdi-clock-outline" size="12" /> —
-              </span>
-            </template>
-          </v-tooltip>
+                <template #activator="{ props: naProps }">
+                  <span
+                    v-bind="naProps"
+                    class="text-caption text-medium-emphasis cursor-help"
+                  >
+                    <v-icon icon="mdi-clock-outline" size="12" /> —
+                  </span>
+                </template>
+              </v-tooltip>
 
-          <!-- L3: peso tasado y coste unitario, la base del precio de la derecha -->
-          <div
-            v-if="item._chargeable_weight_n || item._rate_per_kg_n"
-            class="d-flex align-center ga-3 flex-wrap"
-          >
-            <span
-              v-if="item._chargeable_weight_n"
-              class="text-caption text-medium-emphasis"
-            >
-              <v-icon icon="mdi-weight-kilogram" size="12" />
-              {{
-                t("cargo.flight.kg_value", {
-                  v: item._chargeable_weight_n.toFixed(1),
-                })
-              }}
-            </span>
-            <span
-              v-if="item._rate_per_kg_n"
-              class="text-caption text-medium-emphasis"
-            >
-              {{ formatRateAmount(item._rate_per_kg_n, item._currency)
-              }}{{ t("cargo.flight.per_kg") }}
-            </span>
-            <v-tooltip
-              v-if="item._minimum_charge_n"
-              location="top"
-              :text="
-                item.minimum_applied
-                  ? t('cargo.flight.minimum_applied_hint')
-                  : t('cargo.flight.minimum_hint')
-              "
-            >
-              <template #activator="{ props: minProps }">
+              <!-- L3: peso tasado y coste unitario, la base del precio de la derecha -->
+              <div
+                v-if="item._chargeable_weight_n || item._rate_per_kg_n"
+                class="d-flex align-center ga-3 flex-wrap"
+              >
                 <span
-                  v-bind="minProps"
-                  class="text-caption cursor-help"
-                  :class="
-                    item.minimum_applied
-                      ? 'text-warning font-weight-medium'
-                      : 'text-medium-emphasis'
-                  "
+                  v-if="item._chargeable_weight_n"
+                  class="text-caption text-medium-emphasis"
                 >
+                  <v-icon icon="mdi-weight-kilogram" size="12" />
                   {{
-                    t("cargo.flight.min_charge_short", {
-                      v: formatRateAmount(
-                        item._minimum_charge_n,
-                        item._currency,
-                      ),
+                    t("cargo.flight.kg_value", {
+                      v: item._chargeable_weight_n.toFixed(1),
                     })
                   }}
                 </span>
-              </template>
-            </v-tooltip>
-          </div>
-        </div>
-      </template>
-    </template>
+                <span
+                  v-if="item._rate_per_kg_n"
+                  class="text-caption text-medium-emphasis"
+                >
+                  {{ formatRateAmount(item._rate_per_kg_n, item._currency)
+                  }}{{ t("cargo.flight.per_kg") }}
+                </span>
+                <v-tooltip
+                  v-if="item._minimum_charge_n"
+                  location="top"
+                  :text="
+                    item.minimum_applied
+                      ? t('cargo.flight.minimum_applied_hint')
+                      : t('cargo.flight.minimum_hint')
+                  "
+                >
+                  <template #activator="{ props: minProps }">
+                    <span
+                      v-bind="minProps"
+                      class="text-caption cursor-help"
+                      :class="
+                        item.minimum_applied
+                          ? 'text-warning font-weight-medium'
+                          : 'text-medium-emphasis'
+                      "
+                    >
+                      {{
+                        t("cargo.flight.min_charge_short", {
+                          v: formatRateAmount(
+                            item._minimum_charge_n,
+                            item._currency,
+                          ),
+                        })
+                      }}
+                    </span>
+                  </template>
+                </v-tooltip>
+              </div>
+            </div>
+          </template>
+        </template>
 
-    <!-- Price -->
-    <template #cell._client_price_n="{ item: rawItem }">
-      <!-- ListingDataView tipa la fila como IdentifiedRow (solo `id`);
+        <!-- Price -->
+        <template #cell._client_price_n="{ item: rawItem }">
+          <!-- ListingDataView tipa la fila como IdentifiedRow (solo `id`);
            el cast devuelve la tarifa concreta sin tocar el marcado. -->
-      <template v-for="item in [rawItem as NormalizedRate]" :key="item._rowKey">
-        <!-- `.fs-zone` como las otras tres celdas: era la unica que no la
+          <template
+            v-for="item in [rawItem as NormalizedRate]"
+            :key="item._rowKey"
+          >
+            <!-- `.fs-zone` como las otras tres celdas: era la unica que no la
              llevaba, asi que no tenia el `min-height` comun y con
              `vertical-align: top` en el <td> el precio quedaba pegado arriba
              mientras carrier y vuelo ocupaban sus 46px. Desalineaba la columna
              que mas se lee, en todas las filas. -->
-        <div class="d-flex flex-column align-end fs-zone">
-          <!-- price is the column people decide on: it must read first -->
-          <span
-            v-if="item.price_incomplete"
-            class="text-body-2 text-medium-emphasis"
-          >
-            {{ t("cargo.flight.no_price") }}
-          </span>
-          <template v-else>
-            <span class="text-h6 font-weight-bold price-main">
-              {{ formatRateAmount(item._client_price_n, item._currency) }}
-            </span>
-            <!--
+            <div class="d-flex flex-column align-end fs-zone">
+              <!-- price is the column people decide on: it must read first -->
+              <span
+                v-if="item.price_incomplete"
+                class="text-body-2 text-medium-emphasis"
+              >
+                {{ t("cargo.flight.no_price") }}
+              </span>
+              <template v-else>
+                <span class="text-h6 font-weight-bold price-main">
+                  {{ formatRateAmount(item._client_price_n, item._currency) }}
+                </span>
+                <!-- Tarifa especial en tramo base y a precio/kg muy alto: no es un
+                 error, pero es lo que dispara el total y hay que verlo. -->
+                <v-tooltip v-if="expensiveBaseTier(item)" location="top">
+                  <template #activator="{ props: exProps }">
+                    <v-chip
+                      v-bind="exProps"
+                      size="small"
+                      variant="flat"
+                      color="error"
+                      class="fs-info-chip mt-1"
+                      data-testid="rate-expensive"
+                    >
+                      <v-icon icon="mdi-alert-circle" size="14" class="me-1" />
+                      {{
+                        formatRateNumber(
+                          expensiveBaseTier(item)?.perKg ?? 0,
+                          item._currency,
+                        )
+                      }}/kg
+                    </v-chip>
+                  </template>
+                  {{
+                    t("cargo.flight.expensive_base_tier", {
+                      tier: expensiveBaseTier(item)?.breakpointLabel,
+                    })
+                  }}
+                </v-tooltip>
+                <!--
             Cost and margin on ONE line, right under the sale price. An operator
             decides with both numbers, and the margin was only visible by opening
             the detail dialog — a click per row to answer a question asked of
             every row. Visibility rules still apply upstream: a client-level
             session never receives `cost`, so this simply does not render.
           -->
-            <!-- Coste y margen SIEMPRE que la API los mande (staff TMWE y
+                <!-- Coste y margen SIEMPRE que la API los mande (staff TMWE y
                  partners con coste visible), tambien con margen 0: es justo
                  el caso que el operador tiene que ver. El % y el importe salen
                  de la API (tramos FIXED y redondeos incluidos). -->
-            <span
-              v-if="showCost(item)"
-              class="text-caption text-medium-emphasis price-cost"
-              :title="marginRuleLabel(item)"
-              data-testid="rate-cost-line"
-            >
-              <!-- Sin el codigo de moneda: lo lleva el precio de venta justo
+                <span
+                  v-if="showCost(item)"
+                  class="text-caption text-medium-emphasis price-cost"
+                  :title="marginRuleLabel(item)"
+                  data-testid="rate-cost-line"
+                >
+                  <!-- Sin el codigo de moneda: lo lleva el precio de venta justo
                    encima y repetirlo en la linea de coste solo anade ruido. -->
-              {{ t("cargo.flight.cost_label") }}
-              {{ formatRateNumber(item._cost_n, item._currency) }}
-              <span
-                v-if="marginPercent(item) !== null"
-                class="ms-1"
-                :class="{ 'text-warning': (marginPercent(item) ?? 0) <= 0 }"
-              >
-                ·
-                {{ (marginPercent(item) ?? 0) > 0 ? "+" : ""
-                }}{{ marginPercent(item) }}%
-              </span>
-            </span>
-          </template>
-          <div class="d-flex align-center justify-end ga-1 flex-wrap">
-            <!--
+                  {{ t("cargo.flight.cost_label") }}
+                  {{ formatRateNumber(item._cost_n, item._currency) }}
+                  <span
+                    v-if="marginPercent(item) !== null"
+                    class="ms-1"
+                    :class="{ 'text-warning': (marginPercent(item) ?? 0) <= 0 }"
+                  >
+                    ·
+                    {{ (marginPercent(item) ?? 0) > 0 ? "+" : ""
+                    }}{{ marginPercent(item) }}%
+                  </span>
+                </span>
+              </template>
+              <div class="d-flex align-center justify-end ga-1 flex-wrap">
+                <!--
             L3 de la zona de precio: la VALIDEZ, que antes vivia en su propia
             columna de 130 px. Va pegada al importe porque es su condicion — un
             precio firme que caduca en 18 min y una tarifa de temporada son
             numeros que no se leen igual.
           -->
-            <v-chip
-              v-if="isDirectBooking(item.source) && item._valid_to"
-              size="x-small"
-              variant="tonal"
-              :color="expiryColor(item._valid_to)"
-            >
-              <v-icon icon="mdi-timer-outline" size="11" class="me-1" />
-              {{ expiryLabel(item._valid_to) }}
-            </v-chip>
-            <span
-              v-else-if="item._valid_from || item._valid_to"
-              class="text-caption"
-              :class="
-                expiresSoon(item._valid_to)
-                  ? 'text-warning'
-                  : 'text-medium-emphasis'
-              "
-            >
-              <!-- Una sola interpolacion: dos <template> adyacentes se pegaban
-                   sin separador y salia "dal 29/03al 24/10". -->
-              {{ validityRange(item) }}
-            </span>
-
-            <!-- all_in: surcharges are inside the total, not missing from it -->
-            <v-tooltip
-              v-if="item.all_in"
-              location="top"
-              :text="t('cargo.flight.all_in_hint')"
-            >
-              <template #activator="{ props: aiProps }">
                 <v-chip
-                  v-bind="aiProps"
+                  v-if="isDirectBooking(item.source) && item._valid_to"
                   size="x-small"
                   variant="tonal"
-                  color="success"
+                  :color="expiryColor(item._valid_to)"
                 >
-                  {{ t("cargo.flight.all_in") }}
+                  <v-icon icon="mdi-timer-outline" size="11" class="me-1" />
+                  {{ expiryLabel(item._valid_to) }}
                 </v-chip>
-              </template>
-            </v-tooltip>
-            <!--
+                <span
+                  v-else-if="item._valid_from || item._valid_to"
+                  class="text-caption"
+                  :class="
+                    expiresSoon(item._valid_to)
+                      ? 'text-warning'
+                      : 'text-medium-emphasis'
+                  "
+                >
+                  <!-- Una sola interpolacion: dos <template> adyacentes se pegaban
+                   sin separador y salia "dal 29/03al 24/10". -->
+                  {{ validityRange(item) }}
+                </span>
+
+                <!-- all_in: surcharges are inside the total, not missing from it -->
+                <v-tooltip
+                  v-if="item.all_in"
+                  location="top"
+                  :text="t('cargo.flight.all_in_hint')"
+                >
+                  <template #activator="{ props: aiProps }">
+                    <v-chip
+                      v-bind="aiProps"
+                      size="x-small"
+                      variant="tonal"
+                      color="success"
+                    >
+                      {{ t("cargo.flight.all_in") }}
+                    </v-chip>
+                  </template>
+                </v-tooltip>
+                <!--
             "2 surcharges" told the operator a count and nothing else — which
             two, and for how much, needed the detail dialog. The breakdown is
             already on the row, so it goes in a tooltip. Also drops a hardcoded
             Italian string that ignored the locale.
           -->
-            <v-tooltip v-else-if="item._surcharges_n.length" location="top">
-              <template #activator="{ props: scProps }">
-                <span
-                  v-bind="scProps"
-                  class="text-caption text-medium-emphasis cursor-help"
-                >
-                  {{
-                    t("cargo.flight.surcharges_count", {
-                      n: item._surcharges_n.length,
-                    })
-                  }}
-                </span>
-              </template>
-              <div class="text-caption">
-                <div v-for="(sc, i) in item._surcharges_n.slice(0, 8)" :key="i">
-                  {{ sc.name || sc.code }}
-                  <span v-if="sc.amount">
-                    · {{ formatRateAmount(sc.amount, item._currency) }}
-                  </span>
-                </div>
+                <v-tooltip v-else-if="item._surcharges_n.length" location="top">
+                  <template #activator="{ props: scProps }">
+                    <span
+                      v-bind="scProps"
+                      class="text-caption text-medium-emphasis cursor-help"
+                    >
+                      {{
+                        t("cargo.flight.surcharges_count", {
+                          n: item._surcharges_n.length,
+                        })
+                      }}
+                    </span>
+                  </template>
+                  <div class="text-caption">
+                    <div
+                      v-for="(sc, i) in item._surcharges_n.slice(0, 8)"
+                      :key="i"
+                    >
+                      {{ sc.name || sc.code }}
+                      <span v-if="sc.amount">
+                        · {{ formatRateAmount(sc.amount, item._currency) }}
+                      </span>
+                    </div>
+                  </div>
+                </v-tooltip>
               </div>
-            </v-tooltip>
-          </div>
-        </div>
-      </template>
-    </template>
+            </div>
+          </template>
+        </template>
 
-    <!-- Actions -->
-    <template #cell.actions="{ item: rawItem }">
-      <!-- ListingDataView tipa la fila como IdentifiedRow (solo `id`);
+        <!-- Actions -->
+        <template #cell.actions="{ item: rawItem }">
+          <!-- ListingDataView tipa la fila como IdentifiedRow (solo `id`);
            el cast devuelve la tarifa concreta sin tocar el marcado. -->
-      <template v-for="item in [rawItem as NormalizedRate]" :key="item._rowKey">
-        <div class="d-flex ga-1 justify-end align-center fs-zone">
-          <v-btn
-            size="x-small"
-            variant="text"
-            icon="mdi-information-outline"
-            @click.stop="emit('detail', item)"
-          />
-          <!--
+          <template
+            v-for="item in [rawItem as NormalizedRate]"
+            :key="item._rowKey"
+          >
+            <div class="d-flex ga-1 justify-end align-center fs-zone">
+              <v-btn
+                size="x-small"
+                variant="text"
+                icon="mdi-information-outline"
+                @click.stop="emit('detail', item)"
+              />
+              <!--
           A direct-booking row leads to a real reservation; a catalogue row is
           only a selection. Same button for both understated the difference.
         -->
-          <!-- Sin relleno mientras NO esta seleccionado (`text`): con `tonal`
+              <!-- Sin relleno mientras NO esta seleccionado (`text`): con `tonal`
                cada fila del listado pintaba un bloque de color, y al repetirse
                en todas competian por la atencion con el estado seleccionado,
                que es el unico que deberia destacar. Tampoco `outlined`: el
@@ -710,30 +902,33 @@
 
                El seleccionado sigue siendo `flat` + `primary`, asi que el
                contraste entre ambos estados es ahora mayor, no menor. -->
-          <v-btn
-            size="small"
-            :variant="selectedKey === item._rowKey ? 'flat' : 'text'"
-            :color="selectedKey === item._rowKey ? 'primary' : undefined"
-            prepend-icon="mdi-check"
-            @click.stop="emit('select', item)"
-          >
-            {{
-              selectedKey === item._rowKey
-                ? t("cargo.flight.selected_short")
-                : t("cargo.flight.action_select")
-            }}
-          </v-btn>
-        </div>
-      </template>
-    </template>
-  </ListingDataView>
+              <v-btn
+                size="small"
+                :variant="selectedKey === item._rowKey ? 'flat' : 'text'"
+                :color="selectedKey === item._rowKey ? 'primary' : undefined"
+                prepend-icon="mdi-check"
+                @click.stop="emit('select', item)"
+              >
+                {{
+                  selectedKey === item._rowKey
+                    ? t("cargo.flight.selected_short")
+                    : t("cargo.flight.action_select")
+                }}
+              </v-btn>
+            </div>
+          </template>
+        </template>
+      </ListingDataView>
 
-  <!--
+      <!--
     Los vuelos plegados detras de un lider. `select` y `detail` se reemiten tal
     cual hacia arriba: elegir uno de los similares debe recorrer exactamente el
     mismo camino que elegirlo desde el listado, sin una segunda via de
     asignacion que mantener.
   -->
+    </div>
+  </div>
+
   <SimilarFlightsDialog
     v-model="similarOpen"
     :group="similarGroup"
@@ -761,7 +956,6 @@ import {
   mergeSameFlight,
   providerOf,
   sourceShortLabel,
-  sourceColorFor,
   flightLabelOf,
   formatFlightDateTime,
   formatFlightDate,
@@ -774,6 +968,13 @@ import {
   type RateGroup,
 } from "@cargo/services/flight_search.service";
 import SimilarFlightsDialog from "./SimilarFlightsDialog.vue";
+import {
+  aircraftIcon,
+  aircraftOf,
+  expensiveBaseTier,
+  goodsOf,
+  rateTypeOf,
+} from "./rateInfo";
 
 const { t } = useI18n();
 const props = defineProps<{
@@ -879,6 +1080,133 @@ const activeTab = computed<FlightTab | null>(() => {
   return list.find((tb) => tb.key === activeTabKey.value) ?? list[0];
 });
 
+/* ─── Menu lateral: fuente, mercancia y avion ─── */
+
+/** Icono de cada entrada de fuente del menu lateral. */
+function tabIcon(key: string): string {
+  switch (key) {
+    case "recommended":
+      return "mdi-star";
+    case "klm_realtime":
+      return rateTypeOf("klm_quote").icon;
+    case "wc_realtime":
+      return rateTypeOf("realtime").icon;
+    case "klm_rates":
+      return rateTypeOf("klm").icon;
+    default:
+      return rateTypeOf("published").icon;
+  }
+}
+
+/** "all" = sin filtro; "dgr" agrupa peligrosa + radiactiva + baterias. */
+const goodsFacet = ref<string>("all");
+const aircraftFacet = ref<"all" | "with" | "freighter" | "none">("all");
+
+const goodsFacets = computed(() => {
+  const counts = new Map<
+    string,
+    { info: ReturnType<typeof goodsOf>; n: number }
+  >();
+  let dgr = 0;
+  for (const r of props.rates) {
+    const g = goodsOf(r);
+    const cur = counts.get(g.group);
+    if (cur) cur.n += 1;
+    else counts.set(g.group, { info: g, n: 1 });
+    if (g.isDgr) dgr += 1;
+  }
+  const out = [
+    {
+      key: "all",
+      labelKey: "cargo.flight.facet_all",
+      icon: "mdi-format-list-bulleted",
+      color: "default",
+      count: props.rates.length,
+    },
+  ];
+  if (dgr > 0) {
+    out.push({
+      key: "dgr_any",
+      labelKey: "cargo.flight.goods_dgr",
+      icon: "mdi-alert-octagon",
+      color: "warning",
+      count: dgr,
+    });
+  }
+  for (const [key, { info, n }] of counts) {
+    out.push({
+      key,
+      labelKey: info.labelKey,
+      icon: info.icon,
+      color: info.color,
+      count: n,
+    });
+  }
+  return out;
+});
+
+const aircraftFacets = computed(() => {
+  let withData = 0;
+  let freighter = 0;
+  for (const r of props.rates) {
+    const a = aircraftOf(r);
+    if (a.hasData) withData += 1;
+    if (a.freighter) freighter += 1;
+  }
+  return [
+    {
+      key: "all",
+      labelKey: "cargo.flight.facet_all",
+      icon: "mdi-format-list-bulleted",
+      count: props.rates.length,
+    },
+    {
+      key: "with",
+      labelKey: "cargo.flight.facet_with_aircraft",
+      icon: "mdi-airplane",
+      count: withData,
+    },
+    {
+      key: "freighter",
+      labelKey: "cargo.flight.facet_freighter",
+      icon: "mdi-airplane-takeoff",
+      count: freighter,
+    },
+    {
+      key: "none",
+      labelKey: "cargo.flight.no_aircraft",
+      icon: "mdi-help-circle-outline",
+      count: props.rates.length - withData,
+    },
+  ] as Array<{
+    key: typeof aircraftFacet.value;
+    labelKey: string;
+    icon: string;
+    count: number;
+  }>;
+});
+
+/** Tarifas tras aplicar las facetas del menu lateral. */
+const facetRates = computed<NormalizedRate[]>(() =>
+  props.rates.filter((r) => {
+    if (goodsFacet.value !== "all") {
+      const g = goodsOf(r);
+      if (
+        goodsFacet.value === "dgr_any" ? !g.isDgr : g.group !== goodsFacet.value
+      ) {
+        return false;
+      }
+    }
+    if (aircraftFacet.value !== "all") {
+      const a = aircraftOf(r);
+      if (aircraftFacet.value === "with" && !a.hasData) return false;
+      if (aircraftFacet.value === "freighter" && !a.freighter) return false;
+      if (aircraftFacet.value === "none" && a.hasData) return false;
+    }
+    return true;
+  }),
+);
+
 /** Orden elegido por el operador. En la pestana "recomendados" manda ella. */
 const sortBy = ref<FlightSortBy>("recommended");
 
@@ -912,7 +1240,7 @@ const sortItems = computed(() => [
  */
 const orderedRates = computed<NormalizedRate[]>(() => {
   if (!tabs.value.length) {
-    const byPrice = [...props.rates].sort((a, b) => {
+    const byPrice = [...facetRates.value].sort((a, b) => {
       const ra = isDirectBooking(a.source) && !a.price_incomplete ? 0 : 1;
       const rb = isDirectBooking(b.source) && !b.price_incomplete ? 0 : 1;
       if (ra !== rb) return ra - rb;
@@ -920,7 +1248,7 @@ const orderedRates = computed<NormalizedRate[]>(() => {
     });
     return sortByGoods(byPrice, props.goods ?? "");
   }
-  const sorted = ratesForTab(props.rates, activeTab.value, sortBy.value);
+  const sorted = ratesForTab(facetRates.value, activeTab.value, sortBy.value);
   // Un orden elegido a mano (precio, llegada…) se respeta tal cual.
   return sortBy.value === "recommended"
     ? sortByGoods(sorted, props.goods ?? "")
@@ -1038,11 +1366,6 @@ function onSimilarSelect(rate: NormalizedRate): void {
   emit("select", rate);
 }
 
-/** True once the visible rows come from more than one source. */
-const showSourceChip = computed<boolean>(
-  () => new Set(props.rates.map((r) => r.source)).size > 1,
-);
-
 /**
  * Cuatro zonas, no siete columnas.
  *
@@ -1149,8 +1472,12 @@ const flightLabel = flightLabelOf;
 
 /* Etiqueta y color del chip de procedencia: definidos en el servicio para que
    el wizard de seleccion muestre exactamente lo mismo que el listado. */
-const sourceColor = sourceColorFor;
 const sourceShort = sourceShortLabel;
+
+/** Banda de color de la fila segun el tipo de tarifa (published / real time…). */
+function rowClassFor(row: Record<string, unknown>): string {
+  return rateTypeOf(String(row.source ?? "")).bandClass;
+}
 
 const formatDateTime = formatFlightDateTime;
 const formatDate = formatFlightDate;
@@ -1383,6 +1710,48 @@ function accountShort(r: NormalizedRate): string {
 <style scoped>
 /* Pestanas a la izquierda, orden y agrupacion a la derecha. En pantalla
    estrecha cae a dos lineas en vez de comprimir los controles. */
+.fsrt-layout {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+.fsrt-main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.fsrt-side {
+  flex: 0 0 220px;
+  position: sticky;
+  top: 0;
+  max-height: 70vh;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.fsrt-side-title {
+  margin: 12px 8px 4px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+}
+.fsrt-side-title:first-child {
+  margin-top: 0;
+}
+.fsrt-side-item {
+  font-size: 14px;
+}
+@media (max-width: 960px) {
+  .fsrt-layout {
+    flex-direction: column;
+  }
+  .fsrt-side {
+    flex-basis: auto;
+    position: static;
+    max-height: none;
+    width: 100%;
+  }
+}
 .fsrt-toolbar {
   display: flex;
   align-items: center;
@@ -1465,6 +1834,8 @@ function accountShort(r: NormalizedRate): string {
    seguidas de text-caption y desperdicia el alto que acabamos de ganar. */
 .fs-zone :deep(.text-caption),
 .fs-zone .text-caption {
+  /* Vuetify da 12px/0.75rem; subimos a 13px para leer rapido en la fila. */
+  font-size: 0.8125rem !important;
   line-height: 1.45;
 }
 .fs-route {
@@ -1474,10 +1845,48 @@ function accountShort(r: NormalizedRate): string {
 /* Los chips de procedencia son metadato de tercera linea: se encogen para no
    competir con el codigo IATA de la primera. */
 .fs-chip-mini {
-  height: 15px;
-  font-size: 9px;
-  padding-inline: 5px;
-  letter-spacing: 0.03em;
+  height: 18px;
+  font-size: 12px;
+  padding-inline: 6px;
+  letter-spacing: 0.02em;
+}
+/* Chip de TIPO de tarifa (PUBLISHED / REAL TIME…): siempre visible, relleno y
+   con icono, para que se distinga a un vistazo sin depender solo del color. */
+.fs-type-chip {
+  height: 24px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+/* Avion y mercancia. 12px es el minimo legible en una tabla densa. */
+.fs-info-line {
+  margin-block: 2px;
+}
+.fs-info-chip {
+  height: 22px;
+  font-size: 12px;
+  font-weight: 600;
+  padding-inline: 8px;
+}
+.fs-info-muted {
+  font-size: 12px;
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+}
+/* Banda lateral por tipo de tarifa: published frio y sobrio, real time vivo. */
+:deep(tr.fs-band-published > td:first-child) {
+  box-shadow: inset 4px 0 0 rgb(var(--v-theme-primary));
+}
+:deep(tr.fs-band-realtime > td:first-child) {
+  box-shadow: inset 4px 0 0 rgb(var(--v-theme-success));
+}
+:deep(tr.fs-band-klm-rates > td:first-child) {
+  box-shadow: inset 4px 0 0 rgb(var(--v-theme-indigo, 63 81 181));
+}
+:deep(tr.fs-band-klm-quote > td:first-child) {
+  box-shadow: inset 4px 0 0 rgb(var(--v-theme-deep-purple, 103 58 183));
+}
+:deep(tr.fs-band-express > td:first-child) {
+  box-shadow: inset 4px 0 0 rgb(var(--v-theme-warning));
 }
 /* El chip de similares se referenciaba en el marcado pero NUNCA se definia:
    se quedaba con el `x-small` de Vuetify (~20px) justo debajo de los
@@ -1485,9 +1894,9 @@ function accountShort(r: NormalizedRate): string {
    tenian escalas distintas. Se alinea con ellos, un punto mayor porque este si
    es interactivo y necesita area de click. */
 .fs-similar-chip {
-  height: 18px;
-  font-size: 10px;
-  padding-inline: 6px;
+  height: 22px;
+  font-size: 12px;
+  padding-inline: 8px;
   letter-spacing: 0.02em;
 }
 /* Con `table-layout: fixed` lo que desborda ya no ensancha la columna: hay que
