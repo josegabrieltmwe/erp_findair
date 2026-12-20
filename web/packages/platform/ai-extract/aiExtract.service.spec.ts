@@ -54,6 +54,7 @@ describe("extractShipment", () => {
     vi.useFakeTimers();
     httpMock
       .mockResolvedValueOnce({ status: "waiting", request_id: 42, poll_after_ms: 100 })
+      .mockResolvedValueOnce({ status: "waiting", request_id: 42, poll_after_ms: 100 })
       .mockResolvedValueOnce({ status: "running", request_id: 42 })
       .mockResolvedValueOnce({
         status: "done",
@@ -66,9 +67,23 @@ describe("extractShipment", () => {
     const result = await p;
 
     expect(result.extracted).toEqual({ destination: { city: "Roma" } });
-    expect(httpMock).toHaveBeenCalledTimes(3);
+    expect(httpMock).toHaveBeenCalledTimes(4);
     expect(httpMock.mock.calls[1][0]).toBe("/api_ai_extract_status");
     expect(httpMock.mock.calls[1][1].query).toEqual({ request_id: 42 });
+    vi.useRealTimers();
+  });
+
+  it("un estado distinto de waiting/running (p. ej. failed) corta el polling con error", async () => {
+    vi.useFakeTimers();
+    httpMock
+      .mockResolvedValueOnce({ status: "waiting", request_id: 43, poll_after_ms: 100 })
+      .mockResolvedValueOnce({ status: "failed", request_id: 43 });
+
+    const p = extractShipment({ mode: "express", text: "x" });
+    const assertion = expect(p).rejects.toThrow();
+    await vi.runAllTimersAsync();
+    await assertion;
+    expect(httpMock).toHaveBeenCalledTimes(2);
     vi.useRealTimers();
   });
 

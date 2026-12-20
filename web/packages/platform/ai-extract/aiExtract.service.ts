@@ -165,7 +165,8 @@ async function awaitExtraction(queued: AiExtractQueued, signal?: AbortSignal): P
       signal,
     );
     if (st.status === "done") return st.result;
-    if (st.status !== "running") {
+    // tmwe_api responde "waiting" mientras la extracción sigue en curso ("running" se acepta por compatibilidad).
+    if (st.status !== "waiting" && st.status !== "running") {
       throw new AiExtractError(
         st.error?.message ?? "La extracción no terminó correctamente.",
         "unavailable",
