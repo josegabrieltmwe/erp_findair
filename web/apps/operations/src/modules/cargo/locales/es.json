@@ -1686,7 +1686,8 @@
       "facet_with_warnings": "Con avisos importantes",
       "side_notes": "Notas",
       "sources_toggle": "Fuentes",
-      "goods_dgr_all": "DGR (todas)"
+      "goods_dgr_all": "DGR (todas)",
+      "product_hint": "Producto del carrier: {name}. Define la prioridad y el tiempo de tránsito que ofrece la aerolínea."
     },
     "wizard": {
       "title": "Asignar vuelo al envío",

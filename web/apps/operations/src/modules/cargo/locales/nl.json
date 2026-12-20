@@ -1686,7 +1686,8 @@
       "facet_with_warnings": "Met belangrijke waarschuwingen",
       "side_notes": "Notities",
       "sources_toggle": "Bronnen",
-      "goods_dgr_all": "DGR (alle)"
+      "goods_dgr_all": "DGR (alle)",
+      "product_hint": "Carrierproduct: {name}. Bepaalt de prioriteit en transittijd die de maatschappij biedt."
     },
     "wizard": {
       "title": "Vlucht aan zending toewijzen",

@@ -1686,7 +1686,8 @@
       "facet_with_warnings": "With important warnings",
       "side_notes": "Notes",
       "sources_toggle": "Sources",
-      "goods_dgr_all": "DGR (all types)"
+      "goods_dgr_all": "DGR (all types)",
+      "product_hint": "Carrier product: {name}. It sets the priority and transit time the airline offers."
     },
     "wizard": {
       "title": "Assign flight to shipment",
