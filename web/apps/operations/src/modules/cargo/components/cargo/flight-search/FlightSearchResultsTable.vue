@@ -219,9 +219,9 @@
                 class="flex-0-0"
               />
 
-              <div class="d-flex flex-column min-w-0">
+              <div class="d-flex flex-column min-w-0 fs-airline-col">
                 <!-- L1: identidad + marcadores -->
-                <div class="d-flex align-center ga-1">
+                <div class="d-flex align-center ga-2">
                   <span class="text-subtitle-2 font-weight-bold">{{
                     item.airline_code
                   }}</span>
@@ -318,7 +318,7 @@
                 </span>
 
                 <!-- L3: procedencia de la tarifa y producto, en tono menor -->
-                <div class="d-flex align-center ga-1 flex-wrap">
+                <div class="d-flex align-center ga-2 flex-wrap fs-type-line">
                   <!--
               Only worth showing when the list actually mixes sources. On a
               catalogue-only result the same "PUB" chip repeated on all 162 rows
@@ -368,12 +368,33 @@
                       </v-chip>
                     </template>
                   </v-tooltip>
-                  <span
-                    v-if="item._product_name"
-                    class="text-caption text-primary text-truncate"
+                </div>
+                <!-- Producto del carrier (td.Pro, General Cargo…): chip propio,
+                     con el significado en el tooltip, en vez de un texto suelto. -->
+                <div v-if="item._product_name" class="fs-product-line">
+                  <v-tooltip
+                    location="top"
+                    :text="
+                      t('cargo.flight.product_hint', {
+                        name: item._product_name,
+                      })
+                    "
                   >
-                    {{ item._product_name }}
-                  </span>
+                    <template #activator="{ props: prodProps }">
+                      <v-chip
+                        v-bind="prodProps"
+                        size="small"
+                        variant="outlined"
+                        class="fs-product-chip"
+                        data-testid="rate-product"
+                      >
+                        <v-icon icon="mdi-tag-outline" size="14" class="me-1" />
+                        <span class="text-truncate">{{
+                          item._product_name
+                        }}</span>
+                      </v-chip>
+                    </template>
+                  </v-tooltip>
                 </div>
 
                 <!--
@@ -518,7 +539,7 @@
 
               <!-- Avion y mercancia: lo que decide si la tarifa sirve para esta carga.
                Sin dato de avion se dice, no se deja en blanco. -->
-              <div class="d-flex align-center ga-1 flex-wrap fs-info-line">
+              <div class="d-flex align-center ga-2 flex-wrap fs-info-line">
                 <v-tooltip
                   v-for="ac in aircraftOf(item).items"
                   :key="ac.code"
@@ -1987,7 +2008,33 @@ function accountShort(r: NormalizedRate): string {
 }
 /* Avion y mercancia. 12px es el minimo legible en una tabla densa. */
 .fs-info-line {
-  margin-block: 2px;
+  margin-block: 4px;
+  row-gap: 6px !important;
+}
+/* Ritmo vertical de la columna del carrier: 6px entre lineas en vez de pegadas. */
+.fs-airline-col {
+  gap: 6px;
+}
+.fs-type-line {
+  row-gap: 6px !important;
+}
+.fs-product-line {
+  display: flex;
+  min-width: 0;
+}
+/* Producto del carrier: contorno suave, mismo tamano que los demas chips. */
+.fs-product-chip {
+  max-width: 100%;
+  height: 22px;
+  font-size: 12px;
+  font-weight: 600;
+  padding-inline: 8px;
+  letter-spacing: 0.02em;
+  color: rgb(var(--v-theme-primary));
+  border-color: rgba(var(--v-theme-primary), 0.4);
+}
+.fs-product-chip :deep(.v-chip__content) {
+  min-width: 0;
 }
 .fs-info-chip {
   height: 22px;

@@ -1686,7 +1686,8 @@
       "facet_with_warnings": "Mit wichtigen Warnungen",
       "side_notes": "Hinweise",
       "sources_toggle": "Quellen",
-      "goods_dgr_all": "Gefahrgut (alle)"
+      "goods_dgr_all": "Gefahrgut (alle)",
+      "product_hint": "Carrier-Produkt: {name}. Legt Priorität und Laufzeit fest, die die Airline anbietet."
     },
     "wizard": {
       "title": "Flug der Sendung zuweisen",

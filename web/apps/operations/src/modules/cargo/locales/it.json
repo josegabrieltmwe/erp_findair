@@ -1686,7 +1686,8 @@
       "facet_with_warnings": "Con avvisi importanti",
       "side_notes": "Note",
       "sources_toggle": "Fonti",
-      "goods_dgr_all": "DGR (tutte)"
+      "goods_dgr_all": "DGR (tutte)",
+      "product_hint": "Prodotto del vettore: {name}. Definisce la priorità e il tempo di transito offerti dalla compagnia."
     },
     "wizard": {
       "title": "Assegna volo alla spedizione",
