@@ -114,7 +114,10 @@
             :key="keyOf(row, idx)"
             :data-row-id="(row as IdentifiedRow).id"
             class="sdv-tr"
-            :class="{ 'sdv-tr--active': String(keyOf(row, idx)) === String(activeRowId ?? '') }"
+            :class="[
+              { 'sdv-tr--active': String(keyOf(row, idx)) === String(activeRowId ?? '') },
+              rowClass?.(row as Record<string, unknown>),
+            ]"
             role="button"
             tabindex="0"
             :aria-label="t('platform.open_record')"
@@ -199,8 +202,13 @@ const props = withDefaults(
     rowKey?: string | ((row: Record<string, unknown>) => string | number);
     /** Row currently shown in a side drawer. */
     activeRowId?: string | number | null;
+    /**
+     * Clase CSS extra por fila (p. ej. la banda de color por tipo de tarifa).
+     * OPCIONAL: sin ella las filas quedan exactamente como antes.
+     */
+    rowClass?: (row: Record<string, unknown>) => string | undefined;
   }>(),
-  { selectable: true, rowKey: undefined, activeRowId: null },
+  { selectable: true, rowKey: undefined, activeRowId: null, rowClass: undefined },
 );
 
 /**
