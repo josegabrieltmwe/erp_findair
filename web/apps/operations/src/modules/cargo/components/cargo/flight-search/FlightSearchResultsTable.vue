@@ -1238,7 +1238,7 @@ const goodsFacets = computed(() => {
   if (dgr > 0) {
     out.push({
       key: "dgr_any",
-      labelKey: "cargo.flight.goods_dgr",
+      labelKey: "cargo.flight.goods_dgr_all",
       icon: "mdi-alert-octagon",
       color: "warning",
       count: dgr,
@@ -1847,7 +1847,7 @@ function accountShort(r: NormalizedRate): string {
   min-width: 0;
 }
 .fsrt-side {
-  flex: 0 0 220px;
+  flex: 0 0 260px;
   position: sticky;
   top: 0;
   max-height: 70vh;
