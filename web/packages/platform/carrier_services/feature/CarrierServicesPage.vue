@@ -1006,7 +1006,7 @@ const extraColumns = computed<ColumnDef[]>(() => visibleGroups.value.flatMap((g)
 const selectedServices = ref<{ id: number }[]>([]);
 const servicesListSource = useClientSideListSource(filteredServices, { loading: servicesLoading });
 const COLUMN_TITLES: Record<string, string> = {
-  way: 'f_way', prioritario: 'f_priority', ore: 'flt.c_hours', coefficiente: 'f_coefficient', fuel_surc: 'f_fuel_surcharge',
+  tempi: 'col_days', way: 'f_way', prioritario: 'f_priority', ore: 'flt.c_hours', coefficiente: 'f_coefficient', fuel_surc: 'f_fuel_surcharge',
   servizio_cliente: 'flt.c_linked', n_listini: 'flt.c_listini', suppl_auto: 'flt.c_suppl',
   suppl_paese: 'flt.c_sppl_paese', km_mode: 'flt.c_km', dim_cll: 'flt.dim_cll', dim_plt: 'flt.dim_plt',
 };
