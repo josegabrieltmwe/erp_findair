@@ -1,6 +1,6 @@
 # Contrato con el API (`tmwe_api`)
 
-> **Estado:** vigente · **Generado:** 2026-10-31 · **Última modificación:** 2026-12-16 · **Clasificación:** automática, pendiente de revisión humana
+> **Estado:** vigente · **Generado:** 2026-10-31 · **Última modificación:** 2026-12-21 · **Clasificación:** automática, pendiente de revisión humana
 
 Lista única de lo que el BFF y la SPA piden a `tmwe_api`, fusión de `peticiones-backend.md` (detalle técnico y evidencia) y `prompt-agente-tmwe-json.md` (lista priorizada, ya obsoleta como prompt). Numeración unificada P01–P41; el detalle de cada una sigue en el `§` indicado de `peticiones-backend.md`.
 
@@ -573,7 +573,7 @@ Todo sobre `api_supplier_services`, ya en `sandbox` (API y SPA). Detalle de regl
 
 | Petición | Qué hace |
 |---|---|
-| `GET ?view=overview[&include_tmwe=1]` | Todos los servicios activos con los 105 campos (sin textos largos), `fornitore_nome`, `servizio_cliente`, `n_listini`, `suppl_auto`. Los propios (`id_fornitore=1`) solo con `include_tmwe=1`. |
+| `GET ?view=overview[&include_tmwe=1]` | Todos los servicios activos con los 105 campos (sin textos largos), `fornitore_nome`, `servizio_cliente`, `n_listini`, `suppl_auto` y `suppl_auto_ids` (ids de los suplementos automáticos, mismo orden). Incluye `zone_km_daqui`. Los propios (`id_fornitore=1`) solo con `include_tmwe=1`. |
 | `GET ?view=history&id=` | Cambios del servicio en `log_modifiche` (`valore` = valor anterior). |
 | `GET ?view=master_check&id=` | `{master, own, previous:{id,descr}}`: qué servicio propio es hoy el master de la combinación. |
 | `GET ?view=lock_status&id=` | `{locked, customers}`: clientes activos con el servicio bloqueado y total. |

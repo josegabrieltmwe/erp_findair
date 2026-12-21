@@ -647,7 +647,8 @@
       "opz_adr_limited": "ADR begrenzte Mengen",
       "spp_from": "von Gruppe",
       "spp_to": "nach Gruppe",
-      "variante_id_servizio": "Variante von Service"
+      "variante_id_servizio": "Variante von Service",
+      "zone_km_daqui": "Referenzadresse (km)"
     },
     "grp": {
       "identification": "Identifikation und Sichtbarkeit",
@@ -756,7 +757,27 @@
       "c_hours": "Cut-off (Std.)",
       "c_suppl": "Zuschläge",
       "any": "Beliebig",
-      "family": "Variantenfamilie (ID Basisservice)"
+      "family": "Variantenfamilie (ID Basisservice)",
+      "km": "Kilometertarif",
+      "km_addr": "Mit Referenzadresse",
+      "km_S": "Nach km (alle)",
+      "km_N": "Nicht nach km",
+      "km_SS": "Mit km multipliziert",
+      "km_SN": "Nach km-Stufen",
+      "dim_cll": "Max. Maße pro Packstück",
+      "dim_plt": "Max. Maße pro Palette",
+      "sppl_paese": "Länderzuschlag",
+      "sppl_auto": "Automatischer Zuschlag",
+      "attrs": "Attribute",
+      "attr_field": "Attribut",
+      "attr_value": "Wert",
+      "attr_add": "Attribut hinzufügen",
+      "attr_remove": "Entfernen",
+      "num_hint": "Zahlen: N = null, S = größer als null oder ein genauer Wert",
+      "with": "Mit",
+      "without": "Ohne",
+      "c_sppl_paese": "Länderzuschläge",
+      "c_km": "Km-Modus"
     },
     "bulk": {
       "edit": "Auswahl bearbeiten",

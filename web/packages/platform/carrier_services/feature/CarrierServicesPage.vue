@@ -82,9 +82,30 @@
             hide-details
             style="max-width: 200px"
           />
-          <v-select v-model="extra.goodsField" :items="goodsFieldItems" :label="t('carrier_services.flt.goods_field')" density="compact" hide-details clearable style="max-width: 240px" />
-          <v-select v-model="extra.goodsValue" :items="withAny(triItems)" :label="t('carrier_services.flt.goods_value')" density="compact" hide-details :disabled="!extra.goodsField" style="max-width: 170px" />
           <v-checkbox v-model="extra.includeTmwe" :label="t('carrier_services.flt.include_tmwe')" density="compact" hide-details @update:model-value="loadServices" />
+        </div>
+        <div v-if="showMore" class="cm-filters mt-3">
+          <span class="cm-cell-hint">{{ t('carrier_services.flt.num_hint') }}</span>
+          <v-text-field v-for="k in numFilterKeys" :key="k" v-model="extra[k]" :label="columnTitle(k)" density="compact" hide-details clearable style="max-width: 150px" />
+          <v-select v-model="extra.peso_quale" :items="withAny(pesoQualeItems)" :label="t('carrier_services.fld.peso_quale')" density="compact" hide-details style="max-width: 170px" />
+          <v-select v-model="extra.km" :items="withAny(kmItems)" :label="t('carrier_services.flt.km')" density="compact" hide-details style="max-width: 200px" />
+          <v-select v-model="extra.kmAddr" :items="withAny(yesNoItems)" :label="t('carrier_services.flt.km_addr')" density="compact" hide-details style="max-width: 190px" />
+          <v-text-field v-model="extra.kmFrom" :label="t('carrier_services.fld.zone_km_daqui')" density="compact" hide-details clearable style="max-width: 200px" />
+          <v-select v-model="extra.dimCll" :items="withAny(yesNoItems)" :label="t('carrier_services.flt.dim_cll')" density="compact" hide-details style="max-width: 200px" />
+          <v-select v-model="extra.dimPlt" :items="withAny(yesNoItems)" :label="t('carrier_services.flt.dim_plt')" density="compact" hide-details style="max-width: 200px" />
+          <v-text-field v-model="extra.presa" :label="t('carrier_services.fld.id_servizio_presa')" density="compact" hide-details clearable style="max-width: 170px" />
+          <v-text-field v-model="extra.cons" :label="t('carrier_services.fld.id_servizio_cons')" density="compact" hide-details clearable style="max-width: 170px" />
+          <v-select v-model="extra.spplPaese" :items="withAny(spplPaeseItems)" :label="t('carrier_services.flt.sppl_paese')" density="compact" hide-details style="max-width: 300px" />
+          <v-select v-model="extra.spplAuto" :items="withAny(spplAutoItems)" :label="t('carrier_services.flt.sppl_auto')" density="compact" hide-details style="max-width: 300px" />
+        </div>
+        <div v-if="showMore" class="cm-filters mt-3" style="align-items: center">
+          <span class="cm-cell-hint">{{ t('carrier_services.flt.attrs') }}:</span>
+          <div v-for="(a, i) in extra.attrs" :key="i" class="cm-filters" style="align-items: center">
+            <v-select v-model="a.field" :items="attrFieldItems" :label="t('carrier_services.flt.attr_field')" density="compact" hide-details style="min-width: 230px" @update:model-value="a.value = ''" />
+            <v-select v-model="a.value" :items="attrValueItems(a.field)" :label="t('carrier_services.flt.attr_value')" density="compact" hide-details :disabled="!a.field" style="min-width: 150px" />
+            <v-btn size="x-small" variant="text" :icon="mdiClose" :aria-label="t('carrier_services.flt.attr_remove')" @click="extra.attrs.splice(i, 1)" />
+          </div>
+          <v-btn size="small" variant="tonal" :prepend-icon="mdiPlus" @click="extra.attrs.push({ field: '', value: '' })">{{ t('carrier_services.flt.attr_add') }}</v-btn>
         </div>
         <div v-if="showMore" class="cm-filters mt-3">
           <span class="cm-cell-hint">{{ t('carrier_services.flt.columns') }}:</span>
@@ -759,11 +780,12 @@
 
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted, watch } from 'vue';
-import { applyServiceFilters, activeFilterCount, emptyFilters, COLUMN_GROUPS, COLUMN_GROUP_IDS, type ColumnGroupId, type ColumnDef } from '../services/serviceListFilters';
-import { fieldsOfGroup } from '../services/serviceFields';
+import { applyServiceFilters, activeFilterCount, autoSupplementOptions, ATTR_FIELDS, deriveColumns, emptyFilters, COLUMN_GROUPS, COLUMN_GROUP_IDS, type ColumnGroupId, type ColumnDef } from '../services/serviceListFilters';
+import { COUNTRY_SUPPLEMENT_IDS, SERVICE_FIELDS } from '../services/serviceFields';
 import { useI18n } from 'vue-i18n';
 import {
   mdiPlus,
+  mdiClose,
   mdiChevronUp,
   mdiChevronDown,
   mdiPencil,
@@ -925,7 +947,27 @@ const listiniItems = computed(() => [
   { title: t('carrier_services.flt.listini_yes'), value: 'yes' },
   { title: t('carrier_services.flt.listini_no'), value: 'no' },
 ]);
-const goodsFieldItems = computed(() => fieldsOfGroup('goods').map((f) => ({ title: t(`carrier_services.fld.${f.key}`), value: f.key })));
+const attrFieldItems = computed(() => ATTR_FIELDS.map((a) => ({ title: t(`carrier_services.fld.${a.key}`) as string, value: a.key })));
+function attrValueItems(field: string): { title: string; value: string }[] {
+  const def = ATTR_FIELDS.find((a) => a.key === field);
+  if (!def) return [];
+  const tri = SERVICE_FIELDS.find((f) => f.key === field)?.kind === 'tri';
+  const sw = SERVICE_FIELDS.find((f) => f.key === field)?.kind === 'switch';
+  return def.values.map((v) => ({
+    title: (tri ? t(`carrier_services.opt.tri.${v}`) : sw ? t(`carrier_services.opt.${v === 'S' ? 'yes' : 'no'}`) : t(`carrier_services.opt.${field}.${v}`)) as string,
+    value: v,
+  }));
+}
+const numFilterKeys = ['tempi', 'ore', 'coefficiente', 'fuel_surc', 'peso_min', 'peso_max'] as const;
+const kmItems = computed(() => ['S', 'N', 'SS', 'SN'].map((v) => ({ title: t(`carrier_services.flt.km_${v}`) as string, value: v })));
+const spplPaeseItems = computed(() => COUNTRY_SUPPLEMENT_IDS.flatMap((id) => [
+  { title: `${t('carrier_services.flt.with')}: ${t(`carrier_services.spp_name.${id}`)}`, value: String(id) },
+  { title: `${t('carrier_services.flt.without')}: ${t(`carrier_services.spp_name.${id}`)}`, value: `${id}N` },
+]));
+const spplAutoItems = computed(() => autoSupplementOptions(services.value).flatMap((o) => [
+  { title: `${t('carrier_services.flt.with')}: ${o.name}`, value: o.id },
+  { title: `${t('carrier_services.flt.without')}: ${o.name}`, value: `${o.id}N` },
+]));
 function withAny(items: { title: string; value: string }[]): { title: string; value: string }[] {
   return [{ title: t('carrier_services.flt.any'), value: '' }, ...items];
 }
@@ -946,8 +988,12 @@ function clearFilters(): void {
   filterFornitore.value = null;
 }
 
+const gridServices = computed(() => deriveColumns(services.value, {
+  spplName: (id) => t(`carrier_services.spp_name.${id}`) as string,
+  km: { N: '-', S: t('carrier_services.flt.km_S') as string, SS: t('carrier_services.flt.km_SS') as string, SN: t('carrier_services.flt.km_SN') as string },
+}));
 const filteredServices = computed(() =>
-  applyServiceFilters(services.value, {
+  applyServiceFilters(gridServices.value, {
     ...extra,
     search: search.value ?? '',
     carrier: filterFornitore.value,
@@ -962,6 +1008,7 @@ const servicesListSource = useClientSideListSource(filteredServices, { loading: 
 const COLUMN_TITLES: Record<string, string> = {
   way: 'f_way', prioritario: 'f_priority', ore: 'flt.c_hours', coefficiente: 'f_coefficient', fuel_surc: 'f_fuel_surcharge',
   servizio_cliente: 'flt.c_linked', n_listini: 'flt.c_listini', suppl_auto: 'flt.c_suppl',
+  suppl_paese: 'flt.c_sppl_paese', km_mode: 'flt.c_km', dim_cll: 'flt.dim_cll', dim_plt: 'flt.dim_plt',
 };
 function columnTitle(key: string): string {
   return t(COLUMN_TITLES[key] ? `carrier_services.${COLUMN_TITLES[key]}` : `carrier_services.fld.${key}`) as string;

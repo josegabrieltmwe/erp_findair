@@ -647,7 +647,8 @@
       "opz_adr_limited": "ADR limited quantities",
       "spp_from": "from group",
       "spp_to": "to group",
-      "variante_id_servizio": "Variant of service"
+      "variante_id_servizio": "Variant of service",
+      "zone_km_daqui": "Km reference address"
     },
     "grp": {
       "identification": "Identification and visibility",
@@ -756,7 +757,27 @@
       "c_hours": "Cut-off (h)",
       "c_suppl": "Supplements",
       "any": "Any",
-      "family": "Variant family (base service id)"
+      "family": "Variant family (base service id)",
+      "km": "Km price list",
+      "km_addr": "Km reference address set",
+      "km_S": "By km (any)",
+      "km_N": "Not by km",
+      "km_SS": "Multiplied by km",
+      "km_SN": "By km bands",
+      "dim_cll": "Max. dimensions per parcel",
+      "dim_plt": "Max. dimensions per pallet",
+      "sppl_paese": "Country-group supplement",
+      "sppl_auto": "Automatic supplement",
+      "attrs": "Attributes",
+      "attr_field": "Attribute",
+      "attr_value": "Value",
+      "attr_add": "Add attribute",
+      "attr_remove": "Remove",
+      "num_hint": "Numbers: N = zero, S = above zero, or an exact value",
+      "with": "With",
+      "without": "Without",
+      "c_sppl_paese": "Country supplements",
+      "c_km": "Km mode"
     },
     "bulk": {
       "edit": "Edit selected",

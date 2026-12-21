@@ -647,7 +647,8 @@
       "opz_adr_limited": "ADR quantità limitata",
       "spp_from": "dal gruppo",
       "spp_to": "al gruppo",
-      "variante_id_servizio": "Variante del servizio"
+      "variante_id_servizio": "Variante del servizio",
+      "zone_km_daqui": "Indirizzo di riferimento km"
     },
     "grp": {
       "identification": "Identificazione e visibilità",
@@ -756,7 +757,27 @@
       "c_hours": "Cut-off (h)",
       "c_suppl": "Supplementi",
       "any": "Qualsiasi",
-      "family": "Famiglia di varianti (id servizio base)"
+      "family": "Famiglia di varianti (id servizio base)",
+      "km": "Listino a km",
+      "km_addr": "Con indirizzo km",
+      "km_S": "A km (qualsiasi)",
+      "km_N": "Non a km",
+      "km_SS": "Moltiplica per km",
+      "km_SN": "A scaglioni km",
+      "dim_cll": "Dimensioni max per collo",
+      "dim_plt": "Dimensioni max per pallet",
+      "sppl_paese": "Supplemento per paese",
+      "sppl_auto": "Supplemento automatico",
+      "attrs": "Attributi",
+      "attr_field": "Attributo",
+      "attr_value": "Valore",
+      "attr_add": "Aggiungi attributo",
+      "attr_remove": "Rimuovi",
+      "num_hint": "Numeri: N = zero, S = maggiore di zero o un valore esatto",
+      "with": "Con",
+      "without": "Senza",
+      "c_sppl_paese": "Suppl. per paese",
+      "c_km": "Modalità km"
     },
     "bulk": {
       "edit": "Modifica selezionati",

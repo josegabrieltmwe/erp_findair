@@ -647,7 +647,8 @@
       "opz_adr_limited": "ADR beperkte hoeveelheden",
       "spp_from": "van groep",
       "spp_to": "naar groep",
-      "variante_id_servizio": "Variant van dienst"
+      "variante_id_servizio": "Variant van dienst",
+      "zone_km_daqui": "Referentieadres (km)"
     },
     "grp": {
       "identification": "Identificatie en zichtbaarheid",
@@ -756,7 +757,27 @@
       "c_hours": "Cut-off (u)",
       "c_suppl": "Toeslagen",
       "any": "Alle",
-      "family": "Variantenfamilie (id basisdienst)"
+      "family": "Variantenfamilie (id basisdienst)",
+      "km": "Kilometertarief",
+      "km_addr": "Met referentieadres",
+      "km_S": "Per km (alle)",
+      "km_N": "Niet per km",
+      "km_SS": "Vermenigvuldigd met km",
+      "km_SN": "Per km-schijf",
+      "dim_cll": "Max. afmetingen per collo",
+      "dim_plt": "Max. afmetingen per pallet",
+      "sppl_paese": "Landentoeslag",
+      "sppl_auto": "Automatische toeslag",
+      "attrs": "Kenmerken",
+      "attr_field": "Kenmerk",
+      "attr_value": "Waarde",
+      "attr_add": "Kenmerk toevoegen",
+      "attr_remove": "Verwijderen",
+      "num_hint": "Getallen: N = nul, S = groter dan nul of een exacte waarde",
+      "with": "Met",
+      "without": "Zonder",
+      "c_sppl_paese": "Landentoeslagen",
+      "c_km": "Km-modus"
     },
     "bulk": {
       "edit": "Selectie bewerken",
