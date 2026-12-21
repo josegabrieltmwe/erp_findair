@@ -26,11 +26,21 @@
       "grouping_single": "Eén zending",
       "grouping_single_hint": "Alle bestanden horen bij dezelfde lading (factuur, paklijst, AWB…). Ik combineer hun gegevens.",
       "grouping_per_file": "Eén zending per bestand",
-      "grouping_per_file_soon": "Binnenkort beschikbaar",
+      "grouping_per_file_hint": "Elk bestand wordt apart gelezen en je krijgt één kaart per bestand",
       "attachment_too_many": "Je kunt maximaal 10 bestanden per bericht bijvoegen.",
       "attachment_total_too_large": "De bestanden samen overschrijden de maximale grootte (20 MB).",
       "attachment_too_large": "Het bestand is groter dan de maximale omvang (10 MB).",
       "attachment_unsupported_type": "Dit bestandstype wordt niet ondersteund. Gebruik PDF, een afbeelding, Word (.docx) of platte tekst."
+    },
+    "batch": {
+      "title": "{count} documenten, één zending per bestand",
+      "failed": "Dit bestand kon niet worden gelezen",
+      "origin_missing": "herkomst niet vermeld",
+      "destination_missing": "bestemming niet vermeld",
+      "pieces": "{count} pakketten",
+      "weight": "{kg} kg in totaal",
+      "prepare": "Zending voorbereiden",
+      "prepared": "Naar de Copilot gestuurd"
     },
     "voice_agent": {
       "idle": "Spraakassistent",

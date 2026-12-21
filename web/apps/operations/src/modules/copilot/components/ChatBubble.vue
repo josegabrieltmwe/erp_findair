@@ -56,6 +56,12 @@
           </v-btn>
         </div>
 
+        <BatchResults
+          v-if="bubble.batch?.length"
+          :items="bubble.batch"
+          @prepare="(index: number) => emit('prepare', bubble.id, index)"
+        />
+
         <ProposalCard
           v-if="bubble.proposal"
           :bubble-id="bubble.id"
@@ -76,9 +82,13 @@ import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import type { ChatBubble } from "../types";
 import { toolLabelKeys } from "../services/toolLabels";
+import BatchResults from "./BatchResults.vue";
 import ProposalCard from "./ProposalCard.vue";
 
 const props = defineProps<{ bubble: ChatBubble }>();
+const emit = defineEmits<{
+  (e: "prepare", bubbleId: number, index: number): void;
+}>();
 const { t } = useI18n();
 
 const toolNames = computed(() =>

@@ -26,11 +26,21 @@
       "grouping_single": "Eine Sendung",
       "grouping_single_hint": "Alle Dateien gehören zur selben Fracht (Rechnung, Packliste, AWB…). Ich kombiniere ihre Daten.",
       "grouping_per_file": "Eine Sendung pro Datei",
-      "grouping_per_file_soon": "Demnächst verfügbar",
+      "grouping_per_file_hint": "Jede Datei wird einzeln gelesen, Sie erhalten eine Karte pro Datei",
       "attachment_too_many": "Du kannst bis zu 10 Dateien pro Nachricht anhängen.",
       "attachment_total_too_large": "Die Dateien zusammen überschreiten die maximale Größe (20 MB).",
       "attachment_too_large": "Die Datei überschreitet die maximale Größe (10 MB).",
       "attachment_unsupported_type": "Dieser Dateityp wird nicht unterstützt. Verwende PDF, ein Bild, Word (.docx) oder Text."
+    },
+    "batch": {
+      "title": "{count} Dokumente, eine Sendung pro Datei",
+      "failed": "Diese Datei konnte nicht gelesen werden",
+      "origin_missing": "Abgangsort nicht angegeben",
+      "destination_missing": "Zielort nicht angegeben",
+      "pieces": "{count} Packstücke",
+      "weight": "{kg} kg insgesamt",
+      "prepare": "Sendung vorbereiten",
+      "prepared": "An den Copilot gesendet"
     },
     "voice_agent": {
       "idle": "Sprachassistent",

@@ -6,7 +6,7 @@ vi.mock("../anagrafiche/services/http", () => ({
   http: (...args: unknown[]) => httpMock(...args),
 }));
 
-import { AiExtractError, extractShipment } from "./aiExtract.service";
+import { AiExtractError, extractPerFile, extractShipment } from "./aiExtract.service";
 
 describe("extractShipment", () => {
   beforeEach(() => {
@@ -208,5 +208,94 @@ describe("extractShipment con varios ficheros (grouping)", () => {
 
     expect(r.extracted).toEqual({ parcel_info: { total_weight: 5 } });
     expect(r.confidence).toBe(0.7);
+  });
+});
+
+describe("extractPerFile (una expedición por fichero)", () => {
+  const f = (filename: string) => ({ content: "QQ==", mimeType: "application/pdf", filename });
+  const ok = (index: number, city: string) => ({
+    file_index: index,
+    status: "success",
+    extracted_data: { destination: { city } },
+    confidence: { overall: 0.8 },
+    warnings: [{ message: "falta el origen" }],
+  });
+
+  beforeEach(() => {
+    httpMock.mockReset();
+  });
+
+  it("envía files con grouping=per_file y devuelve un resultado por fichero en el orden enviado", async () => {
+    httpMock.mockResolvedValueOnce({ success: true, data: { results: [ok(0, "Dubai"), ok(1, "Roma")] } });
+
+    const out = await extractPerFile({ mode: "express", files: [f("a.pdf"), f("b.pdf")] });
+
+    const [, options] = httpMock.mock.calls[0];
+    expect(options.body).toMatchObject({ extraction_mode: "express", grouping: "per_file", async: true });
+    expect(options.body.files).toHaveLength(2);
+    expect(out.map((o) => o.filename)).toEqual(["a.pdf", "b.pdf"]);
+    expect(out[0].result?.extracted).toEqual({ destination: { city: "Dubai" } });
+    expect(out[1].result?.extracted).toEqual({ destination: { city: "Roma" } });
+    expect(out[0].result?.warnings).toEqual(["falta el origen"]);
+    expect(out[0].result?.confidence).toBe(0.8);
+  });
+
+  it("un fichero que falla no tumba a los demás: su entrada lleva el error", async () => {
+    httpMock.mockResolvedValueOnce({
+      success: true,
+      data: { results: [ok(0, "Dubai"), { file_index: 1, status: "error", error: { code: "X", message: "PDF ilegible" } }] },
+    });
+
+    const out = await extractPerFile({ mode: "express", files: [f("a.pdf"), f("b.pdf")] });
+
+    expect(out[0].result).toBeDefined();
+    expect(out[1]).toMatchObject({ filename: "b.pdf", error: "PDF ilegible" });
+    expect(out[1].result).toBeUndefined();
+  });
+
+  it("empareja por file_index aunque lleguen desordenados", async () => {
+    httpMock.mockResolvedValueOnce({ success: true, data: { results: [ok(1, "Roma"), ok(0, "Dubai")] } });
+
+    const out = await extractPerFile({ mode: "express", files: [f("a.pdf"), f("b.pdf")] });
+
+    expect(out[0].result?.extracted).toEqual({ destination: { city: "Dubai" } });
+    expect(out[1].result?.extracted).toEqual({ destination: { city: "Roma" } });
+  });
+
+  it("un éxito sin datos utilizables o un fichero sin resultado se marcan con error", async () => {
+    httpMock.mockResolvedValueOnce({ success: true, data: { results: [{ file_index: 0, status: "success", extracted_data: {} }] } });
+
+    const out = await extractPerFile({ mode: "express", files: [f("a.pdf"), f("b.pdf")] });
+
+    expect(out[0].error).toBeTruthy();
+    expect(out[1].error).toBeTruthy();
+  });
+
+  it("sondea si el API encola la petición", async () => {
+    httpMock
+      .mockResolvedValueOnce({ status: "waiting", request_id: 7, poll_after_ms: 300 })
+      .mockResolvedValueOnce({ status: "done", request_id: 7, result: { success: true, data: { results: [ok(0, "A"), ok(1, "B")] } } });
+
+    const out = await extractPerFile({ mode: "express", files: [f("a.pdf"), f("b.pdf")] });
+
+    expect(httpMock.mock.calls[1][0]).toBe("/api_ai_extract_status");
+    expect(out.every((o) => o.result)).toBe(true);
+  });
+
+  it("si el API no devuelve la lista por fichero es un error (no se adivina)", async () => {
+    httpMock.mockResolvedValueOnce({ success: true, data: { extracted_data: { destination: { city: "X" } } } });
+
+    await expect(extractPerFile({ mode: "express", files: [f("a.pdf"), f("b.pdf")] })).rejects.toMatchObject({ kind: "no_data" });
+  });
+
+  it("con menos de dos ficheros falla sin llamar al backend", async () => {
+    await expect(extractPerFile({ mode: "express", files: [f("a.pdf")] })).rejects.toBeInstanceOf(AiExtractError);
+    expect(httpMock).not.toHaveBeenCalled();
+  });
+
+  it("clasifica un 503 como no disponible", async () => {
+    httpMock.mockRejectedValueOnce(new ApiError("x", 503));
+
+    await expect(extractPerFile({ mode: "express", files: [f("a.pdf"), f("b.pdf")] })).rejects.toMatchObject({ kind: "unavailable" });
   });
 });

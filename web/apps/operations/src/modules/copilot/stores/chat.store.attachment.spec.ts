@@ -7,6 +7,7 @@ vi.mock("@shared/anagrafiche/services/http", () => ({
 }));
 
 const extractShipmentMock = vi.fn();
+const extractPerFileMock = vi.fn();
 const { FakeAiExtractError } = vi.hoisted(() => ({
   FakeAiExtractError: class extends Error {
     constructor(
@@ -20,6 +21,7 @@ const { FakeAiExtractError } = vi.hoisted(() => ({
 }));
 vi.mock("@shared/ai-extract/aiExtract.service", () => ({
   extractShipment: (...args: unknown[]) => extractShipmentMock(...args),
+  extractPerFile: (...args: unknown[]) => extractPerFileMock(...args),
   AiExtractError: FakeAiExtractError,
 }));
 
@@ -46,6 +48,7 @@ describe("adjuntos del Copilot (AI Extract)", () => {
   beforeEach(() => {
     httpMock.mockReset();
     extractShipmentMock.mockReset();
+    extractPerFileMock.mockReset();
     fileToBase64Mock.mockReset();
     setActivePinia(createPinia());
   });
@@ -337,6 +340,169 @@ describe("adjuntos del Copilot (AI Extract)", () => {
         "a.pdf",
         "b.pdf",
       ]);
+    });
+  });
+  describe("una expedición por fichero (per_file)", () => {
+    const outcome = (index: number, filename: string, city: string) => ({
+      index,
+      filename,
+      result: {
+        extracted: { destination: { city } },
+        warnings: [],
+        missingFields: [],
+      },
+    });
+    const chatAnswer = {
+      answer: "ok",
+      actions: [],
+      proposals: [],
+      provider: "x",
+      tools_used: [],
+    };
+
+    async function attachTwo(store: ReturnType<typeof useChatStore>) {
+      fileToBase64Mock.mockResolvedValue("QQ==");
+      await store.attachFile(fakeFile("a.pdf", "application/pdf", 100));
+      await store.attachFile(fakeFile("b.pdf", "application/pdf", 100));
+    }
+
+    it("por defecto es una sola expedición y setGrouping lo cambia", () => {
+      const store = useChatStore();
+      expect(store.pendingGrouping).toBe("single");
+      store.setGrouping("per_file");
+      expect(store.pendingGrouping).toBe("per_file");
+      store.clearAttachments();
+      expect(store.pendingGrouping).toBe("single");
+    });
+
+    it("con per_file extrae cada fichero, deja una tarjeta por fichero y NO llama al Copilot", async () => {
+      extractPerFileMock.mockResolvedValueOnce([
+        outcome(0, "a.pdf", "Dubai"),
+        { index: 1, filename: "b.pdf", error: "PDF ilegible" },
+      ]);
+      const store = useChatStore();
+      await attachTwo(store);
+      store.setGrouping("per_file");
+      await store.sendWithAttachment("");
+
+      expect(extractShipmentMock).not.toHaveBeenCalled();
+      expect(httpMock).not.toHaveBeenCalled();
+      const [args] = extractPerFileMock.mock.calls[0];
+      expect(args.files.map((f: { filename: string }) => f.filename)).toEqual([
+        "a.pdf",
+        "b.pdf",
+      ]);
+      const bubble = store.bubbles.at(-1)!;
+      expect(bubble.pending).toBe(false);
+      expect(bubble.batch).toHaveLength(2);
+      expect(bubble.batch![0].result).toBeDefined();
+      expect(bubble.batch![1]).toMatchObject({
+        error: "PDF ilegible",
+        mimeType: "application/pdf",
+      });
+      expect(store.pendingAttachments).toEqual([]);
+      expect(store.pendingGrouping).toBe("single");
+      expect(store.sending).toBe(false);
+    });
+
+    it("prepareFromBatch manda al Copilot solo los datos de esa tarjeta y la marca como preparada", async () => {
+      extractPerFileMock.mockResolvedValueOnce([
+        outcome(0, "a.pdf", "Dubai"),
+        outcome(1, "b.pdf", "Roma"),
+      ]);
+      httpMock.mockResolvedValueOnce(chatAnswer);
+      const store = useChatStore();
+      await attachTwo(store);
+      store.setGrouping("per_file");
+      await store.sendWithAttachment("para el cliente X");
+      const batchBubble = store.bubbles.at(-1)!;
+
+      await store.prepareFromBatch(batchBubble.id, 1);
+
+      const message = httpMock.mock.calls[0][1].body.message;
+      expect(message).toContain("para el cliente X");
+      expect(message).toContain("(b.pdf)");
+      expect(message).toContain("- destination.city: Roma");
+      expect(message).not.toContain("Dubai");
+      expect(batchBubble.batch![1].prepared).toBe(true);
+      expect(batchBubble.batch![0].prepared).toBeFalsy();
+      const user = store.bubbles.at(-2)!;
+      expect(user.attachments).toEqual([
+        { filename: "b.pdf", mimeType: "application/pdf" },
+      ]);
+      expect(store.bubbles.at(-1)?.text).toBe("ok");
+    });
+
+    it("una tarjeta preparada o fallida no se vuelve a mandar", async () => {
+      extractPerFileMock.mockResolvedValueOnce([
+        outcome(0, "a.pdf", "Dubai"),
+        { index: 1, filename: "b.pdf", error: "x" },
+      ]);
+      httpMock.mockResolvedValue(chatAnswer);
+      const store = useChatStore();
+      await attachTwo(store);
+      store.setGrouping("per_file");
+      await store.sendWithAttachment("");
+      const id = store.bubbles.at(-1)!.id;
+
+      await store.prepareFromBatch(id, 1);
+      expect(httpMock).not.toHaveBeenCalled();
+      await store.prepareFromBatch(id, 0);
+      await store.prepareFromBatch(id, 0);
+      expect(httpMock).toHaveBeenCalledTimes(1);
+    });
+
+    it("si falla el chat al preparar una tarjeta, queda disponible otra vez", async () => {
+      extractPerFileMock.mockResolvedValueOnce([
+        outcome(0, "a.pdf", "Dubai"),
+        outcome(1, "b.pdf", "Roma"),
+      ]);
+      httpMock.mockRejectedValueOnce(new Error("caído"));
+      const store = useChatStore();
+      await attachTwo(store);
+      store.setGrouping("per_file");
+      await store.sendWithAttachment("");
+      const batchBubble = store.bubbles.at(-1)!;
+
+      await store.prepareFromBatch(batchBubble.id, 0);
+
+      expect(store.bubbles.at(-1)?.error).toBe(true);
+      expect(batchBubble.batch![0].prepared).toBe(false);
+    });
+
+    it("si la extracción por fichero falla, la burbuja queda en error y los ficheros vuelven al composer", async () => {
+      extractPerFileMock.mockRejectedValueOnce(
+        new FakeAiExtractError("caído", "unavailable"),
+      );
+      const store = useChatStore();
+      await attachTwo(store);
+      store.setGrouping("per_file");
+      await store.sendWithAttachment("");
+
+      expect(store.bubbles.at(-1)?.error).toBe(true);
+      expect(store.bubbles.at(-1)?.batch).toBeUndefined();
+      expect(store.pendingAttachments.map((a) => a.filename)).toEqual([
+        "a.pdf",
+        "b.pdf",
+      ]);
+      expect(store.pendingGrouping).toBe("per_file");
+    });
+
+    it("con un solo fichero per_file se ignora: es la extracción de siempre", async () => {
+      fileToBase64Mock.mockResolvedValue("QQ==");
+      extractShipmentMock.mockResolvedValueOnce({
+        extracted: { destination: { city: "Dubai" } },
+        warnings: [],
+        missingFields: [],
+      });
+      httpMock.mockResolvedValueOnce(chatAnswer);
+      const store = useChatStore();
+      await store.attachFile(fakeFile("solo.pdf", "application/pdf", 100));
+      store.setGrouping("per_file");
+      await store.sendWithAttachment("");
+
+      expect(extractPerFileMock).not.toHaveBeenCalled();
+      expect(extractShipmentMock).toHaveBeenCalledTimes(1);
     });
   });
 });
