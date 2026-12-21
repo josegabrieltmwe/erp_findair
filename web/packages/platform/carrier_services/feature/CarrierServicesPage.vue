@@ -1783,5 +1783,7 @@ onMounted(() => {
   flex-direction: column;
   flex: 1 1 auto;
   min-height: 0;
+  /* El contenedor principal recorta el desbordamiento: la página (lista y detalle) hace su propio scroll. */
+  overflow-y: auto;
 }
 </style>
