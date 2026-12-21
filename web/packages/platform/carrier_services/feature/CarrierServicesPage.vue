@@ -111,13 +111,19 @@
         :headers="servicesHeaders"
         :selected="selectedServices"
         :sort-key-map="servicesSortKeyMap"
-        mode="infinite"
+        mode="paginated"
         :selectable="true"
         @update:selected="selectedServices = $event"
       >
         <template #bulk-actions>
           <v-btn size="small" variant="tonal" :prepend-icon="mdiPencil" @click="bulkMode = 'edit'">{{ t('carrier_services.bulk.edit') }}</v-btn>
           <v-btn size="small" variant="tonal" class="ml-2" :prepend-icon="mdiContentCopy" @click="bulkMode = 'copy'">{{ t('carrier_services.bulk.copy') }}</v-btn>
+        </template>
+        <template #cell.id="{ item }">
+          <span class="cm-mono">{{ (item as CarrierService).id }}</span>
+        </template>
+        <template #cell.fornitore_nome="{ item }">
+          {{ (item as CarrierService).fornitore_nome }}
         </template>
         <template #cell.descr="{ item }">
           <a class="cm-link" href="#" @click.prevent="selectService(item as CarrierService)">{{ (item as CarrierService).descr }}</a>
