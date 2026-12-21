@@ -55,6 +55,21 @@ export interface AiExtractResult {
   groupingApplied?: AiExtractGrouping;
 }
 
+/** Resultado de un fichero cuando se pide `per_file`: o sus campos o el motivo del fallo. */
+export interface AiExtractFileOutcome {
+  /** Posición del fichero en la lista enviada. */
+  index: number;
+  filename: string;
+  result?: AiExtractResult;
+  error?: string;
+}
+
+export interface AiExtractPerFileInput {
+  mode: AiExtractMode;
+  files: AiExtractFileInput[];
+  signal?: AbortSignal;
+}
+
 export type AiExtractErrorKind =
   | "budget_exhausted" // 429: presupuesto de IA (feature=extract) agotado
   | "unavailable" // 503/504: worker sin consumidor o tiempo agotado
@@ -224,6 +239,22 @@ async function awaitExtraction(queued: AiExtractQueued, signal?: AbortSignal): P
   throw new AiExtractError("La extracción no terminó a tiempo.", "unavailable");
 }
 
+/** Envía la petición, sondea si el API la encola y devuelve el cuerpo final (sin interpretarlo). */
+async function requestExtraction(body: Record<string, unknown>, signal?: AbortSignal): Promise<unknown> {
+  const first = await http<unknown>("/api_ai_extract", { method: "POST", body, signal });
+  return isQueued(first) ? await awaitExtraction(first, signal) : first;
+}
+
+function toWire(f: AiExtractFileInput): Record<string, string> {
+  return { content: f.content, mime_type: f.mimeType, filename: f.filename };
+}
+
+function rethrow(e: unknown): never {
+  if (e instanceof AiExtractError) throw e;
+  if ((e as { name?: unknown })?.name === "AbortError") throw e;
+  throw classify(e);
+}
+
 /**
  * Extrae campos de expedición de un texto o de un fichero (imagen/PDF/docx ya en base64).
  * Nunca escribe nada: solo devuelve campos para que quien llama decida qué hacer con ellos.
@@ -234,7 +265,7 @@ export async function extractShipment(input: AiExtractInput): Promise<AiExtractR
   let filesTotal = 1;
   if (files.length > 1) {
     // Varios ficheros: una sola expedición salvo que se pida otra cosa.
-    body.files = files.map((f) => ({ content: f.content, mime_type: f.mimeType, filename: f.filename }));
+    body.files = files.map(toWire);
     body.grouping = input.grouping ?? "single";
     filesTotal = files.length;
   } else if (files.length === 1 || input.file) {
@@ -249,16 +280,50 @@ export async function extractShipment(input: AiExtractInput): Promise<AiExtractR
   }
 
   try {
-    const first = await http<unknown>("/api_ai_extract", {
-      method: "POST",
-      body,
-      signal: input.signal,
-    });
-    const result = isQueued(first) ? await awaitExtraction(first, input.signal) : first;
-    return parseResult(result, filesTotal);
+    return parseResult(await requestExtraction(body, input.signal), filesTotal);
   } catch (e) {
-    if (e instanceof AiExtractError) throw e;
-    if ((e as { name?: unknown })?.name === "AbortError") throw e;
-    throw classify(e);
+    return rethrow(e);
+  }
+}
+
+/**
+ * Varios ficheros, cada uno su propia expedición (`grouping: "per_file"`): devuelve un resultado por fichero, en el
+ * orden enviado. Un fichero que falla no tumba a los demás: su entrada lleva `error`. Si el API no devuelve la lista
+ * por fichero (`data.results[]`) es un error, no se adivina a qué fichero pertenece lo recibido.
+ */
+export async function extractPerFile(input: AiExtractPerFileInput): Promise<AiExtractFileOutcome[]> {
+  if (input.files.length < 2) {
+    throw new AiExtractError("«Una por fichero» necesita al menos dos ficheros.", "no_data");
+  }
+  const body: Record<string, unknown> = {
+    extraction_mode: input.mode,
+    async: true,
+    files: input.files.map(toWire),
+    grouping: "per_file",
+  };
+  try {
+    const raw = await requestExtraction(body, input.signal);
+    const r = isRecord(raw) ? raw : {};
+    const d = isRecord(r.data) ? r.data : r;
+    if (!Array.isArray(d.results)) {
+      throw new AiExtractError("La extracción no devolvió un resultado por fichero.", "no_data");
+    }
+    const entries = d.results.filter(isRecord);
+    return input.files.map((file, index): AiExtractFileOutcome => {
+      // `file_index` es la posición enviada; sin él se asume el mismo orden.
+      const entry = entries.find((e) => e.file_index === index) ?? entries[index];
+      if (!entry) return { index, filename: file.filename, error: "Sin resultado para este fichero." };
+      if (entry.status !== "success") {
+        const err = isRecord(entry.error) && typeof entry.error.message === "string" ? entry.error.message : "";
+        return { index, filename: file.filename, error: err || "No se pudo leer este fichero." };
+      }
+      try {
+        return { index, filename: file.filename, result: parseResult(entry) };
+      } catch {
+        return { index, filename: file.filename, error: "No se encontró ningún dato utilizable en este fichero." };
+      }
+    });
+  } catch (e) {
+    return rethrow(e);
   }
 }

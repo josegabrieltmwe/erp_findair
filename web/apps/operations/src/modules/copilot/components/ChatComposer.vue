@@ -30,7 +30,14 @@
           {{ t("copilot.chat.grouping_title") }}
         </legend>
         <label class="grouping-option">
-          <input type="radio" name="copilot-grouping" checked />
+          <input
+            type="radio"
+            name="copilot-grouping"
+            value="single"
+            :checked="grouping === 'single'"
+            :disabled="disabled"
+            @change="emit('update:grouping', 'single')"
+          />
           <span>
             <strong>{{ t("copilot.chat.grouping_single") }}</strong>
             <span class="text-caption text-medium-emphasis d-block">{{
@@ -38,12 +45,19 @@
             }}</span>
           </span>
         </label>
-        <label class="grouping-option grouping-disabled">
-          <input type="radio" name="copilot-grouping" disabled />
+        <label class="grouping-option">
+          <input
+            type="radio"
+            name="copilot-grouping"
+            value="per_file"
+            :checked="grouping === 'per_file'"
+            :disabled="disabled"
+            @change="emit('update:grouping', 'per_file')"
+          />
           <span>
             <strong>{{ t("copilot.chat.grouping_per_file") }}</strong>
-            <span class="text-caption d-block">{{
-              t("copilot.chat.grouping_per_file_soon")
+            <span class="text-caption text-medium-emphasis d-block">{{
+              t("copilot.chat.grouping_per_file_hint")
             }}</span>
           </span>
         </label>
@@ -129,14 +143,16 @@ const props = withDefaults(
     voiceSupported?: boolean;
     listening?: boolean;
     attachments?: Array<{ filename: string; mimeType: string }>;
+    grouping?: "single" | "per_file";
   }>(),
-  { attachments: () => [] },
+  { attachments: () => [], grouping: "single" },
 );
 const emit = defineEmits<{
   (e: "send", value: string): void;
   (e: "mic"): void;
   (e: "attach", files: File[]): void;
   (e: "remove-attachment", index: number): void;
+  (e: "update:grouping", value: "single" | "per_file"): void;
 }>();
 const maxAttachments = MAX_ATTACHMENTS;
 const maxTotalMb = MAX_TOTAL_ATTACHMENT_BYTES / (1024 * 1024);
@@ -225,10 +241,6 @@ function onPaste(event: ClipboardEvent): void {
 }
 .grouping-option input {
   margin-top: 4px;
-}
-.grouping-disabled {
-  cursor: not-allowed;
-  opacity: 0.6;
 }
 .long-text-hint {
   padding: 4px 16px 0;

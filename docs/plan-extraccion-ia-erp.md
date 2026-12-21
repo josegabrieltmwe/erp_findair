@@ -1,6 +1,6 @@
 # Plan: extracción por IA de datos de expedición desde el ERP (courier, cargo y consolidata)
 
-> **Estado:** borrador · **Última modificación:** 2026-12-20
+> **Estado:** borrador · **Última modificación:** 2026-12-21
 
 Objetivo: que el staff pueda pegar texto, una foto, un PDF o (más adelante) un audio describiendo un envío, y que el
 ERP le prepare la expedición (courier, cargo) o el proyecto de consolidata ya rellenado — sin crear nada
@@ -184,7 +184,8 @@ fuera de alcance aquí).
 
 - **Hecho:** `extractShipment` admite `files[]` y `grouping` (`single` por defecto con 2 o más), y `parseResult` lee la forma real del API (`data.extracted_data`, `confidence.overall`) más `filesUsed`, `filesTotal` y `groupingApplied`. Con un solo fichero nada cambia.
 - **Hecho (2026-12-20):** el composer del Copilot admite varios adjuntos (`pendingAttachments`, hasta 10 ficheros, 10 MB cada uno y 20 MB en total; selección múltiple, arrastrar y pegar). Con 2 o más se muestra el bloque «¿Cómo trato estos archivos?» con «Una sola expedición» activa y «Una expedición por archivo» desactivada («Próximamente»); se envía `files[]` con `grouping: "single"` y el resumen que lee el Copilot nombra los documentos y avisa si no se usaron todos.
-- **Pendiente:** activar «una expedición por archivo» (resumen por fichero y salida: preparar los seleccionados, elegir uno o importación masiva); decisión abierta, igual que en FindAir.
+- **Hecho (2026-12-21, sandbox):** «Una expedición por archivo» activa. Con `per_file` el Copilot llama a `api_ai_extract` con `grouping: "per_file"` (`extractPerFile` en `aiExtract.service.ts`: un resultado por fichero emparejado por `file_index`; un fichero que falla no tumba a los demás) y deja en la burbuja una tarjeta por fichero (origen, destino, bultos, peso, avisos; «origen no indicado» si ningún documento lo declara). **No se llama al Copilot hasta que el usuario pulsa «Preparar expedición»** en una tarjeta: entonces se manda el resumen de ese fichero (más lo que escribió el usuario) y la propuesta pasa por la confirmación de siempre; cada expedición se confirma por separado. No hay «crear todas». Un turno fallido deja la tarjeta disponible otra vez.
+- **Pendiente:** «reintentar» un fichero fallido (hoy se vuelve a adjuntar), «combinar» varias tarjetas en una expedición (relanzar con `grouping: "single"` solo con esos ficheros) y la importación masiva; ver la recomendación de la etapa 2 y 4. Tiempo: el worker procesa los ficheros de `per_file` en serie (un `foreach`), así que crece con el número de ficheros; medir con 5 y 10 antes de producción.
 
 ## 3. Fases
 

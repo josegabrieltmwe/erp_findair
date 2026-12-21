@@ -41,7 +41,12 @@
           </div>
         </div>
 
-        <ChatBubble v-for="b in store.bubbles" :key="b.id" :bubble="b" />
+        <ChatBubble
+          v-for="b in store.bubbles"
+          :key="b.id"
+          :bubble="b"
+          @prepare="onPrepare"
+        />
       </div>
 
       <!-- Toolbar row: voice agent toggle + provider chip + clear -->
@@ -94,6 +99,8 @@
         :voice-supported="voice.sttSupported.value"
         :listening="voice.listening.value"
         :attachments="store.pendingAttachments"
+        :grouping="store.pendingGrouping"
+        @update:grouping="store.setGrouping"
         @send="onSend"
         @mic="onMic"
         @attach="onAttach"
@@ -201,6 +208,12 @@ async function onSend(message: string): Promise<void> {
   } else {
     await store.send(message, chatContext());
   }
+}
+
+/** «Preparar expedición» de una tarjeta de «una expedición por fichero». */
+async function onPrepare(bubbleId: number, index: number): Promise<void> {
+  voiceTurn.value = false;
+  await store.prepareFromBatch(bubbleId, index, chatContext());
 }
 
 const ATTACH_ERROR_KEYS = {

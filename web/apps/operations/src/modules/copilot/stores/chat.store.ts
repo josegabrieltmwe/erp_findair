@@ -3,7 +3,9 @@ import { ref } from "vue";
 import { http } from "@shared/anagrafiche/services/http";
 import {
   AiExtractError,
+  extractPerFile,
   extractShipment,
+  type AiExtractGrouping,
 } from "@shared/ai-extract/aiExtract.service";
 import { withPollRetry } from "@shared/services/pollRetry";
 import { fileToBase64 } from "@tmwe/shared-frontend/files/fileToBase64";
@@ -22,6 +24,7 @@ import {
 } from "../services/proposal";
 import type {
   AttachError,
+  BatchItem,
   ChatBubble,
   ChatMessage,
   CopilotChatResponse,
@@ -202,6 +205,8 @@ export const useChatStore = defineStore("copilotChat", () => {
   const lastProvider = ref<string>("");
   /** Ficheros leídos en cliente, pendientes de mandar con el siguiente turno (AI Extract). */
   const pendingAttachments = ref<PendingAttachment[]>([]);
+  /** Con 2 o más ficheros: todos son una expedición (`single`) o cada uno la suya (`per_file`). */
+  const pendingGrouping = ref<AiExtractGrouping>("single");
 
   let nextId = 1;
 
@@ -210,6 +215,7 @@ export const useChatStore = defineStore("copilotChat", () => {
     history.value = [];
     lastProvider.value = "";
     pendingAttachments.value = [];
+    pendingGrouping.value = "single";
     nextId = 1;
   }
 
@@ -350,6 +356,11 @@ export const useChatStore = defineStore("copilotChat", () => {
 
   function clearAttachments(): void {
     pendingAttachments.value = [];
+    pendingGrouping.value = "single";
+  }
+
+  function setGrouping(value: AiExtractGrouping): void {
+    pendingGrouping.value = value;
   }
 
   /**
@@ -389,6 +400,10 @@ export const useChatStore = defineStore("copilotChat", () => {
 
     sending.value = true;
     try {
+      if (attachments.length > 1 && pendingGrouping.value === "per_file") {
+        await extractEachFile(attachments, displayText, pendingId);
+        return;
+      }
       let summary: string;
       try {
         const toInput = (a: PendingAttachment) => ({
@@ -436,6 +451,104 @@ export const useChatStore = defineStore("copilotChat", () => {
       // Un turno fallido no entra en el historial: sin el adjunto, el documento se habría perdido.
       if (bubbles.value.find((b) => b.id === pendingId)?.error) {
         pendingAttachments.value = attachments;
+      }
+    } finally {
+      sending.value = false;
+    }
+  }
+
+  /**
+   * «Una expedición por fichero»: extrae cada fichero por separado y deja una tarjeta por cada uno en la burbuja.
+   * No se llama al Copilot todavía (no hay turno de chat): cada tarjeta se prepara cuando el usuario lo pide
+   * (`prepareFromBatch`), así cada expedición pasa por su propia confirmación.
+   */
+  async function extractEachFile(
+    attachments: PendingAttachment[],
+    caption: string,
+    pendingId: number,
+  ): Promise<void> {
+    const bubble = bubbles.value.find((b) => b.id === pendingId);
+    try {
+      const outcomes = await extractPerFile({
+        mode: "express",
+        files: attachments.map((a) => ({
+          content: a.base64,
+          mimeType: a.mimeType,
+          filename: a.filename,
+        })),
+      });
+      if (bubble) {
+        bubble.pending = false;
+        bubble.pendingLabelKey = undefined;
+        bubble.text = "";
+        bubble.batchCaption = caption;
+        bubble.batch = outcomes.map(
+          (o): BatchItem => ({
+            index: o.index,
+            filename: o.filename,
+            mimeType: attachments[o.index]?.mimeType ?? "",
+            result: o.result,
+            error: o.error,
+          }),
+        );
+      }
+      pendingGrouping.value = "single";
+    } catch (e) {
+      if (bubble) {
+        bubble.pending = false;
+        bubble.pendingLabelKey = undefined;
+        bubble.error = true;
+        bubble.errorKey = extractErrorKey(e);
+        bubble.text = e instanceof Error ? e.message : "Error";
+      }
+      // Los ficheros vuelven al composer para reintentar sin buscarlos otra vez.
+      pendingAttachments.value = attachments;
+    }
+  }
+
+  /**
+   * Pasa al Copilot los datos de UNA tarjeta para que prepare su expedición (propuesta + confirmación de siempre).
+   * Un turno fallido deja la tarjeta disponible otra vez.
+   */
+  async function prepareFromBatch(
+    bubbleId: number,
+    index: number,
+    ctx: SendContext = {},
+  ): Promise<void> {
+    if (sending.value) return;
+    const batchBubble = bubbles.value.find((b) => b.id === bubbleId);
+    const item = batchBubble?.batch?.find((i) => i.index === index);
+    if (!batchBubble || !item?.result || item.prepared) return;
+    const caption = batchBubble.batchCaption ?? "";
+    item.prepared = true;
+
+    const summary = summarizeExtraction(item.filename, item.result, {
+      hasRequest: caption !== "",
+      maxChars: MAX_MESSAGE_CHARS - (caption ? caption.length + 2 : 0),
+    });
+    bubbles.value.push({
+      id: nextId++,
+      role: "user",
+      text: caption,
+      attachments: [{ filename: item.filename, mimeType: item.mimeType }],
+    });
+    const pendingId = nextId++;
+    bubbles.value.push({
+      id: pendingId,
+      role: "assistant",
+      text: "",
+      pending: true,
+    });
+
+    sending.value = true;
+    try {
+      await runTurn(
+        caption ? `${caption}\n\n${summary}` : summary,
+        pendingId,
+        ctx,
+      );
+      if (bubbles.value.find((b) => b.id === pendingId)?.error) {
+        item.prepared = false;
       }
     } finally {
       sending.value = false;
@@ -516,6 +629,9 @@ export const useChatStore = defineStore("copilotChat", () => {
     sending,
     lastProvider,
     pendingAttachments,
+    pendingGrouping,
+    setGrouping,
+    prepareFromBatch,
     send,
     sendWithAttachment,
     attachFile,

@@ -26,11 +26,21 @@
       "grouping_single": "Una sola expedición",
       "grouping_single_hint": "Todos los archivos son de la misma carga (factura, packing list, AWB…). Combino sus datos.",
       "grouping_per_file": "Una expedición por archivo",
-      "grouping_per_file_soon": "Próximamente",
+      "grouping_per_file_hint": "Cada archivo se lee por separado y verás una tarjeta por cada uno",
       "attachment_too_many": "Puedes adjuntar hasta 10 archivos por mensaje.",
       "attachment_total_too_large": "Los archivos juntos superan el tamaño máximo (20 MB).",
       "attachment_too_large": "El fichero supera el tamaño máximo (10 MB).",
       "attachment_unsupported_type": "Ese tipo de fichero no está soportado. Usa PDF, imagen, Word (.docx) o texto."
+    },
+    "batch": {
+      "title": "{count} documentos, una expedición por archivo",
+      "failed": "No se pudo leer este archivo",
+      "origin_missing": "origen no indicado",
+      "destination_missing": "destino no indicado",
+      "pieces": "{count} bultos",
+      "weight": "{kg} kg en total",
+      "prepare": "Preparar expedición",
+      "prepared": "Enviada al Copilot"
     },
     "voice_agent": {
       "idle": "Asistente de voz",

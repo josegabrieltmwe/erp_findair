@@ -1,3 +1,5 @@
+import type { AiExtractResult } from "@shared/ai-extract/aiExtract.service";
+
 /** Canonical message kept in the conversation history sent to the backend. */
 export interface ChatMessage {
   role: "user" | "assistant";
@@ -130,6 +132,23 @@ export interface ChatBubble {
   proposal?: ProposalView;
   /** Metadata of the files this turn attached (AI Extract, docs/plan-extraccion-ia-erp.md §2.3). Content is never kept here. */
   attachments?: Array<{ filename: string; mimeType: string }>;
+  /** «Una expedición por fichero»: un resultado por fichero adjuntado, cada uno se prepara aparte. */
+  batch?: BatchItem[];
+  /** Lo que el usuario escribió junto a esos ficheros: acompaña a cada expedición que se prepare. */
+  batchCaption?: string;
+}
+
+/** Una tarjeta de «una expedición por fichero» (AI Extract, docs/plan-extraccion-ia-erp.md). */
+export interface BatchItem {
+  /** Posición del fichero en lo que se envió. */
+  index: number;
+  filename: string;
+  mimeType: string;
+  /** Campos leídos; sin él, `error` dice por qué el fichero no se pudo leer. */
+  result?: AiExtractResult;
+  error?: string;
+  /** Ya se le pasó al Copilot para preparar su expedición. */
+  prepared?: boolean;
 }
 
 /**

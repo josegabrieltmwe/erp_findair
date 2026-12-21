@@ -26,11 +26,21 @@
       "grouping_single": "One shipment",
       "grouping_single_hint": "All files belong to the same cargo (invoice, packing list, AWB…). I combine their data.",
       "grouping_per_file": "One shipment per file",
-      "grouping_per_file_soon": "Coming soon",
+      "grouping_per_file_hint": "Each file is read separately and you get one card per file",
       "attachment_too_many": "You can attach up to 10 files per message.",
       "attachment_total_too_large": "The files together exceed the maximum size (20 MB).",
       "attachment_too_large": "The file exceeds the maximum size (10 MB).",
       "attachment_unsupported_type": "That file type is not supported. Use PDF, an image, Word (.docx) or plain text."
+    },
+    "batch": {
+      "title": "{count} documents, one shipment per file",
+      "failed": "This file could not be read",
+      "origin_missing": "origin not stated",
+      "destination_missing": "destination not stated",
+      "pieces": "{count} packages",
+      "weight": "{kg} kg in total",
+      "prepare": "Prepare shipment",
+      "prepared": "Sent to the Copilot"
     },
     "voice_agent": {
       "idle": "Voice assistant",
