@@ -7,7 +7,6 @@
     "elevenlabs_credentials": "ElevenLabs-Zugangsdaten",
     "datos_fiscales": "Steuerdaten",
     "partner_smtp": "SMTP (ausgehende E-Mail)",
-    "forward_air_accounts": "Forward Air",
     "booking_mail": "Buchungshinweise"
   },
   "common": {
