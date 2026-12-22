@@ -2881,6 +2881,7 @@
           "ALREADY_REVIEWED": "Already decided in the meantime",
           "VALIDATION_ERROR": "Invalid data",
           "BILLING_DATA_INCOMPLETE": "Missing billing data",
+          "KYC_PENDING": "The customer has not completed their profile yet",
           "APPROVAL_FAILED": "The approval could not be completed",
           "REJECTION_FAILED": "The rejection could not be completed"
         }
@@ -2984,7 +2985,8 @@
       "notes": "Internal note (optional)",
       "notes_hint": "Only your team sees it.",
       "confirm": "Approve",
-      "done": "Account approved. The customer has been notified."
+      "done": "Account approved. The customer has been notified.",
+      "done_billing_warning": "Account approved, but billing data are missing ({missing}). We will ask the customer for it at their first payment."
     },
     "reject": {
       "title": "Reject the request",
@@ -3019,7 +3021,8 @@
       "PARTNER_ADMIN_REQUIRED": "Only TMWE or your company administrator can change these settings.",
       "APPROVAL_FAILED": "The approval was left incomplete: check the customer record.",
       "REJECTION_FAILED": "The rejection was left incomplete: check the customer record.",
-      "BILLING_DATA_INCOMPLETE": "Cannot approve: billing data are missing."
+      "BILLING_DATA_INCOMPLETE": "Cannot approve: billing data are missing.",
+      "KYC_PENDING": "Cannot be approved yet: the customer has not completed their profile."
     },
     "config": {
       "title": "Customer self sign-up",
@@ -3045,6 +3048,8 @@
       "id_pagam_met_card_hint": "Assigned to the account when it is approved.",
       "id_pagam_scad_card": "Payment terms",
       "id_pagam_scad_card_hint": "Assigned to the account on approval. Without it the customer cannot be invoiced.",
+      "require_approval": "Approve every sign-up manually",
+      "require_approval_hint": "On: new customers can get quotes but cannot book until you approve their request. Off: accounts are approved automatically when activated.",
       "section_abuse": "Protection",
       "turnstile_required": "Require Turnstile",
       "turnstile_required_hint": "Anti-bot check on the sign-up form.",
@@ -3054,7 +3059,7 @@
       "saved": "Settings saved."
     },
     "billing": {
-      "missing_intro": "If approved as is, the customer cannot be invoiced. Missing:",
+      "missing_intro": "It can still be approved, but the billing data will be requested at the first payment. Missing:",
       "sdi_hint": "Italian customers: 7-character SDI code or PEC.",
       "codes": {
         "rag_soc": "company name",

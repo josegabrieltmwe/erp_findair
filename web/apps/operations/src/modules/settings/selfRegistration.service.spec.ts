@@ -60,6 +60,21 @@ describe("selfRegistration.service (P147)", () => {
     expect(calls[2].opts.query).toEqual({});
   });
 
+  it("la configuración exige aprobación salvo que el api diga explícitamente que no", () => {
+    expect(normalizeConfig({}).require_approval).toBe(true);
+    expect(normalizeConfig({ require_approval: true }).require_approval).toBe(true);
+    expect(normalizeConfig({ require_approval: false }).require_approval).toBe(false);
+    expect(normalizeConfig({ require_approval: 0 }).require_approval).toBe(false);
+    expect(normalizeConfig({ require_approval: "0" }).require_approval).toBe(false);
+  });
+
+  it("aprobar devuelve los avisos de facturación incompleta sin tratarlos como error", async () => {
+    reply = { success: true, data: { id: 5, status: "approved", warnings: { billing_data_incomplete: ["indirizzo"] } } };
+    const res = await selfRegistrationService.approve(5, {});
+    expect(res.status).toBe("approved");
+    expect(res.warnings?.billing_data_incomplete).toEqual(["indirizzo"]);
+  });
+
   it("solo se corrige lo que cambia", () => {
     const current = {
       rag_soc: "Acme",

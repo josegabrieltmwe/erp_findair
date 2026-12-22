@@ -126,6 +126,21 @@
         </v-col>
       </v-row>
 
+      <v-row dense class="mt-2">
+        <v-col cols="12">
+          <v-switch
+            v-model="form.require_approval"
+            :label="t('self_registration.config.require_approval')"
+            :hint="t('self_registration.config.require_approval_hint')"
+            :error-messages="errors.require_approval"
+            persistent-hint
+            color="primary"
+            density="compact"
+            data-testid="sr-config-require-approval"
+          />
+        </v-col>
+      </v-row>
+
       <div class="text-subtitle-2 mb-2 mt-4">{{ t('self_registration.config.section_abuse') }}</div>
       <v-row dense>
         <v-col cols="12" md="6">
@@ -207,6 +222,7 @@ const form = reactive<SelfRegistrationConfigInput>({
   id_pagam_scad_card: null,
   turnstile_required: false,
   daily_limit: 200,
+  require_approval: true,
 });
 
 const payments = ref<PaymentMethodOption[]>([]);
