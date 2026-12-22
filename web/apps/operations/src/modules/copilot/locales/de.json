@@ -30,7 +30,7 @@
       "attachment_too_many": "Du kannst bis zu 10 Dateien pro Nachricht anhängen.",
       "attachment_total_too_large": "Die Dateien zusammen überschreiten die maximale Größe (20 MB).",
       "attachment_too_large": "Die Datei überschreitet die maximale Größe (10 MB).",
-      "attachment_unsupported_type": "Dieser Dateityp wird nicht unterstützt. Verwende PDF, ein Bild, Word (.docx) oder Text."
+      "attachment_unsupported_type": "Dieser Dateityp wird nicht unterstützt. Verwende PDF, ein Bild, Word, Excel, CSV oder Text."
     },
     "batch": {
       "title": "{count} Dokumente, eine Sendung pro Datei",

@@ -30,7 +30,7 @@
       "attachment_too_many": "Je kunt maximaal 10 bestanden per bericht bijvoegen.",
       "attachment_total_too_large": "De bestanden samen overschrijden de maximale grootte (20 MB).",
       "attachment_too_large": "Het bestand is groter dan de maximale omvang (10 MB).",
-      "attachment_unsupported_type": "Dit bestandstype wordt niet ondersteund. Gebruik PDF, een afbeelding, Word (.docx) of platte tekst."
+      "attachment_unsupported_type": "Dit bestandstype wordt niet ondersteund. Gebruik PDF, een afbeelding, Word, Excel, CSV of platte tekst."
     },
     "batch": {
       "title": "{count} documenten, één zending per bestand",
