@@ -608,7 +608,8 @@
         "reject_confirm": "Weigeren en annuleren",
         "refunded": "Terugbetaald",
         "error_awb": "De AWB is ongeldig: controleer het nummer.",
-        "error_refund": "De terugbetaling is mislukt: de zending blijft openstaan."
+        "error_refund": "De terugbetaling is mislukt: de zending blijft openstaan.",
+        "not_cancelled": "De zending kon niet worden geannuleerd: annuleer haar handmatig."
       },
       "metadati": {
         "title": "Metadata",
