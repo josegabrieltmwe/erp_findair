@@ -66,17 +66,13 @@ describe("adjuntos del Copilot (AI Extract)", () => {
   it("rechaza un tipo no soportado sin leerlo", async () => {
     const store = useChatStore();
     const result = await store.attachFile(
-      fakeFile(
-        "hoja.ods",
-        "application/vnd.oasis.opendocument.spreadsheet",
-        1000,
-      ),
+      fakeFile("diseno.dwg", "application/acad", 1000),
     );
     expect(result).toBe("unsupported_type");
     expect(fileToBase64Mock).not.toHaveBeenCalled();
   });
 
-  it("acepta Word, Excel y CSV", async () => {
+  it("acepta Word, Excel, OpenDocument, CSV y XML", async () => {
     fileToBase64Mock.mockResolvedValue("QQ==");
     const store = useChatStore();
     for (const mime of [
@@ -84,6 +80,11 @@ describe("adjuntos del Copilot (AI Extract)", () => {
       "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
       "application/vnd.ms-excel",
       "text/csv",
+      "text/xml",
+      "application/xml",
+      "application/vnd.oasis.opendocument.text",
+      "application/vnd.oasis.opendocument.spreadsheet",
+      "application/vnd.oasis.opendocument.presentation",
     ]) {
       expect(
         await store.attachFile(fakeFile(`f-${mime}`, mime, 100)),
