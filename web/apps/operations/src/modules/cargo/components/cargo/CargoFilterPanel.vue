@@ -190,6 +190,16 @@
         clearable
         variant="outlined"
       />
+      <v-select
+        v-model="local.incomplete"
+        :items="incompleteOptions"
+        :label="t('filters.fields.incomplete')"
+        density="comfortable"
+        hide-details
+        clearable
+        variant="outlined"
+        data-testid="filter-incomplete"
+      />
     </template>
 
     <!-- CARGO type -->
@@ -303,6 +313,7 @@ import FilterDrawer, {
 import { toSelectItems } from "@shared/listing/filterOptions";
 import {
   ARCHIVIATA_OPTIONS,
+  INCOMPLETE_OPTIONS,
   CONSEGNA_FIRMA_OPTIONS,
   CONTROLLATA_OPTIONS,
   GESTIONE_OPTIONS,
@@ -347,6 +358,7 @@ interface LocalState {
   cargo_dazi: string;
   controllata: string;
   archiviata: string;
+  incomplete: string;
   consegna_firma: string;
   peso_da: string;
   peso_a: string;
@@ -381,6 +393,7 @@ function snapshotLocal(): LocalState {
     cargo_dazi: state.value.cargo_dazi,
     controllata: state.value.controllata,
     archiviata: state.value.archiviata,
+    incomplete: state.value.incomplete,
     consegna_firma: state.value.consegna_firma,
     peso_da: state.value.peso_da,
     peso_a: state.value.peso_a,
@@ -409,12 +422,19 @@ const GROUP_FIELDS: Record<string, Array<keyof LocalState>> = {
     "date_from",
     "date_to",
   ],
-  route: ["paesex", "terminal_part", "terminal_dest", "airline_code", "flight_num1"],
+  route: [
+    "paesex",
+    "terminal_part",
+    "terminal_dest",
+    "airline_code",
+    "flight_num1",
+  ],
   lifecycle: [
     "gestione",
     "offerta",
     "controllata",
     "archiviata",
+    "incomplete",
     "consegna_firma",
   ],
   cargo: ["tipo_merce", "vettore_tipo", "cargo_dazi"],
@@ -551,11 +571,14 @@ const locationScopeOptions = computed(() =>
 );
 const gestioneOptions = computed(() => toSelectItems(GESTIONE_OPTIONS, t));
 const offertaOptions = computed(() => toSelectItems(OFFERTA_OPTIONS, t));
-const controllataOptions = computed(() => toSelectItems(CONTROLLATA_OPTIONS, t));
+const controllataOptions = computed(() =>
+  toSelectItems(CONTROLLATA_OPTIONS, t),
+);
 const consegnaFirmaOptions = computed(() =>
   toSelectItems(CONSEGNA_FIRMA_OPTIONS, t),
 );
 const archivedOptions = computed(() => toSelectItems(ARCHIVIATA_OPTIONS, t));
+const incompleteOptions = computed(() => toSelectItems(INCOMPLETE_OPTIONS, t));
 const tipoMerceOptions = computed(() => toSelectItems(TIPO_MERCE_OPTIONS, t));
 const vettoreTipoOptions = computed(() =>
   toSelectItems(VETTORE_TIPO_OPTIONS, t),
@@ -601,6 +624,7 @@ function localAsState(): Record<string, unknown> {
     cargo_dazi: local.value.cargo_dazi || "",
     controllata: local.value.controllata || "",
     archiviata: local.value.archiviata || "",
+    incomplete: local.value.incomplete || "",
     consegna_firma: local.value.consegna_firma || "",
     peso_da: local.value.peso_da || "",
     peso_a: local.value.peso_a || "",

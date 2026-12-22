@@ -188,6 +188,16 @@
         variant="outlined"
       />
       <v-select
+        v-model="local.incomplete"
+        :items="incompleteOptions"
+        :label="t('filters.fields.incomplete')"
+        density="comfortable"
+        hide-details
+        clearable
+        variant="outlined"
+        data-testid="filter-incomplete"
+      />
+      <v-select
         v-model="local.cargo_leg"
         :items="cargoLegOptions"
         :label="t('filters.shipment.fields.cargo_leg')"
@@ -292,6 +302,7 @@ import {
   ARCHIVIATA_OPTIONS,
   CARGO_LEG_OPTIONS,
   CONSEGNA_FIRMA_OPTIONS,
+  INCOMPLETE_OPTIONS,
   CONTROLLATA_OPTIONS,
   LOCATION_SCOPE_OPTIONS,
   PRESA_STATO_OPTIONS,
@@ -343,6 +354,7 @@ interface LocalState {
   presa_stato: string;
   archiviata: string;
   cargo_leg: string;
+  incomplete: string;
   stato_giac: string;
   has_contrassegno: boolean;
   has_assicurazione: boolean;
@@ -383,6 +395,7 @@ const GROUP_FIELDS: Record<string, Array<keyof LocalState>> = {
     "presa_stato",
     "archiviata",
     "cargo_leg",
+    "incomplete",
     "has_assicurazione",
   ],
   weight: ["peso_da", "peso_a", "peso_tassax", "id_servizio"],
@@ -467,6 +480,7 @@ function snapshotLocal(): LocalState {
     presa_stato: state.value.presa_stato,
     archiviata: state.value.archiviata,
     cargo_leg: state.value.cargo_leg,
+    incomplete: state.value.incomplete,
     stato_giac: state.value.stato_giac,
     has_contrassegno: state.value.has_contrassegno === "S",
     has_assicurazione: state.value.has_assicurazione === "S",
@@ -544,13 +558,16 @@ const dateFieldOptions = computed(() => [
 const locationScopeOptions = computed(() =>
   toSelectItems(LOCATION_SCOPE_OPTIONS, t),
 );
-const controllataOptions = computed(() => toSelectItems(CONTROLLATA_OPTIONS, t));
+const controllataOptions = computed(() =>
+  toSelectItems(CONTROLLATA_OPTIONS, t),
+);
 const consegnaFirmaOptions = computed(() =>
   toSelectItems(CONSEGNA_FIRMA_OPTIONS, t),
 );
 const presaStatoOptions = computed(() => toSelectItems(PRESA_STATO_OPTIONS, t));
 const archivedOptions = computed(() => toSelectItems(ARCHIVIATA_OPTIONS, t));
 const cargoLegOptions = computed(() => toSelectItems(CARGO_LEG_OPTIONS, t));
+const incompleteOptions = computed(() => toSelectItems(INCOMPLETE_OPTIONS, t));
 const statoGiacOptions = computed(() => toSelectItems(STATO_GIAC_OPTIONS, t));
 
 watch(
@@ -596,6 +613,7 @@ function localAsState(): Record<string, unknown> {
     presa_stato: local.value.presa_stato || "",
     archiviata: local.value.archiviata || "",
     cargo_leg: local.value.cargo_leg || "",
+    incomplete: local.value.incomplete || "",
     stato_giac: local.value.stato_giac || "",
     has_contrassegno: local.value.has_contrassegno ? "S" : "",
     has_assicurazione: local.value.has_assicurazione ? "S" : "",

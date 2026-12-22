@@ -42,9 +42,15 @@
           </template>
           <div class="topbar-datepop card-tmwe">
             <div class="date-presets">
-              <v-btn size="x-small" variant="tonal" @click="setDatePreset(1)">{{ t("filters.period.today") }}</v-btn>
-              <v-btn size="x-small" variant="text" @click="setDatePreset(7)">{{ t("filters.period.days", { n: 7 }) }}</v-btn>
-              <v-btn size="x-small" variant="text" @click="setDatePreset(30)">{{ t("filters.period.days", { n: 30 }) }}</v-btn>
+              <v-btn size="x-small" variant="tonal" @click="setDatePreset(1)">{{
+                t("filters.period.today")
+              }}</v-btn>
+              <v-btn size="x-small" variant="text" @click="setDatePreset(7)">{{
+                t("filters.period.days", { n: 7 })
+              }}</v-btn>
+              <v-btn size="x-small" variant="text" @click="setDatePreset(30)">{{
+                t("filters.period.days", { n: 30 })
+              }}</v-btn>
             </div>
             <v-text-field
               v-model="state.date_from"
@@ -226,6 +232,14 @@
         <!-- Solo el número: "abrir en modern" vive en la columna de acciones,
              no duplicado aquí. -->
         <template #cell.id="{ item }">
+          <!-- Alerta naranja: faltan datos para poder facturarla, así que no se puede marcar como controlada.
+               El API marca la fila (`incomplete` + `missing`); el tooltip dice qué falta. -->
+          <IncompleteShipmentAlert
+            v-if="isIncompleteRow(item as ShipmentListRow)"
+            :title="t('listing.incomplete.title')"
+            :detail="missingDetail((item as ShipmentListRow).missing, t)"
+            :hint="t('listing.incomplete.hint')"
+          />
           <span class="font-mono">{{ (item as ShipmentListRow).id }}</span>
         </template>
         <template #cell.cliente="{ item }">
@@ -379,8 +393,7 @@
         </template>
         <template #cell.weight="{ item }">
           <span class="text-body-2"
-            >{{ rowWeight(item as ShipmentListRow).toFixed(1) }}
-            kg</span
+            >{{ rowWeight(item as ShipmentListRow).toFixed(1) }} kg</span
           >
         </template>
         <template #cell.actions="{ item }">
@@ -491,6 +504,13 @@ import { labelShareService } from "@shipment/services/label_share.service";
 import DashboardShell from "@shared/listing/DashboardShell.vue";
 import OperationsNav from "@shared/platform/OperationsNav.vue";
 import ListingDataView from "@shared/listing/ListingDataView.vue";
+import IncompleteShipmentAlert from "@shared/listing/IncompleteShipmentAlert.vue";
+import {
+  incompleteSkipText,
+  INCOMPLETE_SKIP_REASON,
+  isIncompleteRow,
+  missingDetail,
+} from "@shared/listing/incompleteShipment";
 import CountryFlag from "@shared/listing/CountryFlag.vue";
 import ActiveFilterChips from "@shared/listing/ActiveFilterChips.vue";
 import ViewModeToggle from "@shared/listing/ViewModeToggle.vue";
@@ -756,7 +776,10 @@ const totalFormatted = computed(() => total.value.toLocaleString("en-US"));
 /** «· Página X de Y» junto al total; solo en modo paginado (el infinito no tiene páginas). */
 const pageInfo = computed(() => {
   if (viewMode.value !== "paginated" || total.value === 0) return "";
-  const pages = Math.max(1, Math.ceil(total.value / Math.max(1, state.value.per_page)));
+  const pages = Math.max(
+    1,
+    Math.ceil(total.value / Math.max(1, state.value.per_page)),
+  );
   return ` · ${t("common.page")} ${state.value.page} ${t("common.of")} ${pages.toLocaleString("en-US")}`;
 });
 
@@ -992,8 +1015,17 @@ const SHIPMENT_ADVANCED_CHIPS: Array<{
   { field: "archiviata", label: "filters.fields.archived" },
   { field: "stato_giac", label: "filters.shipment.fields.storage_state" },
   { field: "cargo_leg", label: "filters.shipment.fields.cargo_leg" },
-  { field: "has_contrassegno", label: "filters.shipment.fields.has_cod", yesNo: true },
-  { field: "has_assicurazione", label: "filters.fields.has_insurance", yesNo: true },
+  { field: "incomplete", label: "filters.fields.incomplete" },
+  {
+    field: "has_contrassegno",
+    label: "filters.shipment.fields.has_cod",
+    yesNo: true,
+  },
+  {
+    field: "has_assicurazione",
+    label: "filters.fields.has_insurance",
+    yesNo: true,
+  },
   { field: "peso_da", label: "filters.fields.weight_from" },
   { field: "peso_a", label: "filters.fields.weight_to" },
   { field: "peso_tassax", label: "filters.shipment.fields.chargeable_weight" },
@@ -1081,7 +1113,11 @@ const bulkRun = useBulkRun<ShipmentListRow>({
   describe: (r) => `#${r.id} · ${r.cliente ?? ""}`.trim(),
   // Códigos cortos (TRANSITION_NOT_ALLOWED, NOT_SUPPLIER_PICKUP) se traducen;
   // el resto (borrado, etc.) ya llega como frase legible del backend.
-  reasonLabel: (reason) => {
+  reasonLabel: (reason, skipped) => {
+    // Al marcar como controladas: las incompletas se omiten y se dice qué les falta.
+    if (reason === INCOMPLETE_SKIP_REASON) {
+      return incompleteSkipText(skipped, (k, p) => t(k, p ?? {}) as string);
+    }
     const key = `listing.bulk.skip_reason.${reason}`;
     return te(key) ? (t(key) as string) : reason;
   },
@@ -1100,7 +1136,10 @@ async function afterBulk(applied: number[]): Promise<void> {
     toasts.push(
       "success",
       total.value > 0
-        ? t("listing.queue.left", { count: applied.length, remaining: total.value })
+        ? t("listing.queue.left", {
+            count: applied.length,
+            remaining: total.value,
+          })
         : t("listing.queue.empty"),
     );
   }

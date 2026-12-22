@@ -317,6 +317,29 @@
       "empty": "No shipments match the filters",
       "truncated": "Export capped at {count} shipments; narrow the filters for the rest",
       "timeout": "The export is taking too long; check back later"
+    },
+    "incomplete": {
+      "title": "Incomplete shipment",
+      "missing": "Missing: {fields}",
+      "hint": "It cannot be marked as controlled until it is completed.",
+      "cannot_control": "Could not be marked as controlled: the shipment is incomplete.",
+      "field": {
+        "customer": "Customer",
+        "weight": "Weight",
+        "packages": "Packages",
+        "client_service": "Customer service",
+        "supplier_service": "Supplier service",
+        "supplier": "Supplier",
+        "amount": "Amount charged",
+        "origin": "Origin",
+        "dest_country": "Destination country",
+        "dest_street": "Destination street",
+        "dest_city": "Destination city",
+        "dest_name": "Recipient name",
+        "carrier": "Carrier",
+        "flight_amount": "Flight amount",
+        "offer_accepted": "Accepted offer"
+      }
     }
   },
   "filters": {
@@ -362,7 +385,8 @@
       "archived": "Archived",
       "weight_from": "Weight from (kg)",
       "weight_to": "Weight to (kg)",
-      "has_insurance": "Has insurance"
+      "has_insurance": "Has insurance",
+      "incomplete": "Completeness"
     },
     "cargo": {
       "tabs": {
@@ -476,6 +500,10 @@
       "visited": "Visited",
       "accepted": "Accepted",
       "rejected": "Rejected"
+    },
+    "incomplete": {
+      "yes": "Incomplete only",
+      "no": "Complete only"
     }
   },
   "kpi": {

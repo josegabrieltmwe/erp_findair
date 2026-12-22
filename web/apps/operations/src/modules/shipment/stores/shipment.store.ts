@@ -14,6 +14,10 @@ import { errorCodeFromThrown } from "@shared/detail/detailLoadError";
 import { useToastStore } from "./toast.store";
 import { createAfterCommitQueue } from "@shipment/utils/afterCommitQueue";
 import { i18n } from "@shipment/plugins/i18n";
+import {
+  incompleteErrorText,
+  type IncompleteTranslate,
+} from "@shared/listing/incompleteShipment";
 import { formatDateLocal } from "@shared/utils/format";
 import {
   validateShipmentPatch,
@@ -222,6 +226,17 @@ export const useShipmentStore = defineStore("shipment", () => {
     try {
       const res = await shipmentService.update(id.value, patch);
       if (!res.success) {
+        // «Controlada» rechazada por incompleta: se explica qué falta y se recarga para que el
+        // selector no se quede en «controlada» sin estarlo.
+        const incompleteMsg = incompleteErrorText(
+          res as Parameters<typeof incompleteErrorText>[0],
+          i18n.global.t as unknown as IncompleteTranslate,
+        );
+        if (incompleteMsg) {
+          toasts.push("error", incompleteMsg);
+          await load(id.value);
+          return false;
+        }
         toasts.push("error", res.error ?? "Update failed");
         return false;
       }
@@ -320,7 +335,10 @@ export const useShipmentStore = defineStore("shipment", () => {
       const deferred = afterCommit.take();
       clearDraft();
       // Sin await: no retrasan el cierre del modal; un fallo no invalida el guardado.
-      for (const fn of deferred) void Promise.resolve().then(fn).catch(() => {});
+      for (const fn of deferred)
+        void Promise.resolve()
+          .then(fn)
+          .catch(() => {});
       return { ok: true, errors: [] };
     }
     // Persist failed: re-open the draft so the user can retry / cancel.
@@ -344,7 +362,8 @@ export const useShipmentStore = defineStore("shipment", () => {
     if (!sid) return;
     try {
       const res = await shipmentService.load(sid, {});
-      if (!res.success || !res.data || id.value !== sid || !shipment.value) return;
+      if (!res.success || !res.data || id.value !== sid || !shipment.value)
+        return;
       const fresh = res.data as unknown as Record<string, unknown>;
       const picked = Object.fromEntries(
         PRICING_FIELDS.filter((k) => k in fresh).map((k) => [k, fresh[k]]),

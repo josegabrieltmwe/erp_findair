@@ -317,6 +317,29 @@
       "empty": "Geen zendingen komen overeen met de filters",
       "truncated": "Export beperkt tot {count} zendingen; verfijn de filters voor de rest",
       "timeout": "De export duurt te lang; probeer het later opnieuw"
+    },
+    "incomplete": {
+      "title": "Onvolledige zending",
+      "missing": "Ontbreekt: {fields}",
+      "hint": "Kan pas als gecontroleerd worden gemarkeerd als de zending volledig is.",
+      "cannot_control": "Kon niet als gecontroleerd worden gemarkeerd: de zending is onvolledig.",
+      "field": {
+        "customer": "Klant",
+        "weight": "Gewicht",
+        "packages": "Aantal colli",
+        "client_service": "Klantservice",
+        "supplier_service": "Leveranciersservice",
+        "supplier": "Leverancier",
+        "amount": "Gefactureerd bedrag",
+        "origin": "Herkomst",
+        "dest_country": "Bestemmingsland",
+        "dest_street": "Bestemmingsstraat",
+        "dest_city": "Bestemmingsplaats",
+        "dest_name": "Naam ontvanger",
+        "carrier": "Vervoerder",
+        "flight_amount": "Vluchtbedrag",
+        "offer_accepted": "Geaccepteerde offerte"
+      }
     }
   },
   "filters": {
@@ -362,7 +385,8 @@
       "archived": "Gearchiveerd",
       "weight_from": "Gewicht vanaf (kg)",
       "weight_to": "Gewicht tot (kg)",
-      "has_insurance": "Heeft verzekering"
+      "has_insurance": "Heeft verzekering",
+      "incomplete": "Volledigheid"
     },
     "cargo": {
       "tabs": {
@@ -476,6 +500,10 @@
       "visited": "Bekeken",
       "accepted": "Geaccepteerd",
       "rejected": "Afgewezen"
+    },
+    "incomplete": {
+      "yes": "Alleen onvolledige",
+      "no": "Alleen volledige"
     }
   },
   "kpi": {

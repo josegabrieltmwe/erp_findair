@@ -325,6 +325,10 @@ export interface ShipmentListRow {
     collected: string;
   };
   days_in_transit: number | null;
+  /** El API la marca incompleta: le faltan datos para poder facturarla (y no se puede marcar como controlada). */
+  incomplete?: boolean;
+  /** Códigos de los datos que faltan (`weight`, `supplier`, `dest_country`…); vacío si está completa. */
+  missing?: string[];
 }
 
 export interface ShipmentListResponse {
@@ -406,6 +410,8 @@ export interface ShipmentListQuery {
   chat_unread?: "1";
   /** Tramos de cargo; sin valor, solo courier puros. */
   cargo_leg?: "pickup" | "delivery";
+  /** S = solo incompletas (faltan datos para facturar); N = solo completas. Sin valor no filtra. */
+  incomplete?: "S" | "N";
   /** Weight range (kg). */
   peso_da?: number | string;
   peso_a?: number | string;
@@ -500,12 +506,18 @@ export interface OwnerOption {
  * server-side via Log_Modifiche and subject to READONLY_FIELDS_INVOICED.
  */
 export const ownerService = {
-  async options(
-    shipment_id: number,
-  ): Promise<{ options: OwnerOption[]; current_owner: number; current_owner_info: OwnerInfo | null }> {
+  async options(shipment_id: number): Promise<{
+    options: OwnerOption[];
+    current_owner: number;
+    current_owner_info: OwnerInfo | null;
+  }> {
     const res = await http<{
       success: boolean;
-      data?: { options: OwnerOption[]; current_owner: number; current_owner_info?: OwnerInfo | null };
+      data?: {
+        options: OwnerOption[];
+        current_owner: number;
+        current_owner_info?: OwnerInfo | null;
+      };
     }>("/api_shipment_owner_options", { query: { shipment_id } });
     return {
       options: res?.data?.options ?? [],

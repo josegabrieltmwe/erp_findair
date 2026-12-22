@@ -1986,6 +1986,29 @@
     }
   },
   "listing": {
+    "incomplete": {
+      "title": "Onvolledige zending",
+      "missing": "Ontbreekt: {fields}",
+      "hint": "Kan pas als gecontroleerd worden gemarkeerd als de zending volledig is.",
+      "cannot_control": "Kon niet als gecontroleerd worden gemarkeerd: de zending is onvolledig.",
+      "field": {
+        "customer": "Klant",
+        "weight": "Gewicht",
+        "packages": "Aantal colli",
+        "client_service": "Klantservice",
+        "supplier_service": "Leveranciersservice",
+        "supplier": "Leverancier",
+        "amount": "Gefactureerd bedrag",
+        "origin": "Herkomst",
+        "dest_country": "Bestemmingsland",
+        "dest_street": "Bestemmingsstraat",
+        "dest_city": "Bestemmingsplaats",
+        "dest_name": "Naam ontvanger",
+        "carrier": "Vervoerder",
+        "flight_amount": "Vluchtbedrag",
+        "offer_accepted": "Geaccepteerde offerte"
+      }
+    },
     "work_view": { "label": "Werkweergave", "standard": "Standaard", "tracking": "Tracking", "control": "Controle" },
     "shipment": {
       "title": "Expreszendingen",
@@ -2270,6 +2293,7 @@
       "by_day": "Filteren op dag {v}"
     },
     "fields": {
+      "incomplete": "Volledigheid",
       "location_scope": "Zoeken in",
       "country": "Land",
       "client_ref": "Klantreferentie",
@@ -2301,6 +2325,7 @@
     "show_n_results": "{n} resultaten tonen"
   },
   "enums": {
+    "incomplete": { "yes": "Alleen onvolledige", "no": "Alleen volledige" },
     "shipment_status": {
       "delivered": "Bezorgd",
       "in_transit": "Onderweg",

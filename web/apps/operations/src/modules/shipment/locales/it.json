@@ -1986,6 +1986,29 @@
     }
   },
   "listing": {
+    "incomplete": {
+      "title": "Spedizione incompleta",
+      "missing": "Manca: {fields}",
+      "hint": "Non può essere segnata come controllata finché non è completa.",
+      "cannot_control": "Impossibile segnare come controllata: la spedizione è incompleta.",
+      "field": {
+        "customer": "Cliente",
+        "weight": "Peso",
+        "packages": "Colli",
+        "client_service": "Servizio cliente",
+        "supplier_service": "Servizio fornitore",
+        "supplier": "Fornitore",
+        "amount": "Importo addebitato",
+        "origin": "Origine",
+        "dest_country": "Paese di destinazione",
+        "dest_street": "Via di destinazione",
+        "dest_city": "Città di destinazione",
+        "dest_name": "Nome destinatario",
+        "carrier": "Vettore",
+        "flight_amount": "Importo del volo",
+        "offer_accepted": "Offerta accettata"
+      }
+    },
     "work_view": { "label": "Vista di lavoro", "standard": "Standard", "tracking": "Tracking", "control": "Controllo" },
     "shipment": {
       "title": "Spedizioni express",
@@ -2270,6 +2293,7 @@
       "by_day": "Filtra per giorno {v}"
     },
     "fields": {
+      "incomplete": "Completezza",
       "location_scope": "Cerca in",
       "country": "Paese",
       "client_ref": "Riferimento cliente",
@@ -2301,6 +2325,7 @@
     "show_n_results": "Mostra {n} risultati"
   },
   "enums": {
+    "incomplete": { "yes": "Solo incomplete", "no": "Solo complete" },
     "shipment_status": {
       "delivered": "Consegnata",
       "in_transit": "In transito",

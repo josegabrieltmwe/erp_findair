@@ -105,12 +105,18 @@ export interface OwnerOption {
  * PATCH ({ owner_user }), audited server-side via Log_Modifiche.
  */
 export const ownerService = {
-  async options(
-    cargo_id: number,
-  ): Promise<{ options: OwnerOption[]; current_owner: number; current_owner_info: OwnerInfo | null }> {
+  async options(cargo_id: number): Promise<{
+    options: OwnerOption[];
+    current_owner: number;
+    current_owner_info: OwnerInfo | null;
+  }> {
     const res = await http<{
       success: boolean;
-      data?: { options: OwnerOption[]; current_owner: number; current_owner_info?: OwnerInfo | null };
+      data?: {
+        options: OwnerOption[];
+        current_owner: number;
+        current_owner_info?: OwnerInfo | null;
+      };
     }>("/api_cargo_owner_options", { query: { cargo_id } });
     return {
       options: res?.data?.options ?? [],
@@ -429,6 +435,10 @@ export interface CargoListRow {
   /** Respuestas de aerolínea sin revisar (`ofstat` del legado). Ausente en APIs antiguas. */
   offers?: { to_review: number };
   days_in_transit: number | null;
+  /** El API lo marca incompleto: le faltan datos para poder facturarlo (y no se puede marcar como controlado). */
+  incomplete?: boolean;
+  /** Códigos de los datos que faltan (`weight`, `carrier`, `offer_accepted`…); vacío si está completo. */
+  missing?: string[];
   tipo_cons: string;
   labels: {
     ldv: boolean;
@@ -526,6 +536,8 @@ export interface CargoListQuery {
   // Cargo `controllata` is S/N only (no 'O' — that's express-only).
   controllata?: "S" | "N";
   archiviata?: "S" | "N";
+  /** S = solo incompletos (faltan datos para facturar); N = solo completos. Sin valor no filtra. */
+  incomplete?: "S" | "N";
   consegna_firma?: "S" | "N";
   peso_da?: number | string;
   peso_a?: number | string;

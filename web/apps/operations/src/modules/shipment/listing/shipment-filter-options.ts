@@ -57,6 +57,12 @@ export const CONSEGNA_STATO_OPTIONS: readonly FilterOptionDef[] = [
   { value: "5", key: "filters.value.returned" },
 ];
 
+/** Completitud de la expedición: S = faltan datos para poder facturarla, N = tiene todos. */
+export const INCOMPLETE_OPTIONS: readonly FilterOptionDef[] = [
+  { value: "S", key: "enums.incomplete.yes" },
+  { value: "N", key: "enums.incomplete.no" },
+];
+
 /** Campo del estado del listado → lista de opciones que lo etiqueta. */
 export const SHIPMENT_FILTER_OPTIONS: Readonly<
   Record<string, readonly FilterOptionDef[]>
@@ -68,4 +74,5 @@ export const SHIPMENT_FILTER_OPTIONS: Readonly<
   stato_giac: STATO_GIAC_OPTIONS,
   consegna_stato: CONSEGNA_STATO_OPTIONS,
   cargo_leg: CARGO_LEG_OPTIONS,
+  incomplete: INCOMPLETE_OPTIONS,
 };

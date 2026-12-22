@@ -17,6 +17,8 @@ export const BULK_MAX = 200;
 export interface BulkSkipped {
   id: number;
   reason: string;
+  /** Con `reason: INCOMPLETE` (marcar como controlada): códigos de los datos que le faltan a la expedición. */
+  missing?: string[];
 }
 
 /** Forma común de la respuesta de `api_*_review` / `api_*_archive`. */
@@ -103,18 +105,19 @@ const SKIPPED_DETAIL_SHOWN = 12;
  * fila cargada para ese id, cae a "#<id>". `reasonLabel` traduce un motivo
  * en código corto (p.ej. "TRANSITION_NOT_ALLOWED") a texto legible; por
  * defecto se muestra el motivo tal cual (ya es una frase legible en varias
- * acciones, p.ej. el borrado o la cancelación de cargo).
+ * acciones, p.ej. el borrado o la cancelación de cargo). Recibe también la
+ * entrada omitida completa por si el motivo trae datos (p.ej. `missing`).
  */
 export function formatSkippedDetail(
   skipped: readonly BulkSkipped[],
   labelFor: (id: number) => string,
-  reasonLabel: (reason: string) => string = (r) => r,
+  reasonLabel: (reason: string, skipped?: BulkSkipped) => string = (r) => r,
   andMore: (count: number) => string = (count) => `… and ${count} more`,
 ): string {
   if (skipped.length === 0) return "";
   const lines = skipped
     .slice(0, SKIPPED_DETAIL_SHOWN)
-    .map((s) => `• ${labelFor(s.id)} — ${reasonLabel(s.reason)}`);
+    .map((s) => `• ${labelFor(s.id)} — ${reasonLabel(s.reason, s)}`);
   const rest = skipped.length - SKIPPED_DETAIL_SHOWN;
   if (rest > 0) lines.push(andMore(rest));
   return lines.join("\n");

@@ -317,6 +317,29 @@
       "empty": "Keine Sendungen entsprechen den Filtern",
       "truncated": "Export auf {count} Sendungen begrenzt; Filter für den Rest eingrenzen",
       "timeout": "Der Export dauert zu lange; bitte später erneut prüfen"
+    },
+    "incomplete": {
+      "title": "Unvollständige Sendung",
+      "missing": "Fehlt: {fields}",
+      "hint": "Kann erst als geprüft markiert werden, wenn sie vollständig ist.",
+      "cannot_control": "Konnte nicht als geprüft markiert werden: die Sendung ist unvollständig.",
+      "field": {
+        "customer": "Kunde",
+        "weight": "Gewicht",
+        "packages": "Packstücke",
+        "client_service": "Kundenservice",
+        "supplier_service": "Lieferantenservice",
+        "supplier": "Lieferant",
+        "amount": "Berechneter Betrag",
+        "origin": "Herkunft",
+        "dest_country": "Zielland",
+        "dest_street": "Zielstraße",
+        "dest_city": "Zielort",
+        "dest_name": "Empfängername",
+        "carrier": "Frachtführer",
+        "flight_amount": "Flugbetrag",
+        "offer_accepted": "Angenommenes Angebot"
+      }
     }
   },
   "filters": {
@@ -362,7 +385,8 @@
       "archived": "Archiviert",
       "weight_from": "Gewicht ab (kg)",
       "weight_to": "Gewicht bis (kg)",
-      "has_insurance": "Mit Versicherung"
+      "has_insurance": "Mit Versicherung",
+      "incomplete": "Vollständigkeit"
     },
     "cargo": {
       "tabs": {
@@ -476,6 +500,10 @@
       "visited": "Besucht",
       "accepted": "Akzeptiert",
       "rejected": "Abgelehnt"
+    },
+    "incomplete": {
+      "yes": "Nur unvollständige",
+      "no": "Nur vollständige"
     }
   },
   "kpi": {

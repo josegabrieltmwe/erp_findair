@@ -1,6 +1,10 @@
 import { addressAirport } from "@cargo/utils/routeDefaults";
 import { defineStore } from "pinia";
 import { i18n } from "@cargo/plugins/i18n";
+import {
+  incompleteErrorText,
+  type IncompleteTranslate,
+} from "@shared/listing/incompleteShipment";
 import { ref, computed } from "vue";
 import { useEntityCreate } from "@tmwe/shared-frontend/composables/useEntityCreate";
 import {
@@ -137,6 +141,17 @@ export const useCargoStore = defineStore("cargo", () => {
     try {
       const res = await cargoService.update(id.value, patch);
       if (!res.success) {
+        // «Controlado» rechazado por incompleto: se explica qué falta y se recarga para que el
+        // selector no se quede en «controlado» sin estarlo.
+        const incompleteMsg = incompleteErrorText(
+          res as Parameters<typeof incompleteErrorText>[0],
+          i18n.global.t as unknown as IncompleteTranslate,
+        );
+        if (incompleteMsg) {
+          toasts.push("error", incompleteMsg);
+          await load(id.value);
+          return false;
+        }
         toasts.push("error", res.error ?? "Update failed");
         return false;
       }

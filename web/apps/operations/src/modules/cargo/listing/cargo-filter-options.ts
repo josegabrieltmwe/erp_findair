@@ -40,6 +40,12 @@ export const ARCHIVIATA_OPTIONS: readonly FilterOptionDef[] = [
   { value: "N", key: "enums.archived.no" },
 ];
 
+/** Completitud del cargo: S = faltan datos para poder facturarlo, N = tiene todos. */
+export const INCOMPLETE_OPTIONS: readonly FilterOptionDef[] = [
+  { value: "S", key: "enums.incomplete.yes" },
+  { value: "N", key: "enums.incomplete.no" },
+];
+
 // Enum legacy `$cargoct` — primeros valores de spedyc_form.
 export const TIPO_MERCE_OPTIONS: readonly FilterOptionDef[] = [
   { value: "DOC", key: "enums.cargo_type.documents" },
@@ -63,6 +69,7 @@ export const CARGO_FILTER_OPTIONS: Readonly<
   controllata: CONTROLLATA_OPTIONS,
   consegna_firma: CONSEGNA_FIRMA_OPTIONS,
   archiviata: ARCHIVIATA_OPTIONS,
+  incomplete: INCOMPLETE_OPTIONS,
   tipo_merce: TIPO_MERCE_OPTIONS,
   vettore_tipo: VETTORE_TIPO_OPTIONS,
 };
