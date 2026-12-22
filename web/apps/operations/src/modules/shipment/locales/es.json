@@ -608,7 +608,8 @@
         "reject_confirm": "Rechazar y anular",
         "refunded": "Reembolsado",
         "error_awb": "El AWB no es válido: revisa el número.",
-        "error_refund": "El reembolso ha fallado: el envío sigue pendiente."
+        "error_refund": "El reembolso ha fallado: el envío sigue pendiente.",
+        "not_cancelled": "El envío no se ha podido anular: anúlalo a mano."
       },
       "metadati": {
         "title": "Metadatos",

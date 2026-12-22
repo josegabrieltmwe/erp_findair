@@ -17,6 +17,15 @@
       :title="t('shipment.cards.manual_confirmation.reference')"
       :value="confirmation.reference"
     />
+    <v-alert
+      v-if="confirmation.cancelled === false"
+      type="error"
+      variant="tonal"
+      density="compact"
+      class="mb-2"
+    >
+      {{ t("shipment.cards.manual_confirmation.not_cancelled") }}
+    </v-alert>
     <InfoRow
       v-if="confirmation.client_message"
       icon="mdi-message-text-outline"

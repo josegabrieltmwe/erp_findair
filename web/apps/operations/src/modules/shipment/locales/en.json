@@ -608,7 +608,8 @@
         "reject_confirm": "Reject and cancel",
         "refunded": "Refunded",
         "error_awb": "The AWB is not valid: check the number.",
-        "error_refund": "The refund failed: the shipment is still pending."
+        "error_refund": "The refund failed: the shipment is still pending.",
+        "not_cancelled": "The shipment could not be cancelled: cancel it manually."
       },
       "metadati": {
         "title": "Metadata",

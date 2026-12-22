@@ -608,7 +608,8 @@
         "reject_confirm": "Rifiuta e annulla",
         "refunded": "Rimborsato",
         "error_awb": "L'AWB non è valido: controllare il numero.",
-        "error_refund": "Il rimborso non è riuscito: la spedizione resta in attesa."
+        "error_refund": "Il rimborso non è riuscito: la spedizione resta in attesa.",
+        "not_cancelled": "La spedizione non è stata annullata: annullarla a mano."
       },
       "metadati": {
         "title": "Metadati",

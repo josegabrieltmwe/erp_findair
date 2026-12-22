@@ -608,7 +608,8 @@
         "reject_confirm": "Ablehnen und stornieren",
         "refunded": "Erstattet",
         "error_awb": "Die AWB ist ungültig: Bitte die Nummer prüfen.",
-        "error_refund": "Die Erstattung ist fehlgeschlagen: Die Sendung bleibt offen."
+        "error_refund": "Die Erstattung ist fehlgeschlagen: Die Sendung bleibt offen.",
+        "not_cancelled": "Die Sendung konnte nicht storniert werden: bitte manuell stornieren."
       },
       "metadati": {
         "title": "Metadaten",
