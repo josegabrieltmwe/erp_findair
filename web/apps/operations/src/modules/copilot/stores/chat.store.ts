@@ -40,8 +40,8 @@ export const MAX_TOTAL_ATTACHMENT_BYTES = 20 * 1024 * 1024;
 /** Longitud máxima del mensaje que admite `copilot_chat` (Conversation_Service::MAX_MESSAGE_CHARS). */
 export const MAX_MESSAGE_CHARS = 4000;
 
-/** Lo que `api_ai_extract` acepta hoy (tmwe_api/docs/03-diseno/extraccion_ia_formatos/PLAN.md:22); xlsx/ods/odt
- * están fuera de alcance mientras ese plan de backend no se ejecute. */
+/** Lo que `api_ai_extract` acepta hoy: el worker de IA convierte Word, Excel y CSV a texto (File_Processor).
+ * ods/odt siguen fuera de alcance (tmwe_api/docs/03-diseno/extraccion_ia_formatos/PLAN.md). */
 export const ACCEPTED_ATTACHMENT_MIME_TYPES: ReadonlySet<string> = new Set([
   "application/pdf",
   "image/png",
@@ -49,6 +49,10 @@ export const ACCEPTED_ATTACHMENT_MIME_TYPES: ReadonlySet<string> = new Set([
   "image/gif",
   "image/webp",
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "application/msword",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "application/vnd.ms-excel",
+  "text/csv",
   "text/plain",
 ]);
 

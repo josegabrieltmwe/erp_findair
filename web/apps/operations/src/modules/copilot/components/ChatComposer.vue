@@ -135,7 +135,8 @@ import {
 
 /** Igual que ACCEPTED_ATTACHMENT_MIME_TYPES del store (chat.store.ts): solo pista visual del selector de fichero,
  * la validación real (tamaño y tipo) la hace attachFile(). */
-const ACCEPTED_FILE_EXTENSIONS = ".pdf,.png,.jpg,.jpeg,.gif,.webp,.docx,.txt";
+const ACCEPTED_FILE_EXTENSIONS =
+  ".pdf,.png,.jpg,.jpeg,.gif,.webp,.doc,.docx,.xls,.xlsx,.csv,.txt";
 
 const props = withDefaults(
   defineProps<{
