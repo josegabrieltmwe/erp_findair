@@ -920,15 +920,6 @@ const routes: RouteRecordRaw[] = [
       import("@shared/fornitori_accnt/feature/FornitoriAccntPage.vue"),
     meta: { requiresAdmin: true },
   },
-  // Credenciales de Ágora (plataforma multimodal de cotización): una credencial por entorno, secreto cifrado
-  // (api_admin_service_credentials con courier_code 'agora', admin_only).
-  {
-    path: "/settings/agora-credentials",
-    name: "settings-agora-credentials",
-    component: () =>
-      import("@shared/agora_credentials/feature/AgoraCredentialsPage.vue"),
-    meta: { requiresAdmin: true },
-  },
   // Proveedores con coste por API (Forward Air, Ágora...): fuentes, servicios asignados y aprovisionamiento de listinos.
   {
     path: "/settings/supplier-sources",
@@ -936,22 +927,6 @@ const routes: RouteRecordRaw[] = [
     component: () =>
       import("@shared/supplier_sources/feature/SupplierSourcesPage.vue"),
     meta: { requiresAdmin: true },
-  },
-  {
-    path: "/settings/forward-air-accounts",
-    name: "settings-forward-air-accounts",
-    component: () =>
-      import("@shared/forward_air_accounts/feature/ForwardAirAccountsPage.vue"),
-    meta: { requiresAdmin: true },
-  },
-  // Cuentas de Forward Air del propio partner. NO es requiresAdmin: la autoriza el servidor (scopes
-  // forward_air_accounts:* del rol partner_admin).
-  {
-    path: "/settings/forward-air-my-accounts",
-    name: "settings-forward-air-my-accounts",
-    component: () =>
-      import("@shared/forward_air_accounts/feature/ForwardAirAccountsPage.vue"),
-    props: { scope: "self" },
   },
   // Fase 6 / L20: estado del token OAuth de UPS, solo lectura. Backend NUEVO
   // (Ups_Token_Status_Controller) — lee ups_auth_token (módulo tmwe_ups)

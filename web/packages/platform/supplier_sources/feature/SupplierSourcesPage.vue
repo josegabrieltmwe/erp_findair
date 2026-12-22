@@ -30,7 +30,7 @@
           </v-card-text>
           <v-card-actions>
             <v-btn size="small" variant="text" @click="select(s.code)">{{ t('supplier_sources.btn_services') }}</v-btn>
-            <v-btn v-if="s.code === 'agora'" size="small" variant="text" :to="{ name: 'settings-agora-credentials' }">
+            <v-btn v-if="s.code === 'agora'" size="small" variant="text" :to="{ name: 'settings-fornitori-accnt' }">
               {{ t('supplier_sources.btn_credentials') }}
             </v-btn>
           </v-card-actions>

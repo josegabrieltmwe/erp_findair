@@ -313,10 +313,6 @@
           "title": "Mercancía peligrosa por partner",
           "description": "Contacto de emergencia y firmante DGR de cualquier partner"
         },
-        "forward_air_accounts": {
-          "title": "Cuentas Forward Air",
-          "description": "Cuentas LTL de Forward Air por partner y entorno"
-        },
         "pay_gateways": {
           "title": "Pasarelas de pago",
           "description": "Cuentas de pasarela de tu empresa y sus credenciales"
@@ -329,10 +325,6 @@
           "title": "Reembolsos",
           "description": "Aprobación de reembolsos y cuotas revertidas"
         },
-        "forward_air_my_accounts": {
-          "title": "Mis cuentas Forward Air",
-          "description": "Las credenciales de Forward Air de tu empresa"
-        },
         "portal_my_oauth_clients": {
           "title": "Mis aplicaciones OAuth",
           "description": "Crea y gestiona tus propias credenciales de API (client_id / client_secret)"
@@ -344,10 +336,6 @@
         "self_registration_config": {
           "title": "Auto-registro: configuración",
           "description": "Activar el alta desde FindAir, enlaces, avisos y pago con tarjeta"
-        },
-        "agora_credentials": {
-          "title": "Credenciales de Ágora",
-          "description": "Plataforma multimodal de cotización: client id y secret, por entorno"
         }
       }
     }
@@ -1271,6 +1259,8 @@
     "confirm_delete_message": "¿Eliminar la delegación de {country}?"
   },
   "fornitori_accnt": {
+    "hint_forward_air": "Forward Air: cuenta = customer ID, usuario y contraseña = claves de la API, clave = cuenta de facturación (bill to).",
+    "hint_agora": "Agora: cuenta y usuario = client_id, contraseña = client_secret.",
     "title": "Credenciales courier",
     "subtitle": "Cuentas de courier (DHL, UPS, FedEx, TNT W, Palletways, MRW, DTDC) por cliente o partner",
     "search_partner": "Buscar cliente o partner",
@@ -2721,83 +2711,6 @@
     "saved": "Contacto de emergencia guardado",
     "error_generic": "No se pudo guardar la configuración"
   },
-  "forward_air_accounts": {
-    "title": "Cuentas Forward Air",
-    "subtitle": "Cuentas LTL de Forward Air por partner y entorno, con la carta de autorización del cliente",
-    "new_account": "Nueva cuenta",
-    "filter_partner": "Partner",
-    "filter_environment": "Entorno",
-    "empty_title": "No hay cuentas de Forward Air",
-    "principal": "Principal",
-    "env_sandbox": "Sandbox",
-    "env_production": "Producción",
-    "customer_id_short": "Customer ID",
-    "bill_to_short": "Bill-to",
-    "auth_pending": "Pendiente",
-    "auth_received": "Recibida",
-    "auth_expired": "Vencida",
-    "auth_not_required": "No requerida (sandbox)",
-    "expires_on": "Vigente hasta {date}",
-    "never": "Nunca",
-    "verify": "Verificar",
-    "authorization": "Autorización",
-    "make_principal": "Hacer principal",
-    "col_partner": "Partner",
-    "col_alias": "Cuenta",
-    "col_environment": "Entorno",
-    "col_ids": "Identificadores",
-    "col_authorization": "Autorización",
-    "col_verified": "Última comprobación",
-    "col_actions": "Acciones",
-    "dialog_create": "Nueva cuenta de Forward Air",
-    "dialog_edit": "Editar cuenta de Forward Air",
-    "form_partner": "Partner",
-    "form_environment": "Entorno",
-    "form_alias": "Nombre de la cuenta",
-    "form_alias_hint": "Nombre visible que identifica la cuenta en la API (p. ej. Madrid)",
-    "form_api_user": "Usuario de la API",
-    "form_api_password": "Contraseña de la API",
-    "secret_unchanged_hint": "Déjalo vacío para mantener el valor guardado",
-    "form_customer_id": "Customer ID",
-    "form_bill_to": "Cuenta bill-to",
-    "form_bill_to_hint": "7 dígitos. Necesaria para seguimiento y documentos",
-    "form_description": "Descripción",
-    "form_principal": "Hacerla la cuenta principal de este partner y entorno",
-    "production_pending_hint": "Una cuenta de producción se crea con la autorización pendiente. No se puede usar hasta registrar la carta del cliente.",
-    "dialog_authorization": "Carta de autorización del cliente",
-    "authorization_hint": "Las cuentas de producción de Forward Air exigen la autorización escrita del cliente. Registra su referencia y fechas cuando la recibas.",
-    "auth_status": "Estado",
-    "auth_ref": "Referencia de la carta",
-    "auth_received_at": "Recibida el",
-    "auth_expires_at": "Vigente hasta (opcional)",
-    "verify_title": "Verificación de {alias}",
-    "check_user_password": "Usuario y contraseña",
-    "check_customer_id": "Customer ID",
-    "check_bill_to_account": "Cuenta bill-to",
-    "check_ok": "Aceptado por Forward Air",
-    "check_not_checked": "Sin comprobar",
-    "created": "Cuenta creada",
-    "updated": "Cuenta actualizada",
-    "deleted": "Cuenta dada de baja",
-    "principal_set": "Cuenta principal actualizada",
-    "authorization_saved": "Autorización guardada",
-    "confirm_delete_title": "Dar de baja la cuenta",
-    "confirm_delete_message": "¿Dar de baja la cuenta de Forward Air '{name}'?",
-    "errors": {
-      "FORWARD_AIR_ACCOUNT_INVALID": "Hay datos inválidos o que faltan",
-      "FORWARD_AIR_ACCOUNT_DUPLICATE": "Ya existe una cuenta activa con ese nombre para este partner y entorno",
-      "FORWARD_AIR_ACCOUNT_NOT_FOUND": "La cuenta ya no existe",
-      "FORWARD_AIR_ACCOUNT_IN_USE": "La cuenta está en uso: tiene reservas activas o es la última cuenta de producción utilizable de un partner que opera en producción",
-      "FORWARD_AIR_ACCOUNT_NOT_USABLE": "Una cuenta de producción necesita antes la carta del cliente recibida y vigente",
-      "FORWARD_AIR_ACCOUNT_ENCRYPT_FAILED": "No se pudo cifrar o descifrar el secreto. No se guardó nada",
-      "FORWARD_AIR_ACCOUNT_SAVE_FAILED": "No se pudo guardar el cambio",
-      "FORWARD_AIR_ACCOUNT_VERIFY_RATE_LIMITED": "Espera unos segundos antes de volver a verificar esta cuenta"
-    },
-    "title_self": "Cuentas Forward Air",
-    "subtitle_self": "Tus cuentas LTL de Forward Air por entorno. Las credenciales son de solo escritura y quedan cifradas.",
-    "verify_status_ok": "Verificada",
-    "verify_status_failed": "Falló"
-  },
   "portal_my_clients": {
     "title": "Mis aplicaciones OAuth",
     "subtitle": "Crea y gestiona tus propias credenciales de API. Solo disponible en entornos de pruebas.",
@@ -3168,35 +3081,6 @@
     "confirm_delete_title": "Eliminar correo",
     "confirm_delete_message": "Se eliminará {email} de los avisos de reserva.",
     "unavailable": "Los avisos de reserva todavía no están activados en este servidor."
-  },
-  "agora_credentials": {
-    "title": "Credenciales de Ágora",
-    "subtitle": "Plataforma multimodal de cotización (carretera, tren, mar y aire). Una única credencial, la de producción",
-    "info": "Ágora solo cotiza (no tiene reservas). Usa una única credencial: client id y secret. Sin partner seleccionado se gestiona la credencial compartida de la casa; la usan todos los partners que no tengan una propia.",
-    "search_partner": "Buscar cliente o partner (opcional)",
-    "scope_house_hint": "Sin selección: credenciales compartidas de la casa.",
-    "scope_partner_hint": "Credenciales propias de este partner. Si no tiene, se usa la de la casa.",
-    "env_production": "Producción",
-    "status_loaded": "Cargada",
-    "status_missing": "Sin cargar",
-    "client_id": "Client id",
-    "secret": "Secret",
-    "description": "Descripción",
-    "btn_load": "Cargar credencial",
-    "btn_test": "Probar credencial",
-    "test_ok": "Ágora aceptó la credencial (token obtenido).",
-    "test_failed": "Ágora rechazó la credencial o no respondió ({code}).",
-    "partner_uses_house": "Este partner no tiene credencial propia: se usa la de la casa.",
-    "house_missing": "No hay credencial de la casa.",
-    "dialog_title": "Credencial de Ágora · {env}",
-    "secret_keep_hint": "Déjalo vacío para conservar el actual.",
-    "encrypted_hint": "El secret se guarda cifrado y no se vuelve a mostrar.",
-    "saved": "Credencial guardada",
-    "deleted": "Credencial eliminada",
-    "confirm_delete_title": "Eliminar credencial de Ágora",
-    "confirm_delete_message": "¿Eliminar la credencial de Ágora de {env}? Las cotizaciones de Ágora dejarán de funcionar si no hay otra.",
-    "working_partner": "Trabajando con el partner: {name} (#{id})",
-    "working_house": "Trabajando con las credenciales de la casa (compartidas)"
   },
   "supplier_sources": {
     "title": "Proveedores por API",

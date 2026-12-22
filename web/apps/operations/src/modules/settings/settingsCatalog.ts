@@ -495,15 +495,7 @@ export const SETTINGS_CATALOG: SettingsGroupDef[] = [
         icon: 'mdi-truck-fast',
         routeName: 'settings-fornitori-accnt',
         subgroup: 'carrier_credentials',
-        aliases: ['DHL', 'UPS', 'FedEx', 'TNT', 'Palletways', 'MRW', 'DTDC', 'Credenciales courier'],
-      },
-      {
-        key: 'agora_credentials',
-        i18nKey: 'agora_credentials',
-        icon: 'mdi-key-chain',
-        routeName: 'settings-agora-credentials',
-        subgroup: 'carrier_credentials',
-        aliases: ['Agora', 'Ágora', 'Agora Freight', 'Credenciales de Ágora'],
+        aliases: ['DHL', 'UPS', 'FedEx', 'TNT', 'Palletways', 'MRW', 'DTDC', 'Forward Air', 'Agora', 'Ágora', 'Credenciales courier'],
       },
       {
         key: 'supplier_sources',
@@ -512,23 +504,6 @@ export const SETTINGS_CATALOG: SettingsGroupDef[] = [
         routeName: 'settings-supplier-sources',
         subgroup: 'carrier_credentials',
         aliases: ['Proveedores por API', 'Listinos por API', 'Supplier API sources', 'Forward Air', 'Ágora'],
-      },
-      {
-        key: 'forward_air_accounts',
-        i18nKey: 'forward_air_accounts',
-        icon: 'mdi-truck-fast-outline',
-        routeName: 'settings-forward-air-accounts',
-        subgroup: 'carrier_credentials',
-        aliases: ['Forward Air', 'LTL', 'Forward Air credentials', 'Forward Air accounts'],
-      },
-      // Las cuentas de Forward Air del propio partner (api_partner_forward_air_accounts, scopes forward_air_accounts:*).
-      {
-        key: 'forward_air_my_accounts',
-        i18nKey: 'forward_air_my_accounts',
-        icon: 'mdi-truck-fast-outline',
-        routeName: 'settings-forward-air-my-accounts',
-        subgroup: 'carrier_credentials',
-        aliases: ['Forward Air', 'LTL', 'Forward Air credentials'],
       },
       // Autoservicio de apps OAuth2 propias (Portal_My_Clients_Controller, policy
       // `public_oauth`: CUALQUIER usuario autenticado, no solo TMWE ni partner_admin).

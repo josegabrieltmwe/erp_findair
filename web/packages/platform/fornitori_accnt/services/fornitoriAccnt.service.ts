@@ -85,10 +85,12 @@ export const COURIER_FIELD_MAP: Record<number, string[]> = {
   3338: ['id_account', 'chiave'], // Palletways
   8023: ['id_account', 'customer', 'user', 'pw', 'chiave'], // MRW
   7401: ['id_account', 'customer', 'pw'], // DTDC
+  6: ['id_account', 'customer', 'user', 'pw', 'chiave'], // Forward Air
+  4685: ['id_account', 'user', 'pw'], // Agora
 };
 
 /** ids de courier conocidos, en el orden en que aparecen en el legacy. */
-export const KNOWN_COURIER_IDS = [3, 7, 5, 8, 8107, 3338, 8023, 7401];
+export const KNOWN_COURIER_IDS = [3, 7, 5, 8, 8107, 3338, 8023, 7401, 6, 4685];
 
 export function fieldsForCourier(idFornitore: number | null): string[] {
   if (!idFornitore) return [];

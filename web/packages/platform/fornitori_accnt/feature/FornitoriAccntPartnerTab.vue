@@ -71,6 +71,10 @@
             class="mb-3"
           />
 
+          <v-alert v-if="courierHint" type="info" variant="tonal" density="compact" class="mb-3">
+            {{ courierHint }}
+          </v-alert>
+
           <v-text-field
             v-if="showField('id_account')"
             v-model="form.id_account"
@@ -264,6 +268,13 @@ const form = reactive<FormState>({
   iso: '',
   sis_metrico: '',
   note: '',
+});
+
+// Forward Air y Agora usan los campos genéricos con un significado propio: se explica al elegirlos.
+const courierHint = computed(() => {
+  if (form.id_fornitore === 6) return t('fornitori_accnt.hint_forward_air') as string;
+  if (form.id_fornitore === 4685) return t('fornitori_accnt.hint_agora') as string;
+  return '';
 });
 
 const visibleFields = computed(() => new Set(fieldsForCourier(form.id_fornitore)));
