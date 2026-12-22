@@ -30,7 +30,7 @@
       "attachment_too_many": "Puoi allegare fino a 10 file per messaggio.",
       "attachment_total_too_large": "I file insieme superano la dimensione massima (20 MB).",
       "attachment_too_large": "Il file supera la dimensione massima (10 MB).",
-      "attachment_unsupported_type": "Questo tipo di file non è supportato. Usa PDF, immagine, Word, Excel, CSV o testo."
+      "attachment_unsupported_type": "Questo tipo di file non è supportato. Usa PDF, immagine, Word, Excel, OpenDocument, CSV, XML o testo."
     },
     "batch": {
       "title": "{count} documenti, una spedizione per file",

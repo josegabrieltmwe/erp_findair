@@ -459,9 +459,24 @@ describe("conversación asíncrona del copilot", () => {
 
   it("pide async y, con 202, consulta el estado hasta la respuesta", async () => {
     httpMock
-      .mockResolvedValueOnce({ success: true, status: "waiting", request_id: 9, poll_after_ms: 0 })
-      .mockResolvedValueOnce({ success: true, status: "running", request_id: 9, poll_after_ms: 0 })
-      .mockResolvedValueOnce({ success: true, status: "done", request_id: 9, result: ok({ answer: "Es el 1Z1." }) });
+      .mockResolvedValueOnce({
+        success: true,
+        status: "waiting",
+        request_id: 9,
+        poll_after_ms: 0,
+      })
+      .mockResolvedValueOnce({
+        success: true,
+        status: "running",
+        request_id: 9,
+        poll_after_ms: 0,
+      })
+      .mockResolvedValueOnce({
+        success: true,
+        status: "done",
+        request_id: 9,
+        result: ok({ answer: "Es el 1Z1." }),
+      });
     const store = useChatStore();
     const p = store.send("ficha del 500");
     await vi.runAllTimersAsync();
@@ -478,8 +493,18 @@ describe("conversación asíncrona del copilot", () => {
 
   it("un fallo de la conversación queda como error con su código", async () => {
     httpMock
-      .mockResolvedValueOnce({ success: true, status: "waiting", request_id: 9, poll_after_ms: 0 })
-      .mockResolvedValueOnce({ success: false, status: "failed", request_id: 9, error: { code: "AI_TIMEOUT", message: "x" } });
+      .mockResolvedValueOnce({
+        success: true,
+        status: "waiting",
+        request_id: 9,
+        poll_after_ms: 0,
+      })
+      .mockResolvedValueOnce({
+        success: false,
+        status: "failed",
+        request_id: 9,
+        error: { code: "AI_TIMEOUT", message: "x" },
+      });
     const store = useChatStore();
     const p = store.send("hola");
     await vi.runAllTimersAsync();
