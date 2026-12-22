@@ -587,6 +587,18 @@
         "empty": "Nessuna nota",
         "open_full": "Apri editor completo"
       },
+      "manual_confirmation": {
+        "title": "Conferma del fornitore",
+        "status_pending": "In attesa di conferma dal fornitore",
+        "status_confirmed": "Confermata dal fornitore",
+        "status_rejected": "Rifiutata dal fornitore",
+        "reference": "Riferimento del fornitore",
+        "note": "Nota",
+        "hint": "Per confermare serve il riferimento; per rifiutare, una nota.",
+        "confirm": "Conferma",
+        "reject": "Rifiuta",
+        "error": "Salvataggio non riuscito. Ricarica la scheda e riprova."
+      },
       "metadati": {
         "title": "Metadati",
         "empty": "Nessun metadato registrato",

@@ -587,6 +587,18 @@
         "empty": "Sin notas",
         "open_full": "Abrir editor completo"
       },
+      "manual_confirmation": {
+        "title": "Confirmación del proveedor",
+        "status_pending": "Pendiente de confirmar con el proveedor",
+        "status_confirmed": "Confirmado con el proveedor",
+        "status_rejected": "Rechazado por el proveedor",
+        "reference": "Referencia del proveedor",
+        "note": "Observaciones",
+        "hint": "Para confirmar hace falta la referencia; para rechazar, una nota.",
+        "confirm": "Confirmar",
+        "reject": "Rechazar",
+        "error": "No se pudo guardar. Recarga la ficha e inténtalo de nuevo."
+      },
       "metadati": {
         "title": "Metadatos",
         "empty": "Sin metadatos registrados",
