@@ -2881,6 +2881,7 @@
           "ALREADY_REVIEWED": "Gia decisa nel frattempo",
           "VALIDATION_ERROR": "Dati non validi",
           "BILLING_DATA_INCOMPLETE": "Mancano dati di fatturazione",
+          "KYC_PENDING": "Il cliente non ha ancora completato il profilo",
           "APPROVAL_FAILED": "Non e' stato possibile completare l'approvazione",
           "REJECTION_FAILED": "Non e' stato possibile completare il rifiuto"
         }
@@ -2984,7 +2985,8 @@
       "notes": "Nota interna (facoltativa)",
       "notes_hint": "La vede solo il tuo team.",
       "confirm": "Approva",
-      "done": "Account approvato. Il cliente è stato avvisato."
+      "done": "Account approvato. Il cliente è stato avvisato.",
+      "done_billing_warning": "Account approvato, ma mancano dati di fatturazione ({missing}). Li chiederemo al cliente al primo pagamento."
     },
     "reject": {
       "title": "Rifiuta la richiesta",
@@ -3019,7 +3021,8 @@
       "PARTNER_ADMIN_REQUIRED": "Solo TMWE o l'amministratore della tua azienda possono modificare questa configurazione.",
       "APPROVAL_FAILED": "L'approvazione è rimasta incompleta: controlla la scheda del cliente.",
       "REJECTION_FAILED": "Il rifiuto è rimasto incompleto: controlla la scheda del cliente.",
-      "BILLING_DATA_INCOMPLETE": "Impossibile approvare: mancano dati di fatturazione."
+      "BILLING_DATA_INCOMPLETE": "Impossibile approvare: mancano dati di fatturazione.",
+      "KYC_PENDING": "Non è ancora possibile approvare: il cliente non ha completato il profilo."
     },
     "config": {
       "title": "Autoregistrazione dei clienti",
@@ -3045,6 +3048,8 @@
       "id_pagam_met_card_hint": "Viene assegnato all'account quando lo approvi.",
       "id_pagam_scad_card": "Scadenza di pagamento",
       "id_pagam_scad_card_hint": "Assegnata all'account all'approvazione. Senza, il cliente non è fatturabile.",
+      "require_approval": "Approva manualmente ogni iscrizione",
+      "require_approval_hint": "Attivo: i nuovi clienti possono richiedere quotazioni ma non prenotare finché non approvi la loro richiesta. Disattivo: gli account vengono approvati da soli all'attivazione.",
       "section_abuse": "Protezione",
       "turnstile_required": "Richiedi Turnstile",
       "turnstile_required_hint": "Controllo anti-bot nel modulo di iscrizione.",
@@ -3054,7 +3059,7 @@
       "saved": "Configurazione salvata."
     },
     "billing": {
-      "missing_intro": "Se approvato così, il cliente non potrà essere fatturato. Manca:",
+      "missing_intro": "Si può approvare comunque, ma i dati di fatturazione verranno richiesti al primo pagamento. Manca:",
       "sdi_hint": "Clienti italiani: codice SDI di 7 caratteri o PEC.",
       "codes": {
         "rag_soc": "ragione sociale",

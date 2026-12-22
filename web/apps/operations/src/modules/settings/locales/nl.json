@@ -2881,6 +2881,7 @@
           "ALREADY_REVIEWED": "Ondertussen al besloten",
           "VALIDATION_ERROR": "Ongeldige gegevens",
           "BILLING_DATA_INCOMPLETE": "Factuurgegevens ontbreken",
+          "KYC_PENDING": "De klant heeft zijn profiel nog niet voltooid",
           "APPROVAL_FAILED": "De goedkeuring kon niet worden voltooid",
           "REJECTION_FAILED": "De afwijzing kon niet worden voltooid"
         }
@@ -2984,7 +2985,8 @@
       "notes": "Interne notitie (optioneel)",
       "notes_hint": "Alleen jouw team ziet dit.",
       "confirm": "Goedkeuren",
-      "done": "Account goedgekeurd. De klant is op de hoogte gebracht."
+      "done": "Account goedgekeurd. De klant is op de hoogte gebracht.",
+      "done_billing_warning": "Account goedgekeurd, maar er ontbreken factuurgegevens ({missing}). We vragen ze de klant bij de eerste betaling."
     },
     "reject": {
       "title": "Aanvraag afwijzen",
@@ -3019,7 +3021,8 @@
       "PARTNER_ADMIN_REQUIRED": "Alleen TMWE of de beheerder van jouw bedrijf kan deze instellingen wijzigen.",
       "APPROVAL_FAILED": "De goedkeuring is onvolledig gebleven: controleer de klantkaart.",
       "REJECTION_FAILED": "De afwijzing is onvolledig gebleven: controleer de klantkaart.",
-      "BILLING_DATA_INCOMPLETE": "Goedkeuren niet mogelijk: factuurgegevens ontbreken."
+      "BILLING_DATA_INCOMPLETE": "Goedkeuren niet mogelijk: factuurgegevens ontbreken.",
+      "KYC_PENDING": "Nog niet goed te keuren: de klant heeft zijn profiel niet voltooid."
     },
     "config": {
       "title": "Zelfregistratie van klanten",
@@ -3045,6 +3048,8 @@
       "id_pagam_met_card_hint": "Wordt bij goedkeuring aan het account toegewezen.",
       "id_pagam_scad_card": "Betalingstermijn",
       "id_pagam_scad_card_hint": "Wordt bij goedkeuring aan het account toegewezen. Zonder termijn kan de klant niet worden gefactureerd.",
+      "require_approval": "Elke aanmelding handmatig goedkeuren",
+      "require_approval_hint": "Aan: nieuwe klanten kunnen offertes opvragen maar pas boeken nadat u hun aanvraag goedkeurt. Uit: accounts worden bij activering automatisch goedgekeurd.",
       "section_abuse": "Bescherming",
       "turnstile_required": "Turnstile verplichten",
       "turnstile_required_hint": "Controle tegen bots op het aanmeldformulier.",
@@ -3054,7 +3059,7 @@
       "saved": "Instellingen opgeslagen."
     },
     "billing": {
-      "missing_intro": "Bij goedkeuring zoals het nu is, kan de klant niet worden gefactureerd. Ontbreekt:",
+      "missing_intro": "Goedkeuren kan nog steeds, maar de factuurgegevens worden bij de eerste betaling opgevraagd. Ontbreekt:",
       "sdi_hint": "Italiaanse klanten: SDI-code van 7 tekens of PEC.",
       "codes": {
         "rag_soc": "bedrijfsnaam",

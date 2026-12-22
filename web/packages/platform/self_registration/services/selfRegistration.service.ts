@@ -143,6 +143,8 @@ export interface ApproveCorrections {
 export interface SelfRegistrationDecision {
   id: number;
   status: SelfRegistrationStatus;
+  /** Aprobada pese a todo: datos de facturación que faltan (se piden en el primer cobro). */
+  warnings?: { billing_data_incomplete?: string[] };
 }
 
 /** Forma plana (sin envolver en `data`), igual que `SetFlagResult` de shipment.service.ts / `BulkApiResult` de bulkRun.ts. */
@@ -167,6 +169,8 @@ export interface SelfRegistrationConfig {
   id_pagam_scad_card: number | null;
   turnstile_required: boolean;
   daily_limit: number;
+  /** true: el titular aprueba cada alta (los clientes cotizan pero no reservan hasta entonces); false: auto-aprobación. */
+  require_approval: boolean;
 }
 
 export type SelfRegistrationConfigInput = Omit<SelfRegistrationConfig, 'id_anagr_titolare'>;
@@ -295,6 +299,8 @@ export function normalizeConfig(c: Partial<SelfRegistrationConfig> | null | unde
     id_pagam_scad_card: scad > 0 ? scad : null,
     turnstile_required: x.turnstile_required === true || (x.turnstile_required as unknown) === 1 || (x.turnstile_required as unknown) === '1',
     daily_limit: Number(x.daily_limit ?? 200),
+    // Sin dato, lo seguro: exigir aprobación.
+    require_approval: !(x.require_approval === false || (x.require_approval as unknown) === 0 || (x.require_approval as unknown) === '0'),
   };
 }
 

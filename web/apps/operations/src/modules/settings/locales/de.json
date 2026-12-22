@@ -2881,6 +2881,7 @@
           "ALREADY_REVIEWED": "Wurde inzwischen bereits entschieden",
           "VALIDATION_ERROR": "Ungültige Daten",
           "BILLING_DATA_INCOMPLETE": "Rechnungsdaten fehlen",
+          "KYC_PENDING": "Der Kunde hat sein Profil noch nicht vervollständigt",
           "APPROVAL_FAILED": "Die Genehmigung konnte nicht abgeschlossen werden",
           "REJECTION_FAILED": "Die Ablehnung konnte nicht abgeschlossen werden"
         }
@@ -2984,7 +2985,8 @@
       "notes": "Interne Notiz (optional)",
       "notes_hint": "Nur dein Team sieht sie.",
       "confirm": "Freigeben",
-      "done": "Konto freigegeben. Der Kunde wurde benachrichtigt."
+      "done": "Konto freigegeben. Der Kunde wurde benachrichtigt.",
+      "done_billing_warning": "Konto freigegeben, aber es fehlen Rechnungsdaten ({missing}). Wir fragen den Kunden bei der ersten Zahlung danach."
     },
     "reject": {
       "title": "Anfrage ablehnen",
@@ -3019,7 +3021,8 @@
       "PARTNER_ADMIN_REQUIRED": "Nur TMWE oder der Administrator deiner Firma kann diese Einstellungen ändern.",
       "APPROVAL_FAILED": "Die Freigabe ist unvollständig geblieben: Prüfe die Kundenakte.",
       "REJECTION_FAILED": "Die Ablehnung ist unvollständig geblieben: Prüfe die Kundenakte.",
-      "BILLING_DATA_INCOMPLETE": "Freigabe nicht möglich: Rechnungsdaten fehlen."
+      "BILLING_DATA_INCOMPLETE": "Freigabe nicht möglich: Rechnungsdaten fehlen.",
+      "KYC_PENDING": "Noch nicht freigebbar: Der Kunde hat sein Profil nicht vervollständigt."
     },
     "config": {
       "title": "Selbstregistrierung von Kunden",
@@ -3045,6 +3048,8 @@
       "id_pagam_met_card_hint": "Wird dem Konto bei der Freigabe zugewiesen.",
       "id_pagam_scad_card": "Zahlungsziel",
       "id_pagam_scad_card_hint": "Wird dem Konto bei der Freigabe zugewiesen. Ohne Zahlungsziel kann dem Kunden keine Rechnung gestellt werden.",
+      "require_approval": "Jede Anmeldung manuell freigeben",
+      "require_approval_hint": "Ein: neue Kunden können Angebote einholen, aber erst buchen, wenn Sie ihre Anfrage freigeben. Aus: Konten werden bei der Aktivierung automatisch freigegeben.",
       "section_abuse": "Schutz",
       "turnstile_required": "Turnstile verlangen",
       "turnstile_required_hint": "Bot-Schutz im Anmeldeformular.",
@@ -3054,7 +3059,7 @@
       "saved": "Einstellungen gespeichert."
     },
     "billing": {
-      "missing_intro": "Bei Freigabe in diesem Zustand kann dem Kunden keine Rechnung gestellt werden. Es fehlt:",
+      "missing_intro": "Die Freigabe ist trotzdem möglich, die Rechnungsdaten werden aber bei der ersten Zahlung angefordert. Es fehlt:",
       "sdi_hint": "Italienische Kunden: 7-stelliger SDI-Code oder PEC.",
       "codes": {
         "rag_soc": "Firmenname",

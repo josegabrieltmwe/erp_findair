@@ -2881,6 +2881,7 @@
           "ALREADY_REVIEWED": "Ya se decidió mientras tanto",
           "VALIDATION_ERROR": "Datos no válidos",
           "BILLING_DATA_INCOMPLETE": "Faltan datos de facturación",
+          "KYC_PENDING": "El cliente aún no ha completado su perfil",
           "APPROVAL_FAILED": "No se pudo completar la aprobación",
           "REJECTION_FAILED": "No se pudo completar el rechazo"
         }
@@ -2984,7 +2985,8 @@
       "notes": "Nota interna (opcional)",
       "notes_hint": "Solo la ve tu equipo.",
       "confirm": "Aprobar",
-      "done": "Cuenta aprobada. Se ha avisado al cliente."
+      "done": "Cuenta aprobada. Se ha avisado al cliente.",
+      "done_billing_warning": "Cuenta aprobada, pero faltan datos de facturación ({missing}). Se los pediremos al cliente en su primer cobro."
     },
     "reject": {
       "title": "Rechazar la solicitud",
@@ -3019,7 +3021,8 @@
       "PARTNER_ADMIN_REQUIRED": "Solo TMWE o el administrador de tu empresa pueden cambiar esta configuración.",
       "APPROVAL_FAILED": "La aprobación quedó a medias: revisa la ficha del cliente.",
       "REJECTION_FAILED": "El rechazo quedó a medias: revisa la ficha del cliente.",
-      "BILLING_DATA_INCOMPLETE": "No se puede aprobar: faltan datos de facturación."
+      "BILLING_DATA_INCOMPLETE": "No se puede aprobar: faltan datos de facturación.",
+      "KYC_PENDING": "Todavía no se puede aprobar: el cliente no ha completado su perfil."
     },
     "config": {
       "title": "Auto-registro de clientes",
@@ -3045,6 +3048,8 @@
       "id_pagam_met_card_hint": "Se asigna a la cuenta al aprobarla.",
       "id_pagam_scad_card": "Vencimiento de pago",
       "id_pagam_scad_card_hint": "Se asigna a la cuenta al aprobarla. Sin él el cliente no es facturable.",
+      "require_approval": "Aprobar cada alta manualmente",
+      "require_approval_hint": "Activado: los clientes que se registran pueden cotizar, pero no reservar hasta que apruebes su solicitud. Desactivado: se aprueban solos al activar la cuenta.",
       "section_abuse": "Protección",
       "turnstile_required": "Exigir Turnstile",
       "turnstile_required_hint": "Comprobación anti-robots en el formulario de alta.",
@@ -3054,7 +3059,7 @@
       "saved": "Configuración guardada."
     },
     "billing": {
-      "missing_intro": "Si se aprueba así no se le podrá facturar. Falta:",
+      "missing_intro": "Se puede aprobar igualmente, pero los datos de facturación se le pedirán en su primer cobro. Falta:",
       "sdi_hint": "Clientes italianos: código SDI de 7 caracteres o PEC.",
       "codes": {
         "rag_soc": "razón social",

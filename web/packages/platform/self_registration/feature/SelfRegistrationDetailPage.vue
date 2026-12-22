@@ -206,6 +206,16 @@
         <v-card-title>{{ t('self_registration.approve.title') }}</v-card-title>
         <v-card-text>
           <v-alert type="info" variant="tonal" density="compact" class="mb-4">{{ t('self_registration.approve.hint') }}</v-alert>
+          <v-alert
+            v-if="reg && reg.billing_missing.length > 0"
+            type="warning"
+            variant="tonal"
+            density="compact"
+            class="mb-4"
+            data-testid="sr-approve-billing-warning"
+          >
+            {{ t('self_registration.billing.missing_intro') }} {{ billingMissingText(reg.billing_missing) }}
+          </v-alert>
           <v-row dense>
             <v-col cols="12" md="7">
               <v-text-field
@@ -494,9 +504,15 @@ async function submitApprove(): Promise<void> {
   );
   busy.value = true;
   try {
-    await selfRegistrationService.approve(reg.value.id, corrections, approveNotes.value);
+    const decision = await selfRegistrationService.approve(reg.value.id, corrections, approveNotes.value);
     approveOpen.value = false;
-    toast.success(t('self_registration.approve.done'));
+    // Aprobada aunque falten datos de facturación: se avisa (se piden en el primer cobro).
+    const missing = decision.warnings?.billing_data_incomplete ?? [];
+    if (missing.length > 0) {
+      toast.warning(t('self_registration.approve.done_billing_warning', { missing: billingMissingText(missing) }), 12000);
+    } else {
+      toast.success(t('self_registration.approve.done'));
+    }
     await load();
   } catch (e) {
     fieldErrors.value = selfRegistrationFieldErrors(e, i18n);
