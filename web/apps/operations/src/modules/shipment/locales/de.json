@@ -587,6 +587,18 @@
         "empty": "Keine Notizen",
         "open_full": "Vollständigen Editor öffnen"
       },
+      "manual_confirmation": {
+        "title": "Bestätigung des Lieferanten",
+        "status_pending": "Wartet auf Bestätigung des Lieferanten",
+        "status_confirmed": "Vom Lieferanten bestätigt",
+        "status_rejected": "Vom Lieferanten abgelehnt",
+        "reference": "Referenz des Lieferanten",
+        "note": "Notiz",
+        "hint": "Zum Bestätigen ist die Referenz nötig, zum Ablehnen eine Notiz.",
+        "confirm": "Bestätigen",
+        "reject": "Ablehnen",
+        "error": "Speichern fehlgeschlagen. Seite neu laden und erneut versuchen."
+      },
       "metadati": {
         "title": "Metadaten",
         "empty": "Keine Metadaten erfasst",

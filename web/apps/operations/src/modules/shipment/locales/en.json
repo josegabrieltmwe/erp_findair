@@ -587,6 +587,18 @@
         "empty": "No notes",
         "open_full": "Open full editor"
       },
+      "manual_confirmation": {
+        "title": "Supplier confirmation",
+        "status_pending": "Waiting for the supplier to confirm",
+        "status_confirmed": "Confirmed by the supplier",
+        "status_rejected": "Rejected by the supplier",
+        "reference": "Supplier reference",
+        "note": "Note",
+        "hint": "Confirming needs the reference; rejecting needs a note.",
+        "confirm": "Confirm",
+        "reject": "Reject",
+        "error": "Could not save. Reload the page and try again."
+      },
       "metadati": {
         "title": "Metadata",
         "empty": "No metadata recorded",

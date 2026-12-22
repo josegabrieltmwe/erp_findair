@@ -587,6 +587,18 @@
         "empty": "Geen notities",
         "open_full": "Volledige editor openen"
       },
+      "manual_confirmation": {
+        "title": "Bevestiging van de leverancier",
+        "status_pending": "Wacht op bevestiging van de leverancier",
+        "status_confirmed": "Bevestigd door de leverancier",
+        "status_rejected": "Geweigerd door de leverancier",
+        "reference": "Referentie van de leverancier",
+        "note": "Opmerking",
+        "hint": "Bevestigen vereist de referentie, weigeren een opmerking.",
+        "confirm": "Bevestigen",
+        "reject": "Weigeren",
+        "error": "Opslaan mislukt. Herlaad de pagina en probeer opnieuw."
+      },
       "metadati": {
         "title": "Metadata",
         "empty": "Geen metadata vastgelegd",
