@@ -82,6 +82,8 @@ export interface CargoListUrlState {
   cargo_dazi: string;
   controllata: string; // S / N (NOT 'O' — that's express-only)
   archiviata: string;
+  /** Completitud: 'S' = solo incompletos, 'N' = solo completos, '' = todos. Backend: `incomplete`. */
+  incomplete: string;
   consegna_firma: string;
   peso_da: string;
   peso_a: string;
@@ -130,6 +132,7 @@ export const CARGO_LIST_DEFAULTS: CargoListUrlState = {
   cargo_dazi: "",
   controllata: "",
   archiviata: "",
+  incomplete: "",
   consegna_firma: "",
   peso_da: "",
   peso_a: "",
@@ -144,12 +147,38 @@ export const CARGO_LIST_DEFAULTS: CargoListUrlState = {
 
 /** All semantic filters. Presentation state (page size/sort) is excluded. */
 export const CARGO_FILTER_KEYS: ReadonlyArray<keyof CargoListUrlState> = [
-  "type", "search", "date_from", "date_to", "airline_code", "terminal_part",
-  "terminal_dest", "paesex", "id", "id_cliente", "AWB_forn", "RIF_cliente",
-  "note", "gestione", "offerta", "tipo_merce", "vettore_tipo", "flight_num1",
-  "cargo_dazi", "controllata", "archiviata", "consegna_firma", "peso_da",
-  "peso_a", "pesor", "has_assicurazione", "acc_dryice", "acc_danggoods",
-  "acc_bancale", "chat_unread", "has_pending_offers",
+  "type",
+  "search",
+  "date_from",
+  "date_to",
+  "airline_code",
+  "terminal_part",
+  "terminal_dest",
+  "paesex",
+  "id",
+  "id_cliente",
+  "AWB_forn",
+  "RIF_cliente",
+  "note",
+  "gestione",
+  "offerta",
+  "tipo_merce",
+  "vettore_tipo",
+  "flight_num1",
+  "cargo_dazi",
+  "controllata",
+  "archiviata",
+  "incomplete",
+  "consegna_firma",
+  "peso_da",
+  "peso_a",
+  "pesor",
+  "has_assicurazione",
+  "acc_dryice",
+  "acc_danggoods",
+  "acc_bancale",
+  "chat_unread",
+  "has_pending_offers",
 ];
 
 export function cargoActiveFilterCount(s: CargoListUrlState): number {
@@ -247,6 +276,9 @@ export function parseCargoListQuery(
     cargo_dazi: asString(q.cargo_dazi),
     controllata: asString(q.controllata),
     archiviata: asString(q.archiviata),
+    // Solo S o N: cualquier otro valor de la URL equivale a «todos».
+    incomplete:
+      q.incomplete === "S" || q.incomplete === "N" ? q.incomplete : "",
     consegna_firma: asString(q.consegna_firma),
     peso_da: asString(q.peso_da),
     peso_a: asString(q.peso_a),
@@ -340,6 +372,7 @@ export function buildCargoListQuery(s: CargoListUrlState): CargoListQuery {
     cargo_dazi: s.cargo_dazi || undefined,
     controllata: (s.controllata || undefined) as CargoListQuery["controllata"],
     archiviata: (s.archiviata || undefined) as CargoListQuery["archiviata"],
+    incomplete: (s.incomplete || undefined) as CargoListQuery["incomplete"],
     consegna_firma: (s.consegna_firma ||
       undefined) as CargoListQuery["consegna_firma"],
     peso_da: s.peso_da || undefined,

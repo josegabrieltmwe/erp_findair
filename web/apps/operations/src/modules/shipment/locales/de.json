@@ -1986,6 +1986,29 @@
     }
   },
   "listing": {
+    "incomplete": {
+      "title": "Unvollständige Sendung",
+      "missing": "Fehlt: {fields}",
+      "hint": "Kann erst als geprüft markiert werden, wenn sie vollständig ist.",
+      "cannot_control": "Konnte nicht als geprüft markiert werden: die Sendung ist unvollständig.",
+      "field": {
+        "customer": "Kunde",
+        "weight": "Gewicht",
+        "packages": "Packstücke",
+        "client_service": "Kundenservice",
+        "supplier_service": "Lieferantenservice",
+        "supplier": "Lieferant",
+        "amount": "Berechneter Betrag",
+        "origin": "Herkunft",
+        "dest_country": "Zielland",
+        "dest_street": "Zielstraße",
+        "dest_city": "Zielort",
+        "dest_name": "Empfängername",
+        "carrier": "Frachtführer",
+        "flight_amount": "Flugbetrag",
+        "offer_accepted": "Angenommenes Angebot"
+      }
+    },
     "work_view": { "label": "Arbeitsansicht", "standard": "Standard", "tracking": "Sendungsverfolgung", "control": "Kontrolle" },
     "shipment": {
       "title": "Express-Sendungen",
@@ -2270,6 +2293,7 @@
       "by_day": "Nach Tag {v} filtern"
     },
     "fields": {
+      "incomplete": "Vollständigkeit",
       "location_scope": "Suchen in",
       "country": "Land",
       "client_ref": "Kundenreferenz",
@@ -2301,6 +2325,7 @@
     "show_n_results": "{n} Ergebnisse anzeigen"
   },
   "enums": {
+    "incomplete": { "yes": "Nur unvollständige", "no": "Nur vollständige" },
     "shipment_status": {
       "delivered": "Zugestellt",
       "in_transit": "Im Transit",

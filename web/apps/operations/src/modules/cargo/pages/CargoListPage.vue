@@ -46,9 +46,15 @@
           </template>
           <div class="topbar-datepop card-tmwe">
             <div class="date-presets">
-              <v-btn size="x-small" variant="tonal" @click="setDatePreset(1)">{{ t("filters.period.today") }}</v-btn>
-              <v-btn size="x-small" variant="text" @click="setDatePreset(7)">{{ t("filters.period.days", { n: 7 }) }}</v-btn>
-              <v-btn size="x-small" variant="text" @click="setDatePreset(30)">{{ t("filters.period.days", { n: 30 }) }}</v-btn>
+              <v-btn size="x-small" variant="tonal" @click="setDatePreset(1)">{{
+                t("filters.period.today")
+              }}</v-btn>
+              <v-btn size="x-small" variant="text" @click="setDatePreset(7)">{{
+                t("filters.period.days", { n: 7 })
+              }}</v-btn>
+              <v-btn size="x-small" variant="text" @click="setDatePreset(30)">{{
+                t("filters.period.days", { n: 30 })
+              }}</v-btn>
             </div>
             <v-text-field
               v-model="state.date_from"
@@ -109,7 +115,6 @@
           :rail="collapsed"
           @select="onKpiSelect"
         />
-
       </template>
 
       <!-- ============ MAIN ============ -->
@@ -223,6 +228,14 @@
         <!-- Solo el número: "abrir en modern" vive en la columna de acciones,
              no duplicado aquí. -->
         <template #cell.id="{ item }">
+          <!-- Alerta naranja: faltan datos para poder facturarla, así que no se puede marcar como controlada.
+               El API marca la fila (`incomplete` + `missing`); el tooltip dice qué falta. -->
+          <IncompleteShipmentAlert
+            v-if="isIncompleteRow(item as CargoListRow)"
+            :title="t('listing.incomplete.title')"
+            :detail="missingDetail((item as CargoListRow).missing, t)"
+            :hint="t('listing.incomplete.hint')"
+          />
           <span class="font-mono">{{ (item as CargoListRow).id }}</span>
         </template>
         <template #cell.cliente="{ item }">
@@ -457,7 +470,11 @@
             prepend-icon="mdi-email-alert-outline"
             @click.stop="filterPendingOffers"
           >
-            {{ t("cargo.offers.to_review_badge", { n: (item as CargoListRow).offers?.to_review }) }}
+            {{
+              t("cargo.offers.to_review_badge", {
+                n: (item as CargoListRow).offers?.to_review,
+              })
+            }}
           </v-chip>
           <v-chip
             v-for="b in statusBadges(item as CargoListRow)"
@@ -526,6 +543,13 @@ import CargoDetailOverlay from "@cargo/components/cargo/CargoDetailOverlay.vue";
 import DashboardShell from "@shared/listing/DashboardShell.vue";
 import OperationsNav from "@shared/platform/OperationsNav.vue";
 import ListingDataView from "@shared/listing/ListingDataView.vue";
+import IncompleteShipmentAlert from "@shared/listing/IncompleteShipmentAlert.vue";
+import {
+  incompleteSkipText,
+  INCOMPLETE_SKIP_REASON,
+  isIncompleteRow,
+  missingDetail,
+} from "@shared/listing/incompleteShipment";
 import CountryFlag from "@shared/listing/CountryFlag.vue";
 import ActiveFilterChips from "@shared/listing/ActiveFilterChips.vue";
 import ViewModeToggle from "@shared/listing/ViewModeToggle.vue";
@@ -743,7 +767,9 @@ const headers = computed<DataTableHeader[]>(() =>
 );
 
 function hasBulkAction(action: string): boolean {
-  return activeWorkView.value.bulkActions?.some((item) => item === action) ?? false;
+  return (
+    activeWorkView.value.bulkActions?.some((item) => item === action) ?? false
+  );
 }
 
 /**
@@ -770,7 +796,10 @@ const totalFormatted = computed(() => total.value.toLocaleString("en-US"));
 /** «· Página X de Y» junto al total; solo en modo paginado (el infinito no tiene páginas). */
 const pageInfo = computed(() => {
   if (viewMode.value !== "paginated" || total.value === 0) return "";
-  const pages = Math.max(1, Math.ceil(total.value / Math.max(1, state.value.per_page)));
+  const pages = Math.max(
+    1,
+    Math.ceil(total.value / Math.max(1, state.value.per_page)),
+  );
   return ` · ${t("common.page")} ${state.value.page} ${t("common.of")} ${pages.toLocaleString("en-US")}`;
 });
 
@@ -1002,14 +1031,27 @@ const CARGO_ADVANCED_CHIPS: Array<{
   { field: "cargo_dazi", label: "filters.cargo.fields.duty_indicator" },
   { field: "controllata", label: "filters.fields.controlled" },
   { field: "archiviata", label: "filters.fields.archived" },
+  { field: "incomplete", label: "filters.fields.incomplete" },
   { field: "consegna_firma", label: "filters.fields.delivered" },
   { field: "peso_da", label: "filters.fields.weight_from" },
   { field: "peso_a", label: "filters.fields.weight_to" },
   { field: "pesor", label: "filters.cargo.fields.chargeable_weight" },
-  { field: "has_assicurazione", label: "filters.fields.has_insurance", yesNo: true },
+  {
+    field: "has_assicurazione",
+    label: "filters.fields.has_insurance",
+    yesNo: true,
+  },
   { field: "acc_dryice", label: "filters.cargo.fields.dry_ice", yesNo: true },
-  { field: "acc_danggoods", label: "filters.cargo.fields.dangerous_goods", yesNo: true },
-  { field: "acc_bancale", label: "filters.cargo.fields.palletised", yesNo: true },
+  {
+    field: "acc_danggoods",
+    label: "filters.cargo.fields.dangerous_goods",
+    yesNo: true,
+  },
+  {
+    field: "acc_bancale",
+    label: "filters.cargo.fields.palletised",
+    yesNo: true,
+  },
 ];
 
 /** Filtra el listado por los cargos con respuestas de aerolínea sin revisar. */
@@ -1078,7 +1120,13 @@ const bulkRun = useBulkRun<CargoListRow>({
   t: (key, params) => t(key, params ?? {}) as string,
   confirm: (o) => confirmStore.ask(o),
   toast: (kind, message) => toasts.push(kind, message),
-  describe: (r) => `#${r.id} · ${(r as { cliente?: string }).cliente ?? ""}`.trim(),
+  describe: (r) =>
+    `#${r.id} · ${(r as { cliente?: string }).cliente ?? ""}`.trim(),
+  // Al marcar como controlados: los incompletos se omiten y se dice qué les falta.
+  reasonLabel: (reason, skipped) =>
+    reason === INCOMPLETE_SKIP_REASON
+      ? incompleteSkipText(skipped, (k, p) => t(k, p ?? {}) as string)
+      : reason,
   afterApplied: async (applied) => {
     if (applied.length) store.removeRows(applied);
     await store.fetchPage();

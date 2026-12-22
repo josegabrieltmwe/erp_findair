@@ -1986,6 +1986,29 @@
     }
   },
   "listing": {
+    "incomplete": {
+      "title": "Incomplete shipment",
+      "missing": "Missing: {fields}",
+      "hint": "It cannot be marked as controlled until it is completed.",
+      "cannot_control": "Could not be marked as controlled: the shipment is incomplete.",
+      "field": {
+        "customer": "Customer",
+        "weight": "Weight",
+        "packages": "Packages",
+        "client_service": "Customer service",
+        "supplier_service": "Supplier service",
+        "supplier": "Supplier",
+        "amount": "Amount charged",
+        "origin": "Origin",
+        "dest_country": "Destination country",
+        "dest_street": "Destination street",
+        "dest_city": "Destination city",
+        "dest_name": "Recipient name",
+        "carrier": "Carrier",
+        "flight_amount": "Flight amount",
+        "offer_accepted": "Accepted offer"
+      }
+    },
     "work_view": { "label": "Work view", "standard": "Standard", "tracking": "Tracking", "control": "Control" },
     "shipment": {
       "title": "Express shipments",
@@ -2270,6 +2293,7 @@
       "by_day": "Filter by day {v}"
     },
     "fields": {
+      "incomplete": "Completeness",
       "location_scope": "Search in",
       "country": "Country",
       "client_ref": "Client reference",
@@ -2301,6 +2325,7 @@
     "show_n_results": "Show {n} results"
   },
   "enums": {
+    "incomplete": { "yes": "Incomplete only", "no": "Complete only" },
     "shipment_status": {
       "delivered": "Delivered",
       "in_transit": "In transit",

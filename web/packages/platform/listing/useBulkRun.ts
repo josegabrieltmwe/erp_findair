@@ -48,7 +48,7 @@ export interface UseBulkRunOptions<TRow extends { id: number }> {
    * motivo tal cual — ya es una frase legible en varias acciones (borrado,
    * cancelación de cargo).
    */
-  reasonLabel?: (reason: string) => string;
+  reasonLabel?: (reason: string, skipped?: BulkSkipped) => string;
   /** Tras aplicar: quitar de la vista lo que sale de la cola, recargar, refrescar contadores. */
   afterApplied: (applied: number[]) => void | Promise<void>;
   max?: number;

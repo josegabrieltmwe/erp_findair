@@ -317,6 +317,29 @@
       "empty": "Ningún envío coincide con los filtros",
       "truncated": "Exportación limitada a {count} envíos; afina los filtros para el resto",
       "timeout": "La exportación tarda demasiado; consúltala más tarde"
+    },
+    "incomplete": {
+      "title": "Expedición incompleta",
+      "missing": "Falta: {fields}",
+      "hint": "No se puede marcar como controlada hasta completarla.",
+      "cannot_control": "No se pudo marcar como controlada: la expedición está incompleta.",
+      "field": {
+        "customer": "Cliente",
+        "weight": "Peso (kg)",
+        "packages": "Bultos",
+        "client_service": "Servicio al cliente",
+        "supplier_service": "Servicio del proveedor",
+        "supplier": "Proveedor",
+        "amount": "Importe cobrado",
+        "origin": "Origen",
+        "dest_country": "País de destino",
+        "dest_street": "Calle de destino",
+        "dest_city": "Ciudad de destino",
+        "dest_name": "Nombre del destinatario",
+        "carrier": "Transportista",
+        "flight_amount": "Importe del vuelo",
+        "offer_accepted": "Oferta aceptada"
+      }
     }
   },
   "filters": {
@@ -362,7 +385,8 @@
       "archived": "Archivada",
       "weight_from": "Peso desde (kg)",
       "weight_to": "Peso hasta (kg)",
-      "has_insurance": "Con seguro"
+      "has_insurance": "Con seguro",
+      "incomplete": "Completitud"
     },
     "cargo": {
       "tabs": {
@@ -476,6 +500,10 @@
       "visited": "Visitada",
       "accepted": "Aceptada",
       "rejected": "Rechazada"
+    },
+    "incomplete": {
+      "yes": "Solo incompletas",
+      "no": "Solo completas"
     }
   },
   "kpi": {

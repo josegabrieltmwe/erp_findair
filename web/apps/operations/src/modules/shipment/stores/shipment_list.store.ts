@@ -103,6 +103,8 @@ export interface ShipmentListUrlState {
    * cargo). 'pickup' / 'delivery' = solo los tramos de recogida / de entrega de un cargo. Backend: `cargo_leg`.
    */
   cargo_leg: string;
+  /** Completitud: 'S' = solo incompletas, 'N' = solo completas, '' = todas. Backend: `incomplete`. */
+  incomplete: string;
 }
 
 export const SHIPMENT_LIST_DEFAULTS: ShipmentListUrlState = {
@@ -140,15 +142,38 @@ export const SHIPMENT_LIST_DEFAULTS: ShipmentListUrlState = {
   chat_unread: "",
   consegna_stato: "",
   cargo_leg: "",
+  incomplete: "",
 };
 
 /** All semantic filters. Presentation state (page size/sort) is excluded. */
 export const SHIPMENT_FILTER_KEYS: ReadonlyArray<keyof ShipmentListUrlState> = [
-  "type", "search", "date_from", "date_to", "id_fornitore", "id_servizio",
-  "country_iso", "city", "id", "id_cliente", "AWB_forn", "RIF_cliente",
-  "note", "controllata", "consegna_firma", "presa_stato", "archiviata",
-  "stato_giac", "has_contrassegno", "has_assicurazione", "peso_da",
-  "peso_a", "peso_tassax", "chat_unread", "consegna_stato", "cargo_leg",
+  "type",
+  "search",
+  "date_from",
+  "date_to",
+  "id_fornitore",
+  "id_servizio",
+  "country_iso",
+  "city",
+  "id",
+  "id_cliente",
+  "AWB_forn",
+  "RIF_cliente",
+  "note",
+  "controllata",
+  "consegna_firma",
+  "presa_stato",
+  "archiviata",
+  "stato_giac",
+  "has_contrassegno",
+  "has_assicurazione",
+  "peso_da",
+  "peso_a",
+  "peso_tassax",
+  "chat_unread",
+  "consegna_stato",
+  "cargo_leg",
+  "incomplete",
 ];
 
 export function shipmentActiveFilterCount(s: ShipmentListUrlState): number {
@@ -251,9 +276,15 @@ export function parseShipmentListQuery(
     peso_tassax: asString(q.peso_tassax),
     chat_unread: asString(q.chat_unread),
     // Solo códigos numéricos: es un deep-link (cards de la home), no texto libre.
-    consegna_stato: /^\d{1,3}$/.test(asString(q.consegna_stato)) ? asString(q.consegna_stato) : "",
+    consegna_stato: /^\d{1,3}$/.test(asString(q.consegna_stato))
+      ? asString(q.consegna_stato)
+      : "",
     // Solo se admiten los dos tramos; cualquier otro valor vuelve al defecto (solo courier puros).
-    cargo_leg: q.cargo_leg === "pickup" || q.cargo_leg === "delivery" ? q.cargo_leg : "",
+    cargo_leg:
+      q.cargo_leg === "pickup" || q.cargo_leg === "delivery" ? q.cargo_leg : "",
+    // Solo S o N: cualquier otro valor de la URL equivale a «todas».
+    incomplete:
+      q.incomplete === "S" || q.incomplete === "N" ? q.incomplete : "",
   };
 }
 
@@ -314,7 +345,9 @@ export function buildShipmentListQuery(
     // filtra nada (era el location_type=D fantasma del panel).
     country_iso: s.country_iso || undefined,
     location_type:
-      s.location_type && (s.country_iso || s.city) ? s.location_type : undefined,
+      s.location_type && (s.country_iso || s.city)
+        ? s.location_type
+        : undefined,
     city: s.city || undefined,
     // W2.D3 — extended filters (legacy parity).
     id: s.id ? Number(s.id) : undefined,
@@ -340,6 +373,7 @@ export function buildShipmentListQuery(
     chat_unread: s.chat_unread ? "1" : undefined,
     consegna_stato: s.consegna_stato || undefined,
     cargo_leg: (s.cargo_leg || undefined) as ShipmentListQuery["cargo_leg"],
+    incomplete: (s.incomplete || undefined) as ShipmentListQuery["incomplete"],
   };
 }
 

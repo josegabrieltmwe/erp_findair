@@ -582,3 +582,11 @@ Todo sobre `api_supplier_services`, ya en `sandbox` (API y SPA). Detalle de regl
 | `POST {action:'lock_customers', id, mode:'lock'\|'unlock', dry_run?}` | Bloquea o libera el servicio en todos los clientes activos (por conjuntos, con historial). `dry_run` solo cuenta. |
 | `POST {action:'clone', id, from_paese_iso?, link_variant?}` | Clonar a otro país; con `link_variant` queda como variante de la raíz. 409 si el país es el mismo o ya hay una variante. |
 | `POST {item:{id,...}}` | Acepta los 105 campos; `master` solo en servicios propios; un master nuevo deja a los demás de la combinación en `N`. |
+
+## Expediciones incompletas (2026-12-22)
+
+Una expedición abierta que carece de datos para facturarse es «incompleta» y no se puede marcar como controlada. Detalle de reglas en la documentación del API (`docs/03-diseno/expediciones_completas_controlada.md`).
+
+- Listados express y cargo: parámetro `incomplete=S|N` (filtro) y, en cada fila, `incomplete` (bool) y `missing` (códigos de lo que falta). El ERP pinta un icono `mdi-alert` naranja con tooltip traducido (`listing.incomplete.*`).
+- Marcar como controlada (simple y por lotes): el API omite las incompletas con `reason: "INCOMPLETE"` y `missing`; el ERP muestra qué falta.
+- Ficha: guardar `controllata = 'S'` en una expedición incompleta devuelve error `INCOMPLETE` con `details.missing` (en cargo, el mensaje lleva `missing: a,b`); el ERP lo traduce y recarga.
