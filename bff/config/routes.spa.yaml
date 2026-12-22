@@ -114,6 +114,23 @@ routes:
       body: 1m
       timeout: 30
   -
+    id: get.ajax_manual_confirmation
+    method: GET
+    path: /ajax_manual_confirmation
+    upstream:
+      action: ajax_manual_confirmation
+      forward_query: '*'
+  -
+    id: post.ajax_manual_confirmation
+    method: POST
+    path: /ajax_manual_confirmation
+    upstream:
+      action: ajax_manual_confirmation
+      forward_query: '*'
+    limits:
+      body: 1m
+      timeout: 30
+  -
     id: get.ajax_shipment_metadata
     method: GET
     path: /ajax_shipment_metadata
