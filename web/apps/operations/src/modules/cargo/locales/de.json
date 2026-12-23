@@ -338,7 +338,11 @@
         "dest_name": "Empfängername",
         "carrier": "Frachtführer",
         "flight_amount": "Flugbetrag",
-        "offer_accepted": "Angenommenes Angebot"
+        "offer_accepted": "Angenommenes Angebot",
+        "cargo_carrier": "Frachtführer der Luftfracht",
+        "cargo_flight_amount": "Flugbetrag der Luftfracht",
+        "cargo_packages": "Packstücke der Luftfracht",
+        "cargo_weight": "Gewicht der Luftfracht"
       }
     }
   },

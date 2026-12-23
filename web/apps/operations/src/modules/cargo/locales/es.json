@@ -338,7 +338,11 @@
         "dest_name": "Nombre del destinatario",
         "carrier": "Transportista",
         "flight_amount": "Importe del vuelo",
-        "offer_accepted": "Oferta aceptada"
+        "offer_accepted": "Oferta aceptada",
+        "cargo_carrier": "Transportista del cargo",
+        "cargo_flight_amount": "Importe del vuelo del cargo",
+        "cargo_packages": "Bultos del cargo",
+        "cargo_weight": "Peso del cargo"
       }
     }
   },
