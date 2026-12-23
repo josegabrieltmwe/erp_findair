@@ -493,6 +493,41 @@
           </tbody>
         </v-table>
       </template>
+
+      <!-- Extras no cobrados: no estan en el total; solo personal -->
+      <template v-if="extraItems.length">
+        <v-divider class="my-3" />
+        <div class="text-subtitle-2">
+          <v-icon icon="mdi-cash-clock" size="16" class="me-1" />
+          {{ t("cargo.flight.extras_title") }}
+        </div>
+        <div class="text-caption text-medium-emphasis mb-2">
+          {{ t("cargo.flight.extras_hint") }}
+        </div>
+        <v-table density="compact" data-test="rate-extras">
+          <thead>
+            <tr>
+              <th>{{ t("cargo.col.code") }}</th>
+              <th>{{ t("cargo.col.description") }}</th>
+              <th class="text-end">{{ t("cargo.flight.surcharge_cost") }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="(e, idx) in extraItems" :key="idx">
+              <td class="text-caption">{{ e.code }}</td>
+              <td class="text-caption">
+                {{ e.name }}
+                <div v-if="e.per" class="text-medium-emphasis">
+                  {{ extraDetail(e) }}
+                </div>
+              </td>
+              <td class="text-caption text-end">
+                {{ formatRateAmount(e.amount, e.currency) }}
+              </td>
+            </tr>
+          </tbody>
+        </v-table>
+      </template>
     </template>
 
     <template #actions>
@@ -533,10 +568,11 @@ import {
   formatRateAmount,
   formatRateNumber,
   transitHoursOf,
+  type NormalizedExtra,
   type NormalizedRate,
 } from "@cargo/services/flight_search.service";
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const props = defineProps<{
   modelValue: boolean;
   rate: NormalizedRate | null;
@@ -679,6 +715,20 @@ const surchargeCosts = computed<boolean>(
       (s) => s.cost_amount !== null && s.cost_amount !== undefined,
     ),
 );
+
+const extraItems = computed(() =>
+  showCost.value ? (props.rate?._extras_n ?? []) : [],
+);
+
+function extraDetail(e: NormalizedExtra): string {
+  const params = {
+    qty: new Intl.NumberFormat(locale.value).format(e.quantity ?? 0),
+    price: formatRateAmount(e.unit_price ?? 0, e.currency),
+  };
+  return e.per === "kg"
+    ? t("cargo.flight.extras_per_kg", params)
+    : t("cargo.flight.extras_per_package", params);
+}
 
 const transitHours = computed<number>(() =>
   props.rate ? transitHoursOf(props.rate) : 0,
