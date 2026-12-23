@@ -1196,25 +1196,6 @@
       "edit_carriers": "Editar ofertas de transportistas",
       "edit_client": "Editar oferta al cliente"
     },
-    "partners": {
-      "title": "Visibilidad del partner",
-      "add": "Añadir partner",
-      "anagrafica_num": "Cliente #{id}",
-      "none": "No hay visibilidad de partner definida en este cargo.",
-      "add_dialog_title": "Añadir visibilidad de partner",
-      "add_hint": "El partner seleccionado obtendrá acceso de visualización (show1/show2).",
-      "role_titolare": "Titular (partner principal)",
-      "role_primary": "Partner principal",
-      "role_show1": "Visibilidad — show1",
-      "role_show2": "Visibilidad — show2",
-      "load_failed": "Error al cargar la visibilidad del partner",
-      "added": "Partner añadido",
-      "add_failed": "Error al añadir partner",
-      "removed": "Partner eliminado",
-      "remove_failed": "Error al eliminar partner",
-      "add_search_label": "Buscar partner",
-      "add_search_placeholder": "Escribe al menos 2 caracteres…"
-    },
     "vettori": {
       "title": "Transportistas (vettori)",
       "available_carriers": "Transportistas disponibles",

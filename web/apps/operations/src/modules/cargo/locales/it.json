@@ -1196,25 +1196,6 @@
       "edit_carriers": "Modifica offerte vettori",
       "edit_client": "Modifica offerta al cliente"
     },
-    "partners": {
-      "title": "Visibilità partner",
-      "add": "Aggiungi partner",
-      "anagrafica_num": "Anagrafica #{id}",
-      "none": "Nessuna visibilità partner impostata su questo cargo.",
-      "add_dialog_title": "Aggiungi visibilità partner",
-      "add_hint": "Il partner selezionato otterrà accesso in visione (show1/show2).",
-      "role_titolare": "Titolare (partner padre)",
-      "role_primary": "Partner primario",
-      "role_show1": "Visibilità — show1",
-      "role_show2": "Visibilità — show2",
-      "load_failed": "Caricamento visibilità partner non riuscito",
-      "added": "Partner aggiunto",
-      "add_failed": "Aggiunta partner non riuscita",
-      "removed": "Partner rimosso",
-      "remove_failed": "Rimozione partner non riuscita",
-      "add_search_label": "Cerca partner",
-      "add_search_placeholder": "Digita almeno 2 caratteri…"
-    },
     "vettori": {
       "title": "Vettori",
       "available_carriers": "Vettori disponibili",

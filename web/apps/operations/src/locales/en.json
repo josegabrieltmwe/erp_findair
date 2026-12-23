@@ -783,5 +783,31 @@
     "country": "Country",
     "supplier_service": "Supplier service",
     "supplement": "Supplement"
+  },
+  "partner_visibility": {
+    "title": "Partner visibility",
+    "visible_count": "{count} visible",
+    "add_partner": "Add partner",
+    "anagrafica_n": "Client #{id}",
+    "empty": "No partner visibility set on this shipment.",
+    "add_title": "Add partner visibility",
+    "already_visible": "Already has access",
+    "add_hint": "Search the partner by name and add it to this shipment's visibility (show1/show2).",
+    "search_label": "Search partner",
+    "search_placeholder": "Type the name, VAT no. or city…",
+    "no_results": "No results",
+    "tipo_partner": "Partner",
+    "tipo_client": "Client",
+    "tipo_supplier": "Supplier",
+    "add": "Add",
+    "role_titolare": "Owner (parent partner)",
+    "role_primary": "Primary (via fornitori_accnt)",
+    "role_show1": "Visibility — show1",
+    "role_show2": "Visibility — show2",
+    "load_failed": "Failed to load partner visibility",
+    "added": "Partner added",
+    "add_failed": "Failed to add partner",
+    "removed": "Partner removed",
+    "remove_failed": "Failed to remove partner"
   }
 }

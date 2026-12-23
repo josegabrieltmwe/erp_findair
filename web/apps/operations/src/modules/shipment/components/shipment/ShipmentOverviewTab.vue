@@ -197,7 +197,11 @@
           <ShipmentTimelineCard />
         </v-col>
         <v-col cols="12" md="6">
-          <ShipmentPartnersBox />
+          <PartnerVisibilityBox
+            :entity-id="shipment ? Number(shipment.id) : null"
+            :service="partnersService"
+            :notify="toasts.push"
+          />
         </v-col>
       </v-row>
     </div>
@@ -215,12 +219,15 @@ import KpiMetric from "@shipment/components/shell/KpiMetric.vue";
 import AddressSummary from "@shipment/components/shell/AddressSummary.vue";
 import FieldRow from "@shipment/components/shell/FieldRow.vue";
 import ShipmentTimelineCard from "@shipment/components/shipment/ShipmentTimelineCard.vue";
-import ShipmentPartnersBox from "@shipment/components/shipment/ShipmentPartnersBox.vue";
+import PartnerVisibilityBox from "@/components/partners/PartnerVisibilityBox.vue";
+import { partnersService } from "@shipment/services/partners.service";
+import { useToastStore } from "@shipment/stores/toast.store";
 import type { ShipmentTab } from "@shipment/services/shipment.types";
 
 defineEmits<{ (e: "navigate", tab: ShipmentTab): void }>();
 
 const { t } = useI18n();
+const toasts = useToastStore();
 const store = useShipmentStore();
 const { shipment, destination, pickup } = storeToRefs(store);
 const { badges } = useShipmentStatus(shipment);
