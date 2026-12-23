@@ -819,6 +819,7 @@
         "anagrafica_n": "Registro #{id}",
         "empty": "No hay visibilidad de partners en este envío.",
         "add_title": "Añadir visibilidad de partner",
+        "already_visible": "Ya tiene acceso a este envío",
         "add_hint": "Busca el partner por nombre y añádelo a la visibilidad (show1/show2) de este envío.",
         "search_label": "Buscar partner",
         "search_placeholder": "Escribe el nombre, P.IVA o ciudad…",

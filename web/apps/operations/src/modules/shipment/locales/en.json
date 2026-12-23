@@ -819,6 +819,7 @@
         "anagrafica_n": "Client #{id}",
         "empty": "No partner visibility set on this shipment.",
         "add_title": "Add partner visibility",
+        "already_visible": "Already has access to this shipment",
         "add_hint": "Search the partner by name and add it to this shipment's visibility (show1/show2).",
         "search_label": "Search partner",
         "search_placeholder": "Type the name, VAT no. or city…",

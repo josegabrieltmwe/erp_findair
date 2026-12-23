@@ -819,6 +819,7 @@
         "anagrafica_n": "Registratie #{id}",
         "empty": "Geen partnerzichtbaarheid ingesteld voor deze zending.",
         "add_title": "Partnerzichtbaarheid toevoegen",
+        "already_visible": "Heeft al toegang tot deze zending",
         "add_hint": "Zoek de partner op naam en voeg deze toe aan de zichtbaarheid (show1/show2) van deze zending.",
         "search_label": "Partner zoeken",
         "search_placeholder": "Typ de naam, btw-nr. of stad…",

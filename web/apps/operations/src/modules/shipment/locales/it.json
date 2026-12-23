@@ -819,6 +819,7 @@
         "anagrafica_n": "Anagrafica #{id}",
         "empty": "Nessuna visibilità partner impostata su questa spedizione.",
         "add_title": "Aggiungi visibilità partner",
+        "already_visible": "Ha già accesso a questa spedizione",
         "add_hint": "Cerca il partner per nome e aggiungilo alla visibilità (show1/show2) di questa spedizione.",
         "search_label": "Cerca partner",
         "search_placeholder": "Digita il nome, P.IVA o città…",

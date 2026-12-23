@@ -139,7 +139,11 @@
               <v-list-item
                 v-bind="itemProps"
                 :title="item.raw.name"
-                :subtitle="item.raw.sub"
+                :subtitle="
+                  isVisible(item.raw.id)
+                    ? t('shipment.modals.partners.already_visible')
+                    : item.raw.sub
+                "
               >
                 <template #prepend>
                   <v-chip
@@ -169,7 +173,7 @@
             color="primary"
             variant="flat"
             prepend-icon="mdi-check"
-            :disabled="!addPartnerId || !shipmentId"
+            :disabled="!addPartnerId || !shipmentId || isVisible(addPartnerId)"
             :loading="adding"
             @click="onAdd"
           >
@@ -248,14 +252,29 @@ function toPartnerOption(a: AnagraficaLite): PartnerOption {
   };
 }
 
+// TMWE Italia se ofrece siempre: no es tipo «P» y el buscador de un partner solo devuelve su ficha y sus clientes.
+const TMWE_OPTION: PartnerOption = {
+  id: 1,
+  label: "TMWE Italia · #1",
+  name: "TMWE Italia",
+  sub: "Transport Management Srl",
+  tipo: "P",
+};
+
+function isVisible(id: number): boolean {
+  return payload.value?.partners.some((p) => p.anagrafica_id === id) ?? false;
+}
+
 // Fusiona resultados de búsqueda con la opción seleccionada, para que el
 // título del elegido siempre resuelva aunque cambie la lista (patrón cliente).
 const mergedPartnerItems = computed<PartnerOption[]>(() => {
+  const items = [
+    TMWE_OPTION,
+    ...partnerItems.value.filter((i) => i.id !== TMWE_OPTION.id),
+  ];
   const sel = selectedPartner.value;
-  if (!sel) return partnerItems.value;
-  return partnerItems.value.some((i) => i.id === sel.id)
-    ? partnerItems.value
-    : [sel, ...partnerItems.value];
+  if (!sel) return items;
+  return items.some((i) => i.id === sel.id) ? items : [sel, ...items];
 });
 
 function tipoLabel(tipo: string): string {
