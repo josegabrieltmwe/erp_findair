@@ -2861,6 +2861,14 @@
       "filter_date_to": "Tot",
       "filter_search": "Zoeken op bedrijf, naam, e-mail of btw-nummer",
       "filter_titolare": "Eigenaar",
+      "filters_clear": "Filters wissen",
+      "quick": {
+        "pending_action": "Actie nodig",
+        "all": "Alle"
+      },
+      "blocked_title": "Configuratie ontbreekt",
+      "blocked_cta": "Naar de configuratie",
+      "open_customer": "Klantdossier openen",
       "empty": "Geen aanvragen met deze filters.",
       "overdue": "+48 h",
       "overdue_hint": "Wacht al {hours} u op een beslissing",
@@ -2892,6 +2900,7 @@
       "created_at": "Ontvangen",
       "company_name": "Bedrijf",
       "person": "Persoon",
+      "titolare": "Titularis",
       "email": "E-mailadres",
       "country": "Land",
       "vat_number": "Btw-nummer",

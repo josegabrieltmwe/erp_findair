@@ -8,18 +8,24 @@
       </template>
     </CmSectionHeader>
 
+    <div class="sr-chips" role="group" :aria-label="t('self_registration.queue.filter_status')" data-testid="sr-status-chips">
+      <v-chip
+        v-for="c in chips"
+        :key="c.key"
+        :color="c.color"
+        :variant="isChipActive(c.key) ? 'flat' : 'tonal'"
+        size="default"
+        filter
+        :model-value="isChipActive(c.key)"
+        :data-testid="`sr-chip-${c.key}`"
+        @click="selectChip(c.key)"
+      >
+        {{ c.label }}
+        <span v-if="c.count !== null" class="sr-chip-count">{{ c.count }}</span>
+      </v-chip>
+    </div>
+
     <div class="sr-filters">
-      <v-select
-        v-model="status"
-        :items="statusItems"
-        :label="t('self_registration.queue.filter_status')"
-        density="compact"
-        variant="outlined"
-        hide-details
-        clearable
-        class="sr-filter-narrow"
-        data-testid="sr-filter-status"
-      />
       <v-text-field
         v-model="dateFrom"
         type="date"
@@ -54,6 +60,9 @@
       <div v-if="isTmwe" class="sr-filter-titolare">
         <CmAnagraficaAutocomplete v-model="titolareId" :label="t('self_registration.queue.filter_titolare')" />
       </div>
+      <v-btn v-if="hasFilters" variant="text" size="small" data-testid="sr-filters-clear" @click="clearFilters">
+        {{ t('self_registration.queue.filters_clear') }}
+      </v-btn>
     </div>
 
     <v-alert v-if="loadError" type="error" variant="tonal" class="mb-4" data-testid="sr-load-error">{{ loadError }}</v-alert>
@@ -99,19 +108,24 @@
                 @click.stop="toggleSelectAll"
               />
             </th>
-            <th>{{ t('self_registration.fields.id') }}</th>
-            <th>{{ t('self_registration.fields.created_at') }}</th>
-            <th>{{ t('self_registration.fields.company_name') }}</th>
-            <th>{{ t('self_registration.fields.person') }}</th>
-            <th>{{ t('self_registration.fields.email') }}</th>
-            <th>{{ t('self_registration.fields.country') }}</th>
-            <th>{{ t('self_registration.fields.vat_number') }}</th>
-            <th>{{ t('self_registration.fields.status') }}</th>
+            <th v-for="col in columns" :key="col.key" :class="col.cls" :aria-sort="ariaSort(col)">
+              <button
+                v-if="col.sort"
+                type="button"
+                class="sr-sort"
+                :data-testid="`sr-sort-${col.sort}`"
+                @click="toggleSort(col.sort)"
+              >
+                {{ col.label }}
+                <v-icon size="14" :icon="sortIcon(col)" />
+              </button>
+              <template v-else>{{ col.label }}</template>
+            </th>
           </tr>
         </thead>
         <tbody>
           <tr v-if="!loading && items.length === 0">
-            <td colspan="9" class="text-center sr-muted py-6">{{ t('self_registration.queue.empty') }}</td>
+            <td :colspan="columns.length + 1" class="text-center sr-muted py-6">{{ t('self_registration.queue.empty') }}</td>
           </tr>
           <tr
             v-for="r in items"
@@ -133,23 +147,51 @@
             </td>
             <td class="sr-mono">{{ r.id }}</td>
             <td class="sr-nowrap">{{ formatDateTime(r.created_at, locale) }}</td>
+            <td v-if="isTmwe" class="sr-hide-md">{{ r.titolare_name || r.id_anagr_titolare }}</td>
             <td class="font-weight-medium">{{ r.company_name || '—' }}</td>
             <td>{{ [r.first_name, r.last_name].filter(Boolean).join(' ') || '—' }}</td>
-            <td>{{ r.email }}</td>
-            <td>{{ r.country_iso || '—' }}</td>
-            <td class="sr-mono">{{ r.vat_number || '—' }}</td>
-            <td class="sr-nowrap">
-              <SelfRegistrationStatusChip :status="r.status" />
-              <v-chip
-                v-if="isOverdue(r)"
-                size="x-small"
-                color="warning"
-                variant="tonal"
-                class="ml-1"
-                :title="t('self_registration.queue.overdue_hint', { hours: hoursSince(r.verified_at) ?? 0 })"
+            <td class="sr-email">{{ r.email }}</td>
+            <td class="sr-hide-md">{{ r.country_iso || '—' }}</td>
+            <td class="sr-mono sr-hide-md">{{ r.vat_number || '—' }}</td>
+            <td class="sr-hide-lg sr-nowrap">{{ [r.channel, (r.language || '').toUpperCase()].filter(Boolean).join(' · ') || '—' }}</td>
+            <td class="sr-hide-md sr-nowrap" @click.stop>
+              <router-link
+                v-if="r.id_anagrafica"
+                :to="{ name: 'anagrafica-detail', params: { id: String(r.id_anagrafica) } }"
+                class="sr-mono"
+                :title="t('self_registration.queue.open_customer')"
+                :data-testid="`sr-customer-${r.id}`"
               >
-                {{ t('self_registration.queue.overdue') }}
-              </v-chip>
+                #{{ r.id_anagrafica }}
+              </router-link>
+              <span v-else class="sr-muted">—</span>
+            </td>
+            <td class="sr-hide-lg">
+              <template v-if="r.reviewed_at">
+                <div>{{ r.reviewed_by_name || (r.reviewed_by ? `#${r.reviewed_by}` : '—') }}</div>
+                <div class="sr-muted sr-nowrap">{{ formatDateTime(r.reviewed_at, locale) }}</div>
+              </template>
+              <span v-else class="sr-muted">—</span>
+            </td>
+            <td class="sr-status-cell">
+              <div class="sr-nowrap">
+                <SelfRegistrationStatusChip :status="r.status" />
+                <v-chip
+                  v-if="isOverdue(r)"
+                  size="x-small"
+                  color="warning"
+                  variant="tonal"
+                  class="ml-1"
+                  :title="t('self_registration.queue.overdue_hint', { hours: hoursSince(r.verified_at) ?? 0 })"
+                >
+                  {{ t('self_registration.queue.overdue') }}
+                </v-chip>
+              </div>
+              <div v-if="r.status === 'blocked_config'" class="sr-blocked" :data-testid="`sr-blocked-${r.id}`" @click.stop>
+                <strong>{{ t('self_registration.queue.blocked_title') }}:</strong>
+                {{ r.blocked_reason || '—' }}
+                <router-link :to="{ name: 'settings-self-registration-config' }">{{ t('self_registration.queue.blocked_cta') }}</router-link>
+              </div>
             </td>
           </tr>
         </tbody>
@@ -209,8 +251,8 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useRouter } from 'vue-router';
-import { mdiCheck, mdiClose, mdiMagnify, mdiRefresh } from '@mdi/js';
+import { useRoute, useRouter } from 'vue-router';
+import { mdiArrowDown, mdiArrowUp, mdiCheck, mdiClose, mdiMagnify, mdiRefresh, mdiUnfoldMoreHorizontal } from '@mdi/js';
 import CmSectionHeader from '../../anagrafiche/components/CmSectionHeader.vue';
 import CmAnagraficaAutocomplete from '../../listini/components/CmAnagraficaAutocomplete.vue';
 import { useAnagraficaContext } from '../../anagrafiche/composables/useAnagraficaContext';
@@ -221,11 +263,14 @@ import { useBulkRun } from '../../listing/useBulkRun';
 import { localizedErrorText } from '../../utils/apiError';
 import SelfRegistrationStatusChip from '../components/SelfRegistrationStatusChip.vue';
 import {
+  PENDING_ACTION,
+  SELF_REGISTRATION_SORT_KEYS,
   SELF_REGISTRATION_STATUSES,
   formatDateTime,
   hoursSince,
   selfRegistrationService,
   type SelfRegistrationRow,
+  type SelfRegistrationSortKey,
   type SelfRegistrationStatus,
 } from '../services/selfRegistration.service';
 
@@ -239,29 +284,159 @@ const REMINDER_HOURS = 48;
 
 const { t, te, locale } = useI18n();
 const router = useRouter();
+const route = useRoute();
 const { isTmwe } = useAnagraficaContext();
 
-const status = ref<SelfRegistrationStatus | null>('verified');
-const dateFrom = ref<string | null>(null);
-const dateTo = ref<string | null>(null);
-const search = ref<string | null>('');
-const titolareId = ref<number | null>(null);
-const page = ref(1);
+/** Valor del filtro de estado: un estado, el rápido `pending_action` o '' (todas las visibles por defecto). */
+type StatusFilter = SelfRegistrationStatus | typeof PENDING_ACTION | '';
+const DEFAULT_STATUS: StatusFilter = PENDING_ACTION;
+
+function qs(key: string): string {
+  const v = route.query[key];
+  return typeof v === 'string' ? v : '';
+}
+function initialStatus(): StatusFilter {
+  if (!('status' in route.query)) return DEFAULT_STATUS;
+  const v = qs('status');
+  return v === PENDING_ACTION || (SELF_REGISTRATION_STATUSES as readonly string[]).includes(v) ? (v as StatusFilter) : '';
+}
+const status = ref<StatusFilter>(initialStatus());
+const dateFrom = ref<string | null>(qs('from') || null);
+const dateTo = ref<string | null>(qs('to') || null);
+const search = ref<string | null>(qs('q'));
+const titolareId = ref<number | null>(Number(qs('titolare')) > 0 ? Number(qs('titolare')) : null);
+const page = ref(Math.max(1, Number(qs('page')) || 1));
+const sortKey = ref<SelfRegistrationSortKey | null>(
+  (SELF_REGISTRATION_SORT_KEYS as readonly string[]).includes(qs('sort')) ? (qs('sort') as SelfRegistrationSortKey) : null,
+);
+const sortDir = ref<'asc' | 'desc'>(qs('dir') === 'asc' ? 'asc' : 'desc');
 
 const items = ref<SelfRegistrationRow[]>([]);
 const total = ref(0);
+const counts = ref<Partial<Record<SelfRegistrationStatus, number>>>({});
 const loading = ref(false);
 const loadError = ref('');
 const pages = computed(() => Math.max(1, Math.ceil(total.value / PER_PAGE)));
 
-const statusItems = computed(() =>
-  SELF_REGISTRATION_STATUSES.map((s) => ({ title: t(`self_registration.status.${s}`), value: s })),
-);
+// ---- Chips de estado con contadores --------------------------------------------------------------------------------
+const CHIP_COLORS: Record<string, string> = {
+  [PENDING_ACTION]: 'primary',
+  all: 'default',
+  pending_verification: 'grey',
+  verified: 'warning',
+  approved: 'success',
+  rejected: 'error',
+  expired: 'grey',
+  blocked_config: 'deep-orange',
+};
+function countOf(...keys: SelfRegistrationStatus[]): number {
+  return keys.reduce((n, k) => n + (counts.value[k] ?? 0), 0);
+}
+const chips = computed(() => {
+  const list: Array<{ key: string; label: string; count: number | null; color: string }> = [
+    { key: PENDING_ACTION, label: t('self_registration.queue.quick.pending_action') as string, count: countOf('verified', 'blocked_config'), color: CHIP_COLORS[PENDING_ACTION] },
+    { key: 'verified', label: t('self_registration.status.verified') as string, count: countOf('verified'), color: CHIP_COLORS.verified },
+    { key: 'blocked_config', label: t('self_registration.status.blocked_config') as string, count: countOf('blocked_config'), color: CHIP_COLORS.blocked_config },
+    { key: 'approved', label: t('self_registration.status.approved') as string, count: countOf('approved'), color: CHIP_COLORS.approved },
+    { key: 'rejected', label: t('self_registration.status.rejected') as string, count: countOf('rejected'), color: CHIP_COLORS.rejected },
+  ];
+  // Los poco habituales solo aparecen si hay filas o están elegidos, para no ensuciar la barra.
+  for (const k of ['pending_verification', 'expired'] as const) {
+    if (countOf(k) > 0 || status.value === k) {
+      list.push({ key: k, label: t(`self_registration.status.${k}`) as string, count: countOf(k), color: CHIP_COLORS[k] });
+    }
+  }
+  list.push({ key: 'all', label: t('self_registration.queue.quick.all') as string, count: countOf('verified', 'approved', 'rejected', 'blocked_config'), color: CHIP_COLORS.all });
+  return list;
+});
+function isChipActive(key: string): boolean {
+  return key === 'all' ? status.value === '' : status.value === key;
+}
+function selectChip(key: string): void {
+  status.value = key === 'all' ? '' : (key as StatusFilter);
+}
 
-function isOverdue(r: SelfRegistrationRow): boolean {
-  if (r.status !== 'verified') return false;
-  const h = hoursSince(r.verified_at);
-  return h !== null && h >= REMINDER_HOURS;
+// ---- Columnas y orden ----------------------------------------------------------------------------------------------
+interface Column {
+  key: string;
+  label: string;
+  sort?: SelfRegistrationSortKey;
+  cls?: string;
+}
+const columns = computed<Column[]>(() => {
+  const f = (k: string) => t(`self_registration.fields.${k}`) as string;
+  const cols: Column[] = [
+    { key: 'id', label: f('id'), sort: 'id' },
+    { key: 'created_at', label: f('created_at'), sort: 'created_at' },
+  ];
+  if (isTmwe.value) cols.push({ key: 'titolare', label: f('titolare'), cls: 'sr-hide-md' });
+  cols.push(
+    { key: 'company', label: f('company_name'), sort: 'company_name' },
+    { key: 'person', label: f('person') },
+    { key: 'email', label: f('email'), sort: 'email' },
+    { key: 'country', label: f('country'), sort: 'country_iso', cls: 'sr-hide-md' },
+    { key: 'vat', label: f('vat_number'), cls: 'sr-hide-md' },
+    { key: 'channel', label: `${f('channel')} · ${f('language')}`, cls: 'sr-hide-lg' },
+    { key: 'customer', label: f('customer'), cls: 'sr-hide-md' },
+    { key: 'reviewed', label: f('reviewed_by'), sort: 'reviewed_at', cls: 'sr-hide-lg' },
+    { key: 'status', label: f('status'), sort: 'status' },
+  );
+  return cols;
+});
+function toggleSort(key: SelfRegistrationSortKey): void {
+  if (sortKey.value === key) {
+    if (sortDir.value === 'desc') sortDir.value = 'asc';
+    else sortKey.value = null; // tercer clic: vuelve al orden por defecto (recibida, más nueva primero)
+  } else {
+    sortKey.value = key;
+    sortDir.value = key === 'created_at' || key === 'id' || key === 'reviewed_at' ? 'desc' : 'asc';
+  }
+  if (page.value !== 1) page.value = 1;
+  else void reload();
+}
+function sortIcon(col: Column): string {
+  if (col.sort && sortKey.value === col.sort) return sortDir.value === 'asc' ? mdiArrowUp : mdiArrowDown;
+  return mdiUnfoldMoreHorizontal;
+}
+function ariaSort(col: Column): 'ascending' | 'descending' | 'none' | undefined {
+  if (!col.sort) return undefined;
+  if (sortKey.value !== col.sort) return 'none';
+  return sortDir.value === 'asc' ? 'ascending' : 'descending';
+}
+
+const hasFilters = computed(
+  () =>
+    status.value !== DEFAULT_STATUS ||
+    !!dateFrom.value ||
+    !!dateTo.value ||
+    !!(search.value ?? '').trim() ||
+    !!titolareId.value ||
+    sortKey.value !== null,
+);
+function clearFilters(): void {
+  status.value = DEFAULT_STATUS;
+  dateFrom.value = null;
+  dateTo.value = null;
+  search.value = '';
+  titolareId.value = null;
+  sortKey.value = null;
+  sortDir.value = 'desc';
+}
+
+/** Deja los filtros en la URL (replace, sin historial): al volver desde la ficha se conserva la vista. */
+function syncUrl(): void {
+  const q: Record<string, string> = {};
+  if (status.value !== DEFAULT_STATUS) q.status = status.value;
+  if (dateFrom.value) q.from = dateFrom.value;
+  if (dateTo.value) q.to = dateTo.value;
+  if ((search.value ?? '').trim()) q.q = (search.value ?? '').trim();
+  if (titolareId.value) q.titolare = String(titolareId.value);
+  if (sortKey.value) {
+    q.sort = sortKey.value;
+    q.dir = sortDir.value;
+  }
+  if (page.value > 1) q.page = String(page.value);
+  void router.replace({ query: q });
 }
 
 let seq = 0;
@@ -269,9 +444,12 @@ async function reload(): Promise<void> {
   const mine = ++seq;
   loading.value = true;
   loadError.value = '';
+  syncUrl();
   try {
     const res = await selfRegistrationService.list({
       status: status.value,
+      sort: sortKey.value,
+      dir: sortDir.value,
       date_from: dateFrom.value,
       date_to: dateTo.value,
       q: search.value,
@@ -282,10 +460,12 @@ async function reload(): Promise<void> {
     if (mine !== seq) return;
     items.value = res.items;
     total.value = res.total;
+    counts.value = res.counts;
   } catch (e) {
     if (mine !== seq) return;
     items.value = [];
     total.value = 0;
+    counts.value = {};
     loadError.value = localizedErrorText(e, { t: (k) => t(k), te }, t('self_registration.errors.generic'));
   } finally {
     if (mine === seq) loading.value = false;
@@ -449,5 +629,66 @@ async function runBulkReject(): Promise<void> {
 }
 .sr-nowrap {
   white-space: nowrap;
+}
+.sr-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cm-space-sm, 8px);
+  margin-bottom: var(--cm-space-md, 16px);
+}
+.sr-chip-count {
+  margin-left: 6px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.sr-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.sr-sort:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.sr-email {
+  overflow-wrap: anywhere;
+}
+.sr-status-cell {
+  min-width: 150px;
+}
+.sr-blocked {
+  margin-top: 4px;
+  max-width: 320px;
+  font-size: var(--cm-fs-xs, 12px);
+  line-height: 1.35;
+  white-space: normal;
+}
+/* Pantallas medianas y pequeñas: se ocultan las columnas secundarias (los datos siguen en la ficha). */
+@media (max-width: 1400px) {
+  .sr-hide-lg {
+    display: none;
+  }
+}
+@media (max-width: 1100px) {
+  .sr-hide-md {
+    display: none;
+  }
+}
+@media (max-width: 700px) {
+  .sr-filter-narrow,
+  .sr-filter-date,
+  .sr-filter-search,
+  .sr-filter-titolare {
+    max-width: none;
+    min-width: 0;
+    flex: 1 1 100%;
+  }
 }
 </style>
