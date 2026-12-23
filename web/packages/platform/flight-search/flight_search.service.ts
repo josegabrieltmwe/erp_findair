@@ -772,6 +772,21 @@ export interface NormalizedSurcharge {
   type?: string;
 }
 
+/**
+ * Extra que la aerolinea puede cobrar y que NO esta en el precio (cargo_voci
+ * sin `somma`). Va a coste, sin margen, y la API solo lo manda al personal.
+ */
+export interface NormalizedExtra {
+  code: string;
+  name: string;
+  amount: number;
+  currency: string;
+  /** Precio unitario y cantidad cuando es por kg o por bulto; null si es fijo. */
+  unit_price: number | null;
+  quantity: number | null;
+  per: "kg" | "package" | null;
+}
+
 /** Nivel de la cascada de margen que decidio el precio (API `margin.level`). */
 export type MarginLevel = "airline" | "channel" | "general" | "none";
 
@@ -812,6 +827,7 @@ export interface NormalizedRate extends FlightRate {
   _service_type: string;
   _notes: string;
   _surcharges_n: NormalizedSurcharge[];
+  _extras_n: NormalizedExtra[];
   /**
    * El coste viene de la API (nivel ADMIN). Si es false, `_cost_n` es solo el
    * precio repetido como respaldo y NO debe pintarse como coste.
@@ -902,6 +918,7 @@ export function normalizeRate(raw: FlightRate): NormalizedRate {
     _service_type: "",
     _notes: "",
     _surcharges_n: [],
+    _extras_n: [],
     _cost_known: false,
     _margin_n: null,
     _margin_pct_n: null,
@@ -1147,7 +1164,36 @@ export function normalizeRate(raw: FlightRate): NormalizedRate {
     }
   }
 
+  // ---- Extras no cobrados (published) ----
+  out._extras_n = extrasOf(raw, out._currency);
+
   return out;
+}
+
+function extrasOf(raw: FlightRate, currency: string): NormalizedExtra[] {
+  const list = (raw as { pricing?: { excluded_surcharges?: unknown } }).pricing
+    ?.excluded_surcharges;
+  if (!Array.isArray(list)) return [];
+  return (list as Array<Record<string, unknown>>).map((s) => {
+    const calc = (s.calculation ?? {}) as Record<string, unknown>;
+    const per =
+      calc.formula === "weight * cost"
+        ? "kg"
+        : calc.formula === "packages * cost"
+          ? "package"
+          : null;
+    return {
+      code: String(s.code ?? ""),
+      name: String(s.label || s.name || s.code || ""),
+      amount: Number(s.amount_supplier ?? 0),
+      currency: String(s.currency ?? currency),
+      unit_price: per ? Number(s.cost ?? 0) : null,
+      quantity: per
+        ? Number((per === "kg" ? calc.weight : calc.packages) ?? 0)
+        : null,
+      per,
+    };
+  });
 }
 
 /** Resolve canonical segment list from the three shapes the backend uses. */
