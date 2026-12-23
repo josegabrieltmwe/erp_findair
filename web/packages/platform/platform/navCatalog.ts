@@ -105,6 +105,8 @@ export const NAV_SECTION_DEFS: NavSectionDef[] = [
     items: [
       { key: "my_org_users", icon: "mdi-account-key-outline", routeName: "my-org-users", partnerOnly: true },
       { key: "my_org_sites", icon: "mdi-office-building-marker-outline", routeName: "my-org-sites", partnerOnly: true },
+      // Cola de auto-registro del titular (FindAir). Sin esta entrada el partner no tiene como llegar: no ve "Settings".
+      { key: "my_org_signups", icon: "mdi-account-clock-outline", routeName: "settings-self-registrations", partnerOnly: true, scopes: ["erp:view"] },
       // Plantillas de correo del partner: el controlador PHP ya tiene gate de
       // partner (master_data:read), solo faltaba el acceso desde el menú.
       { key: "my_org_email", icon: "mdi-email-edit-outline", routeName: "email_templates", partnerOnly: true, scopes: ["partner:manage"] },

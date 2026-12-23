@@ -21,6 +21,7 @@ describe("catálogo de navegación (menú y home comparten fuente)", () => {
     const keys = visibleNavSections(NAV_SECTION_DEFS, false).flatMap((s) => s.items.map((i) => i.key));
     expect(keys).toContain("my_org_users");
     expect(keys).toContain("price_lists");
+    expect(keys).toContain("my_org_signups");
     expect(keys).not.toContain("settings");
     expect(keys).not.toContain("api_portal");
   });
