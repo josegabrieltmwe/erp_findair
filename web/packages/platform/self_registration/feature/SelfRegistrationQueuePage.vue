@@ -439,6 +439,12 @@ function syncUrl(): void {
   void router.replace({ query: q });
 }
 
+function isOverdue(r: SelfRegistrationRow): boolean {
+  if (r.status !== 'verified') return false;
+  const h = hoursSince(r.verified_at);
+  return h !== null && h >= REMINDER_HOURS;
+}
+
 let seq = 0;
 async function reload(): Promise<void> {
   const mine = ++seq;

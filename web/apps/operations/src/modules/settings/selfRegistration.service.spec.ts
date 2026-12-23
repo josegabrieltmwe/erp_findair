@@ -75,8 +75,8 @@ describe("selfRegistration.service (P147)", () => {
     expect(normalizeConfig({}).require_approval).toBe(true);
     expect(normalizeConfig({ require_approval: true }).require_approval).toBe(true);
     expect(normalizeConfig({ require_approval: false }).require_approval).toBe(false);
-    expect(normalizeConfig({ require_approval: 0 }).require_approval).toBe(false);
-    expect(normalizeConfig({ require_approval: "0" }).require_approval).toBe(false);
+    expect(normalizeConfig({ require_approval: 0 as never }).require_approval).toBe(false);
+    expect(normalizeConfig({ require_approval: "0" as never }).require_approval).toBe(false);
   });
 
   it("aprobar devuelve los avisos de facturación incompleta sin tratarlos como error", async () => {
