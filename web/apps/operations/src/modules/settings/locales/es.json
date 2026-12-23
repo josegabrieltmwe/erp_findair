@@ -3050,6 +3050,7 @@
       "id_pagam_scad_card_hint": "Se asigna a la cuenta al aprobarla. Sin él el cliente no es facturable.",
       "require_approval": "Aprobar cada alta manualmente",
       "require_approval_hint": "Activado: los clientes que se registran pueden cotizar, pero no reservar hasta que apruebes su solicitud. Desactivado: se aprueban solos al activar la cuenta.",
+      "infra_tmwe_only": "Los enlaces de activación, el cliente de login, Turnstile y el límite diario los gestiona TMWE; aquí solo los ves. Todo lo demás lo puedes cambiar tú.",
       "section_abuse": "Protección",
       "turnstile_required": "Exigir Turnstile",
       "turnstile_required_hint": "Comprobación anti-robots en el formulario de alta.",

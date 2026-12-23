@@ -3050,6 +3050,7 @@
       "id_pagam_scad_card_hint": "Assigned to the account on approval. Without it the customer cannot be invoiced.",
       "require_approval": "Approve every sign-up manually",
       "require_approval_hint": "On: new customers can get quotes but cannot book until you approve their request. Off: accounts are approved automatically when activated.",
+      "infra_tmwe_only": "Activation links, the login client, Turnstile and the daily limit are managed by TMWE; you can only view them here. You can change everything else.",
       "section_abuse": "Protection",
       "turnstile_required": "Require Turnstile",
       "turnstile_required_hint": "Anti-bot check on the sign-up form.",

@@ -3050,6 +3050,7 @@
       "id_pagam_scad_card_hint": "Assegnata all'account all'approvazione. Senza, il cliente non è fatturabile.",
       "require_approval": "Approva manualmente ogni iscrizione",
       "require_approval_hint": "Attivo: i nuovi clienti possono richiedere quotazioni ma non prenotare finché non approvi la loro richiesta. Disattivo: gli account vengono approvati da soli all'attivazione.",
+      "infra_tmwe_only": "I link di attivazione, il client di login, Turnstile e il limite giornaliero sono gestiti da TMWE; qui puoi solo vederli. Tutto il resto lo puoi modificare tu.",
       "section_abuse": "Protezione",
       "turnstile_required": "Richiedi Turnstile",
       "turnstile_required_hint": "Controllo anti-bot nel modulo di iscrizione.",
