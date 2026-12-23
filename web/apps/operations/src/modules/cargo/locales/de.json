@@ -1196,25 +1196,6 @@
       "edit_carriers": "Frachtführerangebote bearbeiten",
       "edit_client": "Kundenangebot bearbeiten"
     },
-    "partners": {
-      "title": "Partner-Sichtbarkeit",
-      "add": "Partner hinzufügen",
-      "anagrafica_num": "Kunde #{id}",
-      "none": "Keine Partner-Sichtbarkeit für diese Fracht festgelegt.",
-      "add_dialog_title": "Partner-Sichtbarkeit hinzufügen",
-      "add_hint": "Der ausgewählte Partner erhält Lesezugriff (show1/show2).",
-      "role_titolare": "Inhaber (übergeordneter Partner)",
-      "role_primary": "Primärer Partner",
-      "role_show1": "Sichtbarkeit — show1",
-      "role_show2": "Sichtbarkeit — show2",
-      "load_failed": "Laden der Partner-Sichtbarkeit fehlgeschlagen",
-      "added": "Partner hinzugefügt",
-      "add_failed": "Partner hinzufügen fehlgeschlagen",
-      "removed": "Partner entfernt",
-      "remove_failed": "Partner entfernen fehlgeschlagen",
-      "add_search_label": "Partner suchen",
-      "add_search_placeholder": "Mindestens 2 Zeichen eingeben…"
-    },
     "vettori": {
       "title": "Frachtführer (vettori)",
       "available_carriers": "Verfügbare Frachtführer",

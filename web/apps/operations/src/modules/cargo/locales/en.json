@@ -1196,25 +1196,6 @@
       "edit_carriers": "Edit carrier offers",
       "edit_client": "Edit client offer"
     },
-    "partners": {
-      "title": "Partner visibility",
-      "add": "Add partner",
-      "anagrafica_num": "Customer #{id}",
-      "none": "No partner visibility set on this cargo.",
-      "add_dialog_title": "Add partner visibility",
-      "add_hint": "The selected partner will get view access (show1/show2).",
-      "role_titolare": "Owner (parent partner)",
-      "role_primary": "Primary partner",
-      "role_show1": "Visibility — show1",
-      "role_show2": "Visibility — show2",
-      "load_failed": "Failed to load partner visibility",
-      "added": "Partner added",
-      "add_failed": "Failed to add partner",
-      "removed": "Partner removed",
-      "remove_failed": "Failed to remove partner",
-      "add_search_label": "Search partner",
-      "add_search_placeholder": "Type at least 2 characters…"
-    },
     "vettori": {
       "title": "Carriers (vettori)",
       "available_carriers": "Available carriers",

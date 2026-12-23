@@ -783,5 +783,31 @@
     "country": "País",
     "supplier_service": "Servicio proveedor",
     "supplement": "Suplemento"
+  },
+  "partner_visibility": {
+    "title": "Visibilidad de partners",
+    "visible_count": "{count} visibles",
+    "add_partner": "Añadir partner",
+    "anagrafica_n": "Registro #{id}",
+    "empty": "No hay visibilidad de partners en este envío.",
+    "add_title": "Añadir visibilidad de partner",
+    "already_visible": "Ya tiene acceso",
+    "add_hint": "Busca el partner por nombre y añádelo a la visibilidad (show1/show2) de este envío.",
+    "search_label": "Buscar partner",
+    "search_placeholder": "Escribe el nombre, P.IVA o ciudad…",
+    "no_results": "Sin resultados",
+    "tipo_partner": "Partner",
+    "tipo_client": "Cliente",
+    "tipo_supplier": "Proveedor",
+    "add": "Añadir",
+    "role_titolare": "Titular (partner principal)",
+    "role_primary": "Primario (vía fornitori_accnt)",
+    "role_show1": "Visibilidad — show1",
+    "role_show2": "Visibilidad — show2",
+    "load_failed": "Error al cargar la visibilidad de partners",
+    "added": "Partner añadido",
+    "add_failed": "Error al añadir el partner",
+    "removed": "Partner eliminado",
+    "remove_failed": "Error al eliminar el partner"
   }
 }

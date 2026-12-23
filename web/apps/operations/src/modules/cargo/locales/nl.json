@@ -1196,25 +1196,6 @@
       "edit_carriers": "Vervoerdersaanbiedingen bewerken",
       "edit_client": "Klantaanbieding bewerken"
     },
-    "partners": {
-      "title": "Partnerzichtbaarheid",
-      "add": "Partner toevoegen",
-      "anagrafica_num": "Klant #{id}",
-      "none": "Geen partnerzichtbaarheid ingesteld voor deze vracht.",
-      "add_dialog_title": "Partnerzichtbaarheid toevoegen",
-      "add_hint": "De geselecteerde partner krijgt inzagerecht (show1/show2).",
-      "role_titolare": "Eigenaar (hoofdpartner)",
-      "role_primary": "Primaire partner",
-      "role_show1": "Zichtbaarheid — show1",
-      "role_show2": "Zichtbaarheid — show2",
-      "load_failed": "Laden van partnerzichtbaarheid mislukt",
-      "added": "Partner toegevoegd",
-      "add_failed": "Partner toevoegen mislukt",
-      "removed": "Partner verwijderd",
-      "remove_failed": "Partner verwijderen mislukt",
-      "add_search_label": "Partner zoeken",
-      "add_search_placeholder": "Typ minstens 2 tekens…"
-    },
     "vettori": {
       "title": "Vervoerders (vettori)",
       "available_carriers": "Beschikbare vervoerders",

@@ -10,7 +10,7 @@
       class="d-flex align-center text-subtitle-2 font-weight-medium px-4 py-3"
     >
       <v-icon icon="mdi-account-group-outline" size="18" class="me-2" />
-      {{ t("shipment.modals.partners.box_title") }}
+      {{ t("partner_visibility.title") }}
       <v-chip
         v-if="payload"
         size="x-small"
@@ -19,7 +19,7 @@
         class="ms-2"
       >
         {{
-          t("shipment.modals.partners.visible_count", {
+          t("partner_visibility.visible_count", {
             count: payload.partners.length,
           })
         }}
@@ -33,7 +33,7 @@
         :loading="adding"
         @click="addOpen = true"
       >
-        {{ t("shipment.modals.partners.add_partner") }}
+        {{ t("partner_visibility.add_partner") }}
       </v-btn>
     </v-card-title>
     <!-- Embedded: compact action bar (chip + Add). -->
@@ -45,7 +45,7 @@
         variant="tonal"
       >
         {{
-          t("shipment.modals.partners.visible_count", {
+          t("partner_visibility.visible_count", {
             count: payload.partners.length,
           })
         }}
@@ -59,7 +59,7 @@
         :loading="adding"
         @click="addOpen = true"
       >
-        {{ t("shipment.modals.partners.add_partner") }}
+        {{ t("partner_visibility.add_partner") }}
       </v-btn>
     </div>
     <v-divider v-if="!embedded" />
@@ -74,7 +74,7 @@
           :key="`${p.role}-${p.anagrafica_id}`"
           :title="
             p.rag_soc ||
-            t('shipment.modals.partners.anagrafica_n', { id: p.anagrafica_id })
+            t('partner_visibility.anagrafica_n', { id: p.anagrafica_id })
           "
           :subtitle="roleLabel(p.role)"
         >
@@ -98,7 +98,7 @@
         </v-list-item>
       </v-list>
       <v-alert v-else type="info" variant="tonal" density="compact">
-        {{ t("shipment.modals.partners.empty") }}
+        {{ t("partner_visibility.empty") }}
       </v-alert>
     </component>
 
@@ -106,12 +106,12 @@
       <v-card>
         <v-card-title class="text-subtitle-1 d-flex align-center">
           <v-icon icon="mdi-account-multiple-plus-outline" class="me-2" />
-          {{ t("shipment.modals.partners.add_title") }}
+          {{ t("partner_visibility.add_title") }}
         </v-card-title>
         <v-divider />
         <v-card-text>
           <p class="text-body-2 text-medium-emphasis mb-3">
-            {{ t("shipment.modals.partners.add_hint") }}
+            {{ t("partner_visibility.add_hint") }}
           </p>
           <!-- Búsqueda por nombre (antes: teclear el id a mano). Patrón cliente:
                :model-value one-way + onPick, mergedItems para que el título del
@@ -122,9 +122,9 @@
             :loading="searchingPartners"
             item-title="label"
             item-value="id"
-            :label="t('shipment.modals.partners.search_label')"
-            :placeholder="t('shipment.modals.partners.search_placeholder')"
-            :no-data-text="t('shipment.modals.partners.no_results')"
+            :label="t('partner_visibility.search_label')"
+            :placeholder="t('partner_visibility.search_placeholder')"
+            :no-data-text="t('partner_visibility.no_results')"
             prepend-inner-icon="mdi-account-search"
             variant="outlined"
             density="comfortable"
@@ -141,7 +141,7 @@
                 :title="item.raw.name"
                 :subtitle="
                   isVisible(item.raw.id)
-                    ? t('shipment.modals.partners.already_visible')
+                    ? t('partner_visibility.already_visible')
                     : item.raw.sub
                 "
               >
@@ -173,11 +173,11 @@
             color="primary"
             variant="flat"
             prepend-icon="mdi-check"
-            :disabled="!addPartnerId || !shipmentId || isVisible(addPartnerId)"
+            :disabled="!addPartnerId || !entityId || isVisible(addPartnerId)"
             :loading="adding"
             @click="onAdd"
           >
-            {{ t("shipment.modals.partners.add") }}
+            {{ t("partner_visibility.add") }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -188,30 +188,26 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import { storeToRefs } from "pinia";
 import { VCard, VCardText } from "vuetify/components";
-import { useShipmentStore } from "@shipment/stores/shipment.store";
-import { useToastStore } from "@shipment/stores/toast.store";
-import {
-  partnersService,
-  type PartnerEntry,
-  type PartnerVisibilityPayload,
-} from "@shipment/services/partners.service";
 import {
   anagraficaService,
   type AnagraficaLite,
 } from "@shared/services/anagrafica.service";
+import type {
+  PartnerEntry,
+  PartnerVisibilityPayload,
+  PartnerVisibilityService,
+} from "./partnerVisibility";
 
-defineProps<{ embedded?: boolean }>();
+// Visibilidad de partners de un envio o de un cargo: mismo dialogo, cambia el servicio que se le pasa.
+const props = defineProps<{
+  entityId: number | null;
+  service: PartnerVisibilityService;
+  notify: (type: "success" | "error", message: string) => void;
+  embedded?: boolean;
+}>();
 
 const { t } = useI18n();
-const store = useShipmentStore();
-const { shipment } = storeToRefs(store);
-const toasts = useToastStore();
-
-const shipmentId = computed<number | null>(() =>
-  shipment.value ? Number(shipment.value.id) : null,
-);
 
 const payload = ref<PartnerVisibilityPayload | null>(null);
 const loading = ref(false);
@@ -278,9 +274,9 @@ const mergedPartnerItems = computed<PartnerOption[]>(() => {
 });
 
 function tipoLabel(tipo: string): string {
-  if (tipo === "P") return t("shipment.modals.partners.tipo_partner");
-  if (tipo === "C") return t("shipment.modals.partners.tipo_client");
-  if (tipo === "F") return t("shipment.modals.partners.tipo_supplier");
+  if (tipo === "P") return t("partner_visibility.tipo_partner");
+  if (tipo === "C") return t("partner_visibility.tipo_client");
+  if (tipo === "F") return t("partner_visibility.tipo_supplier");
   return tipo || "—";
 }
 function tipoColor(tipo: string): string {
@@ -309,7 +305,7 @@ async function onPartnerSearch(text: string): Promise<void> {
   const token = ++partnerSearchToken;
   searchingPartners.value = true;
   try {
-    const rows = await anagraficaService.search(q, 25, 'P');
+    const rows = await anagraficaService.search(q, 25, "P");
     if (token === partnerSearchToken) {
       partnerItems.value = rows.map(toPartnerOption);
     }
@@ -328,13 +324,13 @@ function closeAdd(): void {
 function roleLabel(role: PartnerEntry["role"]): string {
   switch (role) {
     case "titolare":
-      return t("shipment.modals.partners.role_titolare");
+      return t("partner_visibility.role_titolare");
     case "primary":
-      return t("shipment.modals.partners.role_primary");
+      return t("partner_visibility.role_primary");
     case "show1":
-      return t("shipment.modals.partners.role_show1");
+      return t("partner_visibility.role_show1");
     case "show2":
-      return t("shipment.modals.partners.role_show2");
+      return t("partner_visibility.role_show2");
     default:
       return role;
   }
@@ -367,74 +363,66 @@ function canRemove(p: PartnerEntry): boolean {
 }
 
 async function load(): Promise<void> {
-  if (!shipmentId.value) return;
+  if (!props.entityId) return;
   loading.value = true;
   try {
-    const res = await partnersService.list(shipmentId.value);
+    const res = await props.service.list(props.entityId);
     if (res.success && res.data) {
       payload.value = res.data;
     } else {
       payload.value = null;
-      toasts.push(
-        "error",
-        res.error ?? t("shipment.modals.partners.load_failed"),
-      );
+      props.notify("error", res.error ?? t("partner_visibility.load_failed"));
     }
   } catch (e) {
-    toasts.push("error", (e as Error).message);
+    props.notify("error", (e as Error).message);
   } finally {
     loading.value = false;
   }
 }
 
 async function onAdd(): Promise<void> {
-  if (!shipmentId.value || !addPartnerId.value) return;
+  if (!props.entityId || !addPartnerId.value) return;
   adding.value = true;
   try {
-    const res = await partnersService.add(shipmentId.value, addPartnerId.value);
+    const res = await props.service.add(props.entityId, addPartnerId.value);
     if (res.success && res.data) {
       payload.value = res.data;
-      toasts.push("success", t("shipment.modals.partners.added"));
+      props.notify("success", t("partner_visibility.added"));
       addOpen.value = false;
       addPartnerId.value = null;
     } else {
-      toasts.push(
-        "error",
-        res.error ?? t("shipment.modals.partners.add_failed"),
-      );
+      props.notify("error", res.error ?? t("partner_visibility.add_failed"));
     }
   } catch (e) {
-    toasts.push("error", (e as Error).message);
+    props.notify("error", (e as Error).message);
   } finally {
     adding.value = false;
   }
 }
 
 async function onRemove(partner_id: number): Promise<void> {
-  if (!shipmentId.value) return;
+  if (!props.entityId) return;
   removingId.value = partner_id;
   try {
-    const res = await partnersService.remove(shipmentId.value, partner_id);
+    const res = await props.service.remove(props.entityId, partner_id);
     if (res.success && res.data) {
       payload.value = res.data;
-      toasts.push("success", t("shipment.modals.partners.removed"));
+      props.notify("success", t("partner_visibility.removed"));
     } else {
-      toasts.push(
-        "error",
-        res.error ?? t("shipment.modals.partners.remove_failed"),
-      );
+      props.notify("error", res.error ?? t("partner_visibility.remove_failed"));
     }
   } catch (e) {
-    toasts.push("error", (e as Error).message);
+    props.notify("error", (e as Error).message);
   } finally {
     removingId.value = null;
   }
 }
 
 onMounted(() => void load());
-watch(shipmentId, (id, oldId) => {
-  if (id && id !== oldId) {
-    void load();
-  }
-});
+watch(
+  () => props.entityId,
+  (id, oldId) => {
+    if (id && id !== oldId) void load();
+  },
+);
 </script>

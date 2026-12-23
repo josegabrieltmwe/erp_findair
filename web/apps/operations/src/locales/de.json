@@ -783,5 +783,31 @@
     "rows": "Zeilen",
     "save_as_version_hint": "Ab diesem Datum wird eine NEUE Version veröffentlicht. Die aktuelle bleibt bis dahin gültig.",
     "save_overwrite_hint": "Ohne Datum: Die aktuelle Version wird ÜBERSCHRIEBEN. Die Änderung gilt sofort, die vorherige wird nicht aufbewahrt."
+  },
+  "partner_visibility": {
+    "title": "Partner-Sichtbarkeit",
+    "visible_count": "{count} sichtbar",
+    "add_partner": "Partner hinzufügen",
+    "anagrafica_n": "Datensatz #{id}",
+    "empty": "Keine Partner-Sichtbarkeit für diese Sendung.",
+    "add_title": "Partner-Sichtbarkeit hinzufügen",
+    "already_visible": "Hat bereits Zugriff",
+    "add_hint": "Suchen Sie den Partner nach Namen und fügen Sie ihn zur Sichtbarkeit (show1/show2) dieser Sendung hinzu.",
+    "search_label": "Partner suchen",
+    "search_placeholder": "Name, USt-IdNr. oder Stadt eingeben…",
+    "no_results": "Keine Ergebnisse",
+    "tipo_partner": "Partner",
+    "tipo_client": "Kunde",
+    "tipo_supplier": "Lieferant",
+    "add": "Hinzufügen",
+    "role_titolare": "Inhaber (Hauptpartner)",
+    "role_primary": "Primär (über fornitori_accnt)",
+    "role_show1": "Sichtbarkeit — show1",
+    "role_show2": "Sichtbarkeit — show2",
+    "load_failed": "Fehler beim Laden der Partner-Sichtbarkeit",
+    "added": "Partner hinzugefügt",
+    "add_failed": "Fehler beim Hinzufügen des Partners",
+    "removed": "Partner entfernt",
+    "remove_failed": "Fehler beim Entfernen des Partners"
   }
 }

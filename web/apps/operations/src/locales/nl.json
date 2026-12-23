@@ -783,5 +783,31 @@
     "rows": "rijen",
     "save_as_version_hint": "Vanaf die datum wordt een NIEUWE versie gepubliceerd. De huidige blijft tot dan geldig.",
     "save_overwrite_hint": "Zonder datum: de huidige versie wordt OVERSCHREVEN. De wijziging geldt direct en de vorige wordt niet bewaard."
+  },
+  "partner_visibility": {
+    "title": "Partnerzichtbaarheid",
+    "visible_count": "{count} zichtbaar",
+    "add_partner": "Partner toevoegen",
+    "anagrafica_n": "Registratie #{id}",
+    "empty": "Geen partnerzichtbaarheid ingesteld voor deze zending.",
+    "add_title": "Partnerzichtbaarheid toevoegen",
+    "already_visible": "Heeft al toegang",
+    "add_hint": "Zoek de partner op naam en voeg deze toe aan de zichtbaarheid (show1/show2) van deze zending.",
+    "search_label": "Partner zoeken",
+    "search_placeholder": "Typ de naam, btw-nr. of stad…",
+    "no_results": "Geen resultaten",
+    "tipo_partner": "Partner",
+    "tipo_client": "Klant",
+    "tipo_supplier": "Leverancier",
+    "add": "Toevoegen",
+    "role_titolare": "Eigenaar (hoofdpartner)",
+    "role_primary": "Primair (via fornitori_accnt)",
+    "role_show1": "Zichtbaarheid — show1",
+    "role_show2": "Zichtbaarheid — show2",
+    "load_failed": "Laden van partnerzichtbaarheid mislukt",
+    "added": "Partner toegevoegd",
+    "add_failed": "Partner toevoegen mislukt",
+    "removed": "Partner verwijderd",
+    "remove_failed": "Partner verwijderen mislukt"
   }
 }
