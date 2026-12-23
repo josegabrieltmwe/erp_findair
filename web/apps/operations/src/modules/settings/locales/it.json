@@ -2861,6 +2861,14 @@
       "filter_date_to": "Al",
       "filter_search": "Cerca per azienda, nome, email o partita IVA",
       "filter_titolare": "Titolare",
+      "filters_clear": "Azzera filtri",
+      "quick": {
+        "pending_action": "Richiedono azione",
+        "all": "Tutte"
+      },
+      "blocked_title": "Configurazione mancante",
+      "blocked_cta": "Vai alla configurazione",
+      "open_customer": "Apri la scheda del cliente",
       "empty": "Nessuna richiesta con questi filtri.",
       "overdue": "+48 h",
       "overdue_hint": "In attesa di decisione da {hours} h",
@@ -2892,6 +2900,7 @@
       "created_at": "Ricevuta",
       "company_name": "Azienda",
       "person": "Persona",
+      "titolare": "Titolare",
       "email": "Indirizzo email",
       "country": "Paese",
       "vat_number": "Partita IVA",

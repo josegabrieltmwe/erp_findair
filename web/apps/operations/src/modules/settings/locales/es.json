@@ -2861,6 +2861,14 @@
       "filter_date_to": "Hasta",
       "filter_search": "Buscar por empresa, nombre, email o NIF-IVA",
       "filter_titolare": "Titular",
+      "filters_clear": "Limpiar filtros",
+      "quick": {
+        "pending_action": "Requieren acción",
+        "all": "Todas"
+      },
+      "blocked_title": "Falta configurar",
+      "blocked_cta": "Ir a la configuración",
+      "open_customer": "Abrir la ficha del cliente",
       "empty": "No hay solicitudes con estos filtros.",
       "overdue": "+48 h",
       "overdue_hint": "Espera decisión desde hace {hours} h",
@@ -2892,6 +2900,7 @@
       "created_at": "Recibida",
       "company_name": "Empresa",
       "person": "Solicitante",
+      "titolare": "Titular",
       "email": "Correo electrónico",
       "country": "País",
       "vat_number": "NIF-IVA",

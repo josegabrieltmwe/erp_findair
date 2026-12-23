@@ -770,7 +770,7 @@ routes:
     path: /api_self_registration_admin
     upstream:
       action: api_self_registration_admin
-      forward_query: [id, status, date_from, date_to, q, page, per_page, id_anagr_titolare]
+      forward_query: [id, status, date_from, date_to, q, sort, dir, page, per_page, id_anagr_titolare]
 
   - id: self_registration_admin.post
     method: POST

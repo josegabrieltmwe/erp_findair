@@ -49,6 +49,11 @@ export interface SelfRegistrationRow {
   verified_at: string | null;
   reviewed_by: number | null;
   reviewed_at: string | null;
+  /** Solo en la cola: nombre del titular (anagrafiche.rag_soc) y de quien decidió (contatti.nome). */
+  titolare_name?: string | null;
+  reviewed_by_name?: string | null;
+  /** Solo `blocked_config`: qué le falta configurar al titular (texto escrito por el sistema). */
+  blocked_reason?: string | null;
 }
 
 export interface SelfRegistrationDuplicate {
@@ -105,8 +110,16 @@ export interface SelfRegistrationDetail extends SelfRegistrationRow {
 export const BILLING_MISSING_CODES = ['rag_soc', 'pi_cf', 'indirizzo', 'citta', 'sdi_or_pec', 'id_pagam_met', 'id_pagam_scad'] as const;
 export type BillingMissingCode = (typeof BILLING_MISSING_CODES)[number];
 
+/** Filtro rápido de la cola: lo que requiere acción del titular (`verified` + `blocked_config`). */
+export const PENDING_ACTION = 'pending_action' as const;
+
+export const SELF_REGISTRATION_SORT_KEYS = ['id', 'created_at', 'company_name', 'email', 'country_iso', 'status', 'reviewed_at'] as const;
+export type SelfRegistrationSortKey = (typeof SELF_REGISTRATION_SORT_KEYS)[number];
+
 export interface SelfRegistrationFilters {
-  status?: SelfRegistrationStatus | '' | null;
+  status?: SelfRegistrationStatus | typeof PENDING_ACTION | '' | null;
+  sort?: SelfRegistrationSortKey | null;
+  dir?: 'asc' | 'desc' | null;
   /** YYYY-MM-DD */
   date_from?: string | null;
   /** YYYY-MM-DD */
@@ -123,6 +136,8 @@ export interface SelfRegistrationPage {
   total: number;
   page: number;
   per_page: number;
+  /** Filas por estado con el mismo titular/fechas/texto pero sin filtrar por estado. */
+  counts: Partial<Record<SelfRegistrationStatus, number>>;
 }
 
 /** Correcciones al aprobar: solo se envían los campos que cambian. */
@@ -191,6 +206,10 @@ function listQuery(f: SelfRegistrationFilters): Record<string, string | number> 
   if (f.date_to) q.date_to = f.date_to;
   const text = (f.q ?? '').trim();
   if (text) q.q = text;
+  if (f.sort && (SELF_REGISTRATION_SORT_KEYS as readonly string[]).includes(f.sort)) {
+    q.sort = f.sort;
+    q.dir = f.dir === 'asc' ? 'asc' : 'desc';
+  }
   q.page = Math.max(1, f.page ?? 1);
   q.per_page = Math.min(100, Math.max(1, f.per_page ?? 25));
   if (f.id_anagr_titolare && f.id_anagr_titolare > 0) q.id_anagr_titolare = f.id_anagr_titolare;
@@ -228,6 +247,7 @@ export const selfRegistrationService = {
       total: Number(d.total ?? 0),
       page: Number(d.page ?? 1),
       per_page: Number(d.per_page ?? 25),
+      counts: d.counts && typeof d.counts === 'object' ? d.counts : {},
     };
   },
 

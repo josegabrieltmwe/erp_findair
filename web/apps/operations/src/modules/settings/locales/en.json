@@ -2861,6 +2861,14 @@
       "filter_date_to": "To",
       "filter_search": "Search by company, name, email or VAT number",
       "filter_titolare": "Owner",
+      "filters_clear": "Clear filters",
+      "quick": {
+        "pending_action": "Need action",
+        "all": "All"
+      },
+      "blocked_title": "Configuration missing",
+      "blocked_cta": "Go to settings",
+      "open_customer": "Open the customer record",
       "empty": "No requests match these filters.",
       "overdue": "+48 h",
       "overdue_hint": "Waiting for a decision for {hours} h",
@@ -2892,6 +2900,7 @@
       "created_at": "Received",
       "company_name": "Company",
       "person": "Person",
+      "titolare": "Titular",
       "email": "Email address",
       "country": "Country",
       "vat_number": "VAT number",

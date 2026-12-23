@@ -2861,6 +2861,14 @@
       "filter_date_to": "Bis",
       "filter_search": "Nach Firma, Name, E-Mail oder USt-IdNr. suchen",
       "filter_titolare": "Inhaber",
+      "filters_clear": "Filter zurücksetzen",
+      "quick": {
+        "pending_action": "Handlungsbedarf",
+        "all": "Alle"
+      },
+      "blocked_title": "Konfiguration fehlt",
+      "blocked_cta": "Zur Konfiguration",
+      "open_customer": "Kundenakte öffnen",
       "empty": "Keine Anfragen mit diesen Filtern.",
       "overdue": "+48 h",
       "overdue_hint": "Wartet seit {hours} Std. auf eine Entscheidung",
@@ -2892,6 +2900,7 @@
       "created_at": "Eingegangen",
       "company_name": "Firma",
       "person": "Person",
+      "titolare": "Inhaber",
       "email": "E-Mail-Adresse",
       "country": "Land",
       "vat_number": "USt-IdNr.",

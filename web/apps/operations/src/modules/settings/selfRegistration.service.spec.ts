@@ -34,6 +34,17 @@ describe("selfRegistration.service (P147)", () => {
     expect(calls[0].opts.query).toEqual({ status: "verified", q: "acme", page: 1, per_page: 100 });
     expect(res.items).toHaveLength(1);
     expect(res.total).toBe(1);
+    expect(res.counts).toEqual({});
+  });
+
+  it("la cola manda orden solo si es una columna conocida y devuelve los contadores por estado", async () => {
+    reply = { success: true, data: { items: [], total: 0, counts: { verified: 2, blocked_config: 1 } } };
+    const res = await selfRegistrationService.list({ status: "pending_action", sort: "company_name", dir: "asc" });
+    expect(calls[0].opts.query).toMatchObject({ status: "pending_action", sort: "company_name", dir: "asc" });
+    expect(res.counts).toEqual({ verified: 2, blocked_config: 1 });
+    await selfRegistrationService.list({ sort: "ip" as never, dir: "asc" });
+    expect(calls[1].opts.query).not.toHaveProperty("sort");
+    expect(calls[1].opts.query).not.toHaveProperty("dir");
   });
 
   it("aprobar sin correcciones no manda `corrections`; rechazar manda notes y el mensaje solo si lo hay", async () => {

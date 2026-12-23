@@ -20,7 +20,7 @@ final class SelfRegistrationRoutesTest extends AppTestCase
         self::assertNotNull($get);
         self::assertSame('api_self_registration_admin', $get['route']->action);
         self::assertFalse($get['route']->forwardAllQuery);
-        foreach (['id', 'status', 'date_from', 'date_to', 'q', 'page', 'per_page', 'id_anagr_titolare'] as $param) {
+        foreach (['id', 'status', 'date_from', 'date_to', 'q', 'sort', 'dir', 'page', 'per_page', 'id_anagr_titolare'] as $param) {
             self::assertContains($param, $get['route']->forwardQuery);
         }
 
