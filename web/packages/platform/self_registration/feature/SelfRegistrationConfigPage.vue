@@ -25,11 +25,15 @@
         data-testid="sr-config-enabled"
       />
 
+      <v-alert v-if="!isTmwe" type="info" variant="tonal" density="compact" class="mb-3" data-testid="sr-config-infra-note">
+        {{ t('self_registration.config.infra_tmwe_only') }}
+      </v-alert>
       <div class="text-subtitle-2 mb-2">{{ t('self_registration.config.section_links') }}</div>
       <v-row dense>
         <v-col cols="12" md="6">
           <v-text-field
             v-model="form.activation_base_url"
+            :disabled="!isTmwe"
             :label="t('self_registration.config.activation_base_url')"
             :hint="t('self_registration.config.activation_base_url_hint')"
             :error-messages="errors.activation_base_url"
@@ -41,6 +45,7 @@
         <v-col cols="12" md="6">
           <v-text-field
             v-model="form.login_client_id"
+            :disabled="!isTmwe"
             :label="t('self_registration.config.login_client_id')"
             :hint="t('self_registration.config.login_client_id_hint')"
             :error-messages="errors.login_client_id"
@@ -146,6 +151,7 @@
         <v-col cols="12" md="6">
           <v-switch
             v-model="form.turnstile_required"
+            :disabled="!isTmwe"
             :label="t('self_registration.config.turnstile_required')"
             :hint="t('self_registration.config.turnstile_required_hint')"
             :error-messages="errors.turnstile_required"
@@ -157,6 +163,7 @@
         <v-col cols="12" md="6">
           <v-text-field
             v-model.number="form.daily_limit"
+            :disabled="!isTmwe"
             type="number"
             min="0"
             max="10000"

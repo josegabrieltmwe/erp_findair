@@ -3059,6 +3059,7 @@
       "id_pagam_scad_card_hint": "Wird dem Konto bei der Freigabe zugewiesen. Ohne Zahlungsziel kann dem Kunden keine Rechnung gestellt werden.",
       "require_approval": "Jede Anmeldung manuell freigeben",
       "require_approval_hint": "Ein: neue Kunden können Angebote einholen, aber erst buchen, wenn Sie ihre Anfrage freigeben. Aus: Konten werden bei der Aktivierung automatisch freigegeben.",
+      "infra_tmwe_only": "Aktivierungslinks, Login-Client, Turnstile und das Tageslimit verwaltet TMWE; hier können Sie sie nur ansehen. Alles andere können Sie selbst ändern.",
       "section_abuse": "Schutz",
       "turnstile_required": "Turnstile verlangen",
       "turnstile_required_hint": "Bot-Schutz im Anmeldeformular.",

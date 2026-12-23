@@ -3059,6 +3059,7 @@
       "id_pagam_scad_card_hint": "Wordt bij goedkeuring aan het account toegewezen. Zonder termijn kan de klant niet worden gefactureerd.",
       "require_approval": "Elke aanmelding handmatig goedkeuren",
       "require_approval_hint": "Aan: nieuwe klanten kunnen offertes opvragen maar pas boeken nadat u hun aanvraag goedkeurt. Uit: accounts worden bij activering automatisch goedgekeurd.",
+      "infra_tmwe_only": "Activatielinks, de login-client, Turnstile en de daglimiet worden door TMWE beheerd; hier kun je ze alleen bekijken. Al het andere kun je zelf wijzigen.",
       "section_abuse": "Bescherming",
       "turnstile_required": "Turnstile verplichten",
       "turnstile_required_hint": "Controle tegen bots op het aanmeldformulier.",
