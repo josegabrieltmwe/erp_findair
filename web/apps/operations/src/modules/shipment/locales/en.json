@@ -2005,7 +2005,11 @@
         "dest_name": "Recipient name",
         "carrier": "Carrier",
         "flight_amount": "Flight amount",
-        "offer_accepted": "Accepted offer"
+        "offer_accepted": "Accepted offer",
+        "cargo_carrier": "Cargo carrier",
+        "cargo_flight_amount": "Cargo flight amount",
+        "cargo_packages": "Cargo packages",
+        "cargo_weight": "Cargo weight"
       }
     },
     "work_view": { "label": "Work view", "standard": "Standard", "tracking": "Tracking", "control": "Control" },

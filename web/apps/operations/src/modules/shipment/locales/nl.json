@@ -2005,7 +2005,11 @@
         "dest_name": "Naam ontvanger",
         "carrier": "Vervoerder",
         "flight_amount": "Vluchtbedrag",
-        "offer_accepted": "Geaccepteerde offerte"
+        "offer_accepted": "Geaccepteerde offerte",
+        "cargo_carrier": "Vervoerder van de cargo",
+        "cargo_flight_amount": "Vluchtbedrag van de cargo",
+        "cargo_packages": "Colli van de cargo",
+        "cargo_weight": "Gewicht van de cargo"
       }
     },
     "work_view": { "label": "Werkweergave", "standard": "Standaard", "tracking": "Tracking", "control": "Controle" },
