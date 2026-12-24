@@ -365,6 +365,7 @@
         :awb="awb"
         :shipment-id="Number(shipment?.id ?? 0)"
         @reset-done="onResetDone"
+        @cancel-at-courier="cancelAtCourier"
       />
 
       <!-- Delete whole shipment (soft-delete, stato='O') confirmation dialog -->
