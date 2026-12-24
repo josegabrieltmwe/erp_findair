@@ -13,7 +13,7 @@
           {{
             t("payments.bulk.summary", {
               count: rows.length,
-              amount: money(totalAmount),
+              amount: totalAmount,
             })
           }}
         </div>
@@ -102,9 +102,18 @@ watch(
   },
 );
 
-const totalAmount = computed(() =>
-  props.rows.reduce((s, r) => s + r.importo, 0),
-);
+/**
+ * Total de la selección SIN mezclar monedas (D5): una cifra por moneda, separadas por « · ».
+ * Lo habitual es una sola (los cobros de un cliente comparten moneda).
+ */
+const totalAmount = computed(() => {
+  const by = new Map<string, number>();
+  for (const r of props.rows) {
+    const c = r.valuta_sigla || "EUR";
+    by.set(c, (by.get(c) ?? 0) + r.importo);
+  }
+  return [...by.entries()].map(([c, v]) => `${money(v)} ${c}`).join(" · ");
+});
 
 function money(v: number): string {
   return Number(v).toLocaleString("it-IT", {

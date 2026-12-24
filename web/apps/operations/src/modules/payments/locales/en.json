@@ -33,7 +33,8 @@
       "days_overdue": "{days} days overdue",
       "customer_legal": "Customer in legal debt recovery",
       "customer_blocked": "Customer blocked",
-      "legal_amount": "In legal recovery"
+      "legal_amount": "In legal recovery",
+      "other_currencies": "In other currencies"
     },
     "statop": {
       "O": "Open",
@@ -100,7 +101,8 @@
       "count": "{count} installments",
       "by_customer": "By customer",
       "col_total": "Outstanding",
-      "col_overdue": "Overdue"
+      "col_overdue": "Overdue",
+      "other_currency": "Other currency:"
     },
     "reconciliation": {
       "title": "Bank reconciliation",

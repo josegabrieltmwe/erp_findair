@@ -7,6 +7,7 @@ import {
   OPEN_DATE,
   type PaymentFilters,
   type PaymentMethod,
+  type PaymentListResult,
   type PaymentRow,
   type PaymentSortKey,
 } from "../types";
@@ -44,6 +45,8 @@ export const usePaymentsStore = defineStore("payments", () => {
   const total = ref(0);
   const totalAmount = ref(0);
   const amountLegal = ref(0);
+  const currency = ref("EUR");
+  const byCurrency = ref<PaymentListResult["byCurrency"]>([]);
   const page = ref(1);
   const perPage = ref(25);
   const sort = ref<PaymentSortKey>("scadenza");
@@ -86,6 +89,8 @@ export const usePaymentsStore = defineStore("payments", () => {
       total.value = res.total;
       totalAmount.value = res.totalAmount;
       amountLegal.value = res.amountLegal;
+      currency.value = res.currency || "EUR";
+      byCurrency.value = res.byCurrency ?? [];
       // La selección solo conserva filas todavía visibles y abiertas.
       selected.value = selected.value.filter((id) =>
         res.rows.some((r) => r.id === id && isOpenRow(r)),
@@ -97,6 +102,7 @@ export const usePaymentsStore = defineStore("payments", () => {
       total.value = 0;
       totalAmount.value = 0;
       amountLegal.value = 0;
+      byCurrency.value = [];
     } finally {
       if (!signal.aborted) loading.value = false;
     }
@@ -171,6 +177,8 @@ export const usePaymentsStore = defineStore("payments", () => {
     total,
     totalAmount,
     amountLegal,
+    currency,
+    byCurrency,
     page,
     perPage,
     sort,

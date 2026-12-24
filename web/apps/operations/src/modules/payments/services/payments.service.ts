@@ -39,7 +39,17 @@ interface Envelope<T> {
     per_page: number;
     total_pages: number;
   };
-  summary?: { total_amount?: number | string; amount_legal?: number | string };
+  summary?: {
+    total_amount?: number | string;
+    amount_legal?: number | string;
+    currency?: string | null;
+    by_currency?: {
+      currency: string;
+      total: number | string;
+      amount: number | string;
+      amount_legal: number | string;
+    }[];
+  };
   error?: string;
 }
 
@@ -123,6 +133,13 @@ export const paymentsApi = {
       total: res.pagination?.total ?? rows.length,
       totalAmount: num(res.summary?.total_amount),
       amountLegal: num(res.summary?.amount_legal),
+      currency: res.summary?.currency || "EUR",
+      byCurrency: (res.summary?.by_currency ?? []).map((c) => ({
+        currency: c.currency,
+        total: num(c.total),
+        amount: num(c.amount),
+        amountLegal: num(c.amount_legal),
+      })),
     };
   },
 

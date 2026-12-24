@@ -76,9 +76,17 @@ describe("effectiveFilters", () => {
   });
 
   it("no muta los filtros de entrada y los presets de URL pasan", () => {
-    const input = { scad_dal: "2026-01-01", scad_al: "2026-02-01", id_anagrafica: 5 };
+    const input = {
+      scad_dal: "2026-01-01",
+      scad_al: "2026-02-01",
+      id_anagrafica: 5,
+    };
     const out = effectiveFilters("credit", input);
-    expect(input).toEqual({ scad_dal: "2026-01-01", scad_al: "2026-02-01", id_anagrafica: 5 });
+    expect(input).toEqual({
+      scad_dal: "2026-01-01",
+      scad_al: "2026-02-01",
+      id_anagrafica: 5,
+    });
     expect(out).toMatchObject({ ...input, tipo: "A", statop: "O" });
   });
 });
@@ -160,5 +168,33 @@ describe("isOpenRow", () => {
     expect(isOpenRow({ data_close: "0000-00-00" })).toBe(true);
     expect(isOpenRow({ data_close: "" })).toBe(true);
     expect(isOpenRow({ data_close: "2026-01-01" })).toBe(false);
+  });
+});
+
+describe("D5: totales por moneda", () => {
+  it("guarda la moneda principal y el desglose sin sumar monedas", async () => {
+    listMock.mockResolvedValue({
+      rows: [row(1)],
+      total: 2,
+      totalAmount: 100,
+      amountLegal: 0,
+      currency: "EUR",
+      byCurrency: [
+        { currency: "EUR", total: 1, amount: 100, amountLegal: 0 },
+        { currency: "USD", total: 1, amount: 50, amountLegal: 0 },
+      ],
+    });
+    const s = usePaymentsStore();
+    await s.load();
+    expect(s.currency).toBe("EUR");
+    expect(s.totalAmount).toBe(100);
+    expect(s.byCurrency.map((c) => c.currency)).toEqual(["EUR", "USD"]);
+  });
+
+  it("sin los campos nuevos (API antigua) cae a EUR y a una lista vacía", async () => {
+    const s = usePaymentsStore();
+    await s.load();
+    expect(s.currency).toBe("EUR");
+    expect(s.byCurrency).toEqual([]);
   });
 });

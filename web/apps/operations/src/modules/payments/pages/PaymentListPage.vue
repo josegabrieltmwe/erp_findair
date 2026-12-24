@@ -220,8 +220,21 @@
         <span class="ms-4 text-medium-emphasis">
           {{ t("payments.list.total_amount") }}:
           <strong class="text-high-emphasis">{{
-            money(store.totalAmount)
+            money(store.totalAmount, store.currency)
           }}</strong>
+        </span>
+        <span
+          v-if="otherCurrencies.length"
+          class="ms-4 text-medium-emphasis"
+          data-testid="other-currencies"
+        >
+          {{ t("payments.list.other_currencies") }}:
+          <strong
+            v-for="(o, i) in otherCurrencies"
+            :key="o.currency"
+            class="text-high-emphasis"
+            >{{ i ? " · " : "" }}{{ money(o.amount, o.currency) }}</strong
+          >
         </span>
         <span
           v-if="store.amountLegal"
@@ -230,7 +243,7 @@
         >
           <v-icon icon="mdi-gavel" size="small" class="me-1" />
           {{ t("payments.list.legal_amount") }}:
-          <strong>{{ money(store.amountLegal) }}</strong>
+          <strong>{{ money(store.amountLegal, store.currency) }}</strong>
         </span>
       </div>
       <v-spacer />
@@ -490,6 +503,11 @@ function money(v: number, cur?: string): string {
   });
   return cur ? `${n} ${cur}` : n;
 }
+
+/** Totales en monedas distintas de la principal: se muestran aparte, nunca sumados. */
+const otherCurrencies = computed(() =>
+  store.byCurrency.filter((c) => c.currency !== store.currency),
+);
 
 function rowAmount(row: PaymentRow): string {
   return money(row.importo, row.valuta_sigla);
