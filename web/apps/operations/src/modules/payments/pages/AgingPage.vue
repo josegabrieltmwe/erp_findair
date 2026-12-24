@@ -32,7 +32,7 @@
               {{ t("payments.aging.total_outstanding") }}
             </div>
             <div class="text-h5">
-              {{ money(store.data.summary.total_outstanding) }} {{ cur }}
+              {{ money(store.data.summary.total_outstanding) }}
             </div>
           </v-card>
         </v-col>
@@ -42,7 +42,7 @@
               {{ t("payments.aging.total_overdue") }}
             </div>
             <div class="text-h5">
-              {{ money(store.data.summary.total_overdue) }} {{ cur }}
+              {{ money(store.data.summary.total_overdue) }}
             </div>
           </v-card>
         </v-col>
@@ -59,11 +59,9 @@
       >
         {{ t("payments.aging.other_currency") }} {{ o.currency }}:
         {{ t("payments.aging.total_outstanding") }}
-        <strong
-          >{{ money(o.summary.total_outstanding) }} {{ o.currency }}</strong
-        >
+        <strong>{{ money(o.summary.total_outstanding, o.currency) }}</strong>
         · {{ t("payments.aging.total_overdue") }}
-        <strong>{{ money(o.summary.total_overdue) }} {{ o.currency }}</strong>
+        <strong>{{ money(o.summary.total_overdue, o.currency) }}</strong>
       </v-alert>
 
       <v-row>
@@ -77,7 +75,7 @@
             <div class="text-caption text-medium-emphasis">
               {{ t(`payments.aging.band_${b.key}`) }}
             </div>
-            <div class="text-h6 mt-1">{{ money(b.amount) }} {{ cur }}</div>
+            <div class="text-h6 mt-1">{{ money(b.amount) }}</div>
             <div class="text-caption">
               {{ t("payments.aging.count", { count: b.count }) }}
             </div>
@@ -101,12 +99,12 @@
           @click:row="onCustomerRow"
         >
           <template #[`item.total`]="{ item }">{{
-            `${money(item.total)} ${cur}`
+            money(item.total)
           }}</template>
           <template #[`item.overdue`]="{ item }">
             <span
               :class="{ 'text-error font-weight-medium': item.overdue > 0 }"
-              >{{ `${money(item.overdue)} ${cur}` }}</span
+              >{{ money(item.overdue) }}</span
             >
           </template>
         </v-data-table>
@@ -119,12 +117,13 @@
 import { computed, onMounted } from "vue";
 import { useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
+import { formatAmount } from "@shared/utils/format";
 import { useAgingStore } from "../stores/aging.store";
 import CustomerPicker from "../components/CustomerPicker.vue";
 import { agingBandQuery } from "../components/agingBands";
 import type { AgingBandKey, AgingCustomerRow } from "../types";
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const router = useRouter();
 const store = useAgingStore();
 
@@ -156,11 +155,8 @@ const customerHeaders = computed(() => [
   },
 ]);
 
-function money(v: number | string): string {
-  return Number(v ?? 0).toLocaleString("it-IT", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
+function money(v: number | string, currency?: string): string {
+  return formatAmount(v, currency ?? cur.value, locale.value);
 }
 
 /** Abre el listado de cuotas abiertas del tramo (mismo criterio que el informe). */

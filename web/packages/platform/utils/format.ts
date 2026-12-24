@@ -46,6 +46,34 @@ export function formatMoneyEN(
   });
 }
 
+/**
+ * D9 — formateador ÚNICO de importes para pantallas nuevas y migradas (2026-12-24).
+ *
+ * Sigue el idioma activo (pasar `locale.value` de vue-i18n) y los decimales de la propia moneda (JPY y VND no llevan,
+ * BHD/KWD llevan 3): `toFixed(2)` y `minimumFractionDigits: 2` fijos falseaban esas monedas. Con moneda muestra el
+ * símbolo propio del idioma; sin moneda, solo el número. Una moneda inválida no rompe la pantalla: número + el texto.
+ * No convierte nunca entre monedas (ver D5: un total es de una sola moneda).
+ *
+ * `formatMoneyIT` / `formatMoneyEN` siguen existiendo para los usos históricos de envíos y cargo; no se tocan a ciegas.
+ */
+export function formatAmount(
+  amount: number | string | null | undefined,
+  currency?: string | null,
+  locale: string | string[] = 'it-IT',
+): string {
+  const value = toNum(amount);
+  const code = (currency ?? '').trim().toUpperCase();
+  if (code !== '') {
+    try {
+      return new Intl.NumberFormat(locale, { style: 'currency', currency: code }).format(value);
+    } catch {
+      // código no ISO (p. ej. 'XYZ1'): se muestra tal cual junto al número
+    }
+  }
+  const n = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
+  return code !== '' ? `${n} ${code}` : n;
+}
+
 /** Peso en kg con 2 decimales: "12.34 kg". */
 export function formatWeightKg(v: number | string | null | undefined): string {
   return `${toNum(v).toFixed(2)} kg`;

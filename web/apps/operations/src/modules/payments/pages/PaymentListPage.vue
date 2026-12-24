@@ -389,6 +389,7 @@
 import { computed, onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
+import { formatAmount } from "@shared/utils/format";
 import {
   usePaymentsStore,
   isOpenRow,
@@ -410,7 +411,7 @@ import type {
   PaymentStatus,
 } from "../types";
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const route = useRoute();
 const router = useRouter();
 const store = usePaymentsStore();
@@ -497,11 +498,7 @@ function onViewChange(v: unknown): void {
 }
 
 function money(v: number, cur?: string): string {
-  const n = Number(v ?? 0).toLocaleString("it-IT", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
-  return cur ? `${n} ${cur}` : n;
+  return formatAmount(v, cur, locale.value);
 }
 
 /** Totales en monedas distintas de la principal: se muestran aparte, nunca sumados. */

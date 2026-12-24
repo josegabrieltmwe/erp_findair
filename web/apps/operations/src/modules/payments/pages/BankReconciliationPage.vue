@@ -237,6 +237,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref } from "vue";
 import { useI18n } from "vue-i18n";
+import { formatAmount } from "@shared/utils/format";
 import { capabilities } from "../env";
 import { useToastStore } from "../stores/toast.store";
 import {
@@ -248,7 +249,7 @@ import type { StatementFormat } from "../types";
 
 const MAX_BYTES = 2 * 1024 * 1024;
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const store = useReconciliationStore();
 const toasts = useToastStore();
 const caps = capabilities();
@@ -281,10 +282,7 @@ function isPartial(l: MatchLine): boolean {
 }
 
 function money(v: number): string {
-  return Number(v ?? 0).toLocaleString("it-IT", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
+  return formatAmount(v, undefined, locale.value);
 }
 
 async function analyze(): Promise<void> {

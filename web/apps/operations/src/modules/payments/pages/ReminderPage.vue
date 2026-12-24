@@ -156,7 +156,7 @@
               {{ t("payments.reminders.empty") }}
             </td>
           </tr>
-          <tr v-for="g in groups" :key="g.client_id">
+          <tr v-for="g in groups" :key="`${g.client_id}|${g.currency}`">
             <td>
               <v-checkbox-btn
                 :model-value="selected.includes(g.client_id)"
@@ -182,7 +182,7 @@
                 </span>
               </div>
             </td>
-            <td class="text-end">{{ money(g.total) }}</td>
+            <td class="text-end">{{ money(g.total, g.currency) }}</td>
             <td class="text-caption">{{ g.recipients.join(", ") || "—" }}</td>
             <td>
               <v-icon
@@ -237,6 +237,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
+import { formatAmount } from "@shared/utils/format";
 import { capabilities } from "../env";
 import {
   canSendReminders,
@@ -250,7 +251,7 @@ import {
   type ReminderSettings,
 } from "../services/reminders.service";
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const caps = capabilities();
 
 const phase = ref<ReminderPhase>("all");
@@ -272,8 +273,8 @@ const canSend = computed(
     canSendReminders(settings.value, selected.value.length, caps.canCollect),
 );
 
-function money(v: unknown): string {
-  return `${Number(v ?? 0).toLocaleString("it-IT", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} EUR`;
+function money(v: unknown, currency?: string): string {
+  return formatAmount(v as number, currency, locale.value);
 }
 function toggle(id: number, on: unknown): void {
   selected.value = on
