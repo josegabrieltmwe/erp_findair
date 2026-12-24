@@ -239,6 +239,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { formatAmount } from '../../utils/format';
 import { mdiAirplaneCog, mdiWeb } from '@mdi/js';
 import {
   scaglioniVettoreService,
@@ -269,7 +270,8 @@ const emit = defineEmits<{
   (e: 'saved'): void;
 }>();
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
+const n2 = (v: unknown): string => formatAmount(Number(v), undefined, locale.value);
 
 const model = computed({
   get: () => props.modelValue,
@@ -382,20 +384,20 @@ const exampleText = computed(() => {
   if (!b) return '';
   const cost = 1000;
   if (b.mt === 'F') {
-    const client = (cost + (b.fx ?? 0)).toFixed(2);
+    const client = n2(cost + (b.fx ?? 0));
     return t('anagrafiche.scaglioni_vettore.example_text_fixed', {
       kg: b.kg,
-      amount: (b.fx ?? 0).toFixed(2),
+      amount: n2(b.fx ?? 0),
       currency: marginCurrency.value,
-      cost: cost.toFixed(2),
+      cost: n2(cost),
       client,
     });
   }
-  const client = (cost * (1 + b.pr / 100)).toFixed(2);
+  const client = n2(cost * (1 + b.pr / 100));
   return t('anagrafiche.scaglioni_vettore.example_text', {
     kg: b.kg,
     pct: b.pr,
-    cost: cost.toFixed(2),
+    cost: n2(cost),
     client,
   });
 });

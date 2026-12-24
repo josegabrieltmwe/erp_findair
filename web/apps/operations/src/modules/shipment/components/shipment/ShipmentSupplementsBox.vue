@@ -275,7 +275,7 @@ function marginOf(item: ShipmentSupplement): number | null {
 }
 
 function formatMargin(v: number): string {
-  return `${v >= 0 ? "+" : ""}${v.toFixed(2)} €`;
+  return `${v >= 0 ? "+" : ""}${formatMoney(v, "EUR")}`;
 }
 
 const localList = ref<ShipmentSupplement[]>([]);

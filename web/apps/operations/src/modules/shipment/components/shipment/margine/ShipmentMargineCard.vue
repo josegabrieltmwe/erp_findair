@@ -40,9 +40,10 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
+import { formatAmount } from "@shared/utils/format";
 import { useMargin } from "@shipment/composables/useMargin";
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const { charged, cost, margin, marginPct, marginColor } = useMargin();
 
 const signClass = computed(() => {
@@ -53,14 +54,7 @@ const signClass = computed(() => {
 });
 
 function fmt(v: number): string {
-  try {
-    return new Intl.NumberFormat([], {
-      style: "currency",
-      currency: "EUR",
-    }).format(v);
-  } catch {
-    return `${v.toFixed(2)} EUR`;
-  }
+  return formatAmount(v, "EUR", locale.value);
 }
 </script>
 

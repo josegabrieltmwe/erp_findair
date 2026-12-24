@@ -63,7 +63,7 @@
               {{ t('anagrafiche.listini.meta_pack') }}: {{ packLabel }}
             </v-chip>
             <v-chip v-if="Number(meta.maggiorazione)" size="small" variant="tonal" color="warning">
-              {{ t('anagrafiche.listini.meta_markup') }}: {{ Number(meta.maggiorazione).toFixed(2) }} {{ currency }}
+              {{ t('anagrafiche.listini.meta_markup') }}: {{ n2(Number(meta.maggiorazione)) }} {{ currency }}
               <span v-if="meta.listino_magg_nome" class="ml-1">· {{ meta.listino_magg_nome }}</span>
             </v-chip>
             <v-tooltip v-if="meta.note" :text="meta.note" location="bottom" max-width="400">
@@ -247,7 +247,7 @@
                   <tbody>
                     <tr v-for="ex in extPrices" :key="String(ex.zona) + ex.peso_max">
                       <td>{{ zoneName(String(ex.zona)) }}</td>
-                      <td class="text-right cm-num">{{ Number(ex.prezzo).toFixed(2) }} {{ currency }}</td>
+                      <td class="text-right cm-num">{{ n2(Number(ex.prezzo)) }} {{ currency }}</td>
                     </tr>
                   </tbody>
                 </v-table>
@@ -328,10 +328,10 @@
                         <td :colspan="previewHasSuppl ? 4 : 3" class="text-medium-emphasis text-caption">{{ t('anagrafiche.listini.preview_no_price') }}</td>
                       </template>
                       <template v-else>
-                        <td class="text-right">{{ r.base.toFixed(2) }}<span v-if="r.extra" class="cm-extra-tag"> +{{ r.extra.toFixed(2) }}</span></td>
-                        <td v-if="previewHasSuppl" class="text-right">{{ Number(r.suppl).toFixed(2) }}</td>
-                        <td class="text-right">{{ r.fuel.toFixed(2) }}</td>
-                        <td class="text-right cm-total-col font-weight-bold">{{ r.total.toFixed(2) }} {{ currency }}</td>
+                        <td class="text-right">{{ n2(r.base) }}<span v-if="r.extra" class="cm-extra-tag"> +{{ n2(r.extra) }}</span></td>
+                        <td v-if="previewHasSuppl" class="text-right">{{ n2(Number(r.suppl)) }}</td>
+                        <td class="text-right">{{ n2(r.fuel) }}</td>
+                        <td class="text-right cm-total-col font-weight-bold">{{ n2(r.total) }} {{ currency }}</td>
                       </template>
                     </tr>
                   </tbody>
@@ -433,6 +433,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { formatAmount } from '../../utils/format';
 import { mdiClose, mdiTableLarge, mdiWeight, mdiMapMarkerDistance, mdiCurrencyEur, mdiPlusBoxOutline, mdiCalculatorVariantOutline, mdiInformationOutline, mdiMagnify, mdiPackageVariantClosed, mdiHistory, mdiArrowUp, mdiArrowDown } from '@mdi/js';
 import {
   listinoPricesService,
@@ -448,7 +449,8 @@ const props = defineProps<{
   idServizio?: number;
 }>();
 const emit = defineEmits<{ 'update:modelValue': [value: boolean] }>();
-const { t } = useI18n();
+const { t, locale } = useI18n();
+const n2 = (v: unknown): string => formatAmount(Number(v), undefined, locale.value);
 const toast = useToast();
 
 const loading = ref(false);
@@ -530,7 +532,7 @@ async function selectVersion(v: ListinoVersion): Promise<void> {
 }
 function bancaleCell(typeId: number, zona: string): string {
   const v = bancaleMatrix.value?.cells?.[String(typeId)]?.[zona];
-  return v === undefined || v === null ? '—' : Number(v).toFixed(2);
+  return v === undefined || v === null ? '—' : n2(Number(v));
 }
 
 // ── Tabs + filtros de suplementos ──
@@ -615,17 +617,17 @@ function supplParts(s: Record<string, unknown>): { fixed: string; variable: stri
   const num = (v: unknown) => Number(v) || 0;
   const cur = currency.value;
 
-  const fixed = num(s.costo_fisso) ? `${num(s.costo_fisso).toFixed(2)} ${cur}` : '';
+  const fixed = num(s.costo_fisso) ? `${n2(num(s.costo_fisso))} ${cur}` : '';
 
   const variable: string[] = [];
-  if (num(s.costo_kg)) variable.push(`${num(s.costo_kg).toFixed(2)}/kg`);
-  if (num(s.costo_collo)) variable.push(`${num(s.costo_collo).toFixed(2)}/${t('anagrafiche.listini.per_collo')}`);
-  if (num(s.costo_gg)) variable.push(`${num(s.costo_gg).toFixed(2)}/${t('anagrafiche.listini.per_day')}`);
-  if (num(s.costo_perc)) variable.push(`${num(s.costo_perc).toFixed(2)} %`);
+  if (num(s.costo_kg)) variable.push(`${n2(num(s.costo_kg))}/kg`);
+  if (num(s.costo_collo)) variable.push(`${n2(num(s.costo_collo))}/${t('anagrafiche.listini.per_collo')}`);
+  if (num(s.costo_gg)) variable.push(`${n2(num(s.costo_gg))}/${t('anagrafiche.listini.per_day')}`);
+  if (num(s.costo_perc)) variable.push(`${n2(num(s.costo_perc))} %`);
 
   const bounds: string[] = [];
-  if (num(s.costo_min)) bounds.push(`min ${num(s.costo_min).toFixed(2)}`);
-  if (num(s.costo_max)) bounds.push(`max ${num(s.costo_max).toFixed(2)}`);
+  if (num(s.costo_min)) bounds.push(`min ${n2(num(s.costo_min))}`);
+  if (num(s.costo_max)) bounds.push(`max ${n2(num(s.costo_max))}`);
 
   return { fixed, variable: variable.join(' + '), bounds: bounds.join(' · ') };
 }
@@ -660,7 +662,7 @@ const pivot = computed(() => {
     rows: rowsMatrix.value,
     cell: (w: number, z: string) => {
       const r = map.get(`${w}|${z}`);
-      return r === undefined ? '—' : Number(r.prezzo).toFixed(2);
+      return r === undefined ? '—' : n2(Number(r.prezzo));
     },
     // Sub-valores de la celda (min/base/2º collo) según los flags del pack.
     extras: (w: number, z: string): string[] => {
@@ -668,9 +670,9 @@ const pivot = computed(() => {
       if (!r || !meta.value) return [];
       const out: string[] = [];
       const num = (v: unknown) => Number(v) || 0;
-      if (meta.value.usa_costo_min === 'S' && num(r.prezzo_min)) out.push(`min ${num(r.prezzo_min).toFixed(2)}`);
-      if (meta.value.usa_costo_base === 'S' && num(r.prezzo_base)) out.push(`base ${num(r.prezzo_base).toFixed(2)}`);
-      if (meta.value.costo_a_collo2 === 'S' && num(r.prezzo2)) out.push(`2º ${num(r.prezzo2).toFixed(2)}`);
+      if (meta.value.usa_costo_min === 'S' && num(r.prezzo_min)) out.push(`min ${n2(num(r.prezzo_min))}`);
+      if (meta.value.usa_costo_base === 'S' && num(r.prezzo_base)) out.push(`base ${n2(num(r.prezzo_base))}`);
+      if (meta.value.costo_a_collo2 === 'S' && num(r.prezzo2)) out.push(`2º ${n2(num(r.prezzo2))}`);
       return out;
     },
   };
@@ -701,7 +703,7 @@ const multiplierNote = computed(() => {
 
 /** Formatea el peso con separador de miles (5500 → "5.500"). */
 function fmtWeight(w: number): string {
-  return Number(w).toLocaleString('it-IT');
+  return Number(w).toLocaleString(locale.value);
 }
 
 // ── Preview "precio del cliente" (base + peso extra + fuel) por zona ──
