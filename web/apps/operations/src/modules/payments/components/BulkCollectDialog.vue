@@ -77,6 +77,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
+import { formatAmount } from "@shared/utils/format";
 import { paymentsApi, today } from "../services/payments.service";
 import { useToastStore } from "../stores/toast.store";
 import type { BulkErrorItem, PaymentRow } from "../types";
@@ -84,7 +85,7 @@ import type { BulkErrorItem, PaymentRow } from "../types";
 const props = defineProps<{ modelValue: boolean; rows: PaymentRow[] }>();
 const emit = defineEmits<{ "update:modelValue": [boolean]; collected: [] }>();
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const toasts = useToastStore();
 
 const date = ref(today());
@@ -112,15 +113,10 @@ const totalAmount = computed(() => {
     const c = r.valuta_sigla || "EUR";
     by.set(c, (by.get(c) ?? 0) + r.importo);
   }
-  return [...by.entries()].map(([c, v]) => `${money(v)} ${c}`).join(" · ");
+  return [...by.entries()]
+    .map(([c, v]) => formatAmount(v, c, locale.value))
+    .join(" · ");
 });
-
-function money(v: number): string {
-  return Number(v).toLocaleString("it-IT", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
-}
 
 function labelOf(id: number): string {
   const r = props.rows.find((x) => x.id === id);

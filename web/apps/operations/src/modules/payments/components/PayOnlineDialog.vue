@@ -158,6 +158,7 @@
  */
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
+import { formatAmount } from "@shared/utils/format";
 import {
   payPayments,
   type PayPayment,
@@ -186,7 +187,7 @@ const emit = defineEmits<{
   paid: [];
 }>();
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const toasts = useToastStore();
 
 const phase = ref<"form" | "processing" | "done">("form");
@@ -220,7 +221,10 @@ const amountMessage = computed(() => {
   ];
 });
 const canSubmit = computed(
-  () => props.pending > 0 && !saving.value && (mode.value === "full" || amountError.value === null),
+  () =>
+    props.pending > 0 &&
+    !saving.value &&
+    (mode.value === "full" || amountError.value === null),
 );
 const expired = computed(() => isCheckoutExpired(payment.value?.expires_at));
 const canReopen = computed(
@@ -228,11 +232,7 @@ const canReopen = computed(
 );
 
 function money(v: number): string {
-  const n = Number(v ?? 0).toLocaleString("it-IT", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
-  return props.currency ? `${n} ${props.currency}` : n;
+  return formatAmount(v, props.currency, locale.value);
 }
 
 function stopPolling(): void {
@@ -350,7 +350,11 @@ async function poll(): Promise<void> {
   if (!id || phase.value !== "processing") return;
   try {
     const fresh = await payPayments.get(id);
-    payment.value = { ...payment.value, ...fresh, checkout_url: payment.value?.checkout_url };
+    payment.value = {
+      ...payment.value,
+      ...fresh,
+      checkout_url: payment.value?.checkout_url,
+    };
     if (isTerminalStatus(fresh.status)) {
       finish(fresh.status as typeof outcome.value);
       return;
@@ -398,7 +402,8 @@ function onToggle(v: boolean): void {
 
 // Al volver a la pestaña del ERP tras pagar en la otra ventana se consulta de inmediato.
 function onVisible(): void {
-  if (document.visibilityState === "visible" && phase.value === "processing") void poll();
+  if (document.visibilityState === "visible" && phase.value === "processing")
+    void poll();
 }
 document.addEventListener("visibilitychange", onVisible);
 onBeforeUnmount(() => {

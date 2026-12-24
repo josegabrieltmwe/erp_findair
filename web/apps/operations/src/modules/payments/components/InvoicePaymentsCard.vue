@@ -123,6 +123,7 @@ import { todayLocal } from "@shared/utils/date";
 import { computed, onMounted, ref, watch } from "vue";
 import { useAccess } from "@shared/composables/useAccess";
 import { useI18n } from "vue-i18n";
+import { formatAmount } from "@shared/utils/format";
 import { paymentsApi } from "../services/payments.service";
 import { useToastStore } from "../stores/toast.store";
 import { isOpenRow } from "../stores/payments.store";
@@ -137,7 +138,7 @@ import type {
 } from "../types";
 
 const props = defineProps<{ invoiceId: number; canCollect: boolean }>();
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const toasts = useToastStore();
 
 // Cobro online con tarjeta (Checkout alojado): capacidad derivada del scope payment_gateways:write, independiente
@@ -147,7 +148,8 @@ const payOnlineOpen = ref(false);
 
 const data = ref<InvoicePayments | null>(null);
 const showPayOnline = computed(
-  () => canPayOnline(access.value) && Number(data.value?.total_pending ?? 0) > 0,
+  () =>
+    canPayOnline(access.value) && Number(data.value?.total_pending ?? 0) > 0,
 );
 const methods = ref<PaymentMethod[]>([]);
 const loading = ref(false);
@@ -179,9 +181,7 @@ async function load(): Promise<void> {
 function statusOf(p: InvoicePaymentRow): PaymentStatus {
   if (p.status) return p.status;
   if (!isOpenRow(p)) return "paid";
-  return p.scadenza && p.scadenza < todayLocal()
-    ? "overdue"
-    : "pending";
+  return p.scadenza && p.scadenza < todayLocal() ? "overdue" : "pending";
 }
 
 function statusColor(s: PaymentStatus): string {
@@ -191,11 +191,7 @@ function statusColor(s: PaymentStatus): string {
 }
 
 function money(v: number | string): string {
-  const n = Number(v ?? 0).toLocaleString("it-IT", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
-  return `${n} ${data.value?.currency ?? ""}`.trim();
+  return formatAmount(v, data.value?.currency, locale.value);
 }
 
 function methodLabel(id: number | null): string {

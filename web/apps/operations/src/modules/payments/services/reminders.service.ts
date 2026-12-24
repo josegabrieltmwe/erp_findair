@@ -34,6 +34,8 @@ export interface ReminderItem {
   payments?: unknown[];
   total: number | string;
   credit?: number | string;
+  /** Moneda del grupo (D5: un recordatorio es de una sola moneda). */
+  currency?: string;
   would_block?: boolean;
   to?: string[];
   pec?: string | null;
@@ -58,7 +60,12 @@ export interface ReminderTotals {
  * traduce con `payments.reminders.warning.<code>` (ver reminderWarningText en este fichero).
  */
 export interface ReminderWarning {
-  code: "NO_TEMPLATE" | "NO_RECIPIENT" | "ACCOUNTING_CONTACTS_MISSING" | "PEC_MISSING" | string;
+  code:
+    | "NO_TEMPLATE"
+    | "NO_RECIPIENT"
+    | "ACCOUNTING_CONTACTS_MISSING"
+    | "PEC_MISSING"
+    | string;
   tipo?: string;
   partner?: number;
   client?: number;
@@ -78,6 +85,8 @@ interface Envelope<T> {
 
 export interface ClientGroup {
   client_id: number;
+  /** Moneda del grupo; un cliente con deuda en dos monedas aparece en dos filas. */
+  currency: string;
   rag_soc: string;
   entries: ReminderItem[];
   total: number;
@@ -89,13 +98,16 @@ export interface ClientGroup {
 
 /** Agrupa las líneas del avance por cliente. */
 export function groupByClient(items: ReminderItem[]): ClientGroup[] {
-  const map = new Map<number, ClientGroup>();
+  const map = new Map<string, ClientGroup>();
   for (const it of items) {
     const id = Number(it.client_id);
-    let g = map.get(id);
+    const currency = (it.currency || "EUR").toUpperCase();
+    const key = `${id}|${currency}`;
+    let g = map.get(key);
     if (!g) {
       g = {
         client_id: id,
+        currency,
         rag_soc: it.rag_soc || `#${id}`,
         entries: [],
         total: 0,
@@ -103,7 +115,7 @@ export function groupByClient(items: ReminderItem[]): ClientGroup[] {
         recipients: [],
         sendable: false,
       };
-      map.set(id, g);
+      map.set(key, g);
     }
     g.entries.push(it);
     g.total += Number(it.total || 0);
@@ -119,7 +131,8 @@ export function groupByClient(items: ReminderItem[]): ClientGroup[] {
 }
 
 export function sendableIds(groups: ClientGroup[]): number[] {
-  return groups.filter((g) => g.sendable).map((g) => g.client_id);
+  // El envío va por cliente: un cliente con dos monedas cuenta una vez.
+  return [...new Set(groups.filter((g) => g.sendable).map((g) => g.client_id))];
 }
 
 /** Texto traducido de un aviso del backend (`payments.reminders.warning.<code>`). */

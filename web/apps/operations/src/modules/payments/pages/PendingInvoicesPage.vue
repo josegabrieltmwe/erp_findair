@@ -166,6 +166,7 @@
  */
 import { onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
+import { formatAmount } from "@shared/utils/format";
 import { useAccess } from "@shared/composables/useAccess";
 import {
   classifyPendingInvoicesError,
@@ -185,7 +186,7 @@ import {
   type PendingRowStatus,
 } from "../components/pendingInvoicesModel";
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const { access } = useAccess();
 
 const rows = ref<PendingInvoice[]>([]);
@@ -232,15 +233,13 @@ function openPay(r: PendingInvoice): void {
 
 /** Importe de texto decimal para mostrar, con la divisa de la factura (formato como el resto de Cobros). */
 function money(v: string | number, currency: string): string {
-  const n = amountToNumber(v).toLocaleString("it-IT", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
-  return `${n} ${currency ?? ""}`.trim();
+  return formatAmount(amountToNumber(v), currency, locale.value);
 }
 
 function statusColor(s: PendingRowStatus): string {
-  return ({ overdue: "error", in_progress: "info", pending: "warning" } as const)[s];
+  return (
+    { overdue: "error", in_progress: "info", pending: "warning" } as const
+  )[s];
 }
 
 /** Texto del motivo por el que una fila no se puede cobrar ahora. */

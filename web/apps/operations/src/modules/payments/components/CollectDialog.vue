@@ -80,6 +80,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
+import { formatAmount } from "@shared/utils/format";
 import { paymentsApi, today } from "../services/payments.service";
 import { useToastStore } from "../stores/toast.store";
 import type { PaymentMethod } from "../types";
@@ -104,7 +105,7 @@ const emit = defineEmits<{
   collected: [];
 }>();
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const toasts = useToastStore();
 
 const mode = ref<"full" | "partial">("full");
@@ -150,11 +151,7 @@ const remainder = computed(() => remainderOf(amount.value, total.value));
 const canSubmit = computed(() => !!date.value && !amountError.value);
 
 function money(v: number): string {
-  const n = Number(v ?? 0).toLocaleString("it-IT", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
-  return props.currency ? `${n} ${props.currency}` : n;
+  return formatAmount(v, props.currency, locale.value);
 }
 
 async function submit(): Promise<void> {

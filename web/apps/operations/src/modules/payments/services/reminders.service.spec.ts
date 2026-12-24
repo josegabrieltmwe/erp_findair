@@ -84,3 +84,42 @@ describe("remindersApi", () => {
     expect(r.totals.sent).toBe(2);
   });
 });
+
+describe("D5: recordatorios por moneda", () => {
+  const item = (
+    client_id: number,
+    currency: string | undefined,
+    total: number,
+  ) =>
+    ({
+      partner: 1,
+      client_id,
+      rag_soc: "ACME",
+      tipo: "SOLL",
+      payments: [1],
+      total,
+      action: "would_send",
+      to: ["a@b.c"],
+      pec: null,
+      would_block: false,
+      currency,
+    }) as never;
+
+  it("un cliente con deuda en dos monedas sale en dos filas y nunca se suman", () => {
+    const g = groupByClient([
+      item(7, "EUR", 50),
+      item(7, "USD", 1000),
+      item(7, "usd", 10),
+    ]);
+    expect(g.map((x) => [x.currency, x.total])).toEqual([
+      ["EUR", 50],
+      ["USD", 1010],
+    ]);
+  });
+
+  it("sin moneda en la respuesta (API antigua) es EUR y el envío cuenta una vez al cliente", () => {
+    const g = groupByClient([item(7, undefined, 5), item(7, "USD", 9)]);
+    expect(g[0].currency).toBe("EUR");
+    expect(sendableIds(g)).toEqual([7]);
+  });
+});
