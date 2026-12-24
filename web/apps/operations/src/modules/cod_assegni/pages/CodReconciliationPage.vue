@@ -3,6 +3,7 @@ import { todayLocal } from "@shared/utils/date";
 import { localizedErrorText } from "@shared/utils/apiError";
 import { computed, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
+import { formatAmount } from "@shared/utils/format";
 import ConfirmDialog from "@shared/ui/ConfirmDialog.vue";
 import { useToastStore } from "@shared/stores/toast.store";
 import { fetchCarriers } from "../services/cod.service";
@@ -30,16 +31,13 @@ import {
 import { capabilities } from "../env";
 import type { Carrier } from "../types";
 
-const { t, te } = useI18n();
+const { t, te, locale } = useI18n();
 const toasts = useToastStore();
 const caps = capabilities();
 
 const today = (): string => todayLocal();
 const money = (v: number): string =>
-  Number(v).toLocaleString("it-IT", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
+  formatAmount(Number(v), undefined, locale.value);
 
 const tab = ref<ReconList>("pending");
 const rows = ref<ReconRow[]>([]);
@@ -118,7 +116,8 @@ async function load(): Promise<void> {
     knownAmounts.value = rememberAmounts(knownAmounts.value, res.items);
     total.value = res.total;
   } catch (e) {
-    error.value = e instanceof Error ? e.message : t("cod_assegni.recon.load_failed");
+    error.value =
+      e instanceof Error ? e.message : t("cod_assegni.recon.load_failed");
   } finally {
     loading.value = false;
   }
@@ -174,7 +173,9 @@ const allOnPage = computed(
     pageIds.value.length > 0 &&
     pageIds.value.every((id) => selected.value.includes(id)),
 );
-const selTotal = computed(() => selectedTotalKnown(knownAmounts.value, selected.value));
+const selTotal = computed(() =>
+  selectedTotalKnown(knownAmounts.value, selected.value),
+);
 
 /* ── Marcar como cobrado ───────────────────────────────── */
 const collectTarget = ref<ReconRow | null>(null);
@@ -280,11 +281,7 @@ async function doExport(): Promise<void> {
       <v-btn variant="text" icon="mdi-arrow-left" :to="{ name: 'cod' }" />
       <div class="text-h6">{{ t("cod_assegni.recon.title") }}</div>
       <v-spacer />
-      <v-btn
-        variant="tonal"
-        prepend-icon="mdi-download"
-        @click="openExport"
-      >
+      <v-btn variant="tonal" prepend-icon="mdi-download" @click="openExport">
         {{ t("cod_assegni.recon.export.button") }}
       </v-btn>
     </div>
@@ -292,34 +289,46 @@ async function doExport(): Promise<void> {
     <!-- Resumen -->
     <div v-if="summary" class="d-flex flex-wrap ga-3 mb-3">
       <v-card variant="tonal" class="pa-3">
-        <div class="text-caption">{{ t("cod_assegni.recon.summary.total") }}</div>
+        <div class="text-caption">
+          {{ t("cod_assegni.recon.summary.total") }}
+        </div>
         <div class="text-subtitle-1">
           {{ summary.total_shipments }} · {{ money(summary.total_amount) }}
         </div>
       </v-card>
       <v-card variant="tonal" color="warning" class="pa-3">
-        <div class="text-caption">{{ t("cod_assegni.recon.summary.pending") }}</div>
+        <div class="text-caption">
+          {{ t("cod_assegni.recon.summary.pending") }}
+        </div>
         <div class="text-subtitle-1">
           {{ summary.pending_count }} · {{ money(summary.pending_amount) }}
         </div>
       </v-card>
       <v-card variant="tonal" color="info" class="pa-3">
-        <div class="text-caption">{{ t("cod_assegni.recon.summary.to_report") }}</div>
+        <div class="text-caption">
+          {{ t("cod_assegni.recon.summary.to_report") }}
+        </div>
         <div class="text-subtitle-1">{{ summary.to_report_count }}</div>
       </v-card>
       <v-card variant="tonal" color="success" class="pa-3">
-        <div class="text-caption">{{ t("cod_assegni.recon.summary.reported") }}</div>
+        <div class="text-caption">
+          {{ t("cod_assegni.recon.summary.reported") }}
+        </div>
         <div class="text-subtitle-1">{{ summary.reported_count }}</div>
       </v-card>
       <v-card variant="tonal" class="pa-3">
-        <div class="text-caption">{{ t("cod_assegni.recon.summary.cancelled") }}</div>
+        <div class="text-caption">
+          {{ t("cod_assegni.recon.summary.cancelled") }}
+        </div>
         <div class="text-subtitle-1">{{ summary.cancelled_count }}</div>
       </v-card>
     </div>
 
     <v-tabs v-model="tab" class="mb-3">
       <v-tab value="pending">{{ t("cod_assegni.recon.tab.pending") }}</v-tab>
-      <v-tab value="to_report">{{ t("cod_assegni.recon.tab.to_report") }}</v-tab>
+      <v-tab value="to_report">{{
+        t("cod_assegni.recon.tab.to_report")
+      }}</v-tab>
     </v-tabs>
 
     <div class="d-flex flex-wrap ga-3 mb-3 align-center">
@@ -376,7 +385,13 @@ async function doExport(): Promise<void> {
       </template>
     </div>
 
-    <v-alert v-if="error" type="error" variant="tonal" density="compact" class="mb-3">
+    <v-alert
+      v-if="error"
+      type="error"
+      variant="tonal"
+      density="compact"
+      class="mb-3"
+    >
       {{ error }}
     </v-alert>
 
@@ -414,9 +429,13 @@ async function doExport(): Promise<void> {
           <span>{{ item.id }}</span>
         </div>
       </template>
-      <template #[`item.contras_imp`]="{ item }">{{ money(item.contras_imp) }}</template>
+      <template #[`item.contras_imp`]="{ item }">{{
+        money(item.contras_imp)
+      }}</template>
       <template #[`item.contras_incasso`]="{ item }">
-        <v-chip size="small" label variant="tonal">{{ t(stateLabelKey(item.contras_incasso)) }}</v-chip>
+        <v-chip size="small" label variant="tonal">{{
+          t(stateLabelKey(item.contras_incasso))
+        }}</v-chip>
       </template>
       <template #[`item.actions`]="{ item }">
         <v-btn
@@ -443,7 +462,8 @@ async function doExport(): Promise<void> {
         </v-card-title>
         <v-card-text>
           <div class="text-body-2 mb-3">
-            {{ collectTarget.AWB_forn }} · {{ money(collectTarget.contras_imp) }}
+            {{ collectTarget.AWB_forn }} ·
+            {{ money(collectTarget.contras_imp) }}
           </div>
           <v-text-field
             v-model="collectDate"
@@ -463,8 +483,14 @@ async function doExport(): Promise<void> {
         </v-card-text>
         <v-card-actions>
           <v-spacer />
-          <v-btn variant="text" @click="collectTarget = null">{{ t("cod_assegni.recon.cancel") }}</v-btn>
-          <v-btn color="primary" :disabled="!collectDate" @click="collectConfirm = true">
+          <v-btn variant="text" @click="collectTarget = null">{{
+            t("cod_assegni.recon.cancel")
+          }}</v-btn>
+          <v-btn
+            color="primary"
+            :disabled="!collectDate"
+            @click="collectConfirm = true"
+          >
             {{ t("cod_assegni.recon.collect.submit") }}
           </v-btn>
         </v-card-actions>
@@ -473,7 +499,12 @@ async function doExport(): Promise<void> {
     <ConfirmDialog
       v-model="collectConfirm"
       :title="t('cod_assegni.recon.collect.confirm_title')"
-      :body="t('cod_assegni.recon.collect.confirm_body', { id: collectTarget?.id ?? '', date: collectDate })"
+      :body="
+        t('cod_assegni.recon.collect.confirm_body', {
+          id: collectTarget?.id ?? '',
+          date: collectDate,
+        })
+      "
       :confirm-label="t('cod_assegni.recon.collect.submit')"
       :cancel-label="t('cod_assegni.recon.cancel')"
       confirm-color="primary"
@@ -484,10 +515,17 @@ async function doExport(): Promise<void> {
     <!-- Asignar a remesa -->
     <v-dialog v-model="assignOpen" max-width="460">
       <v-card>
-        <v-card-title class="text-subtitle-1">{{ t("cod_assegni.recon.assign.title") }}</v-card-title>
+        <v-card-title class="text-subtitle-1">{{
+          t("cod_assegni.recon.assign.title")
+        }}</v-card-title>
         <v-card-text>
           <div class="text-body-2 mb-3">
-            {{ t("cod_assegni.recon.selected", { count: selected.length, amount: money(selTotal) }) }}
+            {{
+              t("cod_assegni.recon.selected", {
+                count: selected.length,
+                amount: money(selTotal),
+              })
+            }}
           </div>
           <v-text-field
             v-model="reportId"
@@ -501,8 +539,14 @@ async function doExport(): Promise<void> {
         </v-card-text>
         <v-card-actions>
           <v-spacer />
-          <v-btn variant="text" @click="assignOpen = false">{{ t("cod_assegni.recon.cancel") }}</v-btn>
-          <v-btn color="primary" :disabled="!isValidReportId(reportId)" @click="assignConfirm = true">
+          <v-btn variant="text" @click="assignOpen = false">{{
+            t("cod_assegni.recon.cancel")
+          }}</v-btn>
+          <v-btn
+            color="primary"
+            :disabled="!isValidReportId(reportId)"
+            @click="assignConfirm = true"
+          >
             {{ t("cod_assegni.recon.assign.submit") }}
           </v-btn>
         </v-card-actions>
@@ -511,7 +555,12 @@ async function doExport(): Promise<void> {
     <ConfirmDialog
       v-model="assignConfirm"
       :title="t('cod_assegni.recon.assign.confirm_title')"
-      :body="t('cod_assegni.recon.assign.confirm_body', { count: selected.length, report: reportId })"
+      :body="
+        t('cod_assegni.recon.assign.confirm_body', {
+          count: selected.length,
+          report: reportId,
+        })
+      "
       :confirm-label="t('cod_assegni.recon.assign.submit')"
       :cancel-label="t('cod_assegni.recon.cancel')"
       confirm-color="primary"
@@ -522,7 +571,9 @@ async function doExport(): Promise<void> {
     <!-- Exportar -->
     <v-dialog v-model="exportOpen" max-width="460">
       <v-card>
-        <v-card-title class="text-subtitle-1">{{ t("cod_assegni.recon.export.title") }}</v-card-title>
+        <v-card-title class="text-subtitle-1">{{
+          t("cod_assegni.recon.export.title")
+        }}</v-card-title>
         <v-card-text>
           <v-text-field
             v-model="exportFrom"
@@ -538,17 +589,30 @@ async function doExport(): Promise<void> {
             density="comfortable"
             variant="outlined"
           />
-          <v-btn-toggle v-model="exportFormat" mandatory density="comfortable" color="primary">
+          <v-btn-toggle
+            v-model="exportFormat"
+            mandatory
+            density="comfortable"
+            color="primary"
+          >
             <v-btn value="xlsx">XLSX</v-btn>
             <v-btn value="csv">CSV</v-btn>
           </v-btn-toggle>
-          <v-alert v-if="exportError" type="error" variant="tonal" density="compact" class="mt-3">
+          <v-alert
+            v-if="exportError"
+            type="error"
+            variant="tonal"
+            density="compact"
+            class="mt-3"
+          >
             {{ exportError }}
           </v-alert>
         </v-card-text>
         <v-card-actions>
           <v-spacer />
-          <v-btn variant="text" @click="exportOpen = false">{{ t("cod_assegni.recon.cancel") }}</v-btn>
+          <v-btn variant="text" @click="exportOpen = false">{{
+            t("cod_assegni.recon.cancel")
+          }}</v-btn>
           <v-btn
             color="primary"
             :loading="exporting"

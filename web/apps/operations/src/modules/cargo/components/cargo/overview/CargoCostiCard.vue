@@ -100,6 +100,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
+import { formatAmount } from "@shared/utils/format";
 import { storeToRefs } from "pinia";
 import { useCargoStore } from "@cargo/stores/cargo.store";
 import { useUiStore } from "@cargo/stores/ui.store";
@@ -111,7 +112,7 @@ import MarginExplainDialog from "@cargo/components/cargo/pricing/MarginExplainDi
     ficha (ui.openModal), sólo una explicación de este KPI. */
 const explainOpen = ref(false);
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const store = useCargoStore();
 const { cargo } = storeToRefs(store);
 const ui = useUiStore();
@@ -135,7 +136,7 @@ function n(v: unknown): number {
   return Number.isFinite(x) ? x : 0;
 }
 function fmt(v: unknown): string {
-  return `${currency.value} ${n(v).toFixed(2).replace(".", ",")}`;
+  return formatAmount(n(v), currency.value, locale.value);
 }
 
 const caricoTotal = computed<string>(() => {
@@ -144,13 +145,13 @@ const caricoTotal = computed<string>(() => {
     n(cargo.value?.carico_import) +
     n(cargo.value?.carico_volo) +
     n(cargo.value?.carico_extra);
-  return total.toFixed(2);
+  return formatAmount(total, undefined, locale.value);
 });
 
 const costoVoloLabel = computed<string>(() => {
   const real = n(cargo.value?.costo_volo_reale);
   const prev = n(cargo.value?.costo_volo_previsto);
-  return (real > 0 ? real : prev).toFixed(2);
+  return formatAmount(real > 0 ? real : prev, undefined, locale.value);
 });
 
 const marginLabel = computed<string>(() => {

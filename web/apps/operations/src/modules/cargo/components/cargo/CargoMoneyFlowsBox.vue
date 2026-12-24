@@ -148,6 +148,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
+import { formatAmount } from "@shared/utils/format";
 import { storeToRefs } from "pinia";
 import { useCargoStore } from "@cargo/stores/cargo.store";
 import { useUiStore } from "@cargo/stores/ui.store";
@@ -160,7 +161,7 @@ import FieldHistoryPopover from "@shared/detail/FieldHistoryPopover.vue";
 
 withDefaults(defineProps<{ embedded?: boolean }>(), { embedded: false });
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const store = useCargoStore();
 const ui = useUiStore();
 const { cargo } = storeToRefs(store);
@@ -267,10 +268,7 @@ const marginPct = computed(() => {
 });
 
 function formatMoney(v: number): string {
-  return v.toLocaleString("en-US", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
+  return formatAmount(v, undefined, locale.value);
 }
 </script>
 

@@ -35,22 +35,25 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
+import { formatAmount } from "@shared/utils/format";
 import { storeToRefs } from "pinia";
 import { useCargoStore } from "@cargo/stores/cargo.store";
 import { useUiStore } from "@cargo/stores/ui.store";
 import CardHeader from "@cargo/components/shell/CardHeader.vue";
 import InfoRow from "@cargo/components/shell/InfoRow.vue";
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const store = useCargoStore();
 const { cargo } = storeToRefs(store);
 const ui = useUiStore();
 
 function fmtMoney(v: unknown, cur: string): string {
   const n = Number(v ?? 0);
-  if (!Number.isFinite(n) || n === 0) return `${cur} 0,00`;
-  const fixed = n.toFixed(2).replace(".", ",");
-  return cur === "EUR" ? `€ ${fixed}` : `${cur} ${fixed}`;
+  return formatAmount(
+    Number.isFinite(n) ? n : 0,
+    cur || undefined,
+    locale.value,
+  );
 }
 
 // `id_valuta_dogana` es un FK int a valute.id (1 = EUR), NO una sigla: usarlo

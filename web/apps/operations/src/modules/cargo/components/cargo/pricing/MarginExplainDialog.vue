@@ -33,13 +33,13 @@
         <div class="me-figures">
           <div class="me-fig">
             <div class="me-fig__lbl">{{ t("cargo.margin_explain.cost") }}</div>
-            <div class="me-fig__val">{{ currency }} {{ cost.toFixed(2) }}</div>
+            <div class="me-fig__val">{{ money(cost) }}</div>
             <div class="me-fig__sub">{{ costSourceLabel }}</div>
           </div>
           <v-icon icon="mdi-arrow-right-thin" class="me-fig__arrow" />
           <div class="me-fig">
             <div class="me-fig__lbl">{{ t("cargo.margin_explain.sale") }}</div>
-            <div class="me-fig__val">{{ currency }} {{ sale.toFixed(2) }}</div>
+            <div class="me-fig__val">{{ money(sale) }}</div>
             <div class="me-fig__sub">
               {{ t("cargo.margin_explain.sale_sub") }}
             </div>
@@ -60,8 +60,8 @@
               }}</span>
             </div>
             <code class="me-formula__eq">
-              ({{ sale.toFixed(2) }} − {{ cost.toFixed(2) }}) ÷
-              {{ cost.toFixed(2) }}
+              ({{ num(sale) }} − {{ num(cost) }}) ÷
+              {{ num(cost) }}
             </code>
             <div class="me-formula__note">
               {{ t("cargo.margin_explain.markup_note") }}
@@ -76,8 +76,8 @@
               }}</span>
             </div>
             <code class="me-formula__eq">
-              ({{ sale.toFixed(2) }} − {{ cost.toFixed(2) }}) ÷
-              {{ sale.toFixed(2) }}
+              ({{ num(sale) }} − {{ num(cost) }}) ÷
+              {{ num(sale) }}
             </code>
             <div class="me-formula__note">
               {{ t("cargo.margin_explain.margin_note") }}
@@ -197,6 +197,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
+import { formatAmount } from "@shared/utils/format";
 import { storeToRefs } from "pinia";
 import { useCargoStore } from "@cargo/stores/cargo.store";
 import {
@@ -204,7 +205,7 @@ import {
   type MarginBracket,
 } from "@cargo/services/cargo_pricing.service";
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const props = defineProps<{ modelValue: boolean }>();
 const emit = defineEmits<{ (e: "update:modelValue", v: boolean): void }>();
 
@@ -214,6 +215,8 @@ const n = (v: unknown): number => Number(v ?? 0) || 0;
 /* EUR fijo: `costo_volo_*` y `carico_volo` se guardan siempre en la moneda
    canónica del modelo cargo, no en la del carico. */
 const currency = "EUR";
+const money = (v: number): string => formatAmount(v, currency, locale.value);
+const num = (v: number): string => formatAmount(v, undefined, locale.value);
 
 /* Coste y venta DEL VUELO, no los totales de la ficha.
    El KPI de la tarjeta suma export+import+extra en el numerador pero sólo resta

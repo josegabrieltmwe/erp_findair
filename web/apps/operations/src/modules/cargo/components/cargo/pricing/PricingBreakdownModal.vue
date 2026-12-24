@@ -232,6 +232,7 @@
 import EmptyState from "@shared/ui/EmptyState.vue";
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
+import { formatAmount } from "@shared/utils/format";
 import { storeToRefs } from "pinia";
 import { useUiStore } from "@cargo/stores/ui.store";
 import { useCargoStore } from "@cargo/stores/cargo.store";
@@ -241,7 +242,7 @@ import {
 } from "@cargo/services/cargo_pricing.service";
 import ModalWrapper from "../modals/ModalWrapper.vue";
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const ui = useUiStore();
 const cargoStore = useCargoStore();
 const { cargo, id } = storeToRefs(cargoStore);
@@ -285,19 +286,12 @@ watch(
 );
 
 function fmt(v: number): string {
-  try {
-    return new Intl.NumberFormat([], {
-      style: "currency",
-      currency: "EUR",
-    }).format(v);
-  } catch {
-    return `${v.toFixed(2)} EUR`;
-  }
+  return formatAmount(v, "EUR", locale.value);
 }
 
 function fmtPlain(v: number): string {
   if (v >= 9_999_999) return "∞";
-  return v.toFixed(2);
+  return formatAmount(v, undefined, locale.value);
 }
 </script>
 

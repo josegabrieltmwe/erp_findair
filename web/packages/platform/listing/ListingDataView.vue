@@ -169,7 +169,7 @@ import type {
 } from './types';
 import type { ListViewMode } from './useListViewMode';
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 
 type IdentifiedRow = { id: number };
 
@@ -315,7 +315,7 @@ const showReloadOverlay = computed<boolean>(
 );
 
 const summaryText = computed<string>(() => {
-  const total = props.source.total.toLocaleString('en-US');
+  const total = new Intl.NumberFormat(locale.value).format(props.source.total);
   if (props.mode === 'paginated') {
     // Pluralised: "1 shipment" / "N shipments".
     return t('platform.summary.count', { count: total }, props.source.total);

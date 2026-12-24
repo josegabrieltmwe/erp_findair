@@ -125,6 +125,7 @@
 
 <script setup lang="ts">
 import { useI18n } from "vue-i18n";
+import { formatAmount } from "@shared/utils/format";
 import { ref, computed, onMounted, watch } from "vue";
 import { storeToRefs } from "pinia";
 import { useCargoStore } from "@cargo/stores/cargo.store";
@@ -141,7 +142,7 @@ import CrmContextDialog, {
 } from "@/modules/crm/components/CrmContextDialog.vue";
 import type { CrmPratica } from "@/modules/crm/types";
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 
 const toasts = useToastStore();
 const cargo = useCargoStore();
@@ -248,7 +249,8 @@ const FATT_KIND_KEY: Record<string, string> = {
 function fatturaLabel(f: FatturaPointer): string {
   const kind = FATT_KIND_KEY[f.kind] ? t(FATT_KIND_KEY[f.kind]) : f.kind;
   const num = f.number && f.number !== "0" ? ` n.${f.number}` : ` #${f.id}`;
-  const amt = f.amount != null ? ` · ${f.amount.toLocaleString()} €` : "";
+  const amt =
+    f.amount != null ? ` · ${formatAmount(f.amount, "EUR", locale.value)}` : "";
   return `${kind}${num}${amt}`;
 }
 

@@ -159,7 +159,7 @@ const emit = defineEmits<{
   (e: "clear"): void;
 }>();
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 
 /**
  * 60% del ancho del viewport en px, salvo que el propietario fije `width`
@@ -244,7 +244,7 @@ const applyLabel = computed(() => {
   if (props.previewCount === null || props.previewCount === undefined) {
     return t("common.apply");
   }
-  return t("filters.show_n_results", { n: props.previewCount.toLocaleString("en-US") });
+  return t("filters.show_n_results", { n: new Intl.NumberFormat(locale.value).format(props.previewCount) });
 });
 </script>
 
