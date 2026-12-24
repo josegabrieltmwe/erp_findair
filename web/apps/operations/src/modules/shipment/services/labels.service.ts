@@ -21,6 +21,7 @@
  *   (b) inspect the underlying label metadata via `ajax_get_label_*`.
  */
 import { http } from "./http";
+import { awaitQueued } from "@shared/async/awaitQueued";
 import { tmweBundleUrl as buildTmweBundleUrl } from "../labels/labelUrls";
 import type { FetchOptions } from "ofetch";
 
@@ -149,8 +150,20 @@ export interface CourierLabelResult {
       source_name?: string;
       value?: string;
     }>;
+    /** Datos que el fornitore va a rechazar (validacion previa del API en modo aviso); no bloquean. */
+    requirements_warnings?: RequirementIssue[];
   };
   error?: string | { message: string; code?: string };
+}
+
+/** Incidencia de la validacion por fornitore del API (`REQ_*`), traducible por `errors.api.<code>`. */
+export interface RequirementIssue {
+  code: string;
+  severity: "error" | "warning";
+  side: "origin" | "destination" | "shipment";
+  field: string;
+  message: string;
+  params?: Record<string, unknown>;
 }
 
 export const labelsService = {
@@ -260,7 +273,7 @@ export const labelsService = {
    * Date sent to the carrier: `spedizioni.data_sped0`, sanitised by
    * `validate_and_adjust_shipment_date()` (empty/invalid/past → tomorrow).
    */
-  generateCourierLabel(
+  async generateCourierLabel(
     shipment_id: number,
     opts: {
       force_courier?: boolean;
@@ -269,20 +282,25 @@ export const labelsService = {
       auto_select_fornitore?: boolean;
     } = {},
   ): Promise<CourierLabelResult> {
-    return http<CourierLabelResult>("/full_shipment_label_generator", {
-      method: "POST",
-      // El fallo se pinta dentro del dialogo de la AWB (useAwbGeneration): sin toast global duplicado.
-      inlineErrors: true,
-      body: {
-        shipment_id,
-        options: {
-          force_courier: opts.force_courier ?? true,
-          use_testing: opts.use_testing ?? false,
-          convert_to_jpg: opts.convert_to_jpg ?? true,
-          auto_select_fornitore: opts.auto_select_fornitore ?? false,
+    const call = (request_id?: number) =>
+      http<CourierLabelResult>("/full_shipment_label_generator", {
+        method: "POST",
+        // El fallo se pinta dentro del dialogo de la AWB (useAwbGeneration): sin toast global duplicado.
+        inlineErrors: true,
+        body: {
+          shipment_id,
+          options: {
+            force_courier: opts.force_courier ?? true,
+            use_testing: opts.use_testing ?? false,
+            convert_to_jpg: opts.convert_to_jpg ?? true,
+            auto_select_fornitore: opts.auto_select_fornitore ?? false,
+            // Sondeo: la reserva sigue en el demonio del API; con su id se pide el resultado (o se reimprime lo guardado).
+            ...(request_id ? { request_id } : {}),
+          },
         },
-      },
-      // `inlineErrors` lo lee el cliente http compartido (onResponseError); ofetch no lo tipa.
-    } as FetchOptions<"json">);
+        // `inlineErrors` lo lee el cliente http compartido (onResponseError); ofetch no lo tipa.
+      } as FetchOptions<"json">);
+    // Si el API aun no tiene la etiqueta responde `data.status = waiting` y se sondea hasta 5 minutos.
+    return awaitQueued(await call(), (id) => call(id), 300_000);
   },
 };

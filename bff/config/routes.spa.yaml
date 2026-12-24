@@ -6185,7 +6185,7 @@ routes:
       forward_query: '*'
     limits:
       body: 1m
-      timeout: 30
+      timeout: 45
   -
     id: get.full_shipment_label_generator
     method: GET
