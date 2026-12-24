@@ -3082,6 +3082,30 @@
       }
     }
   },
+  "comm_policy": {
+    "title": "Systemkommunikation",
+    "hint": "Wenn aus, sendet das System keine E-Mails an diese Anagrafica (Login- und Passwort-Wiederherstellungs-Mails gehen weiterhin raus).",
+    "enabled": "Darf Mitteilungen erhalten",
+    "redirect_title": "Temporäre Umleitung",
+    "redirect_hint": "Solange aktiv, gehen die E-Mails dieser Anagrafica an ein anderes Postfach.",
+    "redirect_to": "Umleiten an",
+    "redirect_until": "Bis (Ortszeit)",
+    "redirect_until_hint": "Ohne Datum läuft die Umleitung nicht ab, bis du sie entfernst.",
+    "reason": "Grund",
+    "save": "Speichern",
+    "saved": "Änderungen gespeichert.",
+    "history": "Verlauf",
+    "col_date": "Datum",
+    "history_empty": "Noch keine Änderungen.",
+    "banner_off": "Kommunikation aus",
+    "banner_redirect_until": "Umleitung aktiv bis {hasta} → {to}",
+    "banner_redirect": "Umleitung aktiv → {to}",
+    "unavailable": "Die Kommunikation ist auf diesem Server noch nicht aktiviert.",
+    "state_on": "An",
+    "state_off": "Aus",
+    "remove_redirect": "Umleitung entfernen",
+    "future_date": "Gib ein zukünftiges Datum ein."
+  },
   "booking_mail": {
     "hint": "Diese Adressen werden benachrichtigt, wenn ein Kunde des Partners eine Buchung anlegt.",
     "add": "E-Mail hinzufügen",

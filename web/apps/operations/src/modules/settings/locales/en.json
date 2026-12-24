@@ -3082,6 +3082,30 @@
       }
     }
   },
+  "comm_policy": {
+    "title": "System communications",
+    "hint": "When off, the system sends no email to this account (login and password-recovery emails still go out).",
+    "enabled": "Can receive communications",
+    "redirect_title": "Temporary redirect",
+    "redirect_hint": "While active, this account's emails go to another mailbox.",
+    "redirect_to": "Redirect to",
+    "redirect_until": "Until (local time)",
+    "redirect_until_hint": "Without a date the redirect never expires until you remove it.",
+    "reason": "Reason",
+    "save": "Save",
+    "saved": "Changes saved.",
+    "history": "History",
+    "col_date": "Date",
+    "history_empty": "No changes yet.",
+    "banner_off": "Communications off",
+    "banner_redirect_until": "Redirect active until {hasta} → {to}",
+    "banner_redirect": "Redirect active → {to}",
+    "unavailable": "Communications are not enabled on this server yet.",
+    "state_on": "On",
+    "state_off": "Off",
+    "remove_redirect": "Remove redirect",
+    "future_date": "Enter a future date."
+  },
   "booking_mail": {
     "hint": "These addresses get an alert when a customer of the partner creates a booking.",
     "add": "Add email",

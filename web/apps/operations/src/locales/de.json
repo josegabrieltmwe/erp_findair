@@ -7,7 +7,8 @@
     "elevenlabs_credentials": "ElevenLabs-Zugangsdaten",
     "datos_fiscales": "Steuerdaten",
     "partner_smtp": "SMTP (ausgehende E-Mail)",
-    "booking_mail": "Buchungshinweise"
+    "booking_mail": "Buchungshinweise",
+    "comm_policy": "Kommunikation"
   },
   "common": {
     "cancel": "Abbrechen",

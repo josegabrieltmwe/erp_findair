@@ -1047,6 +1047,24 @@ routes:
       body: 1m
       timeout: 30
 
+  # Switch de comunicaciones y desvío temporal por anagrafica (ficha de anagrafica, pestaña Comunicaciones).
+  # Añadidas a mano: el BFF solo deja pasar; el API autoriza y acota por partner.
+  - id: get.api_anagrafica_comm_policy
+    method: GET
+    path: /api_anagrafica_comm_policy
+    upstream:
+      action: api_anagrafica_comm_policy
+      forward_query: [id_anagrafica]
+  - id: put.api_anagrafica_comm_policy
+    method: PUT
+    path: /api_anagrafica_comm_policy
+    upstream:
+      action: api_anagrafica_comm_policy
+      forward_query: '*'
+    limits:
+      body: 1m
+      timeout: 30
+
   # Clientes sin margen configurado (P91). Añadida a mano: no regenerar el manifiesto (quita rutas en uso).
   # Mismo modelo que get.api_anagrafica_scaglioni (routes.spa.yaml): el BFF solo deja pasar; el API autoriza con el
   # módulo margenes_clientes (margins:read) y acota por partner (TMWE todos; partner solo id_anagr_titolare = el suyo).

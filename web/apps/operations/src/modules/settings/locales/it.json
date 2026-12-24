@@ -3082,6 +3082,30 @@
       }
     }
   },
+  "comm_policy": {
+    "title": "Comunicazioni di sistema",
+    "hint": "Se spento, il sistema non invia email a questa anagrafica (quelle di accesso e di recupero password partono comunque).",
+    "enabled": "Può ricevere comunicazioni",
+    "redirect_title": "Deviazione temporanea",
+    "redirect_hint": "Finché è attiva, le email di questa anagrafica vanno a un'altra casella.",
+    "redirect_to": "Devia a",
+    "redirect_until": "Fino a (ora locale)",
+    "redirect_until_hint": "Senza data la deviazione non scade finché non la rimuovi.",
+    "reason": "Motivo",
+    "save": "Salva",
+    "saved": "Modifiche salvate.",
+    "history": "Storico",
+    "col_date": "Data",
+    "history_empty": "Nessuna modifica finora.",
+    "banner_off": "Comunicazioni spente",
+    "banner_redirect_until": "Deviazione attiva fino al {hasta} → {to}",
+    "banner_redirect": "Deviazione attiva → {to}",
+    "unavailable": "Le comunicazioni non sono ancora attive su questo server.",
+    "state_on": "Attive",
+    "state_off": "Spente",
+    "remove_redirect": "Rimuovi deviazione",
+    "future_date": "Inserisci una data futura."
+  },
   "booking_mail": {
     "hint": "Questi indirizzi ricevono un avviso quando un cliente del partner crea una prenotazione.",
     "add": "Aggiungi e-mail",

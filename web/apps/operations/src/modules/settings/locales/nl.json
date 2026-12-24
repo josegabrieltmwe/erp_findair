@@ -3082,6 +3082,30 @@
       }
     }
   },
+  "comm_policy": {
+    "title": "Systeemcommunicatie",
+    "hint": "Indien uit, stuurt het systeem geen e-mails naar deze anagrafica (inlog- en wachtwoordherstelmails gaan wel door).",
+    "enabled": "Mag communicatie ontvangen",
+    "redirect_title": "Tijdelijke omleiding",
+    "redirect_hint": "Zolang actief gaan de e-mails van deze anagrafica naar een andere mailbox.",
+    "redirect_to": "Omleiden naar",
+    "redirect_until": "Tot (lokale tijd)",
+    "redirect_until_hint": "Zonder datum verloopt de omleiding niet totdat je haar verwijdert.",
+    "reason": "Reden",
+    "save": "Opslaan",
+    "saved": "Wijzigingen opgeslagen.",
+    "history": "Geschiedenis",
+    "col_date": "Datum",
+    "history_empty": "Nog geen wijzigingen.",
+    "banner_off": "Communicatie uit",
+    "banner_redirect_until": "Omleiding actief tot {hasta} → {to}",
+    "banner_redirect": "Omleiding actief → {to}",
+    "unavailable": "Communicatie is nog niet geactiveerd op deze server.",
+    "state_on": "Aan",
+    "state_off": "Uit",
+    "remove_redirect": "Omleiding verwijderen",
+    "future_date": "Voer een toekomstige datum in."
+  },
   "booking_mail": {
     "hint": "Deze adressen krijgen een melding wanneer een klant van de partner een boeking maakt.",
     "add": "E-mail toevoegen",
