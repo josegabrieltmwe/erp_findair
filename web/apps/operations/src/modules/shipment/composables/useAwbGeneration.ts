@@ -1,10 +1,15 @@
 import { ref, computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { useToastStore } from "@shipment/stores/toast.store";
-import { userError, type UserError } from "@shared/utils/apiError";
+import {
+  userError,
+  apiErrorDetails,
+  type UserError,
+} from "@shared/utils/apiError";
 import {
   labelsService,
   type ValidationIssue,
+  type RequirementIssue,
 } from "@shipment/services/labels.service";
 import { contactFallbackText, fallbacksToIssues } from "./contactFallback";
 
@@ -26,7 +31,8 @@ export function useAwbGeneration(
   const { t, te } = useI18n();
   const toasts = useToastStore();
   const i18n = {
-    t: (key: string, named?: Record<string, unknown>) => (named ? t(key, named) : t(key)),
+    t: (key: string, named?: Record<string, unknown>) =>
+      named ? t(key, named) : t(key),
     te: (key: string) => te(key),
   };
 
@@ -49,6 +55,22 @@ export function useAwbGeneration(
     if (contact) return contact;
     const key = issue.code ? `errors.api.${issue.code}` : "";
     return key && te(key) ? t(key, issue.params ?? {}) : issue.message;
+  }
+  /** Incidencias `REQ_*` del API como avisos del dialogo, con el lado (origen/destino) en el idioma de la UI. */
+  function requirementsToIssues(
+    list: RequirementIssue[] | undefined,
+  ): ValidationIssue[] {
+    return (list ?? []).map((r) => ({
+      category: "requirements",
+      field_id: r.field,
+      severity: r.severity,
+      code: r.code,
+      message: r.message,
+      params: {
+        ...(r.params ?? {}),
+        side: t(`shipment.awb.req_side_${r.side}`),
+      },
+    }));
   }
   function localize(list: ValidationIssue[] | undefined): ValidationIssue[] {
     return (list ?? []).map((i) => ({ ...i, message: issueText(i) }));
@@ -140,7 +162,11 @@ export function useAwbGeneration(
 
       if (!r.success) {
         // Respuesta 200 con success:false (contrato antiguo del endpoint).
-        bookingError.value = userError(r, i18n, t("shipment.awb.toast_generate_failed"));
+        bookingError.value = userError(
+          r,
+          i18n,
+          t("shipment.awb.toast_generate_failed"),
+        );
         return;
       }
 
@@ -163,11 +189,29 @@ export function useAwbGeneration(
       for (const issue of localize(fallbacksToIssues(data.contact_fallbacks))) {
         if (issue.message) toasts.push("warning", issue.message);
       }
+      // Datos que el fornitore podria rechazar la proxima vez (modo aviso del API).
+      for (const issue of localize(
+        requirementsToIssues(data.requirements_warnings),
+      )) {
+        if (issue.message) toasts.push("warning", issue.message);
+      }
       dialogOpen.value = false;
       onGenerated(data.master_tracking_number);
     } catch (e) {
+      // Faltan datos que el fornitore exige (422 SHIPMENT_REQUIREMENTS_MISSING o Forward Air): la lista, en el dialogo.
+      const missing = apiErrorDetails(e).requirements_missing as
+        | RequirementIssue[]
+        | undefined;
+      if (Array.isArray(missing) && missing.length > 0) {
+        errors.value = localize(requirementsToIssues(missing));
+        return;
+      }
       // 422 rechazo del courier, 503 sin respuesta, 500 fallo interno: el mismo bloque en el dialogo.
-      bookingError.value = userError(e, i18n, t("shipment.awb.toast_generate_failed"));
+      bookingError.value = userError(
+        e,
+        i18n,
+        t("shipment.awb.toast_generate_failed"),
+      );
     } finally {
       generating.value = false;
     }

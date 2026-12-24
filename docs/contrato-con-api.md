@@ -590,3 +590,9 @@ Una expedición abierta que carece de datos para facturarse es «incompleta» y 
 - Listados express y cargo: parámetro `incomplete=S|N` (filtro) y, en cada fila, `incomplete` (bool) y `missing` (códigos de lo que falta). El ERP pinta un icono `mdi-alert` naranja con tooltip traducido (`listing.incomplete.*`).
 - Marcar como controlada (simple y por lotes): el API omite las incompletas con `reason: "INCOMPLETE"` y `missing`; el ERP muestra qué falta.
 - Ficha: guardar `controllata = 'S'` en una expedición incompleta devuelve error `INCOMPLETE` con `details.missing` (en cargo, el mensaje lleva `missing: a,b`); el ERP lo traduce y recarga.
+
+## V. Etiqueta de courier por el demonio y validación por fornitore (2026-12-24)
+
+- `full_shipment_label_generator` encarga la reserva (DHL, FedEx, UPS, TNT, MyTNT) al demonio del API: AWB y ficheros se guardan aunque la petición deje de esperar. Si el courier aún no contestó, responde **202** con `data = {status: "waiting", request_id, poll_after_ms}` (la forma de `awaitQueued`). La SPA vuelve a llamar con `options.request_id` hasta tener la respuesta; al terminar el API reimprime lo guardado o devuelve el fallo clasificado (`LABEL_OUTCOME_UNKNOWN` si venció). `labelsService.generateCourierLabel` ya lo hace (hasta 5 minutos).
+- Espera del API antes del 202: `FULL_LABEL_WAIT_SECONDS` (por defecto el `timeout` de la petición, 30 s). Ruta del BFF `post.full_shipment_label_generator`: `timeout: 45`.
+- Validación por fornitore (`Shipment_Requirements_Validator`): `422 SHIPMENT_REQUIREMENTS_MISSING` (y `FORWARD_AIR_VALIDATION_ERROR`) con `details.requirements_missing = [{code, severity, side, field, message, params}]`; en modo aviso llega `requirements_warnings` en la respuesta buena. Los códigos `REQ_*` se traducen en `errors.api.*` (5 idiomas) y el lado en `shipment.awb.req_side_*`. Detalle y reglas en `tmwe_api/docs/03-diseno/VALIDACION_REQUISITOS_FORNITORE.md`.
