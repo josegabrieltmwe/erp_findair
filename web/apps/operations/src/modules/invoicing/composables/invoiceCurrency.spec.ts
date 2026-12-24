@@ -12,7 +12,9 @@ describe("invoiceCurrency (H10b)", () => {
   });
 
   it("formatea con la moneda elegida", () => {
-    expect(formatInvoiceAmount(1234.5, "USD")).toMatch(/USD$/);
-    expect(formatInvoiceAmount(1, "")).toMatch(/EUR$/);
+    // D9: sigue el idioma activo y la moneda de la factura; sin moneda, EUR.
+    expect(formatInvoiceAmount(12345.5, "USD", "en")).toBe("$12,345.50");
+    expect(formatInvoiceAmount(12345.5, "USD", "de").replace(/\u00a0/g, " ")).toBe("12.345,50 $");
+    expect(formatInvoiceAmount(1, "", "en")).toBe("€1.00");
   });
 });

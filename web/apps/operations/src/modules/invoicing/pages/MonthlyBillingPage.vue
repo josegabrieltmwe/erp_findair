@@ -442,6 +442,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
+import { formatAmount } from "@shared/utils/format";
 import DashboardShell from "@shared/listing/DashboardShell.vue";
 import OperationsNav from "@shared/platform/OperationsNav.vue";
 import { capabilities } from "../services/http";
@@ -474,7 +475,7 @@ import {
   type ResultRow,
 } from "../services/monthlyBilling.service";
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const caps = capabilities();
 
 const range = previousMonthRange();
@@ -573,7 +574,7 @@ function checkColor(c: BillingClient): string | undefined {
   return state === "undecided" || state === "stale" ? "warning" : undefined;
 }
 function money(v: unknown): string {
-  return `${Number(v ?? 0).toLocaleString("it-IT", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} EUR`;
+  return formatAmount(v as number, "EUR", locale.value);
 }
 function toggle(id: number, on: unknown): void {
   selected.value = on

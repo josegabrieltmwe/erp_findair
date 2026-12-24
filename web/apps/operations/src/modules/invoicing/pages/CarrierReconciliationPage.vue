@@ -86,12 +86,7 @@
               <td>{{ o.numero_alfanum }}</td>
               <td>{{ o.data_fattura }}</td>
               <td class="text-end">
-                {{
-                  o.importo_netto.toLocaleString("it-IT", {
-                    minimumFractionDigits: 2,
-                  })
-                }}
-                {{ o.valuta_sigla }}
+                {{ formatAmount(o.importo_netto, o.valuta_sigla, locale) }}
               </td>
               <td class="text-end">{{ o.shipment_count }}</td>
               <td class="text-end">{{ o.discrepancy_count }}</td>
@@ -676,6 +671,7 @@ import { todayLocal } from "@shared/utils/date";
 import { computed, onMounted, ref } from "vue";
 import { useRoute } from "vue-router";
 import { useI18n } from "vue-i18n";
+import { formatAmount } from "@shared/utils/format";
 import DashboardShell from "@shared/listing/DashboardShell.vue";
 import OperationsNav from "@shared/platform/OperationsNav.vue";
 import { capabilities } from "../services/http";
@@ -705,7 +701,7 @@ import {
 } from "../services/carrierRecon.service";
 import { useToastStore } from "../stores/toast.store";
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const route = useRoute();
 const caps = capabilities();
 const toasts = useToastStore();
@@ -793,7 +789,7 @@ const otherCount = computed(() => {
 });
 
 function money(v: unknown): string {
-  return `${Number(v ?? 0).toLocaleString("it-IT", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} EUR`;
+  return formatAmount(v as number, "EUR", locale.value);
 }
 
 function onSearch(text: string): void {

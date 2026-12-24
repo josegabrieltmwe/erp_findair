@@ -448,7 +448,9 @@
            bloque unico con la factura original. Mismo patron visual que
            ShipmentRelationsCard.vue (rel-item/rel-count/rel-empty). -->
       <v-card
-        v-if="inv?.cod_sdi_TD === 'TD04' || (inv?.note_credito?.length ?? 0) > 0"
+        v-if="
+          inv?.cod_sdi_TD === 'TD04' || (inv?.note_credito?.length ?? 0) > 0
+        "
         variant="flat"
         class="invoice-list-card mt-4 credit-notes-card"
       >
@@ -498,7 +500,11 @@
                   money(nc.importo_netto)
                 }}</span>
               </span>
-              <v-icon icon="mdi-chevron-right" size="12" class="rel-item__ext" />
+              <v-icon
+                icon="mdi-chevron-right"
+                size="12"
+                class="rel-item__ext"
+              />
             </router-link>
           </div>
           <div v-else class="rel-empty">—</div>
@@ -530,6 +536,7 @@ import {
 } from "vue";
 import { useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
+import { formatAmount } from "@shared/utils/format";
 import DetailShell from "@shared/detail/DetailShell.vue";
 import OperationsNav from "@shared/platform/OperationsNav.vue";
 import { useInvoiceStore } from "../stores/invoice.store";
@@ -547,7 +554,7 @@ import InvoicePaymentsCard from "../../payments/components/InvoicePaymentsCard.v
 import { capabilities as paymentsCapabilities } from "../../payments/env";
 
 const props = defineProps<{ id: string }>();
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const router = useRouter();
 const store = useInvoiceStore();
 const toasts = useToastStore();
@@ -690,7 +697,7 @@ function cleanDesc(desc: string | null | undefined): string {
 
 function money(v: number | string): string {
   const cur = inv.value?.valuta_sigla || "EUR";
-  return `${Number(v ?? 0).toLocaleString("it-IT", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${cur}`;
+  return formatAmount(v, cur, locale.value);
 }
 function sdiColor(s: string): string {
   return (
@@ -712,9 +719,10 @@ function eventColor(type: string): string {
  */
 function downloadPdf(): void {
   if (!store.id) return;
-  const base = (
-    window.__TMWE_INVOICING__?.basePath || "/bff/v1"
-  ).replace(/\/$/, "");
+  const base = (window.__TMWE_INVOICING__?.basePath || "/bff/v1").replace(
+    /\/$/,
+    "",
+  );
   const url = `${base}/api_invoice_pdf?id=${store.id}&format=pdf&inline=1`;
   const win = window.open(url, "_blank");
   if (!win) {

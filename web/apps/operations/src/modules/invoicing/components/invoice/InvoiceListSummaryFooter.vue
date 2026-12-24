@@ -1,12 +1,20 @@
 <template>
-  <v-expansion-panels v-if="hasData" v-model="open" class="invoice-summary mt-2">
+  <v-expansion-panels
+    v-if="hasData"
+    v-model="open"
+    class="invoice-summary mt-2"
+  >
     <v-expansion-panel>
       <v-expansion-panel-title>
-        <span class="text-subtitle-2">{{ t("invoicing.invoice.summary.title") }}</span>
+        <span class="text-subtitle-2">{{
+          t("invoicing.invoice.summary.title")
+        }}</span>
         <template v-for="g in summary" :key="g.valuta_sigla">
           <span class="ms-4 text-medium-emphasis">
             {{ t("invoicing.invoice.summary.count", { count: g.count }) }} ·
-            <strong class="text-high-emphasis">{{ money(g.importo_netto + g.importo_iva, g.valuta_sigla) }}</strong>
+            <strong class="text-high-emphasis">{{
+              money(g.importo_netto + g.importo_iva, g.valuta_sigla)
+            }}</strong>
             <span v-if="g.margine_pct != null"> ({{ g.margine_pct }}%)</span>
           </span>
         </template>
@@ -27,10 +35,18 @@
           <tbody>
             <tr v-for="g in summary" :key="g.valuta_sigla">
               <td>{{ g.valuta_sigla }}</td>
-              <td class="text-end">{{ g.costo_netto ? money(g.costo_netto, g.valuta_sigla) : "—" }}</td>
-              <td class="text-center">{{ g.margine_pct != null ? `${g.margine_pct}%` : "—" }}</td>
-              <td class="text-end">{{ money(g.importo_netto, g.valuta_sigla) }}</td>
-              <td class="text-end">{{ money(g.importo_iva, g.valuta_sigla) }}</td>
+              <td class="text-end">
+                {{ g.costo_netto ? money(g.costo_netto, g.valuta_sigla) : "—" }}
+              </td>
+              <td class="text-center">
+                {{ g.margine_pct != null ? `${g.margine_pct}%` : "—" }}
+              </td>
+              <td class="text-end">
+                {{ money(g.importo_netto, g.valuta_sigla) }}
+              </td>
+              <td class="text-end">
+                {{ money(g.importo_iva, g.valuta_sigla) }}
+              </td>
               <td class="text-end font-weight-medium">
                 {{ money(g.importo_netto + g.importo_iva, g.valuta_sigla) }}
               </td>
@@ -48,19 +64,32 @@
             <thead>
               <tr>
                 <th>{{ t("invoicing.invoice.agent") }}</th>
-                <th class="text-center">{{ t("invoicing.invoice.summary.currency") }}</th>
+                <th class="text-center">
+                  {{ t("invoicing.invoice.summary.currency") }}
+                </th>
                 <th class="text-end">{{ t("invoicing.invoice.cost") }}</th>
                 <th class="text-center">{{ t("invoicing.invoice.margin") }}</th>
                 <th class="text-end">{{ t("invoicing.invoice.net") }}</th>
               </tr>
             </thead>
             <tbody>
-              <tr v-for="(g, i) in byAgent" :key="`${g.id_agente ?? 'none'}-${g.valuta_sigla}-${i}`">
+              <tr
+                v-for="(g, i) in byAgent"
+                :key="`${g.id_agente ?? 'none'}-${g.valuta_sigla}-${i}`"
+              >
                 <td>{{ g.agente_nombre || "—" }}</td>
                 <td class="text-center">{{ g.valuta_sigla }}</td>
-                <td class="text-end">{{ g.costo_netto ? money(g.costo_netto, g.valuta_sigla) : "—" }}</td>
-                <td class="text-center">{{ g.margine_pct != null ? `${g.margine_pct}%` : "—" }}</td>
-                <td class="text-end">{{ money(g.importo_netto, g.valuta_sigla) }}</td>
+                <td class="text-end">
+                  {{
+                    g.costo_netto ? money(g.costo_netto, g.valuta_sigla) : "—"
+                  }}
+                </td>
+                <td class="text-center">
+                  {{ g.margine_pct != null ? `${g.margine_pct}%` : "—" }}
+                </td>
+                <td class="text-end">
+                  {{ money(g.importo_netto, g.valuta_sigla) }}
+                </td>
               </tr>
             </tbody>
           </v-table>
@@ -76,7 +105,9 @@
             <thead>
               <tr>
                 <th>{{ t("invoicing.invoice.client") }}</th>
-                <th class="text-center">{{ t("invoicing.invoice.summary.currency") }}</th>
+                <th class="text-center">
+                  {{ t("invoicing.invoice.summary.currency") }}
+                </th>
                 <th class="text-end">{{ t("invoicing.invoice.cost") }}</th>
                 <th class="text-center">{{ t("invoicing.invoice.margin") }}</th>
                 <th class="text-end">{{ t("invoicing.invoice.net") }}</th>
@@ -95,9 +126,17 @@
                   </button>
                 </td>
                 <td class="text-center">{{ g.valuta_sigla }}</td>
-                <td class="text-end">{{ g.costo_netto ? money(g.costo_netto, g.valuta_sigla) : "—" }}</td>
-                <td class="text-center">{{ g.margine_pct != null ? `${g.margine_pct}%` : "—" }}</td>
-                <td class="text-end">{{ money(g.importo_netto, g.valuta_sigla) }}</td>
+                <td class="text-end">
+                  {{
+                    g.costo_netto ? money(g.costo_netto, g.valuta_sigla) : "—"
+                  }}
+                </td>
+                <td class="text-center">
+                  {{ g.margine_pct != null ? `${g.margine_pct}%` : "—" }}
+                </td>
+                <td class="text-end">
+                  {{ money(g.importo_netto, g.valuta_sigla) }}
+                </td>
               </tr>
             </tbody>
           </v-table>
@@ -122,6 +161,7 @@
  */
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
+import { formatAmount } from "@shared/utils/format";
 import type {
   InvoiceAggregateGroup,
   InvoiceListAggregates,
@@ -132,18 +172,21 @@ const emit = defineEmits<{
   filterByClient: [group: InvoiceAggregateGroup];
 }>();
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const open = ref<number[]>([]);
 
 const summary = computed(() => props.aggregates?.summary ?? []);
 const byClient = computed(() => props.aggregates?.by_client ?? []);
 const byAgent = computed(() => props.aggregates?.by_agent ?? []);
 const hasData = computed(
-  () => summary.value.length > 0 || byClient.value.length > 0 || byAgent.value.length > 0,
+  () =>
+    summary.value.length > 0 ||
+    byClient.value.length > 0 ||
+    byAgent.value.length > 0,
 );
 
 function money(v: number, cur: string): string {
-  return `${Number(v ?? 0).toLocaleString("it-IT", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${cur || "EUR"}`;
+  return formatAmount(v, cur || "EUR", locale.value);
 }
 </script>
 

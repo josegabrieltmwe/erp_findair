@@ -1,4 +1,6 @@
 import { computed, ref } from "vue";
+import { useI18n } from "vue-i18n";
+import { formatAmount } from "@shared/utils/format";
 import {
   currenciesService,
   type CurrencyOption,
@@ -11,19 +13,26 @@ import {
 export const DEFAULT_INVOICE_CURRENCY = "EUR";
 
 /** Siglas unicas en mayuscula, EUR primero y el resto por orden alfabetico. */
-export function currencyCodes(list: ReadonlyArray<Pick<CurrencyOption, "sigla">>): string[] {
+export function currencyCodes(
+  list: ReadonlyArray<Pick<CurrencyOption, "sigla">>,
+): string[] {
   const set = new Set<string>([DEFAULT_INVOICE_CURRENCY]);
   for (const c of list) {
-    const s = String(c.sigla ?? "").trim().toUpperCase();
+    const s = String(c.sigla ?? "")
+      .trim()
+      .toUpperCase();
     if (/^[A-Z]{3}$/.test(s)) set.add(s);
   }
   const rest = [...set].filter((s) => s !== DEFAULT_INVOICE_CURRENCY).sort();
   return [DEFAULT_INVOICE_CURRENCY, ...rest];
 }
 
-export function formatInvoiceAmount(v: number | null | undefined, currency: string): string {
-  const n = Number(v ?? 0).toLocaleString("it-IT", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  return `${n} ${currency || DEFAULT_INVOICE_CURRENCY}`;
+export function formatInvoiceAmount(
+  v: number | null | undefined,
+  currency: string,
+  locale?: string,
+): string {
+  return formatAmount(v, currency || DEFAULT_INVOICE_CURRENCY, locale);
 }
 
 export function useInvoiceCurrency() {
@@ -42,7 +51,9 @@ export function useInvoiceCurrency() {
   function reset(): void {
     currency.value = DEFAULT_INVOICE_CURRENCY;
   }
-  const money = (v: number): string => formatInvoiceAmount(v, currency.value);
+  const { locale } = useI18n();
+  const money = (v: number): string =>
+    formatInvoiceAmount(v, currency.value, locale.value);
 
   return { currency, options, load, reset, money };
 }
