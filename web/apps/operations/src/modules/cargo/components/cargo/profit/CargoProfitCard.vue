@@ -51,10 +51,11 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
+import { formatAmount } from "@shared/utils/format";
 import { useCargoStore } from "@cargo/stores/cargo.store";
 import CardHeader from "@cargo/components/shell/CardHeader.vue";
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const cargo = useCargoStore();
 
 function num(v: unknown): number {
@@ -78,14 +79,7 @@ const utileRealeLabel = computed(() =>
 );
 
 function fmt(v: number): string {
-  try {
-    return new Intl.NumberFormat([], {
-      style: "currency",
-      currency: "EUR",
-    }).format(v);
-  } catch {
-    return `${v.toFixed(2)} EUR`;
-  }
+  return formatAmount(v, "EUR", locale.value);
 }
 
 function pct(margin: number, base: number): string {

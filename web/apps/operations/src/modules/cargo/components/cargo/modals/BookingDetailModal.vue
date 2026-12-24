@@ -89,7 +89,12 @@
               <span class="text-medium-emphasis">
                 {{ detail.credential_account.label || "—" }}
               </span>
-              <v-chip size="x-small" variant="tonal" color="default" class="ms-1">
+              <v-chip
+                size="x-small"
+                variant="tonal"
+                color="default"
+                class="ms-1"
+              >
                 {{ t("cargo.bookingdetail.credential_unverified") }}
               </v-chip>
             </template>
@@ -167,8 +172,8 @@
             </div>
             <div class="text-caption">
               {{ detail.product_description
-              }}<span v-if="detail.product_code"
-                > ({{ detail.product_code }})</span
+              }}<span v-if="detail.product_code">
+                ({{ detail.product_code }})</span
               >
             </div>
           </v-col>
@@ -178,8 +183,8 @@
             </div>
             <div class="text-caption">
               {{ detail.commodity_description
-              }}<span v-if="detail.commodity_class"
-                > ({{ detail.commodity_class }})</span
+              }}<span v-if="detail.commodity_class">
+                ({{ detail.commodity_class }})</span
               >
             </div>
           </v-col>
@@ -205,16 +210,19 @@
               {{ detail.agent_iata_confirmed }}
             </div>
           </v-col>
-          <v-col v-if="detail?.known_shipper !== null && detail?.known_shipper !== undefined" cols="6" sm="4">
+          <v-col
+            v-if="
+              detail?.known_shipper !== null &&
+              detail?.known_shipper !== undefined
+            "
+            cols="6"
+            sm="4"
+          >
             <div class="text-caption text-medium-emphasis">
               {{ t("cargo.bookingdetail.known_shipper") }}
             </div>
             <div class="text-caption">
-              {{
-                detail.known_shipper
-                  ? t("common.yes")
-                  : t("common.no")
-              }}
+              {{ detail.known_shipper ? t("common.yes") : t("common.no") }}
             </div>
           </v-col>
           <v-col v-if="co2eTotal !== null" cols="6" sm="4">
@@ -239,8 +247,12 @@
               {{ t("cargo.bookingdetail.supplier_total") }}
             </div>
             <div class="text-caption">
-              {{ detail.quotation.currency ?? "EUR" }}
-              {{ Number(detail.quotation.supplier_total ?? 0).toFixed(2) }}
+              {{
+                money(
+                  detail.quotation.supplier_total,
+                  detail.quotation.currency,
+                )
+              }}
             </div>
           </v-col>
           <v-col cols="6" sm="3">
@@ -248,15 +260,22 @@
               {{ t("cargo.bookingdetail.client_total") }}
             </div>
             <div class="text-caption font-weight-medium">
-              {{ detail.quotation.currency ?? "EUR" }}
-              {{ Number(detail.quotation.client_total ?? 0).toFixed(2) }}
+              {{
+                money(detail.quotation.client_total, detail.quotation.currency)
+              }}
             </div>
           </v-col>
-          <v-col v-if="detail.quotation.margin_percent !== null" cols="6" sm="3">
+          <v-col
+            v-if="detail.quotation.margin_percent !== null"
+            cols="6"
+            sm="3"
+          >
             <div class="text-caption text-medium-emphasis">
               {{ t("cargo.bookingdetail.margin") }}
             </div>
-            <div class="text-caption">{{ detail.quotation.margin_percent }}%</div>
+            <div class="text-caption">
+              {{ detail.quotation.margin_percent }}%
+            </div>
           </v-col>
           <v-col cols="6" sm="3">
             <div class="text-caption text-medium-emphasis">
@@ -286,8 +305,12 @@
             <tr>
               <th>{{ t("cargo.col.code") }}</th>
               <th>{{ t("cargo.col.description") }}</th>
-              <th class="text-end">{{ t("cargo.bookingdetail.supplier_total") }}</th>
-              <th class="text-end">{{ t("cargo.bookingdetail.client_total") }}</th>
+              <th class="text-end">
+                {{ t("cargo.bookingdetail.supplier_total") }}
+              </th>
+              <th class="text-end">
+                {{ t("cargo.bookingdetail.client_total") }}
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -295,10 +318,10 @@
               <td class="text-caption">{{ c.code }}</td>
               <td class="text-caption">{{ c.name }}</td>
               <td class="text-caption text-end">
-                {{ Number(c.supplier_amount ?? 0).toFixed(2) }}
+                {{ money(c.supplier_amount, detail.quotation.currency) }}
               </td>
               <td class="text-caption text-end">
-                {{ Number(c.client_amount ?? 0).toFixed(2) }}
+                {{ money(c.client_amount, detail.quotation.currency) }}
               </td>
             </tr>
           </tbody>
@@ -354,7 +377,7 @@
               <td class="text-caption">{{ f.code }}</td>
               <td class="text-caption">{{ f.name }}</td>
               <td class="text-caption text-end">
-                {{ f.currency ?? "EUR" }} {{ Number(f.amount ?? 0).toFixed(2) }}
+                {{ money(f.amount, f.currency) }}
               </td>
             </tr>
           </tbody>
@@ -364,7 +387,7 @@
                 {{ t("cargo.col.total") }}
               </td>
               <td class="text-caption font-weight-bold text-end">
-                {{ feesTotalCurrency ?? "EUR" }} {{ feesTotal.toFixed(2) }}
+                {{ money(feesTotal, feesTotalCurrency) }}
               </td>
             </tr>
           </tfoot>
@@ -443,6 +466,7 @@
 
 <script setup lang="ts">
 import { useI18n } from "vue-i18n";
+import { formatAmount } from "@shared/utils/format";
 import EmptyState from "@shared/ui/EmptyState.vue";
 import { computed, ref, watch } from "vue";
 import { useUiStore } from "@cargo/stores/ui.store";
@@ -457,7 +481,7 @@ import { idSupportsStage } from "@cargo/services/booking_provider";
 import ModalWrapper from "./ModalWrapper.vue";
 import { useToastStore } from "@cargo/stores/toast.store";
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const toasts = useToastStore();
 const ui = useUiStore();
 const store = useCargoFlightManagerStore();
@@ -500,6 +524,10 @@ const canCancel = computed(() => {
   return s === "confirmed" || s === "pending";
 });
 
+function money(v: unknown, cur?: string | null): string {
+  return formatAmount(Number(v ?? 0), cur || "EUR", locale.value);
+}
+
 const feesTotal = computed(() => {
   const v = detail.value?.computed?.fees_total;
   return typeof v === "number" ? v : null;
@@ -537,14 +565,14 @@ const hasShipmentInfo = computed(() => {
   if (!d) return false;
   return Boolean(
     d.origin_address ||
-      d.destination_address ||
-      d.product_description ||
-      d.commodity_description ||
-      d.chargeable_weight_kg ||
-      d.time_of_availability_at ||
-      d.agent_iata_confirmed ||
-      d.known_shipper !== null ||
-      co2eTotal.value !== null,
+    d.destination_address ||
+    d.product_description ||
+    d.commodity_description ||
+    d.chargeable_weight_kg ||
+    d.time_of_availability_at ||
+    d.agent_iata_confirmed ||
+    d.known_shipper !== null ||
+    co2eTotal.value !== null,
   );
 });
 

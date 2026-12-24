@@ -55,7 +55,7 @@ defineEmits<{ (e: 'click'): void }>();
 const formatted = computed<string>(() => {
   if (props.unavailable && props.value == null) return 'n/d';
   if (props.value == null) return '—';
-  return props.value.toLocaleString('en-US');
+  return props.value.toLocaleString();
 });
 </script>
 

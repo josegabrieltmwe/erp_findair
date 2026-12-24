@@ -211,6 +211,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
+import { formatAmount } from "@shared/utils/format";
 import { storeToRefs } from "pinia";
 import { useShipmentStore } from "@shipment/stores/shipment.store";
 import { useShipmentStatus } from "@shipment/composables/useShipmentStatus";
@@ -226,7 +227,7 @@ import type { ShipmentTab } from "@shipment/services/shipment.types";
 
 defineEmits<{ (e: "navigate", tab: ShipmentTab): void }>();
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const toasts = useToastStore();
 const store = useShipmentStore();
 const { shipment, destination, pickup } = storeToRefs(store);
@@ -288,15 +289,14 @@ const hasInsurance = computed(
 function formatKg(v: unknown): string {
   const n = Number(v ?? 0);
   if (!Number.isFinite(n)) return "0";
-  return n.toLocaleString("en-US", { maximumFractionDigits: 2 });
+  return new Intl.NumberFormat(locale.value, {
+    maximumFractionDigits: 2,
+  }).format(n);
 }
 function formatMoney(v: unknown): string {
   const n = Number(v ?? 0);
   if (!Number.isFinite(n)) return "0.00";
-  return n.toLocaleString("en-US", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
+  return formatAmount(n, undefined, locale.value);
 }
 </script>
 

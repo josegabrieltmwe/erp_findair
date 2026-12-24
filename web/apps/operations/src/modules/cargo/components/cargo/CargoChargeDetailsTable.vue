@@ -98,6 +98,7 @@
 import EmptyState from "@shared/ui/EmptyState.vue";
 import { ref, watch, onMounted, computed } from "vue";
 import { useI18n } from "vue-i18n";
+import { formatAmount } from "@shared/utils/format";
 import { storeToRefs } from "pinia";
 import { useCargoStore } from "@cargo/stores/cargo.store";
 import { chargeDetailsService } from "@cargo/services/cargo.service";
@@ -105,7 +106,7 @@ import type { CargoChargeDetail } from "@cargo/services/cargo.types";
 import { profitService } from "@cargo/services/profit.service";
 import { useToastStore } from "@cargo/stores/toast.store";
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const store = useCargoStore();
 const { id } = storeToRefs(store);
 const toasts = useToastStore();
@@ -280,10 +281,7 @@ async function recomputeProfit(): Promise<void> {
 function fmt(v: unknown): string {
   const n = Number(v ?? 0);
   if (!Number.isFinite(n) || n === 0) return "—";
-  return n.toLocaleString("en-US", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
+  return formatAmount(n, undefined, locale.value);
 }
 
 function tipoColor(tipo: string): string {

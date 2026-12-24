@@ -27,7 +27,11 @@
         <span
           v-if="toReviewCount || hasPending"
           class="topbar-iconbtn-dot"
-          :style="toReviewCount ? { background: 'rgb(var(--v-theme-error))' } : undefined"
+          :style="
+            toReviewCount
+              ? { background: 'rgb(var(--v-theme-error))' }
+              : undefined
+          "
         />
       </button>
     </template>
@@ -108,14 +112,18 @@
 <script setup lang="ts">
 import { computed, onMounted, watch } from "vue";
 import { useI18n } from "vue-i18n";
+import { formatAmount } from "@shared/utils/format";
 import { storeToRefs } from "pinia";
 import { useRoute } from "vue-router";
 import { useUiStore } from "@cargo/stores/ui.store";
 import { useCargoStore } from "@cargo/stores/cargo.store";
 import { useCargoOffersStore } from "@cargo/stores/cargo_offers.store";
-import { offerNeedsReview, type CargoOffer } from "@cargo/services/cargo_offers.service";
+import {
+  offerNeedsReview,
+  type CargoOffer,
+} from "@cargo/services/cargo_offers.service";
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const ui = useUiStore();
 const store = useCargoOffersStore();
 const cargoStore = useCargoStore();
@@ -132,7 +140,9 @@ function hasReply(o: CargoOffer): boolean {
 const repliedCount = computed(() => store.rows.filter(hasReply).length);
 
 /** Respuestas de aerolínea que el operador aún no ha revisado (`ofstat` del legado). */
-const toReviewCount = computed(() => store.rows.filter(offerNeedsReview).length);
+const toReviewCount = computed(
+  () => store.rows.filter(offerNeedsReview).length,
+);
 
 /** Hay RFQ enviadas que aún no han contestado: se avisa en la barra. */
 const hasPending = computed(
@@ -156,10 +166,11 @@ const highlight = computed(() => {
   const cost = Number(pick.costo);
   const amount =
     cost > 0
-      ? `${cost.toLocaleString(undefined, {
-          minimumFractionDigits: 2,
-          maximumFractionDigits: 2,
-        })} ${pick.change_valuta ?? ""}`.trim()
+      ? formatAmount(
+          cost,
+          String(pick.change_valuta ?? "").trim() || undefined,
+          locale.value,
+        )
       : "—";
   return { carrier, amount, isWinner: pick.accettata === "S" };
 });

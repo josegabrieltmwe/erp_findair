@@ -551,7 +551,7 @@ import {
   type ShipmentBulkActionId,
 } from "@shipment/listing/shipment-work-views";
 
-const { t, te } = useI18n();
+const { t, te, locale } = useI18n();
 const router = useRouter();
 const route = useRoute();
 const store = useShipmentListStore();
@@ -771,7 +771,9 @@ const SORT_KEY_MAP: Record<string, NonNullable<typeof state.value.sort>> = {
   weight: "sp.peso_tassato",
 };
 
-const totalFormatted = computed(() => total.value.toLocaleString("en-US"));
+const totalFormatted = computed(() =>
+  new Intl.NumberFormat(locale.value).format(total.value),
+);
 
 /** «· Página X de Y» junto al total; solo en modo paginado (el infinito no tiene páginas). */
 const pageInfo = computed(() => {
@@ -780,7 +782,7 @@ const pageInfo = computed(() => {
     1,
     Math.ceil(total.value / Math.max(1, state.value.per_page)),
   );
-  return ` · ${t("common.page")} ${state.value.page} ${t("common.of")} ${pages.toLocaleString("en-US")}`;
+  return ` · ${t("common.page")} ${state.value.page} ${t("common.of")} ${new Intl.NumberFormat(locale.value).format(pages)}`;
 });
 
 /**
