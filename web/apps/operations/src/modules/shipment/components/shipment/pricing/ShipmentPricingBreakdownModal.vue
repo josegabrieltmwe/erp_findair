@@ -173,8 +173,9 @@
                 t("shipment.modals.pricing.insurance")
               }}</v-list-item-title>
               <v-list-item-subtitle>
-                {{ breakdown.insurance.amount.toFixed(2) }}
-                {{ breakdown.insurance.valuta }}
+                {{
+                  fmt(breakdown.insurance.amount, breakdown.insurance.valuta)
+                }}
               </v-list-item-subtitle>
               <template #append>
                 <span class="text-h6">{{

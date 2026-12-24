@@ -188,6 +188,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from "vue";
 import { useI18n } from "vue-i18n";
+import { formatMoney } from "@shipment/utils/currency";
 import { useRouter } from "vue-router";
 import { storeToRefs } from "pinia";
 import { useShipmentStore } from "@shipment/stores/shipment.store";
@@ -268,10 +269,7 @@ function fatturaTone(kind: string): string {
   return FATT_KIND_TONE[kind] ?? "client";
 }
 function formatAmount(amount: number): string {
-  return `${amount.toLocaleString(undefined, {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })} €`;
+  return formatMoney(amount, "EUR");
 }
 
 // Linked cargo (legacy spedy_form.php spedcrg button → pp=spedyc).

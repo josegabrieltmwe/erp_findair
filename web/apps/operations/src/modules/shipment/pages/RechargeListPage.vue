@@ -273,11 +273,11 @@ import type {
 import RechargeFilterPanel, {
   type RechargeFilters,
 } from "@shipment/components/recharge/RechargeFilterPanel.vue";
-import { formatMoneyIT, formatWeightKg } from "@shared/utils/format";
+import { formatAmount, formatWeightKg } from "@shared/utils/format";
 import EmptyState from "@shared/ui/EmptyState.vue";
 import StatusChip, { type StatusEntry } from "@shared/ui/StatusChip.vue";
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const router = useRouter();
 const route = useRoute();
 const store = useRechargeListStore();
@@ -374,7 +374,8 @@ const dataSource = computed<ListSource<RechargeListRow>>(() => ({
 // Moneda/peso vía utilidades compartidas (@shared/utils/format): estilo IT
 // "€ 1.234,56" — coherente con el resto de la app shipment (CostiCard, etc.) —
 // y coerción a number incluida (evita "toFixed is not a function").
-const fmtEur = (v: number | string): string => formatMoneyIT(v);
+const fmtEur = (v: number | string): string =>
+  formatAmount(v, "EUR", locale.value);
 const fmtKg = (v: number | string): string => formatWeightKg(v);
 function weightClass(r: RechargeListRow): string {
   return Number(r.delta_peso ?? 0) > 0 ? "rl-pos" : "";

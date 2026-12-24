@@ -1,6 +1,14 @@
+import { formatAmount } from "@shared/utils/format";
+import { i18n } from "@shipment/plugins/i18n";
+
 /**
- * Re-export del formateo de moneda compartido. `formatMoney` mantiene el estilo
- * italiano ("€ 1.234,56") que ya usaban los consumidores de esta app; la
- * implementación vive ahora en @shared/utils/format (fuente única).
+ * Importe con el idioma activo y los decimales de su moneda (D9). Antes reexportaba `formatMoneyIT` (estilo italiano
+ * fijo «€ 1.234,56»). Lee el idioma del i18n global, así que sigue siendo reactivo dentro de plantillas y computeds.
  */
-export { formatMoneyIT as formatMoney } from "@shared/utils/format";
+export function formatMoney(
+  amount: number | string | null | undefined,
+  currency = "EUR",
+): string {
+  const loc = (i18n.global as { locale?: { value?: string } }).locale?.value;
+  return formatAmount(amount, currency, loc ? String(loc) : undefined);
+}

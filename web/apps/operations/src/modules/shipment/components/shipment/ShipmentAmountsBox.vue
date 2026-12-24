@@ -242,7 +242,7 @@
             {{ t("shipment.modals.costi.margin") }}
           </span>
           <span class="margin-strip__value" :class="marginClass">
-            {{ prefix }} {{ margin.toFixed(2) }}
+            {{ prefix }} {{ formatAmount(margin, undefined, locale) }}
             <span v-if="marginPct !== null" class="text-caption ms-1">
               · {{ marginPct.toFixed(1) }}%
             </span>
@@ -303,6 +303,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
+import { formatAmount } from "@shared/utils/format";
 import { storeToRefs } from "pinia";
 import { VCard, VCardText } from "vuetify/components";
 import { useShipmentStore } from "@shipment/stores/shipment.store";
@@ -319,7 +320,7 @@ import FieldHelpTooltip from "@shared/ui/FieldHelpTooltip.vue";
 
 defineProps<{ embedded?: boolean }>();
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const store = useShipmentStore();
 const ui = useUiStore();
 const { shipment } = storeToRefs(store);

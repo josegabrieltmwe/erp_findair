@@ -469,6 +469,7 @@ import { detailHref as spaDetailHref } from "@shared/platform/navTargets";
 import EmptyState from "@shared/ui/EmptyState.vue";
 import { computed, onBeforeUnmount, onDeactivated, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
+import { formatAmount } from "@shared/utils/format";
 import { useRouter, useRoute } from "vue-router";
 import { storeToRefs } from "pinia";
 import {
@@ -1689,7 +1690,9 @@ function statusBadges(
   }
   if (item.cod.amount > 0) {
     out.push({
-      label: t("enums.cod_amount", { amount: item.cod.amount.toFixed(2) }),
+      label: t("enums.cod_amount", {
+        amount: formatAmount(item.cod.amount, undefined, locale.value),
+      }),
       color: item.cod.collected === "CLC" ? "success" : "warning",
     });
   }
