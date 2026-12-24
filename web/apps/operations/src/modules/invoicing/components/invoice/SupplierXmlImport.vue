@@ -255,6 +255,7 @@
 import { computed, ref } from "vue";
 import { useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
+import { formatAmount } from "@shared/utils/format";
 import {
   canConfirmImport,
   classifyImportError,
@@ -266,7 +267,7 @@ import {
 import { useToastStore } from "../../stores/toast.store";
 
 const emit = defineEmits<{ imported: [number] }>();
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const router = useRouter();
 const toasts = useToastStore();
 
@@ -287,7 +288,11 @@ const canConfirm = computed(() =>
 );
 
 function money(v: unknown): string {
-  return `${Number(v ?? 0).toLocaleString("it-IT", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${preview.value?.divisa || "EUR"}`;
+  return formatAmount(
+    v as number,
+    preview.value?.divisa || "EUR",
+    locale.value,
+  );
 }
 
 function reset(): void {

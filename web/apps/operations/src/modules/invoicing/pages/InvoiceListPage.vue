@@ -461,6 +461,7 @@
 import { reactive, computed, ref, onMounted } from "vue";
 import { useRouter, useRoute } from "vue-router";
 import { useI18n } from "vue-i18n";
+import { formatAmount } from "@shared/utils/format";
 import DashboardShell from "@shared/listing/DashboardShell.vue";
 import OperationsNav from "@shared/platform/OperationsNav.vue";
 import ListingDataView from "@shared/listing/ListingDataView.vue";
@@ -506,7 +507,7 @@ import {
 /** Fila con `id` numérico que exige el contrato genérico ListSource. */
 type IdRow = { id: number };
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const router = useRouter();
 const route = useRoute();
 const store = useInvoiceListStore();
@@ -760,7 +761,7 @@ const sdiStatusMap = computed<Record<string, StatusEntry>>(() =>
   ),
 );
 function money(v: number | string, cur: string): string {
-  return `${Number(v ?? 0).toLocaleString("it-IT", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${cur || "EUR"}`;
+  return formatAmount(v, cur || "EUR", locale.value);
 }
 
 // Aplica los filtros que llegan del drawer (InvoiceFilterPanel).

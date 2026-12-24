@@ -146,6 +146,7 @@ import { todayLocal } from "@shared/utils/date";
 import { ref, computed, watch } from "vue";
 import { useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
+import { formatAmount } from "@shared/utils/format";
 import { anagraficaService } from "../../services/anagrafica.service";
 import {
   invoiceService,
@@ -159,7 +160,7 @@ const emit = defineEmits<{
   created: [number];
 }>();
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const router = useRouter();
 const toasts = useToastStore();
 
@@ -218,7 +219,7 @@ const selectedTotal = computed(() =>
 );
 
 function money(v: number): string {
-  return `${Number(v ?? 0).toLocaleString("it-IT", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} EUR`;
+  return formatAmount(v, "EUR", locale.value);
 }
 function today(): string {
   return todayLocal();
