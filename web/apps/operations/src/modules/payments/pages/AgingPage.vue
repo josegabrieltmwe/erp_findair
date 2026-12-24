@@ -32,7 +32,7 @@
               {{ t("payments.aging.total_outstanding") }}
             </div>
             <div class="text-h5">
-              {{ money(store.data.summary.total_outstanding) }}
+              {{ money(store.data.summary.total_outstanding) }} {{ cur }}
             </div>
           </v-card>
         </v-col>
@@ -42,11 +42,29 @@
               {{ t("payments.aging.total_overdue") }}
             </div>
             <div class="text-h5">
-              {{ money(store.data.summary.total_overdue) }}
+              {{ money(store.data.summary.total_overdue) }} {{ cur }}
             </div>
           </v-card>
         </v-col>
       </v-row>
+
+      <v-alert
+        v-for="o in store.data.other_currencies ?? []"
+        :key="o.currency"
+        type="info"
+        variant="tonal"
+        density="compact"
+        class="mb-3"
+        data-testid="aging-other-currency"
+      >
+        {{ t("payments.aging.other_currency") }} {{ o.currency }}:
+        {{ t("payments.aging.total_outstanding") }}
+        <strong
+          >{{ money(o.summary.total_outstanding) }} {{ o.currency }}</strong
+        >
+        · {{ t("payments.aging.total_overdue") }}
+        <strong>{{ money(o.summary.total_overdue) }} {{ o.currency }}</strong>
+      </v-alert>
 
       <v-row>
         <v-col v-for="b in bandList" :key="b.key" cols="6" md="3">
@@ -59,7 +77,7 @@
             <div class="text-caption text-medium-emphasis">
               {{ t(`payments.aging.band_${b.key}`) }}
             </div>
-            <div class="text-h6 mt-1">{{ money(b.amount) }}</div>
+            <div class="text-h6 mt-1">{{ money(b.amount) }} {{ cur }}</div>
             <div class="text-caption">
               {{ t("payments.aging.count", { count: b.count }) }}
             </div>
@@ -83,12 +101,12 @@
           @click:row="onCustomerRow"
         >
           <template #[`item.total`]="{ item }">{{
-            money(item.total)
+            `${money(item.total)} ${cur}`
           }}</template>
           <template #[`item.overdue`]="{ item }">
             <span
               :class="{ 'text-error font-weight-medium': item.overdue > 0 }"
-              >{{ money(item.overdue) }}</span
+              >{{ `${money(item.overdue)} ${cur}` }}</span
             >
           </template>
         </v-data-table>
@@ -116,6 +134,9 @@ const BANDS: { key: AgingBandKey }[] = [
   { key: "61_90" },
   { key: "90_plus" },
 ];
+
+/** Moneda del informe principal (D5). */
+const cur = computed(() => store.data?.currency ?? "EUR");
 
 const bandList = computed(() =>
   BANDS.map((b) => ({

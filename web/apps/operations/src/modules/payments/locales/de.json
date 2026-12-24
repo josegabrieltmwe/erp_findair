@@ -33,7 +33,8 @@
       "days_overdue": "{days} Tage überfällig",
       "customer_legal": "Kunde in rechtlichem Inkasso",
       "customer_blocked": "Kunde gesperrt",
-      "legal_amount": "In rechtlichem Inkasso"
+      "legal_amount": "In rechtlichem Inkasso",
+      "other_currencies": "In anderen Währungen"
     },
     "statop": {
       "O": "Offen",
@@ -100,7 +101,8 @@
       "count": "{count} Raten",
       "by_customer": "Nach Kunde",
       "col_total": "Offen",
-      "col_overdue": "Überfällig"
+      "col_overdue": "Überfällig",
+      "other_currency": "Andere Währung:"
     },
     "reconciliation": {
       "title": "Bankabstimmung",

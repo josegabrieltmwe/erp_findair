@@ -87,6 +87,15 @@ export interface PaymentListResult {
   totalAmount: number;
   /** Subtotal de cuotas de clientes en gestión legal (paridad visual legacy pagam_list.php:138-146). */
   amountLegal: number;
+  /** Moneda de totalAmount/amountLegal (D5: nunca se suman monedas distintas). */
+  currency: string;
+  /** Totales por moneda; solo importa cuando hay más de una. */
+  byCurrency: {
+    currency: string;
+    total: number;
+    amount: number;
+    amountLegal: number;
+  }[];
 }
 
 export interface PaymentMethod {
@@ -140,6 +149,13 @@ export interface AgingResult {
   summary: { total_outstanding: number; total_overdue: number };
   bands: Record<AgingBandKey, AgingBand>;
   by_customer: AgingCustomerRow[];
+  /** Moneda de este informe (D5). */
+  currency?: string;
+  /** Informes de otras monedas, aparte y sin sumar. */
+  other_currencies?: {
+    currency: string;
+    summary: { total_outstanding: number; total_overdue: number };
+  }[];
 }
 
 export type StatementFormat = "mt940" | "camt053" | "csv";

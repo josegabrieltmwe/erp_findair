@@ -33,7 +33,8 @@
       "days_overdue": "{days} giorni di ritardo",
       "customer_legal": "Cliente in gestione legale del credito",
       "customer_blocked": "Cliente bloccato",
-      "legal_amount": "In gestione legale"
+      "legal_amount": "In gestione legale",
+      "other_currencies": "In altre valute"
     },
     "statop": {
       "O": "Aperte",
@@ -100,7 +101,8 @@
       "count": "{count} rate",
       "by_customer": "Per cliente",
       "col_total": "Da incassare",
-      "col_overdue": "Scaduto"
+      "col_overdue": "Scaduto",
+      "other_currency": "Altra valuta:"
     },
     "reconciliation": {
       "title": "Riconciliazione bancaria",

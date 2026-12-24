@@ -33,7 +33,8 @@
       "days_overdue": "{days} dagen achterstallig",
       "customer_legal": "Klant in juridische incasso",
       "customer_blocked": "Klant geblokkeerd",
-      "legal_amount": "In juridische incasso"
+      "legal_amount": "In juridische incasso",
+      "other_currencies": "In andere valuta"
     },
     "statop": {
       "O": "Open",
@@ -100,7 +101,8 @@
       "count": "{count} termijnen",
       "by_customer": "Per klant",
       "col_total": "Openstaand",
-      "col_overdue": "Achterstallig"
+      "col_overdue": "Achterstallig",
+      "other_currency": "Andere valuta:"
     },
     "reconciliation": {
       "title": "Bankafstemming",

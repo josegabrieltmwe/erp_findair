@@ -33,7 +33,8 @@
       "days_overdue": "{days} días de retraso",
       "customer_legal": "Cliente en gestión legal de deuda",
       "customer_blocked": "Cliente bloqueado",
-      "legal_amount": "En gestión legal"
+      "legal_amount": "En gestión legal",
+      "other_currencies": "En otras monedas"
     },
     "statop": {
       "O": "Abiertas",
@@ -100,7 +101,8 @@
       "count": "{count} cuotas",
       "by_customer": "Por cliente",
       "col_total": "Pendiente",
-      "col_overdue": "Vencido"
+      "col_overdue": "Vencido",
+      "other_currency": "Otra moneda:"
     },
     "reconciliation": {
       "title": "Conciliación bancaria",
