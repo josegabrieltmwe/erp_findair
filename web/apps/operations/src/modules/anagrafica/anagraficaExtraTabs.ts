@@ -7,6 +7,7 @@ import FornitoriAccntPartnerTab from "@shared/fornitori_accnt/feature/FornitoriA
 import AiCredentialsPartnerTab from "@shared/ai_credentials/feature/AiCredentialsPartnerTab.vue";
 import PartnerSmtpPartnerTab from "@shared/partner_smtp/feature/PartnerSmtpPartnerTab.vue";
 import BookingMailPartnerTab from "@shared/booking_mail/feature/BookingMailPartnerTab.vue";
+import CommPolicyTab from "@shared/comm_policy/feature/CommPolicyTab.vue";
 import DatosFiscalesAnagraficaTab from "@/modules/invoicing/components/fiscal/DatosFiscalesAnagraficaTab.vue";
 
 /**
@@ -111,6 +112,15 @@ export function anagraficaExtraTabs(): AnagraficaExtraTab[] {
       visible: (record) =>
         String(record.tipo ?? "").toUpperCase() === "P" ||
         Number(record.id) === 1,
+    },
+    {
+      // «Comunicaciones»: switch de envío del sistema y desvío temporal de correo.
+      // El API decide el acceso (TMWE todo; un partner, sus clientes).
+      key: "comm_policy",
+      label: t("anagrafica_tabs.comm_policy") as string,
+      icon: "mdi-email-lock-outline",
+      component: markRaw(CommPolicyTab),
+      group: "relations",
     },
     {
       // «Datos fiscales» (DISENO §5): ajustes con vigencia y datos que exige

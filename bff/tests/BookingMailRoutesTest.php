@@ -16,6 +16,7 @@ final class BookingMailRoutesTest extends TestCase
         $expected = [
             '/api_anagrafica_contact_booking_mail' => ['GET', 'POST'],
             '/api_anagrafica_booking_mail' => ['GET', 'POST', 'PUT', 'DELETE'],
+            '/api_anagrafica_comm_policy' => ['GET', 'PUT'],
         ];
 
         foreach ($expected as $path => $methods) {

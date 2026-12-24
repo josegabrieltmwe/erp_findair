@@ -3082,6 +3082,30 @@
       }
     }
   },
+  "comm_policy": {
+    "title": "Comunicaciones del sistema",
+    "hint": "Si se apaga, el sistema no envía correos a esta anagrafica (los de acceso y recuperación de clave siguen saliendo).",
+    "enabled": "Puede recibir comunicaciones",
+    "redirect_title": "Desvío temporal",
+    "redirect_hint": "Mientras dure el desvío, los correos de esta anagrafica van a otro buzón.",
+    "redirect_to": "Desviar a",
+    "redirect_until": "Hasta (hora local)",
+    "redirect_until_hint": "Sin fecha, el desvío no caduca hasta que lo quites.",
+    "reason": "Motivo del cambio",
+    "save": "Guardar",
+    "saved": "Cambios guardados.",
+    "history": "Historial",
+    "col_date": "Fecha",
+    "history_empty": "Sin cambios todavía.",
+    "banner_off": "Comunicaciones apagadas",
+    "banner_redirect_until": "Desvío activo hasta {hasta} → {to}",
+    "banner_redirect": "Desvío activo → {to}",
+    "unavailable": "Las comunicaciones aún no están activadas en este servidor.",
+    "state_on": "Activas",
+    "state_off": "Apagadas",
+    "remove_redirect": "Quitar desvío",
+    "future_date": "Escribe una fecha futura."
+  },
   "booking_mail": {
     "hint": "Estos correos reciben un aviso cuando un cliente del partner crea una reserva.",
     "add": "Añadir correo",
