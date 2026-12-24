@@ -14,6 +14,15 @@
       —
       {{ t("shipment.awb.reset_dialog_body") }}
     </p>
+    <v-alert
+      type="warning"
+      variant="tonal"
+      density="compact"
+      class="mb-2"
+      data-testid="awb-reset-warning"
+    >
+      {{ t("shipment.awb.reset_dialog_warning") }}
+    </v-alert>
     <p class="text-caption text-medium-emphasis">
       {{ t("shipment.awb.reset_dialog_note") }}
     </p>
@@ -22,6 +31,15 @@
       <v-btn variant="text" @click="emit('update:modelValue', false)">{{
         t("common.cancel")
       }}</v-btn>
+      <v-btn
+        variant="tonal"
+        color="primary"
+        data-testid="awb-reset-cancel-instead"
+        :disabled="resetting"
+        @click="cancelInstead"
+      >
+        {{ t("shipment.awb.reset_dialog_cancel_instead") }}
+      </v-btn>
       <v-btn variant="flat" color="error" :loading="resetting" @click="submit">
         {{ t("shipment.awb.reset_confirm") }}
       </v-btn>
@@ -50,11 +68,18 @@ const props = defineProps<{
 const emit = defineEmits<{
   "update:modelValue": [value: boolean];
   "reset-done": [];
+  /** El usuario prefiere anular en el transportista: el padre lanza esa acción (con su propia confirmación). */
+  "cancel-at-courier": [];
 }>();
 
 const { t } = useI18n();
 const toasts = useToastStore();
 const resetting = ref(false);
+
+function cancelInstead(): void {
+  emit("update:modelValue", false);
+  emit("cancel-at-courier");
+}
 
 async function submit(): Promise<void> {
   if (!props.shipmentId) return;
