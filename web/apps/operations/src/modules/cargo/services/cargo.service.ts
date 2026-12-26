@@ -376,6 +376,8 @@ export const cargoAddressesService = {
 // ────────────────────────────────────────────────────────────
 
 export interface CargoListRow {
+  /** Cliente autoregistrado (etiqueta «SR»). Solo personal y partners. */
+  self_registration?: import("@shared/listing/selfRegistered").SelfRegistrationMark;
   id: number;
   awb: string;
   rif_cliente: string;

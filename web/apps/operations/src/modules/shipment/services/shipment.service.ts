@@ -283,6 +283,8 @@ export const shipmentService = {
 // ────────────────────────────────────────────────────────────
 
 export interface ShipmentListRow {
+  /** Cliente autoregistrado (etiqueta «SR»). Solo personal y partners. */
+  self_registration?: import("@shared/listing/selfRegistered").SelfRegistrationMark;
   id: number;
   awb: string;
   cliente: string;

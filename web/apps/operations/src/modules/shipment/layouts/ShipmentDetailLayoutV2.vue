@@ -30,6 +30,7 @@
           <span class="hclient-icon">
             <v-icon icon="mdi-account-outline" size="18" />
           </span>
+          <SelfRegisteredBadge :mark="shipment?.self_registration" />
           <span class="hclient-txt">
             <span class="hclient-name" :title="clientName">{{ clientName }}</span>
             <span class="hclient-sub">{{ clientSubtitle }}</span>
@@ -173,6 +174,7 @@ import { useI18n } from "vue-i18n";
 import { useExpressOffersStore } from "@shipment/stores/express_offers.store";
 import { usePartnerOffersStore } from "@shipment/stores/partner_offers.store";
 import { useRecordNavigator } from "@shipment/composables/useRecordNavigator";
+import SelfRegisteredBadge from "@shared/listing/SelfRegisteredBadge.vue";
 import MiniStatusBar from "@shipment/components/shell/MiniStatusBar.vue";
 import CargoParentChip from "@shipment/components/shipment/relations/CargoParentChip.vue";
 import RecordNavigator from "@shipment/components/shell/RecordNavigator.vue";

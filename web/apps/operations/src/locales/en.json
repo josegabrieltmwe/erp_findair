@@ -824,5 +824,10 @@
     "add_failed": "Failed to add partner",
     "removed": "Partner removed",
     "remove_failed": "Failed to remove partner"
+  },
+  "sr_badge": {
+    "title": "Self-registered customer",
+    "since": "Signed up on {date}",
+    "billing_missing": "Billing details missing: {fields}"
   }
 }

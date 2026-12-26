@@ -14,6 +14,7 @@
           <span class="hclient-icon">
             <v-icon icon="mdi-account-outline" size="18" />
           </span>
+          <SelfRegisteredBadge :mark="cargo?.self_registration" />
           <span class="hclient-txt">
             <span class="hclient-name" :title="clientName">{{ clientName }}</span>
             <span class="hclient-sub">{{ clientSubtitle }}</span>
@@ -134,6 +135,7 @@
 <script setup lang="ts">
 import { useI18n } from "vue-i18n";
 import { cargoDateLabel } from "@cargo/composables/cargoDates";
+import SelfRegisteredBadge from "@shared/listing/SelfRegisteredBadge.vue";
 import CargoLegButtons from "@cargo/components/cargo/legs/CargoLegButtons.vue";
 import { computed, ref, onMounted, onBeforeUnmount } from "vue";
 import { storeToRefs } from "pinia";

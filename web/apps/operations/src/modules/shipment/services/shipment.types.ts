@@ -92,6 +92,8 @@ export interface ShipmentFile {
  * (Italian) so the SPA can map blocks 1:1 with `spedy_form.php`.
  */
 export interface Shipment {
+  /** Cliente autoregistrado (etiqueta «SR»). Solo personal y partners. */
+  self_registration?: import("@shared/listing/selfRegistered").SelfRegistrationMark;
   id: string | number;
 
   // Client / header
