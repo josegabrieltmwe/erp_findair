@@ -34,7 +34,7 @@
 
         <!-- Solo FindAir: el usuario es de un CLIENTE del partner (o del propio partner, que es la opción 0). -->
         <v-autocomplete
-          v-if="mode === 'findair' && partnerId !== null && partnerId !== 1"
+          v-if="mode === 'findair' && partnerId !== null"
           :model-value="customerId"
           :items="customerItems"
           item-title="title"
@@ -201,11 +201,11 @@ const canStart = computed(() => {
 /** En el modo ERP vale la elegibilidad del backend (exige acceso al ERP). En FindAir no se exige: solo se excluye al personal de TMWE y a lo que no existe o eres tú. */
 function selectable(u: EligibleUser): boolean {
   if (mode.value === 'erp') return u.eligible;
-  return partnerId.value !== 1 && u.reason !== 'target_not_found' && u.reason !== 'target_is_self';
+  return usersOf.value !== 1 && u.reason !== 'target_not_found' && u.reason !== 'target_is_self';
 }
 
 function chipReasonKey(u: EligibleUser): string {
-  if (mode.value === 'findair' && partnerId.value === 1) return 'reason_target_is_tmwe_staff';
+  if (mode.value === 'findair' && usersOf.value === 1) return 'reason_target_is_tmwe_staff';
   return ineligibleKey(u.reason);
 }
 const reasonRule = (): true | string => (reasonLength.value >= 10 && reasonLength.value <= 500) || t('platform.user_impersonation.err_reason');
@@ -232,7 +232,7 @@ async function loadUsers(): Promise<void> {
 async function loadCustomers(search = ''): Promise<void> {
   customerAborter?.abort();
   customersFailed.value = false;
-  if (mode.value !== 'findair' || partnerId.value === null || partnerId.value === 1) {
+  if (mode.value !== 'findair' || partnerId.value === null) {
     customers.value = [];
     return;
   }

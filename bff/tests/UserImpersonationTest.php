@@ -105,7 +105,7 @@ final class UserImpersonationTest extends AppTestCase
     {
         $this->boot([$this->upstreamOk('{"success":true,"data":{"customers":[]}}')]);
         $sid = $this->adminSession();
-        foreach (['', '?partner_id=0', '?partner_id=1', '?partner_id=9x', '?partner_id=-3'] as $qs) {
+        foreach (['', '?partner_id=0', '?partner_id=9x', '?partner_id=-3'] as $qs) {
             self::assertSame(422, $this->send($this->request('GET', '/bff/impersonation/user/customers' . $qs, $sid))->getStatusCode(), $qs);
         }
         self::assertCount(0, $this->history);
