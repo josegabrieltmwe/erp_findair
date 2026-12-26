@@ -436,6 +436,38 @@ routes:
     limits: { body: 16k, timeout: 20 }
     throttle: otp_submit
 
+  # Captura de contrareembolsos con el móvil (sesión OTP `cod_capture`, el QR del lote): ver el lote, subir la foto de una hoja
+  # (JSON con la imagen en base64, ya reducida por la SPA) y guardar la revisión. El API devuelve siempre 200 {found:false}
+  # ante un OTP malo. Límite propio por sesión e IP.
+  - id: otp.cod_capture.session
+    method: GET
+    path: /public_cod_session
+    upstream:
+      action: public_cod_session
+    otp: cod_capture
+    check_effective_partner: false
+    limits: { timeout: 20 }
+
+  - id: otp.cod_capture.upload
+    method: POST
+    path: /public_cod_upload
+    upstream:
+      action: public_cod_upload
+    otp: cod_capture
+    check_effective_partner: false
+    limits: { body: 6m, timeout: 30 }
+    throttle: otp_upload
+
+  - id: otp.cod_capture.save
+    method: POST
+    path: /public_cod_save
+    upstream:
+      action: public_cod_save
+    otp: cod_capture
+    check_effective_partner: false
+    limits: { body: 64k, timeout: 20 }
+    throttle: otp_submit
+
   # Ficheros de la aerolínea (sesión OTP): descargar uno de la expedición (`idf`) o uno suyo (`n`), y subir el suyo (multipart, máx. 4 MB).
   - id: otp.cargo_offer.file.download
     method: GET
