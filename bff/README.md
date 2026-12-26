@@ -76,7 +76,7 @@ recurso (`tipo:id`, exista o no) y por IP, en Redis; una autorización correcta 
 | `OTP_MAIL_RATE_PER_MIN` | `3` | Copias por correo por minuto y sesión OTP |
 | `OTP_MAIL_RATE_PER_IP_MIN` | `10` | Copias por minuto e IP |
 
-Tipos hoy: `cargo_offer`, `courier_offer` y `cod_capture` (QR del lote de contrareembolsos: rutas `public_cod_session|upload|save`, pantalla `/cod/capture`).
+Tipos hoy: `cargo_offer`, `courier_offer`, `awb_document` (PDF de un AWB compartido por correo, pantalla `/awb/document`) y `cod_capture` (QR del lote de contrareembolsos: rutas `public_cod_session|upload|save`, pantalla `/cod/capture`).
 
 Añadir un tipo de recurso: darlo de alta en `OtpGate::TYPES` (y en el API, `Otp_Resource_Authorizer`) y marcar sus rutas con `otp: <tipo>`.
 

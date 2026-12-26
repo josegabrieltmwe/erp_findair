@@ -468,6 +468,19 @@ routes:
     limits: { body: 64k, timeout: 20 }
     throttle: otp_submit
 
+  # Documento AWB compartido por correo (sesión OTP `awb_document`): el PDF de MAWB, HAWB, manifest… de UNA expedición cargo.
+  # Solo lectura. `type` (qué documento) y `format` son los únicos parámetros que elige el navegador; el id y el OTP salen de la concesión.
+  - id: otp.awb_document.file
+    method: GET
+    path: /api_awb_documents_b2b
+    upstream:
+      action: api_awb_documents_b2b
+      forward_query: [type, format]
+    response: binary
+    otp: awb_document
+    check_effective_partner: false
+    limits: { timeout: 45 }
+
   # Ficheros de la aerolínea (sesión OTP): descargar uno de la expedición (`idf`) o uno suyo (`n`), y subir el suyo (multipart, máx. 4 MB).
   - id: otp.cargo_offer.file.download
     method: GET

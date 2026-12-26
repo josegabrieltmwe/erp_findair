@@ -78,6 +78,14 @@ describe("bootstrapOtp: el OTP del enlace autoriza el acceso, sin login", () => 
     expect(getOtpBootstrap()).toBe(result);
   });
 
+  it("al quitar el OTP de la barra conserva el resto de parámetros (p. ej. el documento a abrir)", async () => {
+    const { replaceState } = setup("?id=12&otp=AbC123&type=awb_document&doc=hawb", [{ status: 200, body: AUTHORIZED }]);
+
+    await bootstrapOtp();
+
+    expect(replaceState).toHaveBeenCalledWith(null, "", "/offer?doc=hawb");
+  });
+
   it("tras autorizar quita el OTP de la barra y deja los globales sin usuario", async () => {
     const { replaceState } = setup("?id=12&otp=AbC123", [{ status: 200, body: AUTHORIZED }]);
 

@@ -12,7 +12,7 @@
 import { installBffFetch, setCsrfToken, setOtpMode, BFF_AUTH_PATH, BFF_BASE_PATH, type BffSession } from './bff';
 
 /** Rutas de la SPA que se abren desde un correo, sin login. Declararlas aquí evita que el login del BFF las intercepte. */
-export const OTP_LANDING_PATHS: readonly string[] = ['/offer', '/cod/capture'];
+export const OTP_LANDING_PATHS: readonly string[] = ['/offer', '/cod/capture', '/awb/document'];
 
 export type OtpFailure =
   /** Enlace no válido o caducado (el BFF no distingue las causas a propósito). */
@@ -71,9 +71,13 @@ function setGlobals(csrf: string): void {
   };
 }
 
+/** Saca de la barra de direcciones lo que autoriza (`id`, `otp`, `type`); el resto de parámetros (p. ej. `doc`) se conserva. */
 function stripQuery(): void {
   try {
-    window.history.replaceState(null, '', window.location.pathname);
+    const rest = new URLSearchParams(window.location.search);
+    for (const key of ['id', 'otp', 'type']) rest.delete(key);
+    const query = rest.toString();
+    window.history.replaceState(null, '', query ? `${window.location.pathname}?${query}` : window.location.pathname);
   } catch {
     // Sin History API (entornos de prueba): el OTP simplemente sigue en la URL.
   }

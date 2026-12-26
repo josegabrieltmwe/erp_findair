@@ -2338,6 +2338,29 @@
       "rate_assigned": "Rate {airline} assigned to the cargo",
       "selection_inconsistent": "The rate was received, but the flight does not appear as applied. Try again without closing this window.",
       "recalc_failed": "Recalculation failed: {error}"
+    },
+    "awbDocument": {
+      "title": "Air cargo document",
+      "ready": "Your document is ready.",
+      "open": "Open PDF",
+      "download": "Download",
+      "retry": "Retry",
+      "doc_mawb": "MAWB",
+      "doc_hawb": "HAWB",
+      "doc_manifest": "Manifest",
+      "doc_mawb_colli": "MAWB · parcels",
+      "doc_hawb_colli": "HAWB · parcels",
+      "doc_pouch": "Pouch",
+      "error_invalid_title": "This link is not valid or has expired",
+      "error_invalid_message": "Use the link in the last email we sent you or contact our office.",
+      "error_locked_title": "Too many attempts",
+      "error_locked_message": "Wait a few minutes and try again.",
+      "error_unavailable_title": "We could not check your link",
+      "error_unavailable_message": "Try again in a moment.",
+      "error_in_use_title": "A user session is open in this browser",
+      "error_in_use_message": "Sign out or open the link in a private window.",
+      "error_expired_title": "Your session has ended",
+      "error_expired_message": "Open the link from the email again."
     }
   },
   "shell": {

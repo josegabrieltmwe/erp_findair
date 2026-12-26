@@ -2338,6 +2338,29 @@
       "rate_assigned": "Tarifa {airline} asignada al cargo",
       "selection_inconsistent": "Se recibió la tarifa, pero el vuelo no figura como aplicado. Inténtalo de nuevo sin cerrar esta ventana.",
       "recalc_failed": "Falló el recálculo: {error}"
+    },
+    "awbDocument": {
+      "title": "Documento de carga aérea",
+      "ready": "Su documento está listo.",
+      "open": "Abrir PDF",
+      "download": "Descargar",
+      "retry": "Reintentar",
+      "doc_mawb": "MAWB",
+      "doc_hawb": "HAWB",
+      "doc_manifest": "Manifiesto",
+      "doc_mawb_colli": "MAWB · bultos",
+      "doc_hawb_colli": "HAWB · bultos",
+      "doc_pouch": "Pouch",
+      "error_invalid_title": "Este enlace no es válido o ha caducado",
+      "error_invalid_message": "Use el enlace del último correo que le enviamos o contacte con nuestra oficina.",
+      "error_locked_title": "Demasiados intentos",
+      "error_locked_message": "Espere unos minutos y vuelva a intentarlo.",
+      "error_unavailable_title": "No pudimos comprobar su enlace",
+      "error_unavailable_message": "Inténtelo de nuevo en un momento.",
+      "error_in_use_title": "Hay una sesión de usuario abierta en este navegador",
+      "error_in_use_message": "Cierre sesión o abra el enlace en una ventana privada.",
+      "error_expired_title": "Su sesión ha terminado",
+      "error_expired_message": "Abra de nuevo el enlace del correo."
     }
   },
   "shell": {
