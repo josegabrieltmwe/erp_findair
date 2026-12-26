@@ -199,13 +199,19 @@ describe('PlatformUserImpersonationDialog: modo FindAir', () => {
     expect(last).toContain('anagrafica_id=7794');
   });
 
-  it('con TMWE como partner no hay selector de clientes', async () => {
-    stubBackend();
+  it('con TMWE como partner se pueden elegir sus clientes directos, pero no los usuarios del propio TMWE', async () => {
+    const calls = stubBackend();
     const w = await open();
     w.findComponent(components.VBtnToggle).vm.$emit('update:modelValue', 'findair');
     await flushPromises();
     w.findComponent(components.VAutocomplete).vm.$emit('update:modelValue', 1);
     await flushPromises();
-    expect(w.findAllComponents(components.VAutocomplete)).toHaveLength(1);
+    expect(document.body.querySelector('[data-testid="user-impersonation-customer"]')).not.toBeNull();
+    expect(calls.some((c) => c.url.startsWith('/bff/impersonation/user/customers?partner_id=1'))).toBe(true);
+    const enabled = () => Array.from(document.body.querySelectorAll('.pui-list .v-list-item:not(.v-list-item--disabled)'));
+    expect(enabled()).toHaveLength(0);
+    w.findAllComponents(components.VAutocomplete)[1]?.vm.$emit('update:modelValue', 95);
+    await flushPromises();
+    expect(enabled().length).toBeGreaterThan(0);
   });
 });

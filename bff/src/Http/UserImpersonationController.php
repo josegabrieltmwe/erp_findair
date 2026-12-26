@@ -66,9 +66,9 @@ final class UserImpersonationController
         }
         $query = $request->getQueryParams();
         $partner = $query['partner_id'] ?? null;
-        // El 1 (TMWE) no es un partner con clientes.
-        if (!is_string($partner) || !ctype_digit($partner) || (int) $partner < 2) {
-            return ProblemDetails::response(422, 'invalid_partner', 'Partner no válido', 'partner_id debe ser un entero mayor que 1.', $requestId);
+        // El 1 (TMWE) también vale: sus clientes directos (p. ej. los autoregistrados de findair.it) se pueden suplantar.
+        if (!is_string($partner) || !ctype_digit($partner) || (int) $partner < 1) {
+            return ProblemDetails::response(422, 'invalid_partner', 'Partner no válido', 'partner_id debe ser un entero positivo.', $requestId);
         }
         $q = is_string($query['q'] ?? null) ? $query['q'] : '';
 
