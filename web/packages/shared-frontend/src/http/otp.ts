@@ -12,7 +12,7 @@
 import { installBffFetch, setCsrfToken, setOtpMode, BFF_AUTH_PATH, BFF_BASE_PATH, type BffSession } from './bff';
 
 /** Rutas de la SPA que se abren desde un correo, sin login. Declararlas aquí evita que el login del BFF las intercepte. */
-export const OTP_LANDING_PATHS: readonly string[] = ['/offer', '/cod/capture', '/awb/document'];
+export const OTP_LANDING_PATHS: readonly string[] = ['/offer', '/cod/capture', '/awb/document', '/customs'];
 
 export type OtpFailure =
   /** Enlace no válido o caducado (el BFF no distingue las causas a propósito). */

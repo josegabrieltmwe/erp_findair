@@ -481,6 +481,49 @@ routes:
     check_effective_partner: false
     limits: { timeout: 45 }
 
+  # Tarea de la agencia de aduanas (sesión OTP `customs_thread`, el enlace firmado del correo): ver la tarea, actualizar el estado o
+  # preguntar (JSON), descargar un fichero (`f`) y subir uno (multipart, máx. 3 MB). Límites propios por sesión e IP.
+  - id: otp.customs_thread.view
+    method: GET
+    path: /api_customs_agency
+    upstream:
+      action: api_customs_agency
+    otp: customs_thread
+    check_effective_partner: false
+    limits: { timeout: 20 }
+
+  - id: otp.customs_thread.update
+    method: POST
+    path: /api_customs_agency
+    upstream:
+      action: api_customs_agency
+    otp: customs_thread
+    check_effective_partner: false
+    limits: { body: 16k, timeout: 20 }
+    throttle: otp_submit
+
+  - id: otp.customs_thread.file.download
+    method: GET
+    path: /api_customs_agency_file
+    upstream:
+      action: api_customs_agency_file
+      forward_query: [f]
+    response: binary
+    otp: customs_thread
+    check_effective_partner: false
+    limits: { timeout: 30 }
+
+  - id: otp.customs_thread.file.upload
+    method: POST
+    path: /api_customs_agency_file
+    upstream:
+      action: api_customs_agency_file
+    otp: customs_thread
+    multipart: true
+    check_effective_partner: false
+    limits: { body: 4m, timeout: 30 }
+    throttle: otp_upload
+
   # Ficheros de la aerolínea (sesión OTP): descargar uno de la expedición (`idf`) o uno suyo (`n`), y subir el suyo (multipart, máx. 4 MB).
   - id: otp.cargo_offer.file.download
     method: GET

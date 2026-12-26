@@ -82,6 +82,14 @@ const routes: RouteRecordRaw[] = [
     component: () => import("@/modules/cod_assegni/pages/CodCapturePage.vue"),
     meta: { fullscreen: true, otp: true },
   },
+  // ── Tarea de la agencia de aduanas: el enlace firmado del correo lleva aquí. Sesión OTP `customs_thread`, sin usuario. ──────────
+  {
+    path: "/customs",
+    name: "customs-agency",
+    component: () => import("@/modules/communication/pages/CustomsAgencyPage.vue"),
+    meta: { fullscreen: true, otp: true },
+  },
+
   // ── Documento AWB compartido por correo (agente, consignatario): sesión OTP `awb_document`, solo lectura del PDF. ──────────
   {
     path: "/awb/document",
@@ -1431,7 +1439,7 @@ router.beforeEach((to) => {
   if (isOtpMode() && !to.meta.otp) {
     // Sin usuario solo existe la pantalla del recurso que autorizó el OTP.
     const grant = getOtpBootstrap();
-    const home: Record<string, string> = { cod_capture: "cod-capture", awb_document: "awb-document" };
+    const home: Record<string, string> = { cod_capture: "cod-capture", awb_document: "awb-document", customs_thread: "customs-agency" };
     return { name: (grant?.ok && home[grant.resource.type]) || "carrier-offer" };
   }
   return true;

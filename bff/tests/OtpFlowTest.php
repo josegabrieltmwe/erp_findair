@@ -365,6 +365,37 @@ final class OtpFlowTest extends AppTestCase
         self::assertCount(0, $this->history);
     }
 
+    public function testTheRealManifestHasTheCustomsThreadRoutes(): void
+    {
+        $manifest = RouteManifest::fromFile(__DIR__ . '/../config/routes.bff.yaml');
+        $expected = [
+            ['GET', '/api_customs_agency', 'api_customs_agency', null],
+            ['POST', '/api_customs_agency', 'api_customs_agency', 'otp_submit'],
+            ['GET', '/api_customs_agency_file', 'api_customs_agency_file', null],
+            ['POST', '/api_customs_agency_file', 'api_customs_agency_file', 'otp_upload'],
+        ];
+        foreach ($expected as [$method, $path, $action, $throttle]) {
+            $hit = $manifest->match($method, $path);
+            self::assertNotNull($hit, "$method $path");
+            self::assertSame('customs_thread', $hit['route']->otp, "$method $path");
+            self::assertSame($action, $hit['route']->action, "$method $path");
+            self::assertSame($throttle, $hit['route']->throttle, "$method $path");
+        }
+    }
+
+    public function testACustomsThreadSignedLinkHasItsOwnShape(): void
+    {
+        $token = 'eyJzIjo1MTIzNDU2LCJxIjoiRSJ9.z5sjBJWIwYKnv5XWZ6GF3V9sIj7yTJa5Joxu';
+        $this->boot([$this->upstreamOk(self::TOKEN), $this->upstreamOk('{"success":true,"authorized":true,"resource":{"type":"customs_thread","id":5123456,"state":"open"},"scopes":["view","answer"],"expires_at":null}')]);
+        $response = $this->authorize(['type' => 'customs_thread', 'id' => 5123456, 'otp' => $token]);
+        self::assertSame(200, $response->getStatusCode());
+        self::assertSame('customs_thread', $this->json($response)['resource']['type']);
+
+        $this->boot();
+        self::assertSame(403, $this->authorize(['type' => 'customs_thread', 'id' => 5123456, 'otp' => 'sinpunto'])->getStatusCode());
+        self::assertCount(0, $this->history);
+    }
+
     public function testAnOtpSessionCannotUseImpersonationOrWriteRoutes(): void
     {
         $sid = $this->otpSession();
