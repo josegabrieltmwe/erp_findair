@@ -29,6 +29,8 @@ final class OtpGate
         // Sesión de captura de contrareembolsos (el QR del lote): el operario del móvil, sin usuario. OTP de 16 caracteres.
         'cod_capture' => ['otp' => '/^[0-9A-Za-z]{8,64}$/'],
         // Documentos AWB que llegan por correo (agente, consignatario): el OTP de la expedición cargo (12 alfanuméricos).
+        // Tarea de la agencia de aduanas: el «OTP» es el enlace firmado `<payload>.<firma>` (HMAC con caducidad) y el id la expedición.
+        'customs_thread' => ['otp' => '/^[A-Za-z0-9_\-]{10,200}\.[A-Za-z0-9_\-]{10,100}$/'],
         'awb_document' => ['otp' => '/^[0-9A-Za-z]{8,64}$/'],
     ];
 
