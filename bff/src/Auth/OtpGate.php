@@ -26,6 +26,8 @@ final class OtpGate
         'cargo_offer' => ['otp' => '/^[0-9A-Za-z]{1,12}$/'],
         // Solicitud de cotización de una expedición courier, para un courier o una anagrafica partner: el OTP es el token de 33 caracteres.
         'courier_offer' => ['otp' => '/^[0-9A-Za-z]{1,33}$/'],
+        // Sesión de captura de contrareembolsos (el QR del lote): el operario del móvil, sin usuario. OTP de 16 caracteres.
+        'cod_capture' => ['otp' => '/^[0-9A-Za-z]{8,64}$/'],
     ];
 
     public const AUTHORIZED = 'authorized';

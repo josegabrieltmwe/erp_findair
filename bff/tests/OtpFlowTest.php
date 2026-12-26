@@ -309,6 +309,40 @@ final class OtpFlowTest extends AppTestCase
         }
     }
 
+    public function testTheRealManifestHasTheCodCaptureRoutes(): void
+    {
+        $manifest = RouteManifest::fromFile(__DIR__ . '/../config/routes.bff.yaml');
+        $expected = [
+            ['GET', '/public_cod_session', 'public_cod_session', null],
+            ['POST', '/public_cod_upload', 'public_cod_upload', 'otp_upload'],
+            ['POST', '/public_cod_save', 'public_cod_save', 'otp_submit'],
+        ];
+        foreach ($expected as [$method, $path, $action, $throttle]) {
+            $hit = $manifest->match($method, $path);
+            self::assertNotNull($hit, $path);
+            self::assertSame('cod_capture', $hit['route']->otp, $path);
+            self::assertSame($action, $hit['route']->action, $path);
+            self::assertFalse($hit['route']->forwardAllQuery, $path);
+            self::assertSame($throttle, $hit['route']->throttle, $path);
+        }
+    }
+
+    public function testACodCaptureOtpIsKnownAndHasItsOwnShape(): void
+    {
+        $this->boot([$this->upstreamOk(self::TOKEN), $this->upstreamOk('{"success":true,"authorized":true,"resource":{"type":"cod_capture","id":7,"state":"open"},"scopes":["view","answer"],"expires_at":1900000000}')]);
+
+        $response = $this->authorize(['type' => 'cod_capture', 'id' => 7, 'otp' => 'Xk9mQ2pL4vN8aB1c']);
+
+        self::assertSame(200, $response->getStatusCode());
+        self::assertSame('cod_capture', $this->json($response)['resource']['type']);
+
+        // Un OTP demasiado corto ni llega al API.
+        $this->boot();
+        $short = $this->authorize(['type' => 'cod_capture', 'id' => 7, 'otp' => 'abc']);
+        self::assertSame(403, $short->getStatusCode());
+        self::assertCount(0, $this->history);
+    }
+
     public function testAnOtpSessionCannotUseImpersonationOrWriteRoutes(): void
     {
         $sid = $this->otpSession();

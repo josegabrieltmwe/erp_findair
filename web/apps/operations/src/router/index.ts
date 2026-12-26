@@ -6,7 +6,7 @@ import {
   type RouteRecordRaw,
 } from "vue-router";
 import { useProfile } from "@shared/composables/useProfile";
-import { isOtpMode } from "@tmwe/shared-frontend/http";
+import { getOtpBootstrap, isOtpMode } from "@tmwe/shared-frontend/http";
 import { buildAccess } from "@shared/composables/useAccess";
 import { canEnterSettingsHub, canOpenAdminRoute } from "@/modules/settings/settingsAccess";
 import { AI_LEGACY_ROUTE_TABS, canSeeAiScope, type AiScope } from "@shared/ai_admin/composables/useAiScopes";
@@ -71,6 +71,15 @@ const routes: RouteRecordRaw[] = [
     path: "/offer",
     name: "carrier-offer",
     component: () => import("@/pages/OtpOfferEntry.vue"),
+    meta: { fullscreen: true, otp: true },
+  },
+
+  // ── Captura de contrareembolsos con el móvil: el QR del lote lleva aquí. Mismo esquema que /offer: SIN usuario, el OTP del
+  //    QR autoriza el acceso a ESE lote (tipo `cod_capture`) y las peticiones las firma el BFF. Pantalla completa. ──────────
+  {
+    path: "/cod/capture",
+    name: "cod-capture",
+    component: () => import("@/modules/cod_assegni/pages/CodCapturePage.vue"),
     meta: { fullscreen: true, otp: true },
   },
 
@@ -1411,7 +1420,11 @@ export const router = createRouter({
  * otra ruta —aunque la teclee— vuelve a ella, en vez de lanzar peticiones que el BFF rechazaría.
  */
 router.beforeEach((to) => {
-  if (isOtpMode() && !to.meta.otp) return { name: "carrier-offer" };
+  if (isOtpMode() && !to.meta.otp) {
+    // Sin usuario solo existe la pantalla del recurso que autorizó el OTP.
+    const grant = getOtpBootstrap();
+    return { name: grant?.ok && grant.resource.type === "cod_capture" ? "cod-capture" : "carrier-offer" };
+  }
   return true;
 });
 
