@@ -824,5 +824,10 @@
     "add_failed": "Partner toevoegen mislukt",
     "removed": "Partner verwijderd",
     "remove_failed": "Partner verwijderen mislukt"
+  },
+  "sr_badge": {
+    "title": "Zelf geregistreerde klant",
+    "since": "Aangemeld op {date}",
+    "billing_missing": "Ontbrekende factuurgegevens: {fields}"
   }
 }

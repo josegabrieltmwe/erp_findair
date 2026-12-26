@@ -247,6 +247,7 @@
             <!-- Filtra por `id_cliente` (indexado, ~15 ms), NO por el nombre
                  vía `search`: esa búsqueda libre hace LIKE '%…%' sobre 3 tablas
                  y tardaba hasta 23 s para el mismo resultado. -->
+            <SelfRegisteredBadge :mark="(item as ShipmentListRow).self_registration" />
             <button
               v-if="(item as ShipmentListRow).cliente"
               type="button"
@@ -506,6 +507,7 @@ import DashboardShell from "@shared/listing/DashboardShell.vue";
 import OperationsNav from "@shared/platform/OperationsNav.vue";
 import ListingDataView from "@shared/listing/ListingDataView.vue";
 import IncompleteShipmentAlert from "@shared/listing/IncompleteShipmentAlert.vue";
+import SelfRegisteredBadge from "@shared/listing/SelfRegisteredBadge.vue";
 import {
   incompleteSkipText,
   INCOMPLETE_SKIP_REASON,

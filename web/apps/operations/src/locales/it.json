@@ -824,5 +824,10 @@
     "add_failed": "Aggiunta partner fallita",
     "removed": "Partner rimosso",
     "remove_failed": "Rimozione partner fallita"
+  },
+  "sr_badge": {
+    "title": "Cliente autoregistrato",
+    "since": "Registrato il {date}",
+    "billing_missing": "Mancano dati di fatturazione: {fields}"
   }
 }

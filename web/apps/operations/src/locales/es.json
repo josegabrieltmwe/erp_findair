@@ -824,5 +824,10 @@
     "add_failed": "Error al añadir el partner",
     "removed": "Partner eliminado",
     "remove_failed": "Error al eliminar el partner"
+  },
+  "sr_badge": {
+    "title": "Cliente autorregistrado",
+    "since": "Alta el {date}",
+    "billing_missing": "Faltan datos de facturación: {fields}"
   }
 }

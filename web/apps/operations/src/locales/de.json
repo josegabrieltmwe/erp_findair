@@ -824,5 +824,10 @@
     "add_failed": "Fehler beim Hinzufügen des Partners",
     "removed": "Partner entfernt",
     "remove_failed": "Fehler beim Entfernen des Partners"
+  },
+  "sr_badge": {
+    "title": "Selbst registrierter Kunde",
+    "since": "Registriert am {date}",
+    "billing_missing": "Fehlende Rechnungsdaten: {fields}"
   }
 }

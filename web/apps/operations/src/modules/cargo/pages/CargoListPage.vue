@@ -242,6 +242,7 @@
           <div class="text-body-2">
             <!-- Filtra por `id_cliente` (indexado), no por el nombre vía
                  `search`. Paridad con el listado courier. -->
+            <SelfRegisteredBadge :mark="(item as CargoListRow).self_registration" />
             <button
               v-if="(item as CargoListRow).cliente"
               type="button"
@@ -544,6 +545,7 @@ import DashboardShell from "@shared/listing/DashboardShell.vue";
 import OperationsNav from "@shared/platform/OperationsNav.vue";
 import ListingDataView from "@shared/listing/ListingDataView.vue";
 import IncompleteShipmentAlert from "@shared/listing/IncompleteShipmentAlert.vue";
+import SelfRegisteredBadge from "@shared/listing/SelfRegisteredBadge.vue";
 import {
   incompleteSkipText,
   INCOMPLETE_SKIP_REASON,
