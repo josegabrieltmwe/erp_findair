@@ -2338,6 +2338,29 @@
       "rate_assigned": "Tariffa {airline} assegnata al cargo",
       "selection_inconsistent": "La tariffa è stata ricevuta, ma il volo non risulta applicato. Riprova senza chiudere questa finestra.",
       "recalc_failed": "Ricalcolo fallito: {error}"
+    },
+    "awbDocument": {
+      "title": "Documento di carico aereo",
+      "ready": "Il documento è pronto.",
+      "open": "Apri PDF",
+      "download": "Scarica",
+      "retry": "Riprova",
+      "doc_mawb": "MAWB",
+      "doc_hawb": "HAWB",
+      "doc_manifest": "Manifesto",
+      "doc_mawb_colli": "MAWB · colli",
+      "doc_hawb_colli": "HAWB · colli",
+      "doc_pouch": "Pouch",
+      "error_invalid_title": "Questo link non è valido o è scaduto",
+      "error_invalid_message": "Usi il link dell'ultima email che le abbiamo inviato o contatti il nostro ufficio.",
+      "error_locked_title": "Troppi tentativi",
+      "error_locked_message": "Attenda qualche minuto e riprovi.",
+      "error_unavailable_title": "Impossibile verificare il link",
+      "error_unavailable_message": "Riprovi tra un momento.",
+      "error_in_use_title": "C'è una sessione utente aperta in questo browser",
+      "error_in_use_message": "Esca o apra il link in una finestra privata.",
+      "error_expired_title": "La sessione è terminata",
+      "error_expired_message": "Apra di nuovo il link dell'email."
     }
   },
   "shell": {

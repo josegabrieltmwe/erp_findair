@@ -2338,6 +2338,29 @@
       "rate_assigned": "Tarif {airline} der Fracht zugewiesen",
       "selection_inconsistent": "Der Tarif wurde empfangen, aber der Flug erscheint nicht als angewendet. Versuchen Sie es erneut, ohne dieses Fenster zu schließen.",
       "recalc_failed": "Neuberechnung fehlgeschlagen: {error}"
+    },
+    "awbDocument": {
+      "title": "Luftfrachtdokument",
+      "ready": "Ihr Dokument ist bereit.",
+      "open": "PDF öffnen",
+      "download": "Herunterladen",
+      "retry": "Erneut versuchen",
+      "doc_mawb": "MAWB",
+      "doc_hawb": "HAWB",
+      "doc_manifest": "Manifest",
+      "doc_mawb_colli": "MAWB · Packstücke",
+      "doc_hawb_colli": "HAWB · Packstücke",
+      "doc_pouch": "Pouch",
+      "error_invalid_title": "Dieser Link ist ungültig oder abgelaufen",
+      "error_invalid_message": "Verwenden Sie den Link aus der letzten E-Mail oder kontaktieren Sie unser Büro.",
+      "error_locked_title": "Zu viele Versuche",
+      "error_locked_message": "Warten Sie einige Minuten und versuchen Sie es erneut.",
+      "error_unavailable_title": "Der Link konnte nicht geprüft werden",
+      "error_unavailable_message": "Versuchen Sie es gleich noch einmal.",
+      "error_in_use_title": "In diesem Browser ist eine Benutzersitzung geöffnet",
+      "error_in_use_message": "Melden Sie sich ab oder öffnen Sie den Link in einem privaten Fenster.",
+      "error_expired_title": "Ihre Sitzung ist beendet",
+      "error_expired_message": "Öffnen Sie den Link aus der E-Mail erneut."
     }
   },
   "shell": {

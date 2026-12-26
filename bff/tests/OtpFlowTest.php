@@ -343,6 +343,28 @@ final class OtpFlowTest extends AppTestCase
         self::assertCount(0, $this->history);
     }
 
+    public function testTheRealManifestHasTheAwbDocumentRoute(): void
+    {
+        $manifest = RouteManifest::fromFile(__DIR__ . '/../config/routes.bff.yaml');
+        $hit = $manifest->match('GET', '/api_awb_documents_b2b');
+        self::assertNotNull($hit);
+        self::assertSame('awb_document', $hit['route']->otp);
+        self::assertSame('api_awb_documents_b2b', $hit['route']->action);
+        self::assertNull($manifest->match('POST', '/api_awb_documents_b2b'), 'solo lectura');
+    }
+
+    public function testAnAwbDocumentOtpIsKnownAndHasItsOwnShape(): void
+    {
+        $this->boot([$this->upstreamOk(self::TOKEN), $this->upstreamOk('{"success":true,"authorized":true,"resource":{"type":"awb_document","id":55,"state":"open"},"scopes":["view"],"expires_at":null}')]);
+        $response = $this->authorize(['type' => 'awb_document', 'id' => 55, 'otp' => 'AbCd1234EfGh']);
+        self::assertSame(200, $response->getStatusCode());
+        self::assertSame('awb_document', $this->json($response)['resource']['type']);
+
+        $this->boot();
+        self::assertSame(403, $this->authorize(['type' => 'awb_document', 'id' => 55, 'otp' => 'x'])->getStatusCode());
+        self::assertCount(0, $this->history);
+    }
+
     public function testAnOtpSessionCannotUseImpersonationOrWriteRoutes(): void
     {
         $sid = $this->otpSession();

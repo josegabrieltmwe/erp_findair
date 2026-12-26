@@ -2338,6 +2338,29 @@
       "rate_assigned": "Tarief {airline} aan de vracht toegewezen",
       "selection_inconsistent": "Het tarief is ontvangen, maar de vlucht lijkt niet toegepast. Probeer het opnieuw zonder dit venster te sluiten.",
       "recalc_failed": "Herberekening mislukt: {error}"
+    },
+    "awbDocument": {
+      "title": "Luchtvrachtdocument",
+      "ready": "Uw document is klaar.",
+      "open": "PDF openen",
+      "download": "Downloaden",
+      "retry": "Opnieuw proberen",
+      "doc_mawb": "MAWB",
+      "doc_hawb": "HAWB",
+      "doc_manifest": "Manifest",
+      "doc_mawb_colli": "MAWB · pakketten",
+      "doc_hawb_colli": "HAWB · pakketten",
+      "doc_pouch": "Pouch",
+      "error_invalid_title": "Deze link is ongeldig of verlopen",
+      "error_invalid_message": "Gebruik de link in de laatste e-mail die we u stuurden of neem contact op met ons kantoor.",
+      "error_locked_title": "Te veel pogingen",
+      "error_locked_message": "Wacht een paar minuten en probeer het opnieuw.",
+      "error_unavailable_title": "We konden uw link niet controleren",
+      "error_unavailable_message": "Probeer het zo meteen opnieuw.",
+      "error_in_use_title": "In deze browser is een gebruikerssessie geopend",
+      "error_in_use_message": "Log uit of open de link in een privévenster.",
+      "error_expired_title": "Uw sessie is beëindigd",
+      "error_expired_message": "Open de link uit de e-mail opnieuw."
     }
   },
   "shell": {

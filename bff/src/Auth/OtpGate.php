@@ -28,6 +28,8 @@ final class OtpGate
         'courier_offer' => ['otp' => '/^[0-9A-Za-z]{1,33}$/'],
         // Sesión de captura de contrareembolsos (el QR del lote): el operario del móvil, sin usuario. OTP de 16 caracteres.
         'cod_capture' => ['otp' => '/^[0-9A-Za-z]{8,64}$/'],
+        // Documentos AWB que llegan por correo (agente, consignatario): el OTP de la expedición cargo (12 alfanuméricos).
+        'awb_document' => ['otp' => '/^[0-9A-Za-z]{8,64}$/'],
     ];
 
     public const AUTHORIZED = 'authorized';

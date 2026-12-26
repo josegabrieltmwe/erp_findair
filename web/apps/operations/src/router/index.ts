@@ -82,6 +82,14 @@ const routes: RouteRecordRaw[] = [
     component: () => import("@/modules/cod_assegni/pages/CodCapturePage.vue"),
     meta: { fullscreen: true, otp: true },
   },
+  // ── Documento AWB compartido por correo (agente, consignatario): sesión OTP `awb_document`, solo lectura del PDF. ──────────
+  {
+    path: "/awb/document",
+    name: "awb-document",
+    component: () => import("@cargo/pages/AwbDocumentPage.vue"),
+    meta: { fullscreen: true, otp: true },
+  },
+
 
   // ── Inicio (landing) — es el cuadro de mando completo de indicadores
   //    (antes vivía solo en /home/indicators). El fetch de KPIs del cockpit
@@ -1423,7 +1431,8 @@ router.beforeEach((to) => {
   if (isOtpMode() && !to.meta.otp) {
     // Sin usuario solo existe la pantalla del recurso que autorizó el OTP.
     const grant = getOtpBootstrap();
-    return { name: grant?.ok && grant.resource.type === "cod_capture" ? "cod-capture" : "carrier-offer" };
+    const home: Record<string, string> = { cod_capture: "cod-capture", awb_document: "awb-document" };
+    return { name: (grant?.ok && home[grant.resource.type]) || "carrier-offer" };
   }
   return true;
 });
