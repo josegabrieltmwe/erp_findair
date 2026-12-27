@@ -430,6 +430,7 @@
       "print_courier_label": "Etikett des Frachtführers drucken",
       "print_courier_label_sub": "Öffnet den Druck mit dem Etikett des Frachtführers",
       "no_courier_labels": "Keine Etiketten des Frachtführers verfügbar",
+      "label_pending": "Das Etikett wird erstellt, bitte in einigen Sekunden erneut versuchen",
       "print_title": "Frachtführer-Etikett {awb}",
       "printing": "Wird gedruckt…",
       "generate_disabled_validating": "Validierung läuft…",

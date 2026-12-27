@@ -430,6 +430,7 @@
       "print_courier_label": "Imprimir etiqueta del courier",
       "print_courier_label_sub": "Abre la impresión con la etiqueta del courier",
       "no_courier_labels": "No hay etiquetas del courier disponibles",
+      "label_pending": "La etiqueta se está generando, vuelve a intentarlo en unos segundos",
       "print_title": "Etiqueta courier {awb}",
       "printing": "Imprimiendo…",
       "generate_disabled_validating": "Validación en curso…",

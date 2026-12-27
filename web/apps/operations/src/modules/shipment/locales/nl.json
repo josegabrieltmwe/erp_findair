@@ -430,6 +430,7 @@
       "print_courier_label": "Vervoerderslabel afdrukken",
       "print_courier_label_sub": "Opent het afdrukvenster met het vervoerderslabel",
       "no_courier_labels": "Geen vervoerderslabels beschikbaar",
+      "label_pending": "Het label wordt aangemaakt, probeer het over enkele seconden opnieuw",
       "print_title": "Vervoerderslabel {awb}",
       "printing": "Bezig met afdrukken…",
       "generate_disabled_validating": "Validatie bezig…",

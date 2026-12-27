@@ -19,6 +19,39 @@ const LABEL_FILE_ACTIONS = [
 ] as const;
 
 /**
+ * Mensaje legible de un fallo de `get_label_courier_shipment`. El API manda `errors` como lista de `{message}`,
+ * como objeto `{label, code}` o como lista de textos; antes solo se entendia la primera forma y las demas
+ * rompian con `errors.map is not a function`.
+ */
+export function courierLabelError(
+  r: { error?: string; errors?: unknown },
+  t: (key: string) => string,
+): string {
+  const e = r.errors;
+  const code =
+    e && typeof e === "object" && !Array.isArray(e)
+      ? (e as { code?: unknown }).code
+      : undefined;
+  if (code === "LABEL_PENDING") return t("shipment.awb.label_pending");
+  const parts: string[] = [];
+  const add = (v: unknown) => {
+    if (typeof v === "string" && v.trim()) parts.push(v.trim());
+    else if (v && typeof v === "object") {
+      const o = v as { message?: unknown; label?: unknown };
+      add(o.message ?? o.label);
+    }
+  };
+  if (Array.isArray(e)) e.forEach(add);
+  else if (e && typeof e === "object") {
+    const o = e as Record<string, unknown>;
+    if (o.message !== undefined || o.label !== undefined)
+      add(o.message ?? o.label);
+    else Object.values(o).forEach(add);
+  } else add(e);
+  return r.error || parts.join(" · ") || t("common.error");
+}
+
+/**
  * URL de un fichero de etiqueta a traves del BFF. get_label_courier_shipment devuelve la URL absoluta del API
  * (https://sandbox.api.../erp/tmwe_json/get_label_file?shipment_id=..&package_number=..); desde el ERP el navegador
  * no lleva sesion ni token a ese host y el API responde 401 (1001084298, 2026-11-07). Se reescribe a
@@ -130,12 +163,7 @@ export function useCourierLabels(shipmentId: () => number, awb: () => string) {
     try {
       const r = await labelsService.getCourierLabels(sid);
       if (!r.success) {
-        toasts.push(
-          "error",
-          r.error ??
-            r.errors?.map((e) => e.message).join(" · ") ??
-            t("common.error"),
-        );
+        toasts.push("error", courierLabelError(r, t));
         return;
       }
       const labels = (r.labels ?? []).filter((it) => it.is_label && it.url);
@@ -189,10 +217,7 @@ export function useCourierLabels(shipmentId: () => number, awb: () => string) {
     try {
       const r = await labelsService.getCourierLabels(sid);
       if (!r.success) {
-        error.value =
-          r.error ??
-          r.errors?.map((e) => e.message).join(" · ") ??
-          t("common.error");
+        error.value = courierLabelError(r, t);
         return;
       }
       list.value = r.labels ?? [];

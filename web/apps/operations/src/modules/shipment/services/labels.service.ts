@@ -77,7 +77,8 @@ export interface CourierLabelMetadata {
   /** Single URL that prints all labels concatenated (legacy print-all). */
   print_all?: string;
   error?: string;
-  errors?: Array<{ message: string }>;
+  /** El API manda una lista de {message} o un objeto {label, code}; usar courierLabelError(). */
+  errors?: unknown;
 }
 
 export interface SendLdvToMittenteResponse {

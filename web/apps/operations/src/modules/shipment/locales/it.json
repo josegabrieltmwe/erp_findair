@@ -430,6 +430,7 @@
       "print_courier_label": "Stampa etichetta corriere",
       "print_courier_label_sub": "Apre la stampa con l’etichetta del corriere",
       "no_courier_labels": "Nessuna etichetta corriere disponibile",
+      "label_pending": "L'etichetta è in generazione, riprova tra qualche secondo",
       "print_title": "Etichetta corriere {awb}",
       "printing": "Stampa in corso…",
       "generate_disabled_validating": "Validazione in corso…",
