@@ -358,6 +358,7 @@
     },
     "advanced_title": "Geavanceerde filters",
     "group": {
+      "scope": "Bereik",
       "search": "Zoeken",
       "rif": "RIF",
       "carrier": "Vervoerder",
@@ -429,6 +430,7 @@
       }
     },
     "value": {
+      "scope_own": "Alleen het mijne",
       "any_side": "Herkomst of bestemming",
       "origin": "Herkomst",
       "destination": "Bestemming",

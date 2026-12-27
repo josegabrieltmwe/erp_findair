@@ -2323,6 +2323,7 @@
     },
     "advanced_title": "Geavanceerde filters",
     "group": {
+      "scope": "Bereik",
       "search": "Zoeken",
       "carrier": "Vervoerder",
       "rif": "RIF",
@@ -2361,6 +2362,7 @@
       "has_insurance": "Heeft verzekering"
     },
     "value": {
+      "scope_own": "Alleen het mijne",
       "any_side": "Herkomst of bestemming",
       "origin": "Herkomst",
       "destination": "Bestemming",

@@ -358,6 +358,7 @@
     },
     "advanced_title": "Advanced filters",
     "group": {
+      "scope": "Scope",
       "search": "Search",
       "rif": "RIF",
       "carrier": "Carrier",
@@ -429,6 +430,7 @@
       }
     },
     "value": {
+      "scope_own": "Mine only",
       "any_side": "Origin or destination",
       "origin": "Origin",
       "destination": "Destination",

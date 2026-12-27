@@ -135,3 +135,5 @@ El cliente pidió lo contrario de esta propuesta: la home debe ser el cuadro de 
 `/home` es «Hoy» (`HomeTodayPage.vue` + `TodayBoard.vue`): solo lo que espera una acción, por áreas. `/home/indicators` es «Indicadores» (`HomeIndicatorsPage.vue`). Comparten `HomeHeader.vue`. Ya no se apilan los dos cuadros y `HomeLandingPage.vue` se ha borrado. Cada tarjeta enseña su último valor mientras llega el nuevo y, si su fuente falla, se reintenta sola (contrato con el API, §AH).
 
 Desde la tarde del 2026-12-27 no hay pestaña «Indicadores»: cada sección del cuadro de mando es una pestaña de Inicio junto a «Hoy» (`/home/indicators#<sección>`).
+
+Las tarjetas y pestañas abren el listado con `scope=own`: el personal TMWE ve el mismo ámbito que contó la tarjeta (chip «Ámbito: Solo el mío», que se puede quitar). Desde el menú sigue viendo toda la red.

@@ -1073,6 +1073,13 @@ const activeFilters = computed<ActiveFilter[]>(() => {
   }
   // Unread-chat filter (entered from the platform chat badge). Without a chip
   // the listing looks arbitrarily truncated with no way back to the full list.
+  if (state.value.scope === "own") {
+    out.push({
+      field: "scope",
+      group: t("filters.group.scope"),
+      value: t("filters.value.scope_own"),
+    });
+  }
   if (state.value.chat_unread) {
     out.push({
       field: "chat_unread",

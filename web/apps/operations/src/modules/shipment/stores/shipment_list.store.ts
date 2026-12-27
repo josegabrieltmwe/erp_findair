@@ -96,6 +96,8 @@ export interface ShipmentListUrlState {
    * `/shipment/list?chat_unread=1`. Backend: Filter_Analyzer 'chat_unread'.
    */
   chat_unread: string;
+  /** "own": solo el ámbito del operador, aunque sea personal TMWE (enlaces de las tarjetas de Inicio). */
+  scope: string;
   /** Código de estado de entrega del tracking (p. ej. '5' = devuelta al remitente). Backend: `consegna_stato`. */
   consegna_stato: string;
   /**
@@ -140,6 +142,7 @@ export const SHIPMENT_LIST_DEFAULTS: ShipmentListUrlState = {
   peso_a: "",
   peso_tassax: "",
   chat_unread: "",
+  scope: "",
   consegna_stato: "",
   cargo_leg: "",
   incomplete: "",
@@ -171,6 +174,7 @@ export const SHIPMENT_FILTER_KEYS: ReadonlyArray<keyof ShipmentListUrlState> = [
   "peso_a",
   "peso_tassax",
   "chat_unread",
+  "scope",
   "consegna_stato",
   "cargo_leg",
   "incomplete",
@@ -275,6 +279,7 @@ export function parseShipmentListQuery(
     peso_a: asString(q.peso_a),
     peso_tassax: asString(q.peso_tassax),
     chat_unread: asString(q.chat_unread),
+    scope: q.scope === "own" ? "own" : "",
     // Solo códigos numéricos: es un deep-link (cards de la home), no texto libre.
     consegna_stato: /^\d{1,3}$/.test(asString(q.consegna_stato))
       ? asString(q.consegna_stato)
@@ -327,7 +332,7 @@ export function buildShipmentListQuery(
 ): ShipmentListQuery {
   return {
     // Personal TMWE: toda su red (ver listViewMode).
-    view_mode: listViewMode(),
+    view_mode: s.scope === "own" ? "b2b" : listViewMode(),
     page: s.page,
     per_page: s.per_page,
     type: s.type,

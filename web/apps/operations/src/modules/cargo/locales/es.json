@@ -358,6 +358,7 @@
     },
     "advanced_title": "Filtros avanzados",
     "group": {
+      "scope": "Ámbito",
       "search": "Búsqueda",
       "rif": "RIF",
       "carrier": "Transportista",
@@ -429,6 +430,7 @@
       }
     },
     "value": {
+      "scope_own": "Solo el mío",
       "any_side": "Origen o destino",
       "origin": "Origen",
       "destination": "Destino",

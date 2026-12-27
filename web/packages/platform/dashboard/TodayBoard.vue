@@ -109,6 +109,7 @@ import { storeToRefs } from "pinia";
 import HomeKpiTile from "./HomeKpiTile.vue";
 import HomeKpiGroup from "./HomeKpiGroup.vue";
 import { useCockpitStore } from "./cockpit.store";
+import { ownScopeQuery } from "./ownScope";
 import { useTodayStore } from "./today.store";
 import { useAccess } from "../composables/useAccess";
 import {
@@ -240,7 +241,11 @@ function describe(tile: TodayTile): string {
 }
 
 function open(tile: TodayTile): void {
-  const query = { ...tile.link.query };
+  // Las tarjetas contadas abren la lista con el mismo ámbito que contaron (el chat se cuenta aparte).
+  const counted = tile.source === "catalog" || tile.key === "resi";
+  const query = counted
+    ? ownScopeQuery(tile.link.page, tile.link.query)
+    : { ...tile.link.query };
   // Las tarjetas del catálogo llevan su clave para que el listado pinte el chip del KPI.
   if (tile.source === "catalog") query.kpi = tile.key;
   void router.push({ name: tile.link.page, query });

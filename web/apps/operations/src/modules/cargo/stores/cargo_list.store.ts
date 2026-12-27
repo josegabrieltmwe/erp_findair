@@ -98,6 +98,8 @@ export interface CargoListUrlState {
    * `/cargo/list?chat_unread=1`. Backend: Cargo_Filter_Analyzer 'chat_unread'.
    */
   chat_unread: string;
+  /** "own": solo el ámbito del operador, aunque sea personal TMWE (enlaces de las tarjetas de Inicio). */
+  scope: string;
   /** '1' = solo cargos con respuestas de aerolínea sin revisar. Backend: filtro `has_pending_offers`. */
   has_pending_offers: string;
 }
@@ -142,6 +144,7 @@ export const CARGO_LIST_DEFAULTS: CargoListUrlState = {
   acc_danggoods: "",
   acc_bancale: "",
   chat_unread: "",
+  scope: "",
   has_pending_offers: "",
 };
 
@@ -178,6 +181,7 @@ export const CARGO_FILTER_KEYS: ReadonlyArray<keyof CargoListUrlState> = [
   "acc_danggoods",
   "acc_bancale",
   "chat_unread",
+  "scope",
   "has_pending_offers",
 ];
 
@@ -288,6 +292,7 @@ export function parseCargoListQuery(
     acc_danggoods: asString(q.acc_danggoods),
     acc_bancale: asString(q.acc_bancale),
     chat_unread: asString(q.chat_unread),
+    scope: q.scope === "own" ? "own" : "",
     has_pending_offers: asString(q.has_pending_offers),
   };
 }
@@ -334,7 +339,7 @@ export function serializeCargoListQuery(
 export function buildCargoListQuery(s: CargoListUrlState): CargoListQuery {
   return {
     // Personal TMWE: toda su red (ver listViewMode).
-    view_mode: listViewMode(),
+    view_mode: s.scope === "own" ? "b2b" : listViewMode(),
     page: s.page,
     per_page: s.per_page,
     type: s.type,

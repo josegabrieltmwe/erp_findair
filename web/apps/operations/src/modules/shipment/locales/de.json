@@ -2323,6 +2323,7 @@
     },
     "advanced_title": "Erweiterte Filter",
     "group": {
+      "scope": "Bereich",
       "search": "Suche",
       "carrier": "Frachtführer",
       "rif": "RIF",
@@ -2361,6 +2362,7 @@
       "has_insurance": "Mit Versicherung"
     },
     "value": {
+      "scope_own": "Nur meiner",
       "any_side": "Herkunft oder Ziel",
       "origin": "Ursprung",
       "destination": "Ziel",

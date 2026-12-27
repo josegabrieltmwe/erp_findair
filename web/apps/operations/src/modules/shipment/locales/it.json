@@ -2323,6 +2323,7 @@
     },
     "advanced_title": "Filtri avanzati",
     "group": {
+      "scope": "Ambito",
       "search": "Ricerca",
       "carrier": "Vettore",
       "rif": "RIF",
@@ -2361,6 +2362,7 @@
       "has_insurance": "Con assicurazione"
     },
     "value": {
+      "scope_own": "Solo il mio",
       "any_side": "Origine o destinazione",
       "origin": "Origine",
       "destination": "Destinazione",

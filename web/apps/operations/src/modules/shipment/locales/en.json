@@ -2323,6 +2323,7 @@
     },
     "advanced_title": "Advanced filters",
     "group": {
+      "scope": "Scope",
       "search": "Search",
       "carrier": "Carrier",
       "rif": "RIF",
@@ -2361,6 +2362,7 @@
       "has_insurance": "Has insurance"
     },
     "value": {
+      "scope_own": "Mine only",
       "any_side": "Origin or destination",
       "origin": "Origin",
       "destination": "Destination",

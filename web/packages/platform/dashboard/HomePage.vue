@@ -169,6 +169,7 @@ import { useI18n } from 'vue-i18n';
 import HomeKpiTile from './HomeKpiTile.vue';
 import HomeKpiGroup from './HomeKpiGroup.vue';
 import { useCockpitStore } from './cockpit.store';
+import { ownScopeQuery } from './ownScope';
 import { moduleHref } from '../platform/navTargets';
 import {
   HOME_KPI_CATALOG,
@@ -374,8 +375,10 @@ function gotoListing(page: DashboardListPage, query: Record<string, string>): vo
 }
 
 function navigateTo(tile: HomeKpiDescriptor): void {
+  // Las cifras courier/cargo se cuentan en el ámbito del operador; los indicadores tienen su propia regla.
+  const query = tile.countSource === 'indicators' ? tile.link.query : ownScopeQuery(tile.link.page, tile.link.query);
   gotoListing(tile.link.page, {
-    ...tile.link.query,
+    ...query,
     kpi: tile.key,
   });
 }
@@ -386,7 +389,7 @@ function navigateTo(tile: HomeKpiDescriptor): void {
  * target is a one-line edit in `HOME_SECTIONS`.
  */
 function openSectionList(section: HomeSectionSpec): void {
-  gotoListing(section.listLink.page, section.listLink.query as Record<string, string>);
+  gotoListing(section.listLink.page, ownScopeQuery(section.listLink.page, section.listLink.query as Record<string, string>));
 }
 
 /**

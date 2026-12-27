@@ -358,6 +358,7 @@
     },
     "advanced_title": "Erweiterte Filter",
     "group": {
+      "scope": "Bereich",
       "search": "Suche",
       "rif": "RIF",
       "carrier": "Transporteur",
@@ -429,6 +430,7 @@
       }
     },
     "value": {
+      "scope_own": "Nur meiner",
       "any_side": "Herkunft oder Ziel",
       "origin": "Ursprung",
       "destination": "Ziel",

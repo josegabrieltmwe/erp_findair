@@ -358,6 +358,7 @@
     },
     "advanced_title": "Filtri avanzati",
     "group": {
+      "scope": "Ambito",
       "search": "Ricerca",
       "rif": "RIF",
       "carrier": "Vettore",
@@ -429,6 +430,7 @@
       }
     },
     "value": {
+      "scope_own": "Solo il mio",
       "any_side": "Origine o destinazione",
       "origin": "Origine",
       "destination": "Destinazione",

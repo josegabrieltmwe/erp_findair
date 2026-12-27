@@ -2323,6 +2323,7 @@
     },
     "advanced_title": "Filtros avanzados",
     "group": {
+      "scope": "Ámbito",
       "search": "Búsqueda",
       "carrier": "Transportista",
       "rif": "RIF",
@@ -2361,6 +2362,7 @@
       "has_insurance": "Con seguro"
     },
     "value": {
+      "scope_own": "Solo el mío",
       "any_side": "Origen o destino",
       "origin": "Origen",
       "destination": "Destino",
