@@ -34,7 +34,7 @@ final class OriginMiddleware implements MiddlewareInterface
         }
 
         $origin = $request->getHeaderLine('Origin');
-        if ($origin === '' || !in_array($origin, $this->settings->allowedOrigins(), true)) {
+        if ($origin === '' || !in_array($origin, $this->settings->allowedOriginsFor($request->getUri()->getPath()), true)) {
             return ProblemDetails::response(403, 'origin_not_allowed', 'Origen no permitido', null, $requestId);
         }
 

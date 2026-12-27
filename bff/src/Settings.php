@@ -45,6 +45,11 @@ final class Settings
         public readonly int $otpFailureWindow = 900,
         /** Plazo total (s) de la consulta del contexto del usuario tras el login; con un API lento (BD remota) debe subirse. */
         public readonly float $contextTimeout = 5.0,
+        /**
+         * @var list<string> Orígenes https adicionales (dominios de cliente: findair.it, findair.net, partners) desde los que se
+         * sirven las pantallas públicas de sesión OTP. Solo valen para `/bff/auth/otp` y `/bff/v1/*`; nunca para el login.
+         */
+        public readonly array $publicOrigins = [],
     ) {
     }
 
@@ -94,6 +99,7 @@ final class Settings
             otpMaxFailuresPerIp: (int) $get('OTP_MAX_FAILURES_PER_IP', '20'),
             otpFailureWindow: (int) $get('OTP_FAILURE_WINDOW', '900'),
             contextTimeout: (float) $get('UPSTREAM_CONTEXT_TIMEOUT', '5'),
+            publicOrigins: self::parseOrigins($get('PUBLIC_ORIGINS')),
             trustedProxies: array_values(array_filter(array_map('trim', explode(',', $get('TRUSTED_PROXIES'))), static fn (string $a): bool => $a !== '')),
             throttlePolicies: [
                 // Copilot de IA: cada turno cuesta tokens y ocupa un worker hasta 120 s.
@@ -191,5 +197,36 @@ final class Settings
     public function allowedOrigins(): array
     {
         return [$this->appUrl];
+    }
+
+    /**
+     * Orígenes válidos para una petición que cambia estado: el de la SPA y, solo en las rutas de sesión OTP
+     * (`/bff/auth/otp`, `/bff/v1/*`), los de `PUBLIC_ORIGINS`.
+     *
+     * @return list<string>
+     */
+    public function allowedOriginsFor(string $path): array
+    {
+        $otpPath = $path === '/bff/auth/otp' || str_starts_with($path, '/bff/v1/');
+
+        return $otpPath ? array_values(array_unique([...$this->allowedOrigins(), ...$this->publicOrigins])) : $this->allowedOrigins();
+    }
+
+    /**
+     * Lista separada por comas → solo orígenes `https://host[:puerto]` sin ruta, consulta ni credenciales; el resto se ignora.
+     *
+     * @return list<string>
+     */
+    public static function parseOrigins(string $raw): array
+    {
+        $out = [];
+        foreach (explode(',', $raw) as $item) {
+            $item = rtrim(trim($item), '/');
+            if (preg_match('~^https://[a-z0-9]([a-z0-9.-]*[a-z0-9])?(:[0-9]{1,5})?$~i', $item) === 1) {
+                $out[] = strtolower($item);
+            }
+        }
+
+        return array_values(array_unique($out));
     }
 }

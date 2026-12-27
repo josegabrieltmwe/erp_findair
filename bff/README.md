@@ -65,6 +65,8 @@ recurso (`tipo:id`, exista o no) y por IP, en Redis; una autorización correcta 
 
 | Variable | Defecto | Qué es |
 |---|---|---|
+| `PUBLIC_ORIGINS` | vacío | Orígenes https de los dominios de cliente (findair.it, findair.net, partners) que sirven las pantallas públicas por proxy, separados por comas. Su `Origin` solo vale en `/bff/auth/otp` y `/bff/v1/*`, nunca en el login. Ver `deploy/apache/findair-public-spa.conf` |
+| `TRUSTED_PROXIES` | vacío | IP/CIDR del Apache que reenvía desde esos dominios (la del propio servidor); sin ella el BFF vería siempre la misma IP y los límites por IP se compartirían entre visitantes |
 | `OTP_SESSION_IDLE_TTL` | `7200` | Inactividad tras la que caduca una sesión de OTP (s) |
 | `OTP_MAX_FAILURES_PER_RESOURCE` | `8` | Fallos tolerados por recurso en la ventana |
 | `OTP_MAX_FAILURES_PER_IP` | `20` | Fallos tolerados por IP en la ventana |

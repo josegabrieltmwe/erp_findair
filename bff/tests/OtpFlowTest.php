@@ -206,6 +206,40 @@ final class OtpFlowTest extends AppTestCase
         self::assertSame('origin_not_allowed', $this->json($response)['code']);
     }
 
+    public function testAPublicOriginMayOpenAnOtpSessionButNotLogOut(): void
+    {
+        $this->extraEnv = ['PUBLIC_ORIGINS' => 'https://findair.it, https://123xpress.findair.net/'];
+        $this->boot([$this->upstreamOk(self::TOKEN), $this->upstreamOk(self::AUTHORIZED)]);
+
+        $ok = $this->send($this->request('POST', '/bff/auth/otp', null, ['Origin' => 'https://findair.it', 'Content-Type' => 'application/json'], '{"id":12,"otp":"AbC123"}'));
+        self::assertSame(200, $ok->getStatusCode());
+
+        $partner = $this->send($this->request('POST', '/bff/auth/otp', null, ['Origin' => 'https://123xpress.findair.net', 'Content-Type' => 'application/json'], '{"id":12,"otp":"AbC123"}'));
+        self::assertNotSame(403, $partner->getStatusCode(), 'la barra final de la lista se ignora');
+
+        $logout = $this->send($this->request('POST', '/bff/auth/logout', null, ['Origin' => 'https://findair.it']));
+        self::assertSame(403, $logout->getStatusCode(), 'el origen público no vale fuera de la sesión OTP');
+        self::assertSame('origin_not_allowed', $this->json($logout)['code']);
+    }
+
+    public function testAnUnlistedOriginIsStillRefusedOnTheOtpRoute(): void
+    {
+        $this->extraEnv = ['PUBLIC_ORIGINS' => 'https://findair.it'];
+        $this->boot();
+
+        $response = $this->send($this->request('POST', '/bff/auth/otp', null, ['Origin' => 'https://otro.example', 'Content-Type' => 'application/json'], '{"id":12,"otp":"AbC123"}'));
+
+        self::assertSame(403, $response->getStatusCode());
+    }
+
+    public function testPublicOriginsKeepOnlyBareHttpsOrigins(): void
+    {
+        self::assertSame(
+            ['https://findair.it', 'https://x.findair.net:8443'],
+            \Findair\Bff\Settings::parseOrigins('https://FindAir.it/, http://inseguro.it, https://a.it/ruta, https://u:p@h.it, https://x.findair.net:8443, https://findair.it'),
+        );
+    }
+
     public function testSessionInfoDescribesAnOtpSession(): void
     {
         $sid = $this->otpSession();
