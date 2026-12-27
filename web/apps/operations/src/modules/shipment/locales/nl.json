@@ -607,6 +607,7 @@
         "carriers": "Vervoerders"
       },
       "piece_refs": {
+        "unsaved": "Niet-opgeslagen wijzigingen",
         "title": "Referenties per collo",
         "hint": "Referentie die Agora aan elk collo gaf. Indien leeg gebruikt het etiket de TMWE-collo-id.",
         "piece": "Pakket {n}",
@@ -619,6 +620,8 @@
         "error_equals_awb": "De referentie van een collo mag niet gelijk zijn aan de AWB"
       },
       "manual_confirmation": {
+        "cta_resolve": "Bevestigen of afwijzen",
+        "cta_manage": "Beheren",
         "title": "Bevestiging van de leverancier",
         "status_pending": "Wacht op bevestiging van de leverancier",
         "status_confirmed": "Bevestigd door de leverancier",
@@ -659,6 +662,13 @@
       }
     },
     "modals": {
+      "supplier_confirmation": {
+        "title": "Bevestiging van de leverancier",
+        "tab_confirmation": "Bevestiging",
+        "tab_service": "Dienst",
+        "tab_pieces": "Pakketten",
+        "close": "Sluiten"
+      },
       "cliente": {
         "title": "Klant bewerken",
         "cliente": "Klant",

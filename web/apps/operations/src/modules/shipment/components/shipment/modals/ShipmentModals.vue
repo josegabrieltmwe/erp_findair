@@ -22,6 +22,7 @@
   <DgrDeclarationDialog />
   <FlagsModal />
   <CheckfornModal />
+  <SupplierConfirmationModal />
 </template>
 
 <script setup lang="ts">
@@ -48,6 +49,7 @@ import PartnersModal from "./PartnersModal.vue";
 import DgrDeclarationDialog from "../dgr/DgrDeclarationDialog.vue";
 import FlagsModal from "./FlagsModal.vue";
 import CheckfornModal from "./CheckfornModal.vue";
+import SupplierConfirmationModal from "./SupplierConfirmationModal.vue";
 
 // No emits — all modal interactions stay inside the modal stack.
 </script>

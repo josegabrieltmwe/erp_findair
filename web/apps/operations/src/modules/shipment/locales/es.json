@@ -607,6 +607,7 @@
         "carriers": "Transportistas"
       },
       "piece_refs": {
+        "unsaved": "Cambios sin guardar",
         "title": "Referencias por bulto",
         "hint": "Referencia que Agora dio a cada bulto. Si se deja vacía, la etiqueta usa el id de bulto de TMWE.",
         "piece": "Bulto {n}",
@@ -619,6 +620,8 @@
         "error_equals_awb": "La referencia de un bulto no puede ser igual al AWB"
       },
       "manual_confirmation": {
+        "cta_resolve": "Confirmar o rechazar",
+        "cta_manage": "Gestionar",
         "title": "Confirmación del proveedor",
         "status_pending": "Pendiente de confirmar con el proveedor",
         "status_confirmed": "Confirmado con el proveedor",
@@ -659,6 +662,13 @@
       }
     },
     "modals": {
+      "supplier_confirmation": {
+        "title": "Confirmación del proveedor",
+        "tab_confirmation": "Confirmación",
+        "tab_service": "Servicio",
+        "tab_pieces": "Bultos",
+        "close": "Cerrar"
+      },
       "cliente": {
         "title": "Editar cliente",
         "cliente": "Cliente",
