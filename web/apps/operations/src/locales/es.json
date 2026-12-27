@@ -302,11 +302,21 @@
       "account": "Cuenta",
       "profile": "Perfil"
     },
+    "online": {
+      "title": "Conectados ({n})",
+      "staff": "Equipo TMWE",
+      "clients": "Clientes",
+      "now": "ahora",
+      "away": "ausente"
+    },
     "partner_switch": {
+      "search": "Buscar partner…",
+      "none": "Sin resultados",
       "label": "Cambiar de partner",
       "failed": "No se pudo cambiar de partner. Inténtalo de nuevo."
     },
     "new_shipment": {
+      "pickup": "Recogida",
       "title": "Nueva expedición",
       "subheader": "Tipo de expedición",
       "cargo": "Cargo",

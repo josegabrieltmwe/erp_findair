@@ -289,6 +289,13 @@ routes:
     limits: { body: 4k, timeout: 5 }
     throttle: presence_heartbeat
 
+  # Conectados ahora (menú del usuario). El API la limita a TMWE (admin_only).
+  - id: get.web_presence_online
+    method: GET
+    path: /web_presence_online
+    upstream:
+      action: web_presence_online
+
   # Chat por expedición: sin esto, nada en el BFF frenaba un sondeo o un envío en bucle.
   # Sustituyen a las generadas de routes.spa.yaml (mismos id) solo para añadir throttle.
   - id: get.web_chat_messages

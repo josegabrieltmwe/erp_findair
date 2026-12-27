@@ -206,10 +206,20 @@
       "account": "Account",
       "profile": "Profiel"
     },
+    "online": {
+      "title": "Online ({n})",
+      "staff": "TMWE-team",
+      "clients": "Klanten",
+      "now": "nu",
+      "away": "afwezig"
+    },
     "partner_switch": {
+      "search": "Partner zoeken…",
+      "none": "Geen resultaten",
       "label": "Partner wisselen"
     },
     "new_shipment": {
+      "pickup": "Ophaling",
       "title": "Nieuwe zending",
       "subheader": "Zendingstype",
       "cargo": "Cargo",

@@ -28,8 +28,11 @@
 
       <!-- F9 — el menú era solo de expediciones; el operario también da de alta
            clientes. Solo se listan acciones cuyo destino EXISTE de verdad
-           (`anagrafica-create` → /clients/new). "Nueva presa" queda fuera a
-           propósito: no hay ruta de alta en el modern, solo el legacy. -->
+           (`anagrafica-create` → /clients/new). La recogida abre el alta del
+           listado de recogidas (`?new=1`). -->
+      <v-list-item v-if="canPickup" prepend-icon="mdi-truck-check" data-testid="new-pickup" @click="go('pickup')">
+        <v-list-item-title>{{ t('platform.new_shipment.pickup') }}</v-list-item-title>
+      </v-list-item>
       <v-divider class="my-1" />
       <v-list-item prepend-icon="mdi-account-plus" @click="go('client')">
         <v-list-item-title>{{ t('platform.new_shipment.client') }}</v-list-item-title>
@@ -39,18 +42,29 @@
 </template>
 
 <script setup lang="ts">
+import { computed, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
+import { isNavEntryVisible } from './navCatalog';
+import { useNavRole } from './useNavRole';
+import { useAccess } from '../composables/useAccess';
 
 const { t } = useI18n();
 const router = useRouter();
 
-type NewType = 'cargo' | 'courier' | 'client';
+// Misma regla que la entrada «Recogidas» del menú lateral.
+const { isAdmin, load } = useNavRole();
+const { access } = useAccess();
+const canPickup = computed(() => isNavEntryVisible({ scopes: ['pickups:read'] }, isAdmin.value, access.value));
+onMounted(() => void load());
+
+type NewType = 'cargo' | 'courier' | 'pickup' | 'client';
 
 // URL de página (apps viejas) por tipo.
 const PATHS: Record<NewType, string> = {
   cargo: '/cargo/new',
   courier: '/shipment/new',
+  pickup: '/pickup/list?new=1',
   client: '/clients/new',
 };
 
@@ -61,6 +75,7 @@ const PATHS: Record<NewType, string> = {
 const ROUTE_NAME: Record<NewType, string> = {
   cargo: 'cargo-new',
   courier: 'shipment-new',
+  pickup: 'pickup-list',
   client: 'anagrafica-create',
 };
 
@@ -70,7 +85,7 @@ function go(type: NewType): void {
   // dominio en su bundle), caemos a la navegación de navegador real.
   const name = ROUTE_NAME[type];
   if (router && router.hasRoute(name)) {
-    void router.push({ name });
+    void router.push(type === 'pickup' ? { name, query: { new: '1' } } : { name });
     return;
   }
   window.location.assign(PATHS[type]);

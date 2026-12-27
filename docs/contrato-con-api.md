@@ -603,3 +603,7 @@ Una expedición abierta que carece de datos para facturarse es «incompleta» y 
 - `api_courier_kpis`, `api_cargo_kpis` y `api_home_box_indicators` aceptan `async=1`: lo que no esté en caché no se calcula dentro de la petición, sino después de responder. La respuesta trae `meta.status = "waiting"` y `meta.poll_after_ms`; el ERP repite la misma consulta (`pollWhileWaiting`, máximo 45 s) y va pintando lo que llega.
 - En indicadores, los que aún no tienen dato van en `meta.pending` y **no** en `indicators`: nunca un cero inventado.
 - Sin `async=1` el comportamiento es el de antes. No usa demonio ni RabbitMQ (requiere `HOME_KPI_CACHE` y `HOME_KPI_BACKGROUND`, activos por defecto). Si el cálculo en segundo plano falla, la siguiente consulta calcula en la propia petición y devuelve el error.
+
+## AI. Conectados ahora en la barra (2026-12-27) — sin cambios en el API
+
+El menú del usuario (solo personal TMWE, sin suplantación) pide `GET web_presence_online` (ruta BFF `get.web_presence_online`). Usa `enabled`, `users[].user_id`, `user_name`, `id_anagrafica` y `state`. La respuesta trae además IP y navegador por instancia: la SPA no los muestra. Con `presence.enabled: false` en el API (así está en sandbox a 2026-12-27) la sección no aparece.

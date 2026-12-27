@@ -43,6 +43,10 @@
         </a>
       </div>
 
+      <div v-if="staff" class="um-section um-section--online">
+        <PlatformOnlineUsers />
+      </div>
+
       <div class="um-section">
         <ThemeToggle row />
         <LanguageSwitcher row />
@@ -68,7 +72,8 @@ import { bffLogout } from '@tmwe/shared-frontend/http';
 import PlatformUserImpersonationDialog from './PlatformUserImpersonationDialog.vue';
 import ThemeToggle from './ThemeToggle.vue';
 import LanguageSwitcher from './LanguageSwitcher.vue';
-import { canStartUserImpersonation, isUserImpersonation } from './tmweSession';
+import PlatformOnlineUsers from './PlatformOnlineUsers.vue';
+import { canStartUserImpersonation, isTmweWithoutImpersonation, isUserImpersonation } from './tmweSession';
 import { endUserImpersonation } from './userImpersonationApi';
 import { useToastStore } from '../anagrafiche/stores/toast.store';
 
@@ -89,6 +94,8 @@ const toast = useToastStore();
 const impersonating = isUserImpersonation();
 const canImpersonateUser = canStartUserImpersonation();
 const dialogOpen = ref(false);
+// La lista de conectados es de TMWE; suplantando (partner o usuario) no se muestra.
+const staff = isTmweWithoutImpersonation();
 
 function onStartImpersonation(): void {
   open.value = false;
@@ -234,6 +241,10 @@ onBeforeUnmount(() => {
 .um-section {
   padding: 8px 6px;
   border-bottom: 1px solid rgba(var(--v-border-color, 0, 0, 0), 0.06);
+}
+.um-section--online:empty,
+.um-section--online:not(:has(.pon)) {
+  display: none;
 }
 .um-section:last-child {
   border-bottom: 0;

@@ -2001,10 +2001,20 @@
       "account": "Account",
       "profile": "Profile"
     },
+    "online": {
+      "title": "Online ({n})",
+      "staff": "TMWE team",
+      "clients": "Clients",
+      "now": "now",
+      "away": "away"
+    },
     "partner_switch": {
+      "search": "Search partner…",
+      "none": "No results",
       "label": "Switch partner"
     },
     "new_shipment": {
+      "pickup": "Pickup",
       "title": "New shipment",
       "subheader": "Shipment type",
       "cargo": "Cargo",

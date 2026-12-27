@@ -302,11 +302,21 @@
       "account": "Konto",
       "profile": "Profil"
     },
+    "online": {
+      "title": "Online ({n})",
+      "staff": "TMWE-Team",
+      "clients": "Kunden",
+      "now": "jetzt",
+      "away": "abwesend"
+    },
     "partner_switch": {
+      "search": "Partner suchen…",
+      "none": "Keine Ergebnisse",
       "label": "Partner wechseln",
       "failed": "Der Partnerwechsel ist fehlgeschlagen. Bitte erneut versuchen."
     },
     "new_shipment": {
+      "pickup": "Abholung",
       "title": "Neue Sendung",
       "subheader": "Sendungsart",
       "cargo": "Cargo",

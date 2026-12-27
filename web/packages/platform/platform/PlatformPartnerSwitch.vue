@@ -10,29 +10,57 @@
     server-side filter re-applies with the new effective anagrafica — same
     behaviour as the legacy Partner_switch() (window.location reload).
   -->
-  <div v-if="partners.length > 0" class="pps">
-    <v-icon icon="mdi-account-switch-outline" size="18" class="pps-icon" />
-    <v-autocomplete
-      :model-value="activeId"
-      :items="partners"
-      item-title="rag_soc"
-      item-value="id"
-      :loading="switching"
-      :disabled="switching"
-      density="compact"
-      variant="solo-filled"
-      flat
-      hide-details
-      :menu-props="{ maxHeight: 420 }"
-      class="pps-select"
-      :aria-label="t('platform.partner_switch.label')"
-      @update:model-value="onPick"
-    />
-  </div>
+  <v-menu v-if="partners.length > 0" v-model="open" location="bottom start" offset="6" :close-on-content-click="false">
+    <template #activator="{ props: menuProps }">
+      <button
+        type="button"
+        class="pps"
+        :class="{ 'pps--other': other }"
+        :title="`${t('platform.partner_switch.label')}: ${active?.rag_soc ?? 'TMWE'}`"
+        :aria-label="t('platform.partner_switch.label')"
+        :disabled="switching"
+        data-testid="partner-switch"
+        v-bind="menuProps"
+      >
+        <span v-if="flag(active)" class="pps-flag">{{ flag(active) }}</span>
+        <v-icon v-else icon="mdi-account-switch-outline" size="18" />
+        <!-- Viendo como un partner: su nombre queda a la vista para no confundirse. -->
+        <span v-if="other" class="pps-name" data-testid="partner-switch-name">{{ active?.rag_soc }}</span>
+        <v-icon icon="mdi-chevron-down" size="14" />
+      </button>
+    </template>
+
+    <v-card class="pps-panel">
+      <v-text-field
+        v-model="query"
+        class="pa-2"
+        density="compact"
+        variant="outlined"
+        hide-details
+        autofocus
+        prepend-inner-icon="mdi-magnify"
+        :placeholder="t('platform.partner_switch.search')"
+        @keydown.enter="filtered[0] && onPick(filtered[0].id)"
+      />
+      <v-list density="compact" class="pps-list">
+        <v-list-item
+          v-for="p in filtered"
+          :key="p.id"
+          :active="p.id === activeId"
+          data-testid="partner-switch-option"
+          @click="onPick(p.id)"
+        >
+          <template #prepend><span class="pps-flag mr-3">{{ flag(p) }}</span></template>
+          <v-list-item-title>{{ p.rag_soc }}</v-list-item-title>
+        </v-list-item>
+        <v-list-item v-if="filtered.length === 0" :title="t('platform.partner_switch.none')" />
+      </v-list>
+    </v-card>
+  </v-menu>
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useToastStore } from '../anagrafiche/stores/toast.store';
 import { isRealTmweUser, isUserImpersonation } from './tmweSession';
@@ -50,6 +78,23 @@ const partners = ref<Partner[]>([]);
 // activeId reflects the impersonated partner, or 1 (TMWE) when viewing as self.
 const activeId = ref<number>(1);
 const switching = ref(false);
+const open = ref(false);
+const query = ref('');
+
+const active = computed(() => partners.value.find((p) => p.id === activeId.value));
+const other = computed(() => activeId.value !== 1);
+const filtered = computed(() => {
+  const q = query.value.trim().toLocaleLowerCase();
+  return q ? partners.value.filter((p) => p.rag_soc.toLocaleLowerCase().includes(q)) : partners.value;
+});
+watch(open, (isOpen) => { if (isOpen) query.value = ''; });
+
+/** Bandera (emoji) del país del partner; vacía si no trae un código ISO de dos letras. */
+function flag(p: Partner | undefined): string {
+  const cc = (p?.id_paese_iso ?? '').trim().toUpperCase();
+  if (!/^[A-Z]{2}$/.test(cc)) return '';
+  return String.fromCodePoint(...[...cc].map((c) => 0x1f1e6 + c.charCodeAt(0) - 65));
+}
 
 // El BFF recuerda el partner activo y envía X-Impersonate-Partner-Id al backend (no hay $_SESSION con Bearer).
 const ENDPOINT = '/bff/impersonation';
@@ -79,10 +124,9 @@ onMounted(async () => {
   }
 });
 
-// One-way :model-value + explicit handler (project rule for Vuetify remote
-// autocompletes): never bind return-object; act on the chosen id.
-async function onPick(idp: number | null): Promise<void> {
-  if (idp == null || switching.value) return;
+async function onPick(idp: number): Promise<void> {
+  open.value = false;
+  if (idp === activeId.value || switching.value) return;
   switching.value = true;
   try {
     const r = await fetch(ENDPOINT, {
@@ -108,20 +152,46 @@ async function onPick(idp: number | null): Promise<void> {
 <style scoped lang="scss">
 .pps {
   display: inline-flex;
+  flex-shrink: 0;
   align-items: center;
   gap: 4px;
-  flex-shrink: 0;
+  height: 34px;
+  padding: 0 8px;
+  color: rgb(var(--v-theme-on-surface));
+  background: transparent;
+  border: 1px solid rgba(var(--v-theme-on-surface), 0.14);
+  border-radius: 8px;
+  cursor: pointer;
 }
-.pps-icon {
-  color: rgb(var(--v-theme-on-surface-variant));
+.pps:hover,
+.pps:focus-visible {
+  background: rgba(var(--v-theme-on-surface), 0.06);
 }
-.pps-select {
-  width: 220px;
-  min-width: 160px;
-  font-size: 13px;
+.pps--other {
+  background: rgba(var(--v-theme-warning), 0.14);
+  border-color: rgb(var(--v-theme-warning));
+}
+.pps-name {
+  max-width: 180px;
+  overflow: hidden;
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.pps-flag {
+  font-size: 16px;
+  line-height: 1;
+}
+.pps-panel {
+  width: 320px;
+}
+.pps-list {
+  max-height: 380px;
+  overflow-y: auto;
 }
 @media (max-width: 900px) {
-  .pps-select { width: 150px; }
+  .pps-name { max-width: 100px; }
 }
 @media (max-width: 720px) {
   .pps { display: none; }

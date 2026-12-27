@@ -206,10 +206,20 @@
       "account": "Account",
       "profile": "Profilo"
     },
+    "online": {
+      "title": "Connessi ({n})",
+      "staff": "Team TMWE",
+      "clients": "Clienti",
+      "now": "ora",
+      "away": "assente"
+    },
     "partner_switch": {
+      "search": "Cerca partner…",
+      "none": "Nessun risultato",
       "label": "Cambia partner"
     },
     "new_shipment": {
+      "pickup": "Ritiro",
       "title": "Nuova spedizione",
       "subheader": "Tipo di spedizione",
       "cargo": "Cargo",

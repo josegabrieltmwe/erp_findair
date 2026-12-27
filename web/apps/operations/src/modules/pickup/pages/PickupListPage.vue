@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { todayLocal } from "@shared/utils/date";
-import { computed, onMounted, reactive, ref } from "vue";
+import { computed, onMounted, reactive, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import { useRoute } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 import ListingDataView from "@shared/listing/ListingDataView.vue";
 import ListingKpiStrip, {
   type KpiTileDescriptor,
@@ -28,6 +28,7 @@ import type { Pickup, PickupFilters } from "../types";
 const { t } = useI18n();
 const confirm = useConfirmStore();
 const route = useRoute();
+const router = useRouter();
 
 const today = todayLocal();
 const queue = ref<PickupQueueId>("all");
@@ -223,6 +224,18 @@ const headers = computed(() => [
   { title: t("pickup.list.col.affidata"), key: "affidata", sortable: false },
   { title: "", key: "actions", sortable: false, width: 150 },
 ]);
+
+/** «Recogida» del botón de crear (`?new=1`): abre el alta y limpia la marca para que se pueda volver a pedir. */
+watch(
+  () => route.query.new,
+  (flag) => {
+    if (flag !== "1") return;
+    openCreate();
+    const { new: _new, ...query } = route.query;
+    void router.replace({ query });
+  },
+  { immediate: true },
+);
 
 onMounted(() => {
   // Llegada desde la home («Prese da affidare»): abre directamente la cola de trabajo pedida.
