@@ -8,7 +8,7 @@
   <button
     type="button"
     class="stat-tile homekpi"
-    :class="[`homekpi--${variant ?? 'default'}`, { 'homekpi--loading': loading, 'homekpi--zero': value == null || value === 0 }]"
+    :class="[`homekpi--${variant ?? 'default'}`, { 'homekpi--loading': loading, 'homekpi--zero': !noValue && (value == null || value === 0), 'homekpi--novalue': noValue }]"
     :title="description ?? label"
     @click="$emit('click')"
   >
@@ -76,6 +76,9 @@ const formatted = computed<string>(() => {
   bring the primitives inside the component so the tile looks the same
   regardless of where it's mounted.
 */
+
+/* Sin número, el rótulo ocupa la primera línea: se deja sitio a los iconos de la esquina. */
+.homekpi--novalue .stat-cap { padding-right: 62px; }
 
 /* Barra fina animada: esta tarjeta se está actualizando. */
 .homekpi__refreshing {

@@ -120,7 +120,7 @@ export const TODAY_TILES: readonly TodayTile[] = [
   {
     key: "preseint",
     group: "pickups",
-    icon: "mdi-package-up-outline",
+    icon: "mdi-package-up",
     variant: "default",
     source: "catalog",
     link: { page: "shipment-list", query: { type: "preseint" } },
@@ -175,7 +175,7 @@ export const TODAY_TILES: readonly TodayTile[] = [
   {
     key: "giac_open_over_15_days",
     group: "assistance",
-    icon: "mdi-package-variant-closed-alert",
+    icon: "mdi-timer-alert-outline",
     variant: "error",
     source: "catalog",
     scopes: ["inventory:read"],
