@@ -1,11 +1,11 @@
 <template>
   <div v-if="s.offer">
-    <InfoRow
+    <SupplierInfoRow
       :icon="modeIcon"
       :title="t('shipment.cards.service_info.mode')"
       :value="modeLabel"
     />
-    <InfoRow
+    <SupplierInfoRow
       v-if="s.offer.transit_days !== null"
       icon="mdi-timer-sand"
       :title="t('shipment.cards.service_info.transit')"
@@ -15,13 +15,13 @@
         })
       "
     />
-    <InfoRow
+    <SupplierInfoRow
       v-if="s.offer.valid_to"
       icon="mdi-calendar-check-outline"
       :title="t('shipment.cards.service_info.valid_to')"
       :value="s.offer.valid_to"
     />
-    <InfoRow
+    <SupplierInfoRow
       v-if="s.offer.owners.length"
       icon="mdi-domain"
       :title="t('shipment.cards.service_info.carriers')"
@@ -33,7 +33,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
-import InfoRow from "@shipment/components/shell/InfoRow.vue";
+import SupplierInfoRow from "./SupplierInfoRow.vue";
 import { useManualConfirmationStore } from "@shipment/stores/manual_confirmation.store";
 import { modeIconOf } from "./supplierMode";
 

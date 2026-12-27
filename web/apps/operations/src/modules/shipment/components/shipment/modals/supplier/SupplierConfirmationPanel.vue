@@ -6,7 +6,7 @@
       }}
     </v-alert>
 
-    <InfoRow
+    <SupplierInfoRow
       v-if="s.confirmation.reference"
       icon="mdi-pound"
       :title="t('shipment.cards.manual_confirmation.reference')"
@@ -21,19 +21,19 @@
     >
       {{ t("shipment.cards.manual_confirmation.not_cancelled") }}
     </v-alert>
-    <InfoRow
+    <SupplierInfoRow
       v-if="s.confirmation.client_message"
       icon="mdi-message-text-outline"
       :title="t('shipment.cards.manual_confirmation.client_message')"
       :value="s.confirmation.client_message"
     />
-    <InfoRow
+    <SupplierInfoRow
       v-if="s.confirmation.refunded"
       icon="mdi-cash-refund"
       :title="t('shipment.cards.manual_confirmation.refunded')"
       :value="s.confirmation.refunded"
     />
-    <InfoRow
+    <SupplierInfoRow
       v-if="s.confirmation.note"
       icon="mdi-note-text-outline"
       :title="t('shipment.cards.manual_confirmation.note')"
@@ -165,7 +165,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import InfoRow from "@shipment/components/shell/InfoRow.vue";
+import SupplierInfoRow from "./SupplierInfoRow.vue";
 import { useManualConfirmationStore } from "@shipment/stores/manual_confirmation.store";
 import type { ManualConfirmationDecision } from "@shipment/services/manual_confirmation.service";
 
