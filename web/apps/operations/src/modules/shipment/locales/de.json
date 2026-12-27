@@ -593,6 +593,18 @@
         "empty": "Keine Notizen",
         "open_full": "Vollständigen Editor öffnen"
       },
+      "piece_refs": {
+        "title": "Referenzen je Packstück",
+        "hint": "Referenz, die Agora jedem Packstück gegeben hat. Wenn leer, verwendet das Etikett die TMWE-Packstück-ID.",
+        "piece": "Packstück {n}",
+        "placeholder": "TMWE-ID: {code}",
+        "save": "Referenzen speichern",
+        "saved": "Gespeichert. Das Etikett wird beim nächsten Drucken neu erstellt.",
+        "error": "Die Referenzen konnten nicht gespeichert werden",
+        "error_invalid": "Eine Referenz enthält ungültige Zeichen oder ist länger als 40 Zeichen (nur Buchstaben, Zahlen und . _ / -)",
+        "error_duplicated": "Zwei Packstücke dürfen nicht dieselbe Referenz haben",
+        "error_equals_awb": "Die Referenz eines Packstücks darf nicht der AWB sein"
+      },
       "manual_confirmation": {
         "title": "Bestätigung des Lieferanten",
         "status_pending": "Wartet auf Bestätigung des Lieferanten",

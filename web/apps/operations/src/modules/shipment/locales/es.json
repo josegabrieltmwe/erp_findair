@@ -593,6 +593,18 @@
         "empty": "Sin notas",
         "open_full": "Abrir editor completo"
       },
+      "piece_refs": {
+        "title": "Referencias por bulto",
+        "hint": "Referencia que Agora dio a cada bulto. Si se deja vacía, la etiqueta usa el id de bulto de TMWE.",
+        "piece": "Bulto {n}",
+        "placeholder": "Id de TMWE: {code}",
+        "save": "Guardar referencias",
+        "saved": "Guardado. La etiqueta se repinta la próxima vez que se imprima.",
+        "error": "No se pudieron guardar las referencias",
+        "error_invalid": "Una referencia tiene caracteres no válidos o más de 40 caracteres (solo letras, números y . _ / -)",
+        "error_duplicated": "Dos bultos no pueden tener la misma referencia",
+        "error_equals_awb": "La referencia de un bulto no puede ser igual al AWB"
+      },
       "manual_confirmation": {
         "title": "Confirmación del proveedor",
         "status_pending": "Pendiente de confirmar con el proveedor",
