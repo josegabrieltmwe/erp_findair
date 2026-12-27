@@ -273,6 +273,39 @@
             </button>
           </div>
         </template>
+        <template #cell.recipient="{ item }">
+          <div
+            class="note-cell text-body-2"
+            :title="(item as CargoListRow).destination.name"
+          >
+            {{ (item as CargoListRow).destination.name || "—" }}
+          </div>
+        </template>
+        <template #cell.price="{ item }">
+          <span class="text-body-2">{{
+            (item as CargoListRow).cost?.price_total
+              ? formatAmount(
+                  (item as CargoListRow).cost.price_total,
+                  undefined,
+                  locale,
+                )
+              : "—"
+          }}</span>
+        </template>
+        <template #cell.offer="{ item }">
+          <v-chip
+            v-if="offerState((item as CargoListRow).offerta)"
+            size="small"
+            variant="tonal"
+            :color="offerState((item as CargoListRow).offerta)!.color"
+            >{{
+              t(
+                `listing.cargo.offer_state.${offerState((item as CargoListRow).offerta)!.key}`,
+              )
+            }}</v-chip
+          >
+          <span v-else class="text-medium-emphasis">—</span>
+        </template>
         <template #cell.origin="{ item }">
           <div class="route-endpoint">
             <button
@@ -413,7 +446,11 @@
                 )
               "
             >
-              {{ (item as CargoListRow).airline.code }}
+              {{
+                (item as CargoListRow).airline.full_name ||
+                (item as CargoListRow).airline.name ||
+                (item as CargoListRow).airline.code
+              }}
             </button>
           </div>
           <span v-else class="text-medium-emphasis">—</span>
@@ -562,6 +599,10 @@ import {
   headersForWorkView,
   resolveWorkView,
 } from "@shared/listing/work-views";
+import { formatAmount } from "@shared/utils/format";
+import { filterOptionalColumns } from "@shared/listing/optionalColumns";
+import { offerState } from "@cargo/listing/offerState";
+import { useDisplay } from "vuetify";
 import ShipmentExportMenu from "@shipment/components/shipment/ShipmentExportMenu.vue";
 import ListingKpiStrip from "@shared/listing/ListingKpiStrip.vue";
 import type { KpiTileDescriptor } from "@shared/listing/ListingKpiStrip.vue";
@@ -716,6 +757,25 @@ function onRefresh(): void {
 const allHeaders = computed<DataTableHeader[]>(() => [
   { title: t("listing.headers.id"), key: "id", width: 110 },
   { title: t("listing.headers.client"), key: "cliente" },
+  {
+    title: t("listing.cargo.headers.recipient"),
+    key: "recipient",
+    width: 180,
+    sortable: false,
+  },
+  {
+    title: t("listing.cargo.headers.price"),
+    key: "price",
+    width: 110,
+    align: "end",
+    sortable: false,
+  },
+  {
+    title: t("listing.cargo.headers.offer"),
+    key: "offer",
+    width: 130,
+    sortable: false,
+  },
   { title: t("listing.headers.origin"), key: "origin", width: 130 },
   { title: t("listing.headers.destination"), key: "destination", width: 130 },
   { title: t("listing.cargo.headers.mawb_carrier"), key: "awb", width: 170 },
@@ -766,8 +826,23 @@ const workViewId = computed({
   },
 });
 
+// El coste previsto solo llega a quien puede verlo: distingue al personal de un cliente.
+const staffRows = computed(() =>
+  (rows.value as CargoListRow[]).some(
+    (row) => row.cost?.costo_volo_previsto !== undefined,
+  ),
+);
+const { mdAndDown } = useDisplay();
 const headers = computed<DataTableHeader[]>(() =>
-  headersForWorkView(allHeaders.value, activeWorkView.value),
+  filterOptionalColumns(
+    headersForWorkView(allHeaders.value, activeWorkView.value),
+    {
+      staffOnly: ["offer"],
+      staff: staffRows.value,
+      secondary: ["recipient", "price", "offer"],
+      narrow: mdAndDown.value,
+    },
+  ),
 );
 
 function hasBulkAction(action: string): boolean {
@@ -1521,6 +1596,12 @@ onDeactivated(() => {
    Any row value that applies a column filter on click. Rendered as a
    bare <button> so it's keyboard-accessible, but styled to read as
    inline text until hovered, when it reveals it's actionable. */
+.note-cell {
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .filterable {
   display: inline-block;
   max-width: 100%;

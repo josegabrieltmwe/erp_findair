@@ -2043,7 +2043,8 @@
         "cargo_weight": "Gewicht der Luftfracht"
       }
     },
-    "work_view": { "label": "Arbeitsansicht", "standard": "Standard", "tracking": "Sendungsverfolgung", "control": "Kontrolle" },
+    "work_view": {
+    "pickup": "Abholungen", "label": "Arbeitsansicht", "standard": "Standard", "tracking": "Sendungsverfolgung", "control": "Kontrolle" },
     "shipment": {
       "title": "Express-Sendungen",
       "title_back": "Express-Sendungen — nach oben",
@@ -2052,6 +2053,12 @@
       "preview": "Vorschau (Modal)",
       "open_page": "Seite öffnen",
       "headers": {
+        "carrier": "Frachtführer",
+        "notes": "Notizen",
+        "cost": "Erwartete Kosten",
+        "cost_hint": "Kosten ohne Treibstoffzuschlag",
+        "pickup": "Abholung",
+        "pickup_note": "Abholnotiz",
         "awb_tracking": "AWB / Sendungsverfolgung"
       },
       "kpi": {

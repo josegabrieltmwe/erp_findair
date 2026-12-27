@@ -278,10 +278,14 @@
       "cancel_skipped": "{done} annullate; {skipped} non si possono annullare (ad es. fatturate, con prenotazione attiva, o con AWB emesso)"
     },
     "cargo": {
+      "offer_state": {"to_quote": "Da quotare", "quoting": "In quotazione", "quoted": "Quotata", "sent": "Inviata", "accepted": "Accettata", "rejected": "Rifiutata"},
       "title": "Spedizioni cargo",
       "title_back": "Spedizioni cargo — torna su",
       "empty_title": "Nessuna spedizione cargo",
       "headers": {
+        "recipient": "Destinatario",
+        "price": "Prezzo",
+        "offer": "Offerta",
         "mawb_carrier": "MAWB / Vettore",
         "flight": "Volo"
       },

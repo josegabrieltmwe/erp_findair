@@ -2043,7 +2043,8 @@
         "cargo_weight": "Peso della spedizione cargo"
       }
     },
-    "work_view": { "label": "Vista di lavoro", "standard": "Standard", "tracking": "Tracking", "control": "Controllo" },
+    "work_view": {
+    "pickup": "Ritiri", "label": "Vista di lavoro", "standard": "Standard", "tracking": "Tracking", "control": "Controllo" },
     "shipment": {
       "title": "Spedizioni express",
       "title_back": "Spedizioni express — torna su",
@@ -2052,6 +2053,12 @@
       "preview": "Anteprima (modale)",
       "open_page": "Apri pagina",
       "headers": {
+        "carrier": "Corriere",
+        "notes": "Note",
+        "cost": "Costo previsto",
+        "cost_hint": "Costo senza fuel",
+        "pickup": "Ritiro",
+        "pickup_note": "Note di presa",
         "awb_tracking": "AWB / Tracking"
       },
       "kpi": {

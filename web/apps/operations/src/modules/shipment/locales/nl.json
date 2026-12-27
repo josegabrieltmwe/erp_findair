@@ -2043,7 +2043,8 @@
         "cargo_weight": "Gewicht van de cargo"
       }
     },
-    "work_view": { "label": "Werkweergave", "standard": "Standaard", "tracking": "Tracking", "control": "Controle" },
+    "work_view": {
+    "pickup": "Ophaalorders", "label": "Werkweergave", "standard": "Standaard", "tracking": "Tracking", "control": "Controle" },
     "shipment": {
       "title": "Expreszendingen",
       "title_back": "Expreszendingen — terug naar boven",
@@ -2052,6 +2053,12 @@
       "preview": "Voorbeeld (modaal)",
       "open_page": "Pagina openen",
       "headers": {
+        "carrier": "Vervoerder",
+        "notes": "Notities",
+        "cost": "Verwachte kosten",
+        "cost_hint": "Kosten zonder brandstoftoeslag",
+        "pickup": "Ophaling",
+        "pickup_note": "Ophaalnotitie",
         "awb_tracking": "AWB / Tracking"
       },
       "kpi": {

@@ -278,10 +278,14 @@
       "cancel_skipped": "{done} storniert; {skipped} können nicht storniert werden (z. B. fakturiert, mit aktiver Buchung, oder mit ausgestellter AWB)"
     },
     "cargo": {
+      "offer_state": {"to_quote": "Zu kalkulieren", "quoting": "In Kalkulation", "quoted": "Kalkuliert", "sent": "Gesendet", "accepted": "Angenommen", "rejected": "Abgelehnt"},
       "title": "Cargo-Sendungen",
       "title_back": "Cargo-Sendungen — nach oben",
       "empty_title": "Keine Cargo-Sendungen",
       "headers": {
+        "recipient": "Empfänger",
+        "price": "Preis",
+        "offer": "Angebot",
         "mawb_carrier": "MAWB / Transporteur",
         "flight": "Flug"
       },

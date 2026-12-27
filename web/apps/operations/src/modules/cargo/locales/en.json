@@ -278,10 +278,14 @@
       "cancel_skipped": "{done} cancelled; {skipped} cannot be cancelled (e.g. invoiced, with an active booking, or AWB issued)"
     },
     "cargo": {
+      "offer_state": {"to_quote": "To quote", "quoting": "Quoting", "quoted": "Quoted", "sent": "Sent", "accepted": "Accepted", "rejected": "Rejected"},
       "title": "Cargo shipments",
       "title_back": "Cargo shipments — back to top",
       "empty_title": "No cargo shipments",
       "headers": {
+        "recipient": "Recipient",
+        "price": "Price",
+        "offer": "Offer",
         "mawb_carrier": "MAWB / Carrier",
         "flight": "Flight"
       },

@@ -318,10 +318,15 @@ export interface ShipmentListRow {
     label: string;
     color: string;
   };
-  cost: {
+  /** Coste y transportista del proveedor: el API no los manda a un cliente final. */
+  cost?: {
     amount: number;
     converted: number;
   };
+  supplier?: { id: number; name: string };
+  note?: string;
+  note_operative?: string;
+  pickup?: { stato: string; numero: string; note: string };
   cod: {
     amount: number;
     collected: string;

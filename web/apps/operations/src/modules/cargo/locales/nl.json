@@ -278,10 +278,14 @@
       "cancel_skipped": "{done} geannuleerd; {skipped} kunnen niet worden geannuleerd (bijv. gefactureerd, met actieve boeking, of met uitgegeven AWB)"
     },
     "cargo": {
+      "offer_state": {"to_quote": "Te offreren", "quoting": "In offerte", "quoted": "Geoffreerd", "sent": "Verzonden", "accepted": "Geaccepteerd", "rejected": "Geweigerd"},
       "title": "Cargozendingen",
       "title_back": "Cargozendingen — terug naar boven",
       "empty_title": "Geen cargozendingen",
       "headers": {
+        "recipient": "Ontvanger",
+        "price": "Prijs",
+        "offer": "Offerte",
         "mawb_carrier": "MAWB / Vervoerder",
         "flight": "Vlucht"
       },

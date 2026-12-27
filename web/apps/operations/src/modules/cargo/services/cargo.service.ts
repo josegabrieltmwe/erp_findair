@@ -434,6 +434,8 @@ export interface CargoListRow {
   };
   archived: boolean;
   controlled: boolean;
+  /** Estado de la oferta al cliente (ver listing/offerState.ts). */
+  offerta?: { stato: string; gestione: string };
   /** Respuestas de aerolínea sin revisar (`ofstat` del legado). Ausente en APIs antiguas. */
   offers?: { to_review: number };
   days_in_transit: number | null;

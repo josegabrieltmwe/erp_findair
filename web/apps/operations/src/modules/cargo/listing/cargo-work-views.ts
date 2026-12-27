@@ -7,6 +7,7 @@ export const CARGO_WORK_VIEWS = [
     columns: [
       "id",
       "cliente",
+      "recipient",
       "origin",
       "destination",
       "awb",
@@ -14,6 +15,8 @@ export const CARGO_WORK_VIEWS = [
       "flight",
       "packages",
       "weight",
+      "price",
+      "offer",
       "status",
       "actions",
     ],

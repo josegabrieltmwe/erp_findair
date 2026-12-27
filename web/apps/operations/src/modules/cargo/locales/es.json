@@ -278,10 +278,14 @@
       "cancel_skipped": "{done} cancelada(s); {skipped} no se pueden cancelar (p. ej. facturadas, con reserva activa, o con AWB emitido)"
     },
     "cargo": {
+      "offer_state": {"to_quote": "Por cotizar", "quoting": "Cotizando", "quoted": "Cotizada", "sent": "Enviada", "accepted": "Aceptada", "rejected": "Rechazada"},
       "title": "Expediciones cargo",
       "title_back": "Expediciones cargo — volver arriba",
       "empty_title": "Sin expediciones cargo",
       "headers": {
+        "recipient": "Consignatario",
+        "price": "Precio",
+        "offer": "Oferta",
         "mawb_carrier": "MAWB / Transportista",
         "flight": "Vuelo"
       },

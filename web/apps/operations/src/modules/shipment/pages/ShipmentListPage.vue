@@ -389,6 +389,47 @@
             {{ b.label }}
           </v-chip>
         </template>
+        <template #cell.carrier="{ item }">
+          <span class="text-body-2">{{
+            (item as ShipmentListRow).supplier?.name || "—"
+          }}</span>
+        </template>
+        <template #cell.notes="{ item }">
+          <div
+            class="note-cell text-caption"
+            :title="rowNotes(item as ShipmentListRow)"
+          >
+            {{ rowNotes(item as ShipmentListRow) || "—" }}
+          </div>
+        </template>
+        <template #cell.cost="{ item }">
+          <span
+            class="text-body-2"
+            :title="t('listing.shipment.headers.cost_hint')"
+            >{{
+              (item as ShipmentListRow).cost?.amount
+                ? formatAmount(
+                    (item as ShipmentListRow).cost!.amount,
+                    undefined,
+                    locale,
+                  )
+                : "—"
+            }}</span
+          >
+        </template>
+        <template #cell.pickup="{ item }">
+          <span class="text-body-2">{{
+            pickupSummary(item as ShipmentListRow) || "—"
+          }}</span>
+        </template>
+        <template #cell.pickup_note="{ item }">
+          <div
+            class="note-cell text-caption"
+            :title="(item as ShipmentListRow).pickup?.note"
+          >
+            {{ (item as ShipmentListRow).pickup?.note || "—" }}
+          </div>
+        </template>
         <template #cell.packages="{ item }">
           <span class="text-body-2">{{
             (item as ShipmentListRow).packages || 0
@@ -473,6 +514,8 @@ import EmptyState from "@shared/ui/EmptyState.vue";
 import { computed, onBeforeUnmount, onDeactivated, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { formatAmount } from "@shared/utils/format";
+import { filterOptionalColumns } from "@shared/listing/optionalColumns";
+import { useDisplay } from "vuetify";
 import { useRouter, useRoute } from "vue-router";
 import { storeToRefs } from "pinia";
 import {
@@ -713,6 +756,37 @@ const allHeaders = computed<DataTableHeader[]>(() => [
   { title: t("listing.headers.destination"), key: "destination", width: 180 },
   { title: t("listing.headers.created"), key: "created", width: 130 },
   {
+    title: t("listing.shipment.headers.carrier"),
+    key: "carrier",
+    width: 140,
+    sortable: false,
+  },
+  {
+    title: t("listing.shipment.headers.notes"),
+    key: "notes",
+    width: 200,
+    sortable: false,
+  },
+  {
+    title: t("listing.shipment.headers.cost"),
+    key: "cost",
+    width: 110,
+    align: "end",
+    sortable: false,
+  },
+  {
+    title: t("listing.shipment.headers.pickup"),
+    key: "pickup",
+    width: 150,
+    sortable: false,
+  },
+  {
+    title: t("listing.shipment.headers.pickup_note"),
+    key: "pickup_note",
+    width: 220,
+    sortable: false,
+  },
+  {
     title: t("listing.headers.packages"),
     key: "packages",
     width: 100,
@@ -732,6 +806,24 @@ const allHeaders = computed<DataTableHeader[]>(() => [
   },
   { title: "", key: "actions", width: 60, sortable: false },
 ]);
+
+function rowNotes(row: ShipmentListRow): string {
+  return [row.note, row.note_operative].filter(Boolean).join(" · ");
+}
+
+const PICKUP_STATE_KEYS: Record<string, string> = {
+  N: "new",
+  W: "in_progress",
+  F: "finished",
+  C: "cancelled",
+  T: "transferred",
+};
+function pickupSummary(row: ShipmentListRow): string {
+  const state = PICKUP_STATE_KEYS[row.pickup?.stato ?? ""];
+  return [state ? t(`enums.presa_stato.${state}`) : "", row.pickup?.numero]
+    .filter(Boolean)
+    .join(" · ");
+}
 
 const activeWorkView = computed(() =>
   resolveWorkView(
@@ -757,8 +849,22 @@ const workViewId = computed({
   },
 });
 
+// El API solo manda coste y transportista a quien puede verlos: de ahí se sabe si mostrar esas columnas.
+const staffRows = computed(() =>
+  (rows.value as ShipmentListRow[]).some((row) => row.cost !== undefined),
+);
+const { mdAndDown } = useDisplay();
 const headers = computed<DataTableHeader[]>(() =>
-  headersForWorkView(allHeaders.value, activeWorkView.value),
+  filterOptionalColumns(
+    headersForWorkView(allHeaders.value, activeWorkView.value),
+    {
+      staffOnly: ["carrier", "notes", "cost", "pickup_note"],
+      staff: staffRows.value,
+      secondary: ["carrier", "notes", "cost"],
+      // La vista «Standard» es la que más columnas tiene: en las de trabajo son lo que se viene a ver.
+      narrow: mdAndDown.value && activeWorkView.value.id === "standard",
+    },
+  ),
 );
 
 /**
@@ -1877,6 +1983,12 @@ onDeactivated(() => {
 /* ── Filterable values ── any row value that applies a column filter on
    click. Bare <button> for accessibility, styled to read as inline text
    until hovered. (Mirrors CargoListPage.) */
+.note-cell {
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .filterable {
   display: inline-block;
   max-width: 100%;

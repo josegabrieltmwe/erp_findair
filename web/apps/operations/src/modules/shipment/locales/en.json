@@ -2043,7 +2043,8 @@
         "cargo_weight": "Cargo weight"
       }
     },
-    "work_view": { "label": "Work view", "standard": "Standard", "tracking": "Tracking", "control": "Control" },
+    "work_view": {
+    "pickup": "Pickups", "label": "Work view", "standard": "Standard", "tracking": "Tracking", "control": "Control" },
     "shipment": {
       "title": "Express shipments",
       "title_back": "Express shipments — back to top",
@@ -2052,6 +2053,12 @@
       "preview": "Preview (modal)",
       "open_page": "Open page",
       "headers": {
+        "carrier": "Carrier",
+        "notes": "Notes",
+        "cost": "Expected cost",
+        "cost_hint": "Cost without fuel",
+        "pickup": "Pickup",
+        "pickup_note": "Pickup note",
         "awb_tracking": "AWB / Tracking"
       },
       "kpi": {
