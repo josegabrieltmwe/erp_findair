@@ -231,7 +231,8 @@ watch(
   (flag) => {
     if (flag !== "1") return;
     openCreate();
-    const { new: _new, ...query } = route.query;
+    const query = { ...route.query };
+    delete query.new;
     void router.replace({ query });
   },
   { immediate: true },
