@@ -1,11 +1,12 @@
 export interface OfferState {
-  key: "to_quote" | "quoting" | "quoted" | "sent" | "accepted" | "rejected";
+  key: "to_quote" | "quoting" | "sent" | "viewed" | "accepted" | "rejected";
   color: string;
 }
 
 /**
- * Estado de la oferta de un cargo, en una sola etiqueta. `stato` (`offerta`: N nueva · V enviada · A aceptada ·
- * R rechazada) manda sobre `gestione` (N por cotizar · F cotizando · O cotizada, esperando al cliente).
+ * Estado de la oferta de un cargo, en una sola etiqueta. La respuesta del cliente (`offerta`: V vista ·
+ * A aceptada · R rechazada; N sin respuesta) manda sobre `gestione` (N por examinar · F examinada ·
+ * O ofertada al cliente).
  */
 export function offerState(offer?: {
   stato?: string;
@@ -14,9 +15,9 @@ export function offerState(offer?: {
   if (!offer) return null;
   if (offer.stato === "A") return { key: "accepted", color: "success" };
   if (offer.stato === "R") return { key: "rejected", color: "error" };
-  if (offer.stato === "V") return { key: "sent", color: "info" };
+  if (offer.stato === "V") return { key: "viewed", color: "primary" };
   if (offer.gestione === "N") return { key: "to_quote", color: "warning" };
   if (offer.gestione === "F") return { key: "quoting", color: "info" };
-  if (offer.gestione === "O") return { key: "quoted", color: "primary" };
+  if (offer.gestione === "O") return { key: "sent", color: "info" };
   return null;
 }

@@ -278,7 +278,7 @@
       "cancel_skipped": "{done} storniert; {skipped} können nicht storniert werden (z. B. fakturiert, mit aktiver Buchung, oder mit ausgestellter AWB)"
     },
     "cargo": {
-      "offer_state": {"to_quote": "Zu kalkulieren", "quoting": "In Kalkulation", "quoted": "Kalkuliert", "sent": "Gesendet", "accepted": "Angenommen", "rejected": "Abgelehnt"},
+      "offer_state": {"to_quote": "Zu kalkulieren", "quoting": "In Kalkulation", "viewed": "Angesehen", "sent": "Gesendet", "accepted": "Angenommen", "rejected": "Abgelehnt"},
       "title": "Cargo-Sendungen",
       "title_back": "Cargo-Sendungen — nach oben",
       "empty_title": "Keine Cargo-Sendungen",
@@ -1176,6 +1176,16 @@
       "create_confirm": "Es wird eine verknüpfte {role}-Expresssendung mit den Daten dieses Cargos angelegt. Fortfahren?",
       "create_confirm_ok": "Express anlegen",
       "created": "Expresssendung #{id} angelegt"
+    },
+    "offer_card": {
+      "title": "Angebot an den Kunden",
+      "send": "Senden",
+      "accept": "Angenommen",
+      "reject": "Abgelehnt",
+      "confirm_accept": "Angebot über {price} als angenommen markieren?",
+      "confirm_reject": "Angebot über {price} als abgelehnt markieren?",
+      "rate_warning": "Der Tarif konnte nicht geladen werden oder ist abgelaufen: Preis vor dem Senden prüfen.",
+      "save_failed": "Speichern fehlgeschlagen"
     },
     "offerte": {
       "title": "Angebot an Kunden",

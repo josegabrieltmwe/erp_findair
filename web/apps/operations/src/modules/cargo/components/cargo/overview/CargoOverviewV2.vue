@@ -19,6 +19,7 @@
     <Splitter />
     <div class="col">
       <CargoVoliCard />
+      <CargoOfferCard />
       <CargoCostiCard />
       <CargoProfitCard />
       <!-- CargoOffersSummaryCard eliminada: la cotización (RFQ a vettori +
@@ -40,6 +41,7 @@ import CargoMisureCard from "./CargoMisureCard.vue";
 import CargoAccessoriCard from "./CargoAccessoriCard.vue";
 import CargoComplianceCard from "../accessori/CargoAccessoriCard.vue";
 import CargoAzioniCard from "./CargoAzioniCard.vue";
+import CargoOfferCard from "./CargoOfferCard.vue";
 import CargoVoliCard from "./CargoVoliCard.vue";
 import CargoCostiCard from "./CargoCostiCard.vue";
 import CargoVerificheCard from "./CargoVerificheCard.vue";

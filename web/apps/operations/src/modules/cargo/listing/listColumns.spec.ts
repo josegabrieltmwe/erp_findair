@@ -29,7 +29,8 @@ describe("estado de la oferta", () => {
   it("sin respuesta, dice en qué punto está", () => {
     expect(offerState({ stato: "N", gestione: "N" })?.key).toBe("to_quote");
     expect(offerState({ stato: "N", gestione: "F" })?.key).toBe("quoting");
-    expect(offerState({ stato: "V", gestione: "O" })?.key).toBe("sent");
+    expect(offerState({ stato: "N", gestione: "O" })?.key).toBe("sent");
+    expect(offerState({ stato: "V", gestione: "O" })?.key).toBe("viewed");
     expect(offerState({ stato: "", gestione: "" })).toBeNull();
   });
 });

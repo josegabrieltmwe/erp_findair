@@ -278,7 +278,7 @@
       "cancel_skipped": "{done} cancelada(s); {skipped} no se pueden cancelar (p. ej. facturadas, con reserva activa, o con AWB emitido)"
     },
     "cargo": {
-      "offer_state": {"to_quote": "Por cotizar", "quoting": "Cotizando", "quoted": "Cotizada", "sent": "Enviada", "accepted": "Aceptada", "rejected": "Rechazada"},
+      "offer_state": {"to_quote": "Por cotizar", "quoting": "Cotizando", "viewed": "Vista", "sent": "Enviada", "accepted": "Aceptada", "rejected": "Rechazada"},
       "title": "Expediciones cargo",
       "title_back": "Expediciones cargo — volver arriba",
       "empty_title": "Sin expediciones cargo",
@@ -1176,6 +1176,16 @@
       "create_confirm": "Se creará una expedición express vinculada de {role} con los datos de este cargo. ¿Continuar?",
       "create_confirm_ok": "Crear express",
       "created": "Expedición express #{id} creada"
+    },
+    "offer_card": {
+      "title": "Oferta al cliente",
+      "send": "Enviar",
+      "accept": "Aceptada",
+      "reject": "Rechazada",
+      "confirm_accept": "¿Marcar la oferta de {price} como aceptada?",
+      "confirm_reject": "¿Marcar la oferta de {price} como rechazada?",
+      "rate_warning": "No se ha podido cargar la tarifa o ha caducado: revisa el precio antes de enviar la oferta.",
+      "save_failed": "No se pudo guardar"
     },
     "offerte": {
       "title": "Oferta al cliente",

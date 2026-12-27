@@ -278,7 +278,7 @@
       "cancel_skipped": "{done} geannuleerd; {skipped} kunnen niet worden geannuleerd (bijv. gefactureerd, met actieve boeking, of met uitgegeven AWB)"
     },
     "cargo": {
-      "offer_state": {"to_quote": "Te offreren", "quoting": "In offerte", "quoted": "Geoffreerd", "sent": "Verzonden", "accepted": "Geaccepteerd", "rejected": "Geweigerd"},
+      "offer_state": {"to_quote": "Te offreren", "quoting": "In offerte", "viewed": "Bekeken", "sent": "Verzonden", "accepted": "Geaccepteerd", "rejected": "Geweigerd"},
       "title": "Cargozendingen",
       "title_back": "Cargozendingen — terug naar boven",
       "empty_title": "Geen cargozendingen",
@@ -1176,6 +1176,16 @@
       "create_confirm": "Er wordt een gekoppelde {role}-expresszending aangemaakt met de gegevens van deze cargo. Doorgaan?",
       "create_confirm_ok": "Express aanmaken",
       "created": "Expresszending #{id} aangemaakt"
+    },
+    "offer_card": {
+      "title": "Offerte aan de klant",
+      "send": "Versturen",
+      "accept": "Geaccepteerd",
+      "reject": "Geweigerd",
+      "confirm_accept": "De offerte van {price} als geaccepteerd markeren?",
+      "confirm_reject": "De offerte van {price} als geweigerd markeren?",
+      "rate_warning": "Het tarief kon niet worden geladen of is verlopen: controleer de prijs voor het versturen.",
+      "save_failed": "Opslaan mislukt"
     },
     "offerte": {
       "title": "Offerte aan klant",

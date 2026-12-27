@@ -278,7 +278,7 @@
       "cancel_skipped": "{done} cancelled; {skipped} cannot be cancelled (e.g. invoiced, with an active booking, or AWB issued)"
     },
     "cargo": {
-      "offer_state": {"to_quote": "To quote", "quoting": "Quoting", "quoted": "Quoted", "sent": "Sent", "accepted": "Accepted", "rejected": "Rejected"},
+      "offer_state": {"to_quote": "To quote", "quoting": "Quoting", "viewed": "Viewed", "sent": "Sent", "accepted": "Accepted", "rejected": "Rejected"},
       "title": "Cargo shipments",
       "title_back": "Cargo shipments — back to top",
       "empty_title": "No cargo shipments",
@@ -1176,6 +1176,16 @@
       "create_confirm": "A linked {role} express shipment will be created from this cargo's data. Continue?",
       "create_confirm_ok": "Create express",
       "created": "Express shipment #{id} created"
+    },
+    "offer_card": {
+      "title": "Offer to client",
+      "send": "Send",
+      "accept": "Accepted",
+      "reject": "Rejected",
+      "confirm_accept": "Mark the {price} offer as accepted?",
+      "confirm_reject": "Mark the {price} offer as rejected?",
+      "rate_warning": "The rate could not be loaded or has expired: check the price before sending the offer.",
+      "save_failed": "Could not save"
     },
     "offerte": {
       "title": "Offer to client",
