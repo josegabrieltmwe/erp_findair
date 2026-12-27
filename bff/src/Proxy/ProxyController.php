@@ -311,6 +311,11 @@ final class ProxyController
         if (preg_match('/^[a-z]{2}(-[A-Za-z]{2})?$/', $lang) === 1) {
             $headers['X-Tmwe-Lang'] = $lang;
         }
+        // Presencia: identificador de la pestaña. Con él el API sabe que hay latido (distingue «ausente»).
+        $instance = $request->getHeaderLine('X-Client-Instance');
+        if (preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iD', $instance) === 1) {
+            $headers['X-Client-Instance'] = $instance;
+        }
         $ip = $this->clientIp->resolve($request);
         if ($ip !== '') {
             $headers['X-Forwarded-For'] = $ip;

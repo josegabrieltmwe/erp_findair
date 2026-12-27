@@ -70,6 +70,19 @@ final class ProxyTest extends AppTestCase
         self::assertMatchesRegularExpression('/^00-[0-9a-f]{32}-[0-9a-f]{16}-01$/', $sent->getHeaderLine('traceparent'));
     }
 
+    public function testForwardsTheTabIdentifierOnlyWhenItIsAUuid(): void
+    {
+        $this->boot([$this->upstreamOk('{}'), $this->upstreamOk('{}')]);
+        $sid = $this->loginSession();
+        $uuid = '0f8fad5b-d9cb-469f-a165-70867728950e';
+
+        $this->send($this->request('GET', '/bff/v1/things/1', $sid)->withHeader('X-Client-Instance', $uuid));
+        $this->send($this->request('GET', '/bff/v1/things/1', $sid)->withHeader('X-Client-Instance', 'cualquier cosa'));
+
+        self::assertSame($uuid, $this->history[0]['request']->getHeaderLine('X-Client-Instance'));
+        self::assertFalse($this->history[1]['request']->hasHeader('X-Client-Instance'));
+    }
+
     public function testUnsafeMethodNeedsOrigin(): void
     {
         $this->boot();
