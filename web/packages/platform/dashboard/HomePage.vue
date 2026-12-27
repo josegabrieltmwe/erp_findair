@@ -15,7 +15,7 @@
       </template>
     </v-alert>
 
-    <v-tabs v-model="activeSection" class="tmwe-cockpit__tabs" color="primary" show-arrows>
+    <v-tabs v-if="!props.section" v-model="activeSection" class="tmwe-cockpit__tabs" color="primary" show-arrows>
       <v-tab v-for="entry in sectionsForRender" :key="entry.section.id" :value="entry.section.id">
         <v-icon :icon="entry.section.icon" size="17" class="mr-2" />
         {{ kpiSectionTitle(t, entry.section) }}
@@ -190,6 +190,8 @@ const { t } = useI18n();
 const router = useRouter();
 
 const props = defineProps<{
+  /** Sección impuesta desde fuera (las pestañas las pinta la página); sin ella, pestañas propias. */
+  section?: HomeSectionId;
   /** Categories rendered on this home (cargo SPA passes cargo_*; shipment SPA passes courier_*). */
   categories: KpiCategory[];
   /** Base path for dashboard AJAX endpoints. */
@@ -225,7 +227,7 @@ const activeSectionSpec = computed(
 const sectionIds = new Set(HOME_SECTIONS.map((section) => section.id));
 const initialHash = typeof window === 'undefined' ? '' : window.location.hash.replace(/^#/, '');
 const activeSection = ref<HomeSectionId>(
-  sectionIds.has(initialHash as HomeSectionId) ? (initialHash as HomeSectionId) : 'morning',
+  props.section ?? (sectionIds.has(initialHash as HomeSectionId) ? (initialHash as HomeSectionId) : 'morning'),
 );
 
 const ALL_GROUPS = '__all__';
@@ -287,8 +289,16 @@ function visibleNonEmptyGroups(entry: {
   return visibleGroups(entry).filter((group) => tilesToRender(group, entry).length > 0);
 }
 
+watch(
+  () => props.section,
+  (section) => {
+    if (section) activeSection.value = section;
+  },
+);
+
 watch(activeSection, (section) => {
-  if (typeof window !== 'undefined') {
+  // Con la sección impuesta desde fuera, la URL la lleva el router.
+  if (!props.section && typeof window !== 'undefined') {
     window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}#${section}`);
   }
 });

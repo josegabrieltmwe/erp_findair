@@ -1,8 +1,8 @@
 <template>
-  <!-- Inicio → «Indicadores»: el cuadro de mando completo (volúmenes y resúmenes). -->
+  <!-- Inicio → cada sección del cuadro de mando es una pestaña de la cabecera (ancla en la URL). -->
   <div class="home-indicators" data-testid="home-indicators">
-    <HomeHeader active="indicators" :status="updatedText" @refresh="dashboard?.reload()" />
-    <HomePage ref="dashboard" :categories="categories" :hide-zero="true" />
+    <HomeHeader :active="section" :status="updatedText" @refresh="dashboard?.reload()" />
+    <HomePage ref="dashboard" :section="section" :categories="HOME_CATEGORIES" :hide-zero="true" />
   </div>
 </template>
 
@@ -11,21 +11,14 @@ import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import HomePage from '@shared/dashboard/HomePage.vue';
 import HomeHeader from '@/modules/home/components/HomeHeader.vue';
-import type { KpiCategory } from '@shared/dashboard/home_kpi_catalog';
+import { HOME_CATEGORIES, sectionFromHash } from '@/modules/home/sections';
+import { useRoute } from 'vue-router';
 
 const { t, locale } = useI18n();
 const dashboard = ref<InstanceType<typeof HomePage> | null>(null);
 
-const categories: KpiCategory[] = [
-  'cargo_lifecycle',
-  'cargo_in_transit',
-  'courier_ops_in',
-  'courier_ops_out',
-  'assist',
-  'warehouse',
-  'commercial_leads',
-  'tracking_indicators',
-];
+const route = useRoute();
+const section = computed(() => sectionFromHash(route.hash));
 
 const updatedText = computed(() => {
   const ts = dashboard.value?.updatedAt;

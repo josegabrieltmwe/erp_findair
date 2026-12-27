@@ -133,3 +133,5 @@ El cliente pidió lo contrario de esta propuesta: la home debe ser el cuadro de 
 ## 2026-12-27: una sola home con dos pestañas
 
 `/home` es «Hoy» (`HomeTodayPage.vue` + `TodayBoard.vue`): solo lo que espera una acción, por áreas. `/home/indicators` es «Indicadores» (`HomeIndicatorsPage.vue`). Comparten `HomeHeader.vue`. Ya no se apilan los dos cuadros y `HomeLandingPage.vue` se ha borrado. Cada tarjeta enseña su último valor mientras llega el nuevo y, si su fuente falla, se reintenta sola (contrato con el API, §AH).
+
+Desde la tarde del 2026-12-27 no hay pestaña «Indicadores»: cada sección del cuadro de mando es una pestaña de Inicio junto a «Hoy» (`/home/indicators#<sección>`).
