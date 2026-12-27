@@ -620,6 +620,7 @@
         "error_equals_awb": "Il riferimento di un collo non può essere uguale all'AWB"
       },
       "manual_confirmation": {
+        "cta_details": "Vedi dettagli",
         "cta_resolve": "Conferma o rifiuta",
         "cta_manage": "Gestisci",
         "title": "Conferma del fornitore",

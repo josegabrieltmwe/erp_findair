@@ -620,6 +620,7 @@
         "error_equals_awb": "De referentie van een collo mag niet gelijk zijn aan de AWB"
       },
       "manual_confirmation": {
+        "cta_details": "Details bekijken",
         "cta_resolve": "Bevestigen of afwijzen",
         "cta_manage": "Beheren",
         "title": "Bevestiging van de leverancier",
