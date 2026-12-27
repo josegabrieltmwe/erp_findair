@@ -593,6 +593,18 @@
         "empty": "No notes",
         "open_full": "Open full editor"
       },
+      "piece_refs": {
+        "title": "Piece references",
+        "hint": "Agora's reference for each piece. If left empty, the label uses the TMWE piece id.",
+        "piece": "Piece {n}",
+        "placeholder": "TMWE id: {code}",
+        "save": "Save references",
+        "saved": "Saved. The label is repainted the next time it is printed.",
+        "error": "The references could not be saved",
+        "error_invalid": "A reference has invalid characters or is longer than 40 characters (letters, numbers and . _ / - only)",
+        "error_duplicated": "Two pieces cannot have the same reference",
+        "error_equals_awb": "A piece reference cannot be the same as the AWB"
+      },
       "manual_confirmation": {
         "title": "Supplier confirmation",
         "status_pending": "Waiting for the supplier to confirm",

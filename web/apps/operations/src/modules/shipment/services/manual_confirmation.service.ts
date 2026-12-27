@@ -4,6 +4,7 @@ import { http } from "./http";
  * Expediciones «a confirmar» con un proveedor que solo cotiza (Agora).
  * GET  ajax_manual_confirmation?shipment_id=N → estado y si el usuario puede resolver
  * POST ajax_manual_confirmation?shipment_id=N {decision, awb?, client_message?, note?}; decision 'change_awb' corrige el AWB
+ * POST ajax_manual_confirmation?shipment_id=N {decision:'piece_refs', refs:{n_collo: ref}} guarda las referencias de Agora por bulto
  */
 export interface ManualConfirmation {
   status: "pending" | "confirmed" | "rejected";
@@ -13,6 +14,16 @@ export interface ManualConfirmation {
   client_message?: string;
   refunded?: string | null;
   cancelled?: boolean;
+}
+
+/** Bulto con su referencia: la de Agora (`ref`) o, si no hay, el segnacollo de TMWE (`code`). */
+export interface ShipmentPiece {
+  n_collo: number;
+  collo_id: number;
+  segnacollo: string;
+  ref: string;
+  code: string;
+  source: "agora" | "tmwe";
 }
 
 export interface ManualConfirmationResponse {
@@ -25,7 +36,15 @@ export interface ManualConfirmationResponse {
     can_change_awb?: boolean;
     /** Lo que se reembolsaría al rechazar; null si no hubo cobro por pasarela. */
     refund?: string | null;
+    /** Solo personal y proveedor de confirmación manual; null en el resto. */
+    pieces?: ShipmentPiece[] | null;
   };
+}
+
+export interface PieceRefsResponse {
+  success: boolean;
+  error?: { code?: string };
+  data?: { shipment_id: number; pieces: ShipmentPiece[] };
 }
 
 export interface ManualConfirmationDecision {
@@ -50,6 +69,17 @@ export const manualConfirmationService = {
       method: "POST",
       query: { shipment_id },
       body,
+    });
+  },
+
+  savePieceRefs(
+    shipment_id: number,
+    refs: Record<number, string>,
+  ): Promise<PieceRefsResponse> {
+    return http<PieceRefsResponse>("/ajax_manual_confirmation", {
+      method: "POST",
+      query: { shipment_id },
+      body: { decision: "piece_refs", refs },
     });
   },
 };

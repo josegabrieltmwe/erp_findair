@@ -593,6 +593,18 @@
         "empty": "Nessuna nota",
         "open_full": "Apri editor completo"
       },
+      "piece_refs": {
+        "title": "Riferimenti per collo",
+        "hint": "Riferimento che Agora ha dato a ogni collo. Se vuoto, l'etichetta usa l'id collo di TMWE.",
+        "piece": "Collo {n}",
+        "placeholder": "Id TMWE: {code}",
+        "save": "Salva riferimenti",
+        "saved": "Salvato. L'etichetta viene ridisegnata alla prossima stampa.",
+        "error": "Impossibile salvare i riferimenti",
+        "error_invalid": "Un riferimento ha caratteri non validi o più di 40 caratteri (solo lettere, numeri e . _ / -)",
+        "error_duplicated": "Due colli non possono avere lo stesso riferimento",
+        "error_equals_awb": "Il riferimento di un collo non può essere uguale all'AWB"
+      },
       "manual_confirmation": {
         "title": "Conferma del fornitore",
         "status_pending": "In attesa di conferma dal fornitore",

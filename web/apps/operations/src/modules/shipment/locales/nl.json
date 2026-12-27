@@ -593,6 +593,18 @@
         "empty": "Geen notities",
         "open_full": "Volledige editor openen"
       },
+      "piece_refs": {
+        "title": "Referenties per collo",
+        "hint": "Referentie die Agora aan elk collo gaf. Indien leeg gebruikt het etiket de TMWE-collo-id.",
+        "piece": "Pakket {n}",
+        "placeholder": "TMWE-id: {code}",
+        "save": "Referenties opslaan",
+        "saved": "Opgeslagen. Het etiket wordt bij de volgende afdruk opnieuw getekend.",
+        "error": "De referenties konden niet worden opgeslagen",
+        "error_invalid": "Een referentie bevat ongeldige tekens of is langer dan 40 tekens (alleen letters, cijfers en . _ / -)",
+        "error_duplicated": "Twee colli mogen niet dezelfde referentie hebben",
+        "error_equals_awb": "De referentie van een collo mag niet gelijk zijn aan de AWB"
+      },
       "manual_confirmation": {
         "title": "Bevestiging van de leverancier",
         "status_pending": "Wacht op bevestiging van de leverancier",
