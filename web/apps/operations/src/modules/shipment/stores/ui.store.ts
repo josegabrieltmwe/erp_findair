@@ -65,6 +65,7 @@ export type ModalName =
   | "dgr"
   | "flags"
   | "checkforn"
+  | "supplier_confirmation"
   | null;
 
 // Id propio ("shipment_ui", no "ui") — ver la nota equivalente en

@@ -607,6 +607,7 @@
         "carriers": "Carriers"
       },
       "piece_refs": {
+        "unsaved": "Unsaved changes",
         "title": "Piece references",
         "hint": "Agora's reference for each piece. If left empty, the label uses the TMWE piece id.",
         "piece": "Piece {n}",
@@ -619,6 +620,8 @@
         "error_equals_awb": "A piece reference cannot be the same as the AWB"
       },
       "manual_confirmation": {
+        "cta_resolve": "Confirm or reject",
+        "cta_manage": "Manage",
         "title": "Supplier confirmation",
         "status_pending": "Waiting for the supplier to confirm",
         "status_confirmed": "Confirmed by the supplier",
@@ -659,6 +662,13 @@
       }
     },
     "modals": {
+      "supplier_confirmation": {
+        "title": "Supplier confirmation",
+        "tab_confirmation": "Confirmation",
+        "tab_service": "Service",
+        "tab_pieces": "Pieces",
+        "close": "Close"
+      },
       "cliente": {
         "title": "Edit client",
         "cliente": "Client",

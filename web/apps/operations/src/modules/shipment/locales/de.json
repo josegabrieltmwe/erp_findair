@@ -607,6 +607,7 @@
         "carriers": "Frachtführer"
       },
       "piece_refs": {
+        "unsaved": "Nicht gespeicherte Änderungen",
         "title": "Referenzen je Packstück",
         "hint": "Referenz, die Agora jedem Packstück gegeben hat. Wenn leer, verwendet das Etikett die TMWE-Packstück-ID.",
         "piece": "Packstück {n}",
@@ -619,6 +620,8 @@
         "error_equals_awb": "Die Referenz eines Packstücks darf nicht der AWB sein"
       },
       "manual_confirmation": {
+        "cta_resolve": "Bestätigen oder ablehnen",
+        "cta_manage": "Verwalten",
         "title": "Bestätigung des Lieferanten",
         "status_pending": "Wartet auf Bestätigung des Lieferanten",
         "status_confirmed": "Vom Lieferanten bestätigt",
@@ -659,6 +662,13 @@
       }
     },
     "modals": {
+      "supplier_confirmation": {
+        "title": "Bestätigung des Lieferanten",
+        "tab_confirmation": "Bestätigung",
+        "tab_service": "Leistung",
+        "tab_pieces": "Packstücke",
+        "close": "Schließen"
+      },
       "cliente": {
         "title": "Kunde bearbeiten",
         "cliente": "Kunde",

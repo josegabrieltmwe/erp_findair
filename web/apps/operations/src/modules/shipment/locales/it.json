@@ -607,6 +607,7 @@
         "carriers": "Vettori"
       },
       "piece_refs": {
+        "unsaved": "Modifiche non salvate",
         "title": "Riferimenti per collo",
         "hint": "Riferimento che Agora ha dato a ogni collo. Se vuoto, l'etichetta usa l'id collo di TMWE.",
         "piece": "Collo {n}",
@@ -619,6 +620,8 @@
         "error_equals_awb": "Il riferimento di un collo non può essere uguale all'AWB"
       },
       "manual_confirmation": {
+        "cta_resolve": "Conferma o rifiuta",
+        "cta_manage": "Gestisci",
         "title": "Conferma del fornitore",
         "status_pending": "In attesa di conferma dal fornitore",
         "status_confirmed": "Confermata dal fornitore",
@@ -659,6 +662,13 @@
       }
     },
     "modals": {
+      "supplier_confirmation": {
+        "title": "Conferma del fornitore",
+        "tab_confirmation": "Conferma",
+        "tab_service": "Servizio",
+        "tab_pieces": "Colli",
+        "close": "Chiudi"
+      },
       "cliente": {
         "title": "Modifica cliente",
         "cliente": "Cliente",
