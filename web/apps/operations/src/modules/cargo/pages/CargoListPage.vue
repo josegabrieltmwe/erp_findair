@@ -239,21 +239,23 @@
           <span class="font-mono">{{ (item as CargoListRow).id }}</span>
         </template>
         <template #cell.cliente="{ item }">
-          <div class="text-body-2">
+          <div class="text-body-2 client-cell">
             <!-- Filtra por `id_cliente` (indexado), no por el nombre vía
                  `search`. Paridad con el listado courier. -->
-            <SelfRegisteredBadge :mark="(item as CargoListRow).self_registration" />
-            <button
-              v-if="(item as CargoListRow).cliente"
-              type="button"
-              class="filterable font-weight-medium text-truncate"
-              style="max-width: 240px"
-              :title="t('filters.click.by_client')"
-              @click.stop="filterByClient(item as CargoListRow)"
-            >
-              {{ (item as CargoListRow).cliente }}
-            </button>
-            <span v-else class="text-medium-emphasis">—</span>
+            <div class="client-cell__name">
+              <SelfRegisteredBadge :mark="(item as CargoListRow).self_registration" />
+              <button
+                v-if="(item as CargoListRow).cliente"
+                type="button"
+                class="filterable font-weight-medium text-truncate"
+                style="max-width: 240px"
+                :title="t('filters.click.by_client')"
+                @click.stop="filterByClient(item as CargoListRow)"
+              >
+                {{ (item as CargoListRow).cliente }}
+              </button>
+              <span v-else class="text-medium-emphasis">—</span>
+            </div>
             <button
               v-if="(item as CargoListRow).rif_cliente"
               type="button"
@@ -1504,6 +1506,17 @@ onDeactivated(() => {
   cursor: default;
 }
 
+/* Dos líneas: el cliente arriba y el segundo dato debajo (antes salían pegados). */
+.client-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.client-cell__name {
+  display: flex;
+  align-items: center;
+  max-width: 100%;
+}
 /* ── Filterable values ──────────────────────────────────────────────
    Any row value that applies a column filter on click. Rendered as a
    bare <button> so it's keyboard-accessible, but styled to read as

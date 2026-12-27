@@ -243,22 +243,24 @@
           <span class="font-mono">{{ (item as ShipmentListRow).id }}</span>
         </template>
         <template #cell.cliente="{ item }">
-          <div class="text-body-2">
+          <div class="text-body-2 client-cell">
             <!-- Filtra por `id_cliente` (indexado, ~15 ms), NO por el nombre
                  vía `search`: esa búsqueda libre hace LIKE '%…%' sobre 3 tablas
                  y tardaba hasta 23 s para el mismo resultado. -->
-            <SelfRegisteredBadge :mark="(item as ShipmentListRow).self_registration" />
-            <button
-              v-if="(item as ShipmentListRow).cliente"
-              type="button"
-              class="filterable font-weight-medium text-truncate"
-              style="max-width: 260px"
-              :title="t('filters.click.by_client')"
-              @click.stop="filterByClient(item as ShipmentListRow)"
-            >
-              {{ (item as ShipmentListRow).cliente }}
-            </button>
-            <span v-else class="text-medium-emphasis">—</span>
+            <div class="client-cell__name">
+              <SelfRegisteredBadge :mark="(item as ShipmentListRow).self_registration" />
+              <button
+                v-if="(item as ShipmentListRow).cliente"
+                type="button"
+                class="filterable font-weight-medium text-truncate"
+                style="max-width: 260px"
+                :title="t('filters.click.by_client')"
+                @click.stop="filterByClient(item as ShipmentListRow)"
+              >
+                {{ (item as ShipmentListRow).cliente }}
+              </button>
+              <span v-else class="text-medium-emphasis">—</span>
+            </div>
             <button
               v-if="(item as ShipmentListRow).servizio"
               type="button"
@@ -1861,6 +1863,17 @@ onDeactivated(() => {
   min-width: 0;
 }
 
+/* Dos líneas: el cliente arriba y el segundo dato debajo (antes salían pegados). */
+.client-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.client-cell__name {
+  display: flex;
+  align-items: center;
+  max-width: 100%;
+}
 /* ── Filterable values ── any row value that applies a column filter on
    click. Bare <button> for accessibility, styled to read as inline text
    until hovered. (Mirrors CargoListPage.) */

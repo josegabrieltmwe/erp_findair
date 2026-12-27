@@ -68,8 +68,9 @@
           <span
             v-else
             class="home-section__total"
-            :class="{ 'home-section__total--zero': sectionTotal(entry) === 0 }"
-            >{{ sectionTotal(entry) }}</span
+            :class="{ 'home-section__total--zero': !sectionFailed(entry) && sectionTotal(entry) === 0 }"
+            data-testid="home-section-total"
+            >{{ sectionFailed(entry) ? '—' : sectionTotal(entry) }}</span
           >
         </span>
 
@@ -134,6 +135,7 @@
                 :value="counts[tile.key] ?? null"
                 :variant="tile.variant"
                 :loading="pendingBuckets.has(tile.category)"
+                :unavailable="!pendingBuckets.has(tile.category) && isUnavailable(tile)"
                 :server-filtered="tile.serverFiltered"
                 @click="navigateTo(tile)"
               />
@@ -144,7 +146,9 @@
           {{ t('home.cockpit.pending_section') }}
         </v-alert>
         <v-alert
-          v-else-if="!isSectionLoading(entry) && hideZero && visibleNonEmptyGroups(entry).length === 0"
+          v-else-if="
+            !isSectionLoading(entry) && !sectionFailed(entry) && hideZero && visibleNonEmptyGroups(entry).length === 0
+          "
           type="success"
           density="compact"
           variant="tonal"
@@ -249,7 +253,22 @@ function visibleGroups(entry: {
 
 /** Una cesta se oculta por `hideZero` solo tras resolverse en 0 — `pending` (valor `null`) nunca cuenta como cero. */
 function isHiddenZero(tile: HomeKpiDescriptor): boolean {
-  return props.hideZero === true && !pendingBuckets.value.has(tile.category) && (counts.value[tile.key] ?? 0) === 0;
+  return (
+    props.hideZero === true &&
+    !pendingBuckets.value.has(tile.category) &&
+    !isUnavailable(tile) &&
+    (counts.value[tile.key] ?? 0) === 0
+  );
+}
+
+/** Su fuente falló y no hay un valor anterior: no se sabe si es cero, así que ni se oculta ni suma. */
+function isUnavailable(tile: HomeKpiDescriptor): boolean {
+  return sourceErrors.value[tile.category] !== undefined && counts.value[tile.key] == null;
+}
+
+/** Con una fuente fallida el total de la sección estaría incompleto y no se puede decir «todo al día». */
+function sectionFailed(entry: { section: HomeSectionSpec }): boolean {
+  return entry.section.categories.some((category) => sourceErrors.value[category] !== undefined);
 }
 
 function tilesToRender(

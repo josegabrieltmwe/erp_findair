@@ -593,6 +593,19 @@
         "empty": "Nessuna nota",
         "open_full": "Apri editor completo"
       },
+      "service_info": {
+        "title": "Servizio",
+        "mode": "Modalità di trasporto",
+        "mode_air": "Cargo aereo",
+        "mode_rail": "Trasporto ferroviario",
+        "mode_road": "Trasporto su strada",
+        "mode_parcel": "Pacco",
+        "mode_unknown": "Non registrata",
+        "transit": "Tempo di transito",
+        "transit_days": "{n} giorni",
+        "valid_to": "Quotazione valida fino al",
+        "carriers": "Vettori"
+      },
       "piece_refs": {
         "title": "Riferimenti per collo",
         "hint": "Riferimento che Agora ha dato a ogni collo. Se vuoto, l'etichetta usa l'id collo di TMWE.",

@@ -2,6 +2,7 @@
   <div class="cols" :style="{ '--p': String(ui.splitterPct) }">
     <div class="col">
       <ManualConfirmationCard />
+      <ServiceInfoCard />
       <PieceReferencesCard />
       <IndirizziCard />
       <!-- Medidas (izq) y Accesorios (der) lado a lado: dos bloques compactos
@@ -36,6 +37,7 @@ import AddebitiCard from "./AddebitiCard.vue";
 import NoteCard from "./NoteCard.vue";
 import MetadatiCard from "./MetadatiCard.vue";
 import ManualConfirmationCard from "./ManualConfirmationCard.vue";
+import ServiceInfoCard from "./ServiceInfoCard.vue";
 import PieceReferencesCard from "./PieceReferencesCard.vue";
 import ServizioCard from "./ServizioCard.vue";
 import CostiCard from "./CostiCard.vue";
