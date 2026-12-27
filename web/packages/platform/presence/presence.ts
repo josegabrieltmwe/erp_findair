@@ -121,6 +121,8 @@ export function startPresenceHeartbeat(opts: PresenceHeartbeatOptions): () => vo
   const headers = (): Record<string, string> => ({
     Accept: 'application/json',
     'Content-Type': 'application/json',
+    // Petición de fondo: no debe abrir el modal «procesando» del shell.
+    'X-Busy': 'off',
     [PRESENCE_INSTANCE_HEADER]: instanceId,
   });
 

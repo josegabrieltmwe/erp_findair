@@ -12,6 +12,7 @@
     :title="description ?? label"
     @click="$emit('click')"
   >
+    <span v-if="refreshing" class="homekpi__refreshing" data-testid="tile-refreshing" aria-hidden="true" />
     <div class="homekpi__corner">
       <span
         v-if="serverFiltered"
@@ -27,6 +28,7 @@
     </div>
     <div class="stat-cap">{{ label }}</div>
     <div v-if="description" class="stat-sub">{{ description }}</div>
+    <div v-if="note" class="stat-sub homekpi__note" data-testid="tile-note">{{ note }}</div>
   </button>
 </template>
 
@@ -48,6 +50,10 @@ const props = defineProps<{
   unavailable?: boolean;
   /** Tarjeta sin número (lleva a la cola y basta). */
   noValue?: boolean;
+  /** Hay un valor a la vista y se está pidiendo el nuevo. */
+  refreshing?: boolean;
+  /** Aclaración del número (p. ej. de qué hora es el dato guardado). */
+  note?: string;
 }>();
 
 defineEmits<{ (e: 'click'): void }>();
@@ -70,6 +76,26 @@ const formatted = computed<string>(() => {
   bring the primitives inside the component so the tile looks the same
   regardless of where it's mounted.
 */
+
+/* Barra fina animada: esta tarjeta se está actualizando. */
+.homekpi__refreshing {
+  position: absolute;
+  top: 0;
+  left: 12px;
+  width: 40%;
+  height: 3px;
+  border-radius: 2px;
+  background: rgb(var(--v-theme-primary));
+  animation: homekpi-slide 1.2s ease-in-out infinite alternate;
+}
+@keyframes homekpi-slide {
+  from { transform: translateX(0); }
+  to { transform: translateX(80%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .homekpi__refreshing { animation: none; }
+}
+.homekpi__note { font-style: italic; }
 
 /* ─── base button ───────────────────────────────────────────────── */
 .stat-tile {

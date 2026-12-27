@@ -76,6 +76,22 @@ export const TODAY_TILES: readonly TodayTile[] = [
     link: { page: "shipment-list", query: { type: "dactrnote" } },
   },
   {
+    key: "badaddr",
+    group: "express",
+    icon: "mdi-map-marker-alert",
+    variant: "error",
+    source: "catalog",
+    link: { page: "shipment-list", query: { type: "badaddr" } },
+  },
+  {
+    key: "contrnopart",
+    group: "express",
+    icon: "mdi-clipboard-check-outline",
+    variant: "default",
+    source: "catalog",
+    link: { page: "shipment-list", query: { type: "contrnopart" } },
+  },
+  {
     key: "resi",
     group: "express",
     icon: "mdi-keyboard-return",
@@ -125,6 +141,14 @@ export const TODAY_TILES: readonly TodayTile[] = [
     variant: "default",
     source: "catalog",
     link: { page: "shipment-list", query: { type: "presefornN" } },
+  },
+  {
+    key: "presefornS",
+    group: "pickups",
+    icon: "mdi-email-fast-outline",
+    variant: "default",
+    source: "catalog",
+    link: { page: "shipment-list", query: { type: "presefornS" } },
   },
   // — Asistencia —
   {

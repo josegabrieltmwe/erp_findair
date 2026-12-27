@@ -15,7 +15,8 @@ vi.mock("ofetch", () => ({
 }));
 
 const fetchKpiCountsMock = vi.fn();
-vi.mock("@shared/dashboard/home_kpi.service", () => ({
+vi.mock("@shared/dashboard/home_kpi.service", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   fetchKpiCounts: (...args: unknown[]) => fetchKpiCountsMock(...args),
 }));
 
@@ -96,6 +97,24 @@ describe("cockpit store (ME2 — stale-while-revalidate)", () => {
     expect(url).toContain("retraso");
     expect(store.counts.open_cases).toBe(2);
     expect(store.counts.retraso).toBe(7);
+  });
+
+  it("si el API está calculando, pinta lo que llega y vuelve a preguntar", async () => {
+    ofetchMock
+      .mockResolvedValueOnce({ indicators: { open_cases: 2 }, meta: { status: "waiting", poll_after_ms: 1500 } })
+      .mockResolvedValueOnce({ indicators: { open_cases: 2, retraso: 7 } });
+    const store = useCockpitStore();
+    store.ensureCategories(["assist", "tracking_indicators"], BASE);
+    await flush();
+    expect(ofetchMock.mock.calls[0][0]).toContain("async=1");
+    expect(store.counts.open_cases).toBe(2);
+    expect(store.counts.retraso).toBeUndefined();
+    expect(store.pending.has("tracking_indicators")).toBe(true);
+
+    await vi.advanceTimersByTimeAsync(1500);
+    expect(ofetchMock).toHaveBeenCalledTimes(2);
+    expect(store.counts.retraso).toBe(7);
+    expect(store.pending.size).toBe(0);
   });
 
   it("un error no cachea un valor obsoleto como si fuera fresco (sigue recomputando)", async () => {

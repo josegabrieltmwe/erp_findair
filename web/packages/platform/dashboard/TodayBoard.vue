@@ -10,25 +10,7 @@
     - Con más de un grupo hay un carril vertical para filtrar por grupo.
   -->
   <section class="today" data-testid="home-today" :aria-busy="anyLoading">
-    <div class="today__bar">
-      <h2 class="today__title">{{ t("home.today.title") }}</h2>
-      <v-spacer />
-      <span
-        v-if="statusText"
-        class="today__status"
-        data-testid="home-today-status"
-        >{{ statusText }}</span
-      >
-      <v-btn
-        variant="text"
-        size="small"
-        prepend-icon="mdi-refresh"
-        data-testid="home-today-refresh"
-        @click="reload()"
-      >
-        {{ t("home.landing.refresh") }}
-      </v-btn>
-    </div>
+    <p class="today__subtitle">{{ t("home.today.subtitle") }}</p>
 
     <v-alert
       v-if="cockpitFailed"
@@ -63,6 +45,7 @@
           :data-testid="`home-today-group-${g.id}`"
         >
           {{ t(`home.today.group.${g.id}`) }}
+          <span v-if="!g.loading" class="today__rail-total">{{ g.total }}</span>
         </v-tab>
       </v-tabs>
 
@@ -74,21 +57,34 @@
           :total="g.total"
           :loading="g.loading"
         >
-          <HomeKpiTile
-            v-for="row in g.rows"
-            :key="row.tile.key"
-            :icon="row.tile.icon"
-            :label="t(`home.today.tile.${row.tile.key}.label`)"
-            :description="describe(row.tile)"
-            :value="row.res.value"
-            :variant="row.tile.variant"
-            :loading="row.res.state === 'loading' && row.res.value === null"
-            :unavailable="row.res.state === 'unavailable'"
-            :no-value="row.tile.source === 'none'"
-            :server-filtered="true"
-            :data-testid="`home-today-${row.tile.key}`"
-            @click="open(row.tile)"
-          />
+          <div v-for="row in g.rows" :key="row.tile.key" class="today__cell">
+            <HomeKpiTile
+              :icon="row.tile.icon"
+              :label="t(`home.today.tile.${row.tile.key}.label`)"
+              :description="describe(row.tile)"
+              :value="row.res.value"
+              :variant="row.tile.variant"
+              :loading="row.res.state === 'loading' && row.res.value === null"
+              :refreshing="isRefreshing(row)"
+              :note="note(row.res)"
+              :unavailable="row.res.state === 'unavailable'"
+              :no-value="row.tile.source === 'none'"
+              :server-filtered="true"
+              :data-testid="`home-today-${row.tile.key}`"
+              @click="open(row.tile)"
+            />
+            <v-btn
+              v-if="row.res.state === 'unavailable'"
+              variant="text"
+              size="x-small"
+              color="error"
+              prepend-icon="mdi-refresh"
+              :data-testid="`home-today-retry-${row.tile.key}`"
+              @click="retry(row.tile)"
+            >
+              {{ t("common.retry") }}
+            </v-btn>
+          </div>
         </HomeKpiGroup>
 
         <p v-if="allClear" class="today__clear" data-testid="home-today-empty">
@@ -119,6 +115,7 @@ import {
   TODAY_GROUPS,
   isZeroTile,
   resolveTile,
+  tileCategory,
   todayCategories,
   visibleTodayTiles,
   type TileResolution,
@@ -205,15 +202,38 @@ const cockpitFailed = computed(() =>
   ),
 );
 
-const statusText = computed(() => {
-  const ts = updatedAt.value ?? cachedAt.value;
-  if (!ts) return "";
-  const time = new Date(ts).toLocaleTimeString(String(locale.value), {
+function clock(ts: number): string {
+  return new Date(ts).toLocaleTimeString(String(locale.value), {
     hour: "2-digit",
     minute: "2-digit",
   });
-  return t("home.landing.updated_at", { time });
+}
+
+const statusText = computed(() => {
+  const ts = updatedAt.value ?? cachedAt.value;
+  return ts ? t("home.landing.updated_at", { time: clock(ts) }) : "";
 });
+
+/** Hay número a la vista y su fuente sigue pidiendo el nuevo. */
+function isRefreshing(row: Row): boolean {
+  if (row.res.value === null || row.res.state === "unavailable") return false;
+  const category = tileCategory(row.tile);
+  return row.res.state === "loading" || (!!category && pending.value.has(category));
+}
+
+/** Un valor guardado de una visita anterior dice de qué hora es. */
+function note(res: TileResolution): string | undefined {
+  return res.stale && cachedAt.value
+    ? t("home.today.cached_at", { time: clock(cachedAt.value) })
+    : undefined;
+}
+
+/** Reintenta solo la fuente de esa tarjeta. */
+function retry(tile: TodayTile): void {
+  const category = tileCategory(tile);
+  if (category) cockpit.forceRefresh([category], BASE_PATH);
+  else void today.loadSpecial(new Set([tile.key]), true);
+}
 
 function describe(tile: TodayTile): string {
   return t(`home.today.tile.${tile.key}.desc`);
@@ -272,7 +292,7 @@ watch(
   () => load(),
 );
 
-defineExpose({ reload });
+defineExpose({ reload, statusText });
 </script>
 
 <style scoped lang="scss">
@@ -281,20 +301,24 @@ defineExpose({ reload });
   flex-direction: column;
   gap: 12px;
 }
-.today__bar {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-.today__title {
-  font-size: 1rem;
-  font-weight: 600;
+.today__subtitle {
   margin: 0;
+  font-size: 0.875rem;
+  opacity: 0.75;
 }
-.today__status {
-  font-size: 0.8rem;
+.today__rail-total {
+  margin-left: auto;
+  padding-left: 8px;
   opacity: 0.7;
+}
+.today__cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.today__cell > :first-child {
+  width: 100%;
+  flex: 1 1 auto;
 }
 .today__alert {
   margin: 0;
@@ -305,7 +329,7 @@ defineExpose({ reload });
   align-items: flex-start;
 }
 .today__rail {
-  flex: 0 0 150px;
+  flex: 0 0 190px;
 }
 .today__content {
   flex: 1 1 auto;

@@ -325,8 +325,26 @@
                 "payments_overdue_customers": {
                     "label": "Clientes con vencido por cobrar",
                     "desc": "al menos una cuota vencida: reclama"
+                },
+                "badaddr": {
+                    "label": "Dirección errónea",
+                    "desc": "corregir antes de que salga"
+                },
+                "contrnopart": {
+                    "label": "Controladas, no salidas",
+                    "desc": "comprobar por qué no han salido"
+                },
+                "presefornS": {
+                    "label": "AWB por enviar",
+                    "desc": "AWB listo, remitente por avisar"
                 }
-            }
+            },
+            "subtitle": "Solo lo que espera una acción nuestra. Cada tarjeta abre su cola ya filtrada.",
+            "cached_at": "dato de las {time}"
+        },
+        "header": {
+            "title": "Inicio",
+            "today": "Hoy"
         }
     },
     "kpi": {

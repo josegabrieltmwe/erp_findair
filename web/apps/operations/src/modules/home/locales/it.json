@@ -325,8 +325,26 @@
                 "payments_overdue_customers": {
                     "label": "Clienti con scaduto da incassare",
                     "desc": "almeno una rata scaduta: sollecita"
+                },
+                "badaddr": {
+                    "label": "Indirizzo errato",
+                    "desc": "da correggere prima che parta"
+                },
+                "contrnopart": {
+                    "label": "Controllate, non partite",
+                    "desc": "verificare perché non sono partite"
+                },
+                "presefornS": {
+                    "label": "AWB da inviare",
+                    "desc": "AWB pronto, mittente da informare"
                 }
-            }
+            },
+            "subtitle": "Solo quello che aspetta una nostra azione. Ogni scheda apre la sua coda già filtrata.",
+            "cached_at": "dato delle {time}"
+        },
+        "header": {
+            "title": "Home",
+            "today": "Oggi"
         }
     },
     "kpi": {

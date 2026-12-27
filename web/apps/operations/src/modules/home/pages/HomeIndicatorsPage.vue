@@ -1,25 +1,7 @@
 <template>
-  <!--
-    Inicio: arriba «Da fare oggi» (lo que espera una acción) y debajo el cuadro de mando
-    completo. Los dos leen del mismo store de contadores, que no repite las peticiones.
-  -->
+  <!-- Inicio → «Indicadores»: el cuadro de mando completo (volúmenes y resúmenes). -->
   <div class="home-indicators" data-testid="home-indicators">
-    <TodayBoard />
-
-    <div class="home-indicators__bar home-indicators__bar--all">
-      <h1 class="home-indicators__title">{{ t('home.indicators.title') }}</h1>
-      <v-spacer />
-      <span v-if="updatedText" class="home-indicators__updated" data-testid="home-activities-updated">{{ updatedText }}</span>
-      <v-btn
-        variant="tonal"
-        size="small"
-        prepend-icon="mdi-refresh"
-        data-testid="home-activities-refresh"
-        @click="dashboard?.reload()"
-      >
-        {{ t('home.landing.refresh') }}
-      </v-btn>
-    </div>
+    <HomeHeader active="indicators" :status="updatedText" @refresh="dashboard?.reload()" />
     <HomePage ref="dashboard" :categories="categories" :hide-zero="true" />
   </div>
 </template>
@@ -28,7 +10,7 @@
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import HomePage from '@shared/dashboard/HomePage.vue';
-import TodayBoard from '@shared/dashboard/TodayBoard.vue';
+import HomeHeader from '@/modules/home/components/HomeHeader.vue';
 import type { KpiCategory } from '@shared/dashboard/home_kpi_catalog';
 
 const { t, locale } = useI18n();
@@ -55,8 +37,4 @@ const updatedText = computed(() => {
 
 <style scoped lang="scss">
 .home-indicators { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 1180px; margin: 0 auto; padding: 24px 20px 64px; }
-.home-indicators__bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.home-indicators__bar--all { margin-top: 20px; }
-.home-indicators__title { font-size: 1.1rem; font-weight: 600; margin: 0; }
-.home-indicators__updated { font-size: 0.8rem; opacity: 0.7; }
 </style>

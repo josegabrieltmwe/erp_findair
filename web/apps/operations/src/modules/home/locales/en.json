@@ -325,8 +325,26 @@
                 "payments_overdue_customers": {
                     "label": "Customers with overdue payments",
                     "desc": "at least one overdue instalment: send a reminder"
+                },
+                "badaddr": {
+                    "label": "Wrong address",
+                    "desc": "fix before it leaves"
+                },
+                "contrnopart": {
+                    "label": "Checked, not departed",
+                    "desc": "find out why they have not left"
+                },
+                "presefornS": {
+                    "label": "AWB to send",
+                    "desc": "AWB ready, sender to be told"
                 }
-            }
+            },
+            "subtitle": "Only what is waiting for us to act. Each card opens its queue already filtered.",
+            "cached_at": "as of {time}"
+        },
+        "header": {
+            "title": "Home",
+            "today": "Today"
         }
     },
     "kpi": {

@@ -20,7 +20,7 @@
 import { defineStore } from 'pinia';
 import { computed, ref } from 'vue';
 import { ofetch } from 'ofetch';
-import { fetchKpiCounts } from './home_kpi.service';
+import { fetchKpiCounts, pollWhileWaiting, type WaitingMeta } from './home_kpi.service';
 import { HOME_KPI_CATALOG, type KpiCategory } from './home_kpi_catalog';
 
 /**
@@ -52,7 +52,7 @@ const INDICATOR_GROUPS = indicatorGroupsFromCatalog();
 
 interface IndicatorResponse {
   indicators?: Record<string, { count?: number } | number>;
-  meta?: { generated_at?: string };
+  meta?: { generated_at?: string } & WaitingMeta;
   error?: boolean | string;
 }
 
@@ -183,20 +183,27 @@ export const useCockpitStore = defineStore('cockpit', () => {
   ): Promise<Record<string, number>> {
     // Categoría sin tiles alimentados por indicadores (p. ej. `warehouse`): nada que pedir.
     if (ids.length === 0) return {};
-    const query = new URLSearchParams({ ids: ids.join(',') });
+    const query = new URLSearchParams({ ids: ids.join(','), async: '1' });
     if (refresh) query.set('refresh', '1');
-    const response = await ofetch<IndicatorResponse>(`${basePath}/api_home_box_indicators?${query}`, {
-      credentials: 'include',
+    const toCounts = (res: IndicatorResponse): Record<string, number> =>
+      Object.fromEntries(
+        Object.entries(res.indicators ?? {}).map(([key, value]) => [
+          key,
+          typeof value === 'number' ? value : Number(value.count ?? 0),
+        ]),
+      );
+    const response = await pollWhileWaiting(
+      () =>
+        ofetch<IndicatorResponse>(`${basePath}/api_home_box_indicators?${query}`, {
+          credentials: 'include',
+          signal,
+        }),
       signal,
-    });
+      (partial) => merge(toCounts(partial)),
+    );
     if (response.error || !response.indicators) throw new Error(String(response.error || 'Indicators unavailable'));
     onGenerated(response.meta?.generated_at);
-    return Object.fromEntries(
-      Object.entries(response.indicators).map(([key, value]) => [
-        key,
-        typeof value === 'number' ? value : Number(value.count ?? 0),
-      ]),
-    );
+    return toCounts(response);
   }
 
   function sourceGroups(
@@ -209,12 +216,12 @@ export const useCockpitStore = defineStore('cockpit', () => {
       courier: {
         sources: ['courier_ops_in', 'courier_ops_out'],
         task: (signal, onGenerated) =>
-          fetchKpiCounts('/api_courier_kpis', { basePath, signal, refresh, onMeta: (m) => onGenerated(m?.generated_at) }),
+          fetchKpiCounts('/api_courier_kpis', { basePath, signal, refresh, onPartial: merge, onMeta: (m) => onGenerated(m?.generated_at) }),
       },
       cargo: {
         sources: ['cargo_lifecycle', 'cargo_in_transit'],
         task: (signal, onGenerated) =>
-          fetchKpiCounts('/api_cargo_kpis', { basePath, signal, refresh, onMeta: (m) => onGenerated(m?.generated_at) }),
+          fetchKpiCounts('/api_cargo_kpis', { basePath, signal, refresh, onPartial: merge, onMeta: (m) => onGenerated(m?.generated_at) }),
       },
       assist: { sources: ['assist'], task: indicators('assist') },
       tracking_indicators: { sources: ['tracking_indicators'], task: indicators('tracking_indicators') },

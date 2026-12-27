@@ -131,6 +131,7 @@ export const chatService = {
   ): Promise<ChatMarkReadResponse> {
     return http('/web_chat_messages', {
       method: 'PUT',
+      headers: { 'X-Busy': 'off' },
       body: { shipment_id, shipment_type, message_ids },
     });
   },

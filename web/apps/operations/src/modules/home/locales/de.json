@@ -325,8 +325,26 @@
                 "payments_overdue_customers": {
                     "label": "Kunden mit überfälligen Zahlungen",
                     "desc": "mindestens eine überfällige Rate: mahnen"
+                },
+                "badaddr": {
+                    "label": "Falsche Adresse",
+                    "desc": "vor dem Versand korrigieren"
+                },
+                "contrnopart": {
+                    "label": "Geprüft, nicht abgegangen",
+                    "desc": "klären, warum sie nicht raus sind"
+                },
+                "presefornS": {
+                    "label": "AWB zu senden",
+                    "desc": "AWB fertig, Absender informieren"
                 }
-            }
+            },
+            "subtitle": "Nur was auf unsere Aktion wartet. Jede Karte öffnet die bereits gefilterte Liste.",
+            "cached_at": "Stand {time}"
+        },
+        "header": {
+            "title": "Start",
+            "today": "Heute"
         }
     },
     "kpi": {

@@ -138,6 +138,7 @@ export const communicationService = {
   async markRead(conversationId: string, upToMessageId: number): Promise<void> {
     await http("/api_communication_messages", {
       method: "PUT",
+      headers: { "X-Busy": "off" },
       body: { conversation_id: conversationId, up_to_message_id: upToMessageId },
     });
   },

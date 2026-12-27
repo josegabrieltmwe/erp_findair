@@ -243,6 +243,7 @@ async function postAction(
       headers: {
         "Content-Type": "application/json",
         Accept: "application/json",
+        "X-Busy": "off",
       },
       body: JSON.stringify(ids ? { action, ids } : { action }),
     });

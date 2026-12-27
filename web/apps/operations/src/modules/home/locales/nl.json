@@ -325,8 +325,26 @@
                 "payments_overdue_customers": {
                     "label": "Klanten met achterstallige betalingen",
                     "desc": "minstens één vervallen termijn: aanmanen"
+                },
+                "badaddr": {
+                    "label": "Fout adres",
+                    "desc": "corrigeren vóór vertrek"
+                },
+                "contrnopart": {
+                    "label": "Gecontroleerd, niet vertrokken",
+                    "desc": "nagaan waarom ze niet weg zijn"
+                },
+                "presefornS": {
+                    "label": "AWB te versturen",
+                    "desc": "AWB klaar, afzender informeren"
                 }
-            }
+            },
+            "subtitle": "Alleen wat op onze actie wacht. Elke kaart opent de al gefilterde lijst.",
+            "cached_at": "stand van {time}"
+        },
+        "header": {
+            "title": "Start",
+            "today": "Vandaag"
         }
     },
     "kpi": {

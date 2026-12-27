@@ -1,6 +1,6 @@
 # Propuesta: home minimalista del ERP
 
-> **Estado:** obsoleto (revertido; ver «Actualización 2026-11-13: se revierte la home minimalista») · **Última modificación:** 2026-11-13
+> **Estado:** obsoleto (revertido; ver «Actualización 2026-11-13: se revierte la home minimalista») · **Última modificación:** 2026-12-27
 
 Motivo: el cliente dice que la home actual tiene demasiados botones y el usuario no sabe por dónde empezar. Se analizó `web/apps/operations/src/modules/home/pages/HomeLandingPage.vue` (versión local, tras `git pull` de `sandbox`) y el cockpit de KPIs (`web/packages/platform/dashboard/`). No se midió la página desplegada en sandbox porque exige login; los tiempos son por lectura de código.
 
@@ -129,3 +129,7 @@ Corrección a §2.1: **sí existe un buscador global** (`PlatformSearch`, `/api_
 El cliente pidió lo contrario de esta propuesta: la home debe ser el cuadro de mando completo de indicadores (antes solo en `/home/indicators`), para todos los roles, no solo «Da fare oggi» + enlace. La ruta `home` pasa a montar `HomeIndicatorsPage.vue` (antes `HomeLandingPage.vue`); `/home/indicators` se conserva como alias por compatibilidad de enlaces, apuntando al mismo componente. El ítem «Indicadores» se retira de `NAV_SECTION_DEFS` (`navCatalog.ts`): ya no hace falta, la home ya es esa pantalla.
 
 `HomeLandingPage.vue` y `TodayBoard.vue` (franja «Da fare oggi») quedan sin usar — no se borraron en este cambio, por si se quiere recuperar la franja dentro del nuevo home; valorar limpiarlos en otro cambio si no.
+
+## 2026-12-27: una sola home con dos pestañas
+
+`/home` es «Hoy» (`HomeTodayPage.vue` + `TodayBoard.vue`): solo lo que espera una acción, por áreas. `/home/indicators` es «Indicadores» (`HomeIndicatorsPage.vue`). Comparten `HomeHeader.vue`. Ya no se apilan los dos cuadros y `HomeLandingPage.vue` se ha borrado. Cada tarjeta enseña su último valor mientras llega el nuevo y, si su fuente falla, se reintenta sola (contrato con el API, §AH).

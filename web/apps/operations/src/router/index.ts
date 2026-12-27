@@ -99,22 +99,15 @@ const routes: RouteRecordRaw[] = [
   },
 
 
-  // ── Inicio (landing) — es el cuadro de mando completo de indicadores
-  //    (antes vivía solo en /home/indicators). El fetch de KPIs del cockpit
-  //    es no bloqueante (cola propia, máx. 3 en paralelo, cliente `ofetch`
-  //    propio) y el router nunca lo espera, así que navegar a otra pantalla
-  //    (p. ej. buscar una expedición) no se retrasa aunque los KPIs sigan
-  //    cargando en segundo plano. ──────────
+  // ── Inicio: «Hoy» (lo que espera una acción). Los contadores se piden sin
+  //    bloquear: el router nunca los espera. ──────────
   {
     path: "/home",
     name: "home",
-    component: () => import("@/modules/home/pages/HomeIndicatorsPage.vue"),
-    // Content-only: se muestra dentro del DashboardShell de operations (con la
-    // nav de dominios). Ya no es fullscreen.
+    component: () => import("@/modules/home/pages/HomeTodayPage.vue"),
     meta: { title: "Inicio", icon: "mdi-home-outline" },
   },
-  // Compatibilidad: /home/indicators vivía como ruta propia del cuadro de
-  // mando; ahora es la misma pantalla que la home, conservada por enlaces/favoritos.
+  // Segunda pestaña de Inicio: el cuadro de mando completo.
   {
     path: "/home/indicators",
     name: "home-indicators",

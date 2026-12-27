@@ -71,3 +71,27 @@ describe("indicador global de procesando", { timeout: 30_000 }, () => {
     expect(bff.getBusyState().active).toBe(true);
   });
 });
+
+describe("peticiones de fondo", { timeout: 30_000 }, () => {
+  it("el latido de presencia no abre el modal «procesando»", async () => {
+    const bff = await load();
+    const store = new Map<string, string>();
+    Object.assign(window, {
+      setInterval: vi.fn(() => 1),
+      clearInterval: vi.fn(),
+      removeEventListener: vi.fn(),
+      sessionStorage: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => store.set(k, v) },
+    });
+    Object.assign(globalThis, {
+      document: { visibilityState: "visible", addEventListener: vi.fn(), removeEventListener: vi.fn() },
+    });
+    globalThis.fetch = window.fetch;
+    const { startPresenceHeartbeat } = await import("@shared/presence/presence");
+    const stop = startPresenceHeartbeat({ basePath: () => "/bff/v1" });
+    expect(calls.some((c) => c.includes("web_presence_heartbeat"))).toBe(true);
+    expect(bff.getBusyState().active).toBe(false);
+    stop();
+    release();
+    delete (globalThis as unknown as { document?: unknown }).document;
+  });
+});
