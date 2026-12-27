@@ -468,6 +468,8 @@
       />
     </div>
 
+    <SupplierConfirmationRow />
+
     <!-- Comunicacion: un UNICO menu para los dos canales (couriers y
          partners). Antes eran dos desplegables casi identicos, cada uno con
          "enviar" + "ver respuestas" + badge: el mismo patron repetido dos
@@ -542,6 +544,7 @@ import { useShipmentState } from "@shipment/composables/useShipmentState";
 import { useToastStore } from "@shipment/stores/toast.store";
 import { useUiStore } from "@shipment/stores/ui.store";
 import CardHeader from "@shipment/components/shell/CardHeader.vue";
+import SupplierConfirmationRow from "@shipment/components/shipment/overview/SupplierConfirmationRow.vue";
 import CourierLogo from "@shipment/components/shipment/CourierLogo.vue";
 import ShipmentServiceClienteModal from "@shipment/components/shipment/service/ShipmentServiceClienteModal.vue";
 import ShipmentServiceFornitoreModal from "@shipment/components/shipment/service/ShipmentServiceFornitoreModal.vue";

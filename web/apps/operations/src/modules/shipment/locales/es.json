@@ -620,6 +620,7 @@
         "error_equals_awb": "La referencia de un bulto no puede ser igual al AWB"
       },
       "manual_confirmation": {
+        "cta_details": "Ver detalles",
         "cta_resolve": "Confirmar o rechazar",
         "cta_manage": "Gestionar",
         "title": "Confirmación del proveedor",

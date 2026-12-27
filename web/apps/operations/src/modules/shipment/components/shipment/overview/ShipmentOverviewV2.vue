@@ -1,7 +1,6 @@
 <template>
   <div class="cols" :style="{ '--p': String(ui.splitterPct) }">
     <div class="col">
-      <SupplierConfirmationSummary />
       <IndirizziCard />
       <!-- Medidas (izq) y Accesorios (der) lado a lado: dos bloques compactos
            que juntos aprovechan el ancho mejor que apilados. Paridad con el
@@ -34,7 +33,6 @@ import AccessoriCard from "./AccessoriCard.vue";
 import AddebitiCard from "./AddebitiCard.vue";
 import NoteCard from "./NoteCard.vue";
 import MetadatiCard from "./MetadatiCard.vue";
-import SupplierConfirmationSummary from "./SupplierConfirmationSummary.vue";
 import ServizioCard from "./ServizioCard.vue";
 import CostiCard from "./CostiCard.vue";
 import VerificheCard from "./VerificheCard.vue";

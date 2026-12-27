@@ -620,6 +620,7 @@
         "error_equals_awb": "Die Referenz eines Packstücks darf nicht der AWB sein"
       },
       "manual_confirmation": {
+        "cta_details": "Details anzeigen",
         "cta_resolve": "Bestätigen oder ablehnen",
         "cta_manage": "Verwalten",
         "title": "Bestätigung des Lieferanten",

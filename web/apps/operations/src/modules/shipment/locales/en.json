@@ -620,6 +620,7 @@
         "error_equals_awb": "A piece reference cannot be the same as the AWB"
       },
       "manual_confirmation": {
+        "cta_details": "Details",
         "cta_resolve": "Confirm or reject",
         "cta_manage": "Manage",
         "title": "Supplier confirmation",
