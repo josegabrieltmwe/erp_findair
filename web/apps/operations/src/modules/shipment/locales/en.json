@@ -593,6 +593,19 @@
         "empty": "No notes",
         "open_full": "Open full editor"
       },
+      "service_info": {
+        "title": "Service",
+        "mode": "Transport mode",
+        "mode_air": "Air freight",
+        "mode_rail": "Rail freight",
+        "mode_road": "Road freight",
+        "mode_parcel": "Parcel",
+        "mode_unknown": "Not recorded",
+        "transit": "Transit time",
+        "transit_days": "{n} days",
+        "valid_to": "Quote valid until",
+        "carriers": "Carriers"
+      },
       "piece_refs": {
         "title": "Piece references",
         "hint": "Agora's reference for each piece. If left empty, the label uses the TMWE piece id.",

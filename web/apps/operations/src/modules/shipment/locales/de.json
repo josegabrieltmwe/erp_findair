@@ -593,6 +593,19 @@
         "empty": "Keine Notizen",
         "open_full": "Vollständigen Editor öffnen"
       },
+      "service_info": {
+        "title": "Service",
+        "mode": "Transportart",
+        "mode_air": "Luftfracht",
+        "mode_rail": "Bahnfracht",
+        "mode_road": "Straßenfracht",
+        "mode_parcel": "Paket",
+        "mode_unknown": "Nicht erfasst",
+        "transit": "Laufzeit",
+        "transit_days": "{n} Tage",
+        "valid_to": "Angebot gültig bis",
+        "carriers": "Frachtführer"
+      },
       "piece_refs": {
         "title": "Referenzen je Packstück",
         "hint": "Referenz, die Agora jedem Packstück gegeben hat. Wenn leer, verwendet das Etikett die TMWE-Packstück-ID.",

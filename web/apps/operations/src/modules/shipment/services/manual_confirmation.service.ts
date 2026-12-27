@@ -26,6 +26,14 @@ export interface ShipmentPiece {
   source: "agora" | "tmwe";
 }
 
+/** Datos de la oferta elegida del proveedor: modo de transporte, tránsito, validez y transportistas. */
+export interface SupplierOfferInfo {
+  mode: "air" | "rail" | "road" | "parcel" | null;
+  transit_days: number | null;
+  valid_to: string | null;
+  owners: string[];
+}
+
 export interface ManualConfirmationResponse {
   success: boolean;
   error?: { code?: string };
@@ -38,6 +46,8 @@ export interface ManualConfirmationResponse {
     refund?: string | null;
     /** Solo personal y proveedor de confirmación manual; null en el resto. */
     pieces?: ShipmentPiece[] | null;
+    /** Solo personal y proveedor de confirmación manual; null en el resto. */
+    offer?: SupplierOfferInfo | null;
   };
 }
 

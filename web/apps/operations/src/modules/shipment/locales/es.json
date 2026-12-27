@@ -593,6 +593,19 @@
         "empty": "Sin notas",
         "open_full": "Abrir editor completo"
       },
+      "service_info": {
+        "title": "Servicio",
+        "mode": "Modo de transporte",
+        "mode_air": "Carga aérea",
+        "mode_rail": "Carga por tren",
+        "mode_road": "Carga por carretera",
+        "mode_parcel": "Paquetería",
+        "mode_unknown": "Sin registrar",
+        "transit": "Tiempo de tránsito",
+        "transit_days": "{n} días",
+        "valid_to": "Cotización válida hasta",
+        "carriers": "Transportistas"
+      },
       "piece_refs": {
         "title": "Referencias por bulto",
         "hint": "Referencia que Agora dio a cada bulto. Si se deja vacía, la etiqueta usa el id de bulto de TMWE.",

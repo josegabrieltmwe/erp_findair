@@ -593,6 +593,19 @@
         "empty": "Geen notities",
         "open_full": "Volledige editor openen"
       },
+      "service_info": {
+        "title": "Dienst",
+        "mode": "Vervoerswijze",
+        "mode_air": "Luchtvracht",
+        "mode_rail": "Spoorvracht",
+        "mode_road": "Wegvervoer",
+        "mode_parcel": "Pakket",
+        "mode_unknown": "Niet vastgelegd",
+        "transit": "Transittijd",
+        "transit_days": "{n} dagen",
+        "valid_to": "Offerte geldig tot",
+        "carriers": "Vervoerders"
+      },
       "piece_refs": {
         "title": "Referenties per collo",
         "hint": "Referentie die Agora aan elk collo gaf. Indien leeg gebruikt het etiket de TMWE-collo-id.",
