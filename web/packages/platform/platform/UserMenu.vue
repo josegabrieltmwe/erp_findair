@@ -1,15 +1,16 @@
 <template>
   <!--
-    User menu — avatar + dropdown with profile name, language, theme
-    pointer, and logout. Reads /get_my_profile once on mount (cached).
+    User menu — avatar + dropdown with profile name, language, dark theme
+    and logout. Reads /get_my_profile once on mount (cached).
   -->
-  <div class="um" :class="{ 'um--open': open }">
+  <div class="um" :class="{ 'um--open': open }" @focusout="onFocusOut">
     <button
       type="button"
       class="um-trigger"
       :title="profile?.name ?? t('platform.user_menu.account')"
+      data-testid="user-menu-trigger"
+      :aria-expanded="open"
       @click="toggle"
-      @blur="onBlur"
     >
       <div class="um-avatar">
         <v-icon v-if="!profile" icon="mdi-account" size="18" />
@@ -43,6 +44,11 @@
       </div>
 
       <div class="um-section">
+        <ThemeToggle row />
+        <LanguageSwitcher row />
+      </div>
+
+      <div class="um-section">
         <a class="um-link" href="#" @click.prevent="onLogout">
           <v-icon icon="mdi-logout" size="16" />
           <span>{{ t('common.logout') }}</span>
@@ -60,6 +66,8 @@ import { useI18n } from 'vue-i18n';
 import { useProfile } from '../composables/useProfile';
 import { bffLogout } from '@tmwe/shared-frontend/http';
 import PlatformUserImpersonationDialog from './PlatformUserImpersonationDialog.vue';
+import ThemeToggle from './ThemeToggle.vue';
+import LanguageSwitcher from './LanguageSwitcher.vue';
 import { canStartUserImpersonation, isUserImpersonation } from './tmweSession';
 import { endUserImpersonation } from './userImpersonationApi';
 import { useToastStore } from '../anagrafiche/stores/toast.store';
@@ -112,7 +120,10 @@ const initials = computed<string>(() => {
 function toggle(): void {
   open.value = !open.value;
 }
-function onBlur(): void {
+/** Se cierra cuando el foco sale del menú; dentro (ratón o teclado) sigue abierto. */
+function onFocusOut(event: FocusEvent): void {
+  const menu = event.currentTarget as HTMLElement;
+  if (menu.contains(event.relatedTarget as Node | null)) return;
   // Delay so clicks inside the panel still register.
   window.setTimeout(() => { open.value = false; }, 140);
 }

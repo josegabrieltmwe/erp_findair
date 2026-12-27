@@ -8,7 +8,7 @@
     Slots:
       #extras    — caller-specific actions placed BEFORE the platform
                    actions (chat, prints, refresh, etc.). The platform
-                   itself owns the right edge (search, theme, user menu).
+                   itself owns the right edge (search, user menu).
 
     Props:
       title      — the page title that appears next to the logo.
@@ -76,11 +76,10 @@
     <PlatformSearch v-if="showSearch" />
     <PlatformChatBadge />
     <PlatformNotificationBell />
-    <ThemeToggle class="ptb-iconbtn" />
 
     <!-- Only account preferences stay anchored to the right edge. -->
     <div class="ptb-spacer" />
-    <LanguageSwitcher />
+    <!-- Tema e idioma viven dentro del menú del usuario. -->
     <UserMenu />
   </header>
 </template>
@@ -96,9 +95,7 @@ import PlatformImpersonationBanner from './PlatformImpersonationBanner.vue';
 import { isRealTmweUser, isUserImpersonation } from './tmweSession';
 import PlatformChatBadge from './PlatformChatBadge.vue';
 import PlatformNotificationBell from './PlatformNotificationBell.vue';
-import LanguageSwitcher from './LanguageSwitcher.vue';
 import UserMenu from './UserMenu.vue';
-import ThemeToggle from './ThemeToggle.vue';
 
 withDefaults(
   defineProps<{

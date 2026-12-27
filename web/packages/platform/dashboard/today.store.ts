@@ -18,19 +18,24 @@ const SOURCE_TIMEOUT_MS = 60_000;
 interface Stored {
   at: number;
   values: Record<string, number>;
+  /** Hora (ms) en que se guardó cada valor. */
+  times: Record<string, number>;
 }
 
 function readStored(): Stored {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return { at: 0, values: {} };
+    if (!raw) return { at: 0, values: {}, times: {} };
     const parsed = JSON.parse(raw) as Stored;
     const values: Record<string, number> = {};
     for (const [k, v] of Object.entries(parsed?.values ?? {}))
       if (typeof v === "number" && Number.isFinite(v)) values[k] = v;
-    return { at: Number(parsed?.at) || 0, values };
+    const at = Number(parsed?.at) || 0;
+    // Lo guardado antes de anotar la hora por valor usa la general.
+    const times = Object.fromEntries(Object.keys(values).map((k) => [k, Number(parsed?.times?.[k]) || at]));
+    return { at, values, times };
   } catch {
-    return { at: 0, values: {} };
+    return { at: 0, values: {}, times: {} };
   }
 }
 
@@ -46,6 +51,7 @@ export const useTodayStore = defineStore("today", () => {
   const initial = readStored();
   const special = ref<Record<string, number | null>>({});
   const cached = ref<Record<string, number>>(initial.values);
+  const cachedTimes = ref<Record<string, number>>(initial.times);
   /** Hora (ms) del último guardado de valores buenos; null si no hay. */
   const cachedAt = ref<number | null>(initial.at || null);
   const inFlight = new Set<string>();
@@ -107,9 +113,11 @@ export const useTodayStore = defineStore("today", () => {
     if (Object.keys(values).length === 0) return;
     const merged = { ...cached.value, ...values };
     const at = Date.now();
+    const times = { ...cachedTimes.value, ...Object.fromEntries(Object.keys(values).map((k) => [k, at])) };
     cached.value = merged;
+    cachedTimes.value = times;
     cachedAt.value = at;
-    writeStored({ at, values: merged });
+    writeStored({ at, values: merged, times });
   }
 
   function reset(): void {
@@ -118,5 +126,5 @@ export const useTodayStore = defineStore("today", () => {
     lastLoadedAt.value = 0;
   }
 
-  return { special, cached, cachedAt, busy, loadSpecial, remember, reset };
+  return { special, cached, cachedAt, cachedTimes, busy, loadSpecial, remember, reset };
 });

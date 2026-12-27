@@ -66,7 +66,7 @@
               :variant="row.tile.variant"
               :loading="row.res.state === 'loading' && row.res.value === null"
               :refreshing="isRefreshing(row)"
-              :note="note(row.res)"
+              :note="note(row)"
               :unavailable="row.res.state === 'unavailable'"
               :no-value="row.tile.source === 'none'"
               :server-filtered="true"
@@ -132,7 +132,7 @@ const ALL = "__all__";
 const cockpit = useCockpitStore();
 const { counts, pending, errors, updatedAt } = storeToRefs(cockpit);
 const today = useTodayStore();
-const { special, cached, cachedAt } = storeToRefs(today);
+const { special, cached, cachedAt, cachedTimes } = storeToRefs(today);
 const { access, ensureProfile } = useAccess();
 
 const tiles = computed(() => visibleTodayTiles(access.value));
@@ -222,10 +222,11 @@ function isRefreshing(row: Row): boolean {
   return row.res.state === "loading" || (!!category && pending.value.has(category));
 }
 
-/** Un valor guardado de una visita anterior dice de qué hora es. */
-function note(res: TileResolution): string | undefined {
-  return res.stale && cachedAt.value
-    ? t("home.today.cached_at", { time: clock(cachedAt.value) })
+/** Un valor guardado de una visita anterior dice de qué hora es (la suya, no la del último guardado). */
+function note(row: Row): string | undefined {
+  const at = cachedTimes.value[row.tile.key];
+  return row.res.stale && at
+    ? t("home.today.cached_at", { time: clock(at) })
     : undefined;
 }
 

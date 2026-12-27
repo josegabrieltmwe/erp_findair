@@ -8,10 +8,12 @@
     reload). Flags are Unicode regional-indicator emoji so the component
     needs no SVG asset dependency (works in home too).
   -->
-  <div class="lsw" :class="{ 'lsw--open': open }">
+  <div class="lsw" :class="{ 'lsw--open': open, 'lsw--row': row }">
     <button
       type="button"
-      class="lsw-trigger ptb-iconbtn"
+      class="lsw-trigger"
+      :class="{ 'ptb-iconbtn': !row }"
+      data-testid="language-trigger"
       :title="t('platform.lang.switch')"
       :aria-label="t('platform.lang.switch')"
       aria-haspopup="listbox"
@@ -20,7 +22,8 @@
       @blur="onBlur"
     >
       <span class="lsw-flag">{{ activeLang.flag }}</span>
-      <span class="lsw-code">{{ activeLang.iso2.toUpperCase() }}</span>
+      <span v-if="row" class="lsw-name">{{ activeLang.label }}</span>
+      <span v-else class="lsw-code">{{ activeLang.iso2.toUpperCase() }}</span>
       <v-icon icon="mdi-chevron-down" size="13" class="lsw-caret" />
     </button>
 
@@ -51,6 +54,8 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 
+/** `row`: línea dentro del menú del usuario; la lista se despliega debajo, sin flotar. */
+const props = defineProps<{ row?: boolean }>();
 const { t, locale, availableLocales } = useI18n({ useScope: 'global' });
 
 interface Lang {
@@ -120,6 +125,8 @@ function toggle(): void {
   open.value = !open.value;
 }
 function onBlur(): void {
+  // En el menú del usuario la lista se cierra con el menú (y con el teclado el foco pasa a ella).
+  if (props.row) return;
   // Delay so a click inside the menu still registers before it closes.
   window.setTimeout(() => { open.value = false; }, 140);
 }
@@ -181,6 +188,29 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey));
   opacity: 0.6;
 }
 
+.lsw--row .lsw-trigger {
+  display: flex;
+  width: 100%;
+  gap: 8px;
+  padding: 8px 14px;
+  font: inherit;
+  font-size: 13px;
+  color: rgb(var(--v-theme-on-surface));
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+  text-align: left;
+}
+.lsw--row .lsw-trigger:hover {
+  background: rgb(var(--v-theme-surface-variant));
+}
+.lsw--row .lsw-menu {
+  position: static;
+  box-shadow: none;
+  border: 0;
+  padding: 0 0 0 16px;
+}
 .lsw-menu {
   position: absolute;
   right: 0;
