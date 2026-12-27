@@ -430,6 +430,7 @@
       "print_courier_label": "Print courier label",
       "print_courier_label_sub": "Opens the print dialog with the courier label",
       "no_courier_labels": "No courier labels available",
+      "label_pending": "The label is being generated, try again in a few seconds",
       "print_title": "Courier label {awb}",
       "printing": "Printing…",
       "generate_disabled_validating": "Validation in progress…",
