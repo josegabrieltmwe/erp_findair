@@ -3018,6 +3018,7 @@
       "out_of_range": "Außerhalb des Bereichs (0-10000)",
       "turnstile_not_configured_on_server": "Turnstile ist auf dem Server nicht eingerichtet",
       "unknown_payment_schedule": "Zahlungsziel für diesen Inhaber nicht verfügbar",
+      "unknown_template": "Ungültiges Konto: muss ein aktiver Kunde dieses Inhabers sein",
       "no_card_gateway": "Dieser Verkäufer braucht zuerst ein aktives Gateway-Konto (Stripe oder Mollie) mit Kartenzahlung"
     },
     "errors": {
@@ -3057,6 +3058,8 @@
       "id_pagam_met_card_hint": "Wird dem Konto bei der Freigabe zugewiesen.",
       "id_pagam_scad_card": "Zahlungsziel",
       "id_pagam_scad_card_hint": "Wird dem Konto bei der Freigabe zugewiesen. Ohne Zahlungsziel kann dem Kunden keine Rechnung gestellt werden.",
+      "id_anagrafica_plantilla": "Leistungsvorlage (Konto)",
+      "id_anagrafica_plantilla_hint": "ID des Kunden, dessen Leistungen und Preislisten neue Registrierungen erhalten (nur diese sind sichtbar). Leer: gesamte Basispreisliste. Bestehende Konten bleiben unverändert.",
       "require_approval": "Jede Anmeldung manuell freigeben",
       "require_approval_hint": "Ein: neue Kunden können Angebote einholen, aber erst buchen, wenn Sie ihre Anfrage freigeben. Aus: Konten werden bei der Aktivierung automatisch freigegeben.",
       "infra_tmwe_only": "Aktivierungslinks, Login-Client, Turnstile und das Tageslimit verwaltet TMWE; hier können Sie sie nur ansehen. Alles andere können Sie selbst ändern.",

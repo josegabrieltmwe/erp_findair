@@ -146,6 +146,23 @@
         </v-col>
       </v-row>
 
+      <v-row dense>
+        <v-col cols="12" md="6">
+          <v-text-field
+            v-model.number="form.id_anagrafica_plantilla"
+            type="number"
+            min="1"
+            :label="t('self_registration.config.id_anagrafica_plantilla')"
+            :hint="t('self_registration.config.id_anagrafica_plantilla_hint')"
+            :error-messages="errors.id_anagrafica_plantilla"
+            persistent-hint
+            clearable
+            density="compact"
+            data-testid="sr-config-template"
+          />
+        </v-col>
+      </v-row>
+
       <div class="text-subtitle-2 mb-2 mt-4">{{ t('self_registration.config.section_abuse') }}</div>
       <v-row dense>
         <v-col cols="12" md="6">
@@ -230,6 +247,7 @@ const form = reactive<SelfRegistrationConfigInput>({
   turnstile_required: false,
   daily_limit: 200,
   require_approval: true,
+  id_anagrafica_plantilla: null,
 });
 
 const payments = ref<PaymentMethodOption[]>([]);
@@ -292,6 +310,7 @@ async function save(): Promise<void> {
         ...form,
         notify_emails: form.notify_emails.map((m) => String(m).trim()).filter(Boolean),
         daily_limit: Number(form.daily_limit) || 0,
+        id_anagrafica_plantilla: Number(form.id_anagrafica_plantilla) > 0 ? Number(form.id_anagrafica_plantilla) : null,
       },
       target(),
     );
