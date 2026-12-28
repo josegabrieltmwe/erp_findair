@@ -9,10 +9,10 @@
         <v-btn variant="text" size="small" :prepend-icon="mdiRefresh" :loading="loading" @click="reload">
           {{ t('common.refresh') }}
         </v-btn>
-        <v-btn variant="text" size="small" :prepend-icon="mdiLock" :loading="batchSaving" @click="lockAllFiltered(true)">
+        <v-btn variant="text" size="small" :prepend-icon="mdiLock" :loading="batchSaving" :disabled="!filteredRows.length" data-testid="lock-all" @click="blockAsk = true">
           {{ t('anagrafiche.listini.lock_all') }}
         </v-btn>
-        <v-btn variant="text" size="small" :prepend-icon="mdiLockOpenVariant" :loading="batchSaving" @click="lockAllFiltered(false)">
+        <v-btn variant="text" size="small" :prepend-icon="mdiLockOpenVariant" :loading="batchSaving" :disabled="!filteredRows.length" data-testid="unlock-all" @click="blockAsk = false">
           {{ t('anagrafiche.listini.unlock_all') }}
         </v-btn>
         <v-btn color="primary" size="small" :prepend-icon="mdiAutoFix" @click="bulkOpen = true">
@@ -39,27 +39,12 @@
       <v-btn variant="text" size="small" :prepend-icon="mdiPencil" @click="openEdit(houseFee)">{{ t('common.edit') }}</v-btn>
     </v-card>
 
-    <!-- Barra de filtros (grid compartido cm-filters) -->
-    <div class="cm-filters">
-      <v-text-field
-        v-model="fSearch"
-        :label="t('common.search')"
-        :prepend-inner-icon="mdiMagnify"
-        density="compact" variant="outlined" hide-details clearable
-        class="cm-filter-search"
-      />
-      <v-select v-model="fPaese" :items="paeseItems" :label="t('anagrafiche.listini.f_paese')"
-        density="compact" variant="outlined" hide-details clearable class="cm-filter-narrow" />
-      <v-select v-model="fTipoSrv" :items="tipoSrvItems" :label="t('anagrafiche.listini.f_tipo_srv')"
-        density="compact" variant="outlined" hide-details clearable class="cm-filter-narrow" />
-      <v-select v-model="fImport" :items="importItems" :label="t('anagrafiche.listini.f_import')"
-        density="compact" variant="outlined" hide-details clearable class="cm-filter-narrow" />
-      <v-select v-model="fLP" :items="lpItems" :label="t('anagrafiche.listini.f_lp')"
-        density="compact" variant="outlined" hide-details clearable class="cm-filter-narrow" />
-      <v-select v-model="fLevel" :items="levelItems" :label="t('anagrafiche.listini.f_level')"
-        density="compact" variant="outlined" hide-details clearable class="cm-filter-narrow" />
-      <v-select v-model="fPriority" :items="priorityItems" :label="t('anagrafiche.listini.f_priority')"
-        density="compact" variant="outlined" hide-details clearable class="cm-filter-narrow" />
+    <AnagraficaListiniFilters v-model="filters" :rows="rows" :shown="filteredRows.length" />
+
+    <div v-if="filteredRows.length > selected.length" class="d-flex justify-end mt-2">
+      <v-btn size="x-small" variant="text" :prepend-icon="mdiCheckboxMultipleMarked" data-testid="select-filtered" @click="selectFiltered">
+        {{ t('anagrafiche.listini.select_filtered', { n: filteredRows.length }) }}
+      </v-btn>
     </div>
 
     <!-- Tabla envuelta en CmAsyncSection (loading skeleton + empty state) -->
@@ -197,6 +182,29 @@
         </v-card>
       </template>
     </CmAsyncSection>
+
+    <!-- Confirmación de Bloquear/Desbloquear todos: dice cuántos cambian y
+         cuántos quedan fuera por los filtros. -->
+    <v-dialog :model-value="blockAsk !== null" max-width="520" @update:model-value="(v: boolean) => { if (!v) blockAsk = null }">
+      <v-card data-testid="block-confirm">
+        <v-card-title>
+          {{ t(blockAsk ? 'anagrafiche.listini.lock_all' : 'anagrafiche.listini.unlock_all') }}
+        </v-card-title>
+        <v-card-text>
+          <p>{{ t(blockAsk ? 'anagrafiche.listini.confirm_block' : 'anagrafiche.listini.confirm_unblock', { n: blockTargets }) }}</p>
+          <v-alert v-if="rows.length > filteredRows.length" type="info" variant="tonal" density="compact" class="mt-3">
+            {{ t('anagrafiche.listini.confirm_left_out', { n: rows.length - filteredRows.length }) }}
+          </v-alert>
+        </v-card-text>
+        <v-card-actions>
+          <v-spacer />
+          <v-btn variant="text" @click="blockAsk = null">{{ t('common.cancel') }}</v-btn>
+          <v-btn color="warning" variant="flat" :loading="batchSaving" :disabled="!blockTargets" data-testid="block-confirm-ok" @click="onBlockFiltered">
+            {{ t(blockAsk ? 'anagrafiche.listini.batch_block' : 'anagrafiche.listini.batch_unblock') }}
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
 
     <!-- Confirmación de "dejar disponibles solo los seleccionados": cierra
          cientos de servizi de una vez, así que se pide confirmación explícita
@@ -357,10 +365,11 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import {
-  mdiRefresh, mdiMagnify, mdiLock, mdiLockOpenVariant, mdiEyeOutline,
+  mdiRefresh, mdiLock, mdiLockOpenVariant, mdiEyeOutline,
   mdiCheckboxMultipleMarked, mdiPackageVariantClosed, mdiPencil, mdiClose,
   mdiFormatListBulleted, mdiCurrencyEur, mdiAutoFix, mdiCheck, mdiCheckCircle,
   mdiAccountOutline, mdiHandshakeOutline, mdiTagOutline, mdiChartLine, mdiAlert,
@@ -379,6 +388,8 @@ import CmRowActions, { type RowAction } from '../components/CmRowActions.vue';
 import ListinoPriceDialog from './ListinoPriceDialog.vue';
 import AnagraficaListinoEditDialog from './AnagraficaListinoEditDialog.vue';
 import { stripTags } from '../../utils/text';
+import AnagraficaListiniFilters from './AnagraficaListiniFilters.vue';
+import { filterRows, fromQuery, otherParams, toQuery, type ServiceFilters } from '../services/serviceConfigFilters';
 
 const props = defineProps<{ idAnagrafica: number }>();
 const { t } = useI18n();
@@ -400,14 +411,15 @@ const rows = ref<ServiceConfigRow[]>([]);
 const houseFee = ref<ServiceConfigRow | null>(null);
 const loading = ref(false);
 
-// L2: filtros del listado
-const fSearch = ref('');
-const fPaese = ref<string | null>(null);
-const fTipoSrv = ref<string | null>(null);
-const fImport = ref<string | null>(null);
-const fLP = ref<string | null>(null);
-const fLevel = ref<number | null>(null);
-const fPriority = ref<string | null>(null);
+// L2: filtros del listado. Se guardan en la dirección de la página para que
+// sobrevivan a una recarga y se puedan compartir por enlace.
+const route = useRoute();
+const router = useRouter();
+const filters = ref<ServiceFilters>(fromQuery(route?.query));
+
+watch(filters, (f) => {
+  void router?.replace({ query: { ...otherParams(route?.query ?? {}), ...toQuery(f) } });
+});
 
 function fmtPct(v: unknown): string {
   const n = Number(v);
@@ -461,52 +473,45 @@ function brokenHint(row: ServiceConfigRow): string {
 const selected = ref<number[]>([]);
 const batchSaving = ref(false);
 
-const paeseItems = computed(() =>
-  Array.from(new Set(rows.value.map((r) => r.servizio_paese).filter(Boolean))) as string[],
-);
-const tipoSrvItems = ['EXP', 'AIR', 'SEA'];
-const importItems = computed(() => [
-  { title: t('common.yes'), value: 'S' },
-  { title: t('common.no'), value: 'N' },
-]);
-const lpItems = computed(() => [
-  { title: t('anagrafiche.listini.lst'), value: 'L' },
-  { title: t('anagrafiche.listini.profit'), value: 'P' },
-]);
-// Level: Special(-1) / Blocked(0) / 1..10 (paridad listy_level)
-const levelItems = computed(() => [
-  { title: t('anagrafiche.listini.level_special'), value: -1 },
-  { title: t('anagrafiche.listini.level_blocked'), value: 0 },
-  ...Array.from({ length: 10 }, (_, i) => ({ title: `${t('anagrafiche.listini.level')} ${i + 1}`, value: i + 1 })),
-]);
-const priorityItems = computed(() => [
-  { title: t('anagrafiche.listini.prio_s'), value: 'S' },
-  { title: t('anagrafiche.listini.prio_n'), value: 'N' },
-  { title: t('anagrafiche.listini.prio_e'), value: 'E' },
-]);
+const filteredRows = computed(() => filterRows(rows.value, filters.value));
 
-const filteredRows = computed(() => {
-  const q = fSearch.value.trim().toLowerCase();
-  return rows.value.filter((r) => {
-    if (q) {
-      const hay = `${r.servizio_descr ?? ''} ${r.servizio_nome ?? ''} ${r.listino_nome ?? ''}`.toLowerCase();
-      if (!hay.includes(q) && String(r.id_servizio) !== q) return false;
-    }
-    if (fPaese.value && r.servizio_paese !== fPaese.value) return false;
-    if (fTipoSrv.value && r.servizio_tipo !== fTipoSrv.value) return false;
-    if (fImport.value && r.servizio_import !== fImport.value) return false;
-    if (fLP.value && (r.tipo || 'L') !== fLP.value) return false;
-    if (fLevel.value !== null && Number(r.servizio_livello) !== fLevel.value) return false;
-    if (fPriority.value && r.servizio_prioritario !== fPriority.value) return false;
-    return true;
-  });
+// Una fila que deja de verse no puede seguir seleccionada: las acciones de
+// lote la cambiarían sin que se vea.
+watch(filters, () => {
+  const visible = new Set(filteredRows.value.map((r) => r.id_servizio));
+  selected.value = selected.value.filter((id) => visible.has(id));
 });
 
-/** Lock-all: bloquea/desbloquea todos los servizi MOSTRADOS (filtrados). */
-async function lockAllFiltered(blocked: boolean): Promise<void> {
-  const ids = filteredRows.value.map((r) => r.id_servizio);
-  if (!ids.length) return;
-  await runBatch(() => serviceConfigService.toggleBlockBatch(props.idAnagrafica, ids, blocked));
+function selectFiltered(): void {
+  selected.value = filteredRows.value.map((r) => r.id_servizio);
+}
+
+// Bloquear/Desbloquear todos los MOSTRADOS: null = sin confirmación abierta.
+const blockAsk = ref<boolean | null>(null);
+const blockTargets = computed(
+  () => filteredRows.value.filter((r) => Boolean(r.blocked) !== blockAsk.value).length,
+);
+
+/** Una sola petición: el servidor cambia todo el catálogo salvo `except`. */
+async function onBlockFiltered(): Promise<void> {
+  const blocked = blockAsk.value;
+  if (blocked === null) return;
+  const visible = new Set(filteredRows.value.map((r) => r.id_servizio));
+  const except = rows.value.filter((r) => !visible.has(r.id_servizio)).map((r) => r.id_servizio);
+  // La house fee no es un servicio de la tabla: nunca entra en el lote.
+  if (houseFee.value) except.push(houseFee.value.id_servizio);
+  batchSaving.value = true;
+  try {
+    const r = await serviceConfigService.bulkBlock(props.idAnagrafica, blocked, except);
+    toast.success(t('anagrafiche.listini.block_done', { n: r.changed }));
+    blockAsk.value = null;
+    selected.value = [];
+    reload();
+  } catch (e) {
+    toast.error(e instanceof Error ? e.message : (t('common.error') as string));
+  } finally {
+    batchSaving.value = false;
+  }
 }
 
 async function batchSetTipo(tipo: 'L' | 'P'): Promise<void> {
@@ -672,17 +677,6 @@ onMounted(reload);
 </script>
 
 <style scoped>
-/* Filtros: ancho flexible (búsqueda) + selects estrechos, sobre el grid
-   compartido .cm-filters (page-utils.scss). Mismo patrón que UsersPage. */
-.cm-filter-search {
-  flex: 1 1 240px;
-  min-width: 220px;
-}
-.cm-filter-narrow {
-  flex: 0 1 160px;
-  min-width: 140px;
-}
-
 /* ── Barra de acción contextual flotante (patrón Gmail/Material) ── */
 .cm-action-bar {
   position: fixed;
