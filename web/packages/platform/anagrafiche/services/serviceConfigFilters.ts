@@ -47,7 +47,7 @@ const BASE_PREFIX = 'base:';
  */
 export function listinoKey(row: ServiceConfigRow): string {
   if (row.tipo === 'P') return '';
-  if (row.id_listino_nome) return stripTags(row.listino_nome) || `#${row.id_listino_nome}`;
+  if (Number(row.id_listino_nome) > 0) return stripTags(row.listino_nome) || `#${row.id_listino_nome}`;
   const base = stripTags(row.base_listino_nome ?? '');
   return base ? `${BASE_PREFIX}${base}` : 'base';
 }

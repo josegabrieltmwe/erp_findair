@@ -39,6 +39,7 @@ describe('filtros de servicios y tarifas', () => {
     const own = row({ id_listino_nome: 5, listino_nome: '<b>PUBBLIC</b>', listino_health: 'archived' });
     expect(listinoKey(own)).toBe('PUBBLIC');
     expect(listinoKey(row({ base_listino_nome: 'Std' }))).toBe('base:Std');
+    expect(listinoKey(row({ id_listino_nome: '0' as unknown as number }))).toBe('base');
     expect(listinoKey(row({ tipo: 'P', id_listino_nome: 5 }))).toBe('');
     expect(filterRows([own, rows[0]!], { ...emptyFilters(), listini: ['PUBBLIC'] })).toEqual([own]);
     expect(filterRows([own, rows[0]!], { ...emptyFilters(), broken: true })).toEqual([own]);
