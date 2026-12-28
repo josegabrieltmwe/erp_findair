@@ -31,7 +31,7 @@ const i18n = createI18n({
   messages: {
     es: {
       listing: {
-        queue: { change: "Cambiar de cola", group_all: "Todo", label: "Colas", groups: { operations_in: "IN", operations_out: "OUT" } },
+        queue: { change: "Cambiar de cola", group_all: "Todo", label: "Colas", groups: { operations_in: "IN", operations_out: "OUT" }, desc: { dacontr: "Tus expediciones sin controlar" } },
       },
     },
   },
@@ -39,7 +39,7 @@ const i18n = createI18n({
 
 function make(props: Record<string, unknown> = {}) {
   return mount(ListingQueueSelector, {
-    props: { groups, modelValue: "dacontr", allKey: "all", allLabel: "Todas", labelKeyPrefix: "x.tile", ...props },
+    props: { groups, modelValue: "dacontr", allKey: "all", allLabel: "Todas", labelKeyPrefix: "x.tile", descKeyPrefix: "listing.queue.desc", ...props },
     global: { plugins: [i18n, createVuetify({ components, directives })] },
     attachTo: document.body,
   });
@@ -71,6 +71,15 @@ describe("ListingQueueSelector", () => {
     expect(transit.querySelector(".lqs__item-count")?.textContent).toMatch(/1\D?200/);
     (panel.querySelector('[data-testid="queue-badaddr"]') as HTMLElement).click();
     expect(w.emitted("select")?.[0]).toEqual(["badaddr"]);
+    w.unmount();
+  });
+
+  it("el tooltip usa la explicación traducida y, sin ella, el nombre de la cola", async () => {
+    const w = make();
+    await w.get('[data-testid="queue-selector"]').trigger("click");
+    const panel = document.body.querySelector(".lqs__panel") as HTMLElement;
+    expect(panel.querySelector('[data-testid="queue-dacontr"]')?.getAttribute("title")).toBe("Tus expediciones sin controlar");
+    expect(panel.querySelector('[data-testid="queue-badaddr"]')?.getAttribute("title")).toBe("Direcciones erróneas");
     w.unmount();
   });
 

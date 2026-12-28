@@ -13,8 +13,6 @@ export interface QueueItem {
   key: string;
   /** Clave del contador en `/api_courier_kpis` (la del catálogo; a veces distinta del `type`). */
   countKey: string;
-  /** Explicación de la cola (si el catálogo la trae), para el tooltip. */
-  description?: string;
   icon: string;
   label: string;
 }
@@ -37,7 +35,7 @@ export function queuesForPage(
     if (k.link.page !== page || !k.serverFiltered || !type) continue;
     const list = bySection.get(k.section) ?? [];
     if (!list.some((i) => i.key === type)) {
-      list.push({ key: type, countKey: k.key, icon: k.icon, label: k.label, description: k.description });
+      list.push({ key: type, countKey: k.key, icon: k.icon, label: k.label });
     }
     bySection.set(k.section, list);
   }

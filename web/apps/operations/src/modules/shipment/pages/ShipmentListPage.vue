@@ -80,6 +80,7 @@
           all-key="all"
           :all-label="t('listing.queue.all')"
           label-key-prefix="home.kpi.tile"
+          desc-key-prefix="listing.queue.desc"
           :counts="queueCounts"
           :active-count="activeQueueCount"
           @select="onKpiSelect"

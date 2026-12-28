@@ -76,6 +76,8 @@ const props = defineProps<{
   allLabel: string;
   /** Prefijo de claves i18n del nombre de cada cola: `${prefix}.${key}.label`. */
   labelKeyPrefix: string;
+  /** Prefijo de claves i18n de la explicación de cada cola (tooltip): `${prefix}.${key}`. */
+  descKeyPrefix?: string;
   /** Filas de cada cola, por `countKey`. Sin dato, la cola no muestra cifra. */
   counts?: Readonly<Record<string, number>>;
   /** Filas de la cola activa (la cifra viva de la lista, más fresca que `counts`). */
@@ -93,10 +95,10 @@ function queueLabel(key: string, fallback: string): string {
   return te(k) ? (t(k) as string) : fallback;
 }
 
-/** Tooltip: la descripción traducida si existe; si no, el nombre de la cola. */
+/** Tooltip: la descripción traducida (`descKeyPrefix.<type>`) si existe; si no, el nombre de la cola. */
 function queueTitle(q: QueueItem): string {
-  const k = `${props.labelKeyPrefix}.${q.key}.description`;
-  return te(k) ? (t(k) as string) : (q.description ?? queueLabel(q.key, q.label));
+  const k = `${props.descKeyPrefix ?? ""}.${q.key}`;
+  return props.descKeyPrefix && te(k) ? (t(k) as string) : queueLabel(q.key, q.label);
 }
 
 function groupLabel(section: string): string {
