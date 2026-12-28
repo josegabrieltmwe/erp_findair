@@ -124,3 +124,56 @@ describe('AnagraficaListiniSection (montaje real)', () => {
     wrapper.unmount();
   });
 });
+
+describe('AnagraficaListiniSection: filtros y acciones en bloque', () => {
+  const rows: ServiceConfigRow[] = [
+    { ...baseRow, id_servizio: 1 },
+    { ...baseRow, id_servizio: 2, servizio_nome: 'FR Express', servizio_descr: 'FR Express', servizio_paese: 'FR' },
+    { ...baseRow, id_servizio: 1475, special: 'house_fee' },
+  ];
+  const click = async (selector: string) => {
+    document.querySelector<HTMLElement>(selector)!.click();
+    await flushPromises();
+  };
+
+  it('bloquear lo filtrado pide confirmación y deja fuera lo oculto y la house fee', async () => {
+    const bulkBlock = serviceConfigService.bulkBlock as ReturnType<typeof vi.fn>;
+    bulkBlock.mockReset().mockResolvedValue({ changed: 1, skipped: 2 });
+    const wrapper = mountSection(rows);
+    await flushPromises();
+    await wrapper.find('[data-testid="f-search"] input').setValue('dedicated');
+
+    expect(wrapper.find('[data-testid="f-count"]').exists()).toBe(true);
+    await click('[data-testid="lock-all"]');
+    expect(bulkBlock).not.toHaveBeenCalled();
+    await click('[data-testid="block-confirm-ok"]');
+
+    expect(bulkBlock).toHaveBeenCalledWith(123, true, [2, 1475]);
+    wrapper.unmount();
+  });
+
+  it('una fila que el filtro oculta deja de estar seleccionada', async () => {
+    const wrapper = mountSection(rows);
+    await flushPromises();
+    await click('[data-testid="select-filtered"]');
+    const table = () => wrapper.findComponent({ name: 'VDataTable' });
+    expect(table().props('modelValue')).toEqual([1, 2]);
+
+    await wrapper.find('[data-testid="f-search"] input').setValue('express');
+    await flushPromises();
+    expect(table().props('modelValue')).toEqual([2]);
+    wrapper.unmount();
+  });
+
+  it('guarda la vista actual en el navegador', async () => {
+    localStorage.clear();
+    const { loadViews, saveView, renameView, removeView } = await import('../services/serviceConfigViews');
+    const { emptyFilters } = await import('../services/serviceConfigFilters');
+    let views = saveView([], ' Italia ', { ...emptyFilters(), countries: ['IT'] });
+    expect(loadViews()).toEqual([{ name: 'Italia', query: { f_pa: ['IT'] } }]);
+    views = renameView(views, 'Italia', 'IT activos');
+    expect(loadViews()[0]!.name).toBe('IT activos');
+    removeView(views, 'IT activos');
+    expect(loadViews()).toEqual([]);
+  });
+});
