@@ -186,6 +186,8 @@ export interface SelfRegistrationConfig {
   daily_limit: number;
   /** true: el titular aprueba cada alta (los clientes cotizan pero no reservan hasta entonces); false: auto-aprobación. */
   require_approval: boolean;
+  /** Cliente (mismo titular) cuyos servicios y listinos reciben las altas nuevas; null = sin restricción (listino base completo). */
+  id_anagrafica_plantilla: number | null;
 }
 
 export type SelfRegistrationConfigInput = Omit<SelfRegistrationConfig, 'id_anagr_titolare'>;
@@ -306,6 +308,7 @@ export function normalizeConfig(c: Partial<SelfRegistrationConfig> | null | unde
   const x = c ?? {};
   const card = Number(x.id_pagam_met_card ?? 0);
   const scad = Number(x.id_pagam_scad_card ?? 0);
+  const tpl = Number(x.id_anagrafica_plantilla ?? 0);
   return {
     id_anagr_titolare: Number(x.id_anagr_titolare ?? 0),
     enabled: x.enabled === true || (x.enabled as unknown) === 1 || (x.enabled as unknown) === '1',
@@ -321,6 +324,7 @@ export function normalizeConfig(c: Partial<SelfRegistrationConfig> | null | unde
     daily_limit: Number(x.daily_limit ?? 200),
     // Sin dato, lo seguro: exigir aprobación.
     require_approval: !(x.require_approval === false || (x.require_approval as unknown) === 0 || (x.require_approval as unknown) === '0'),
+    id_anagrafica_plantilla: tpl > 0 ? tpl : null,
   };
 }
 

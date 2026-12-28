@@ -3018,6 +3018,7 @@
       "out_of_range": "Fuori intervallo (0-10000)",
       "turnstile_not_configured_on_server": "Turnstile non è configurato sul server",
       "unknown_payment_schedule": "Scadenza non disponibile per questo titolare",
+      "unknown_template": "Account non valido: deve essere un cliente attivo di questo titolare",
       "no_card_gateway": "Prima serve un account gateway attivo (Stripe o Mollie) con pagamento con carta per questo titolare"
     },
     "errors": {
@@ -3057,6 +3058,8 @@
       "id_pagam_met_card_hint": "Viene assegnato all'account quando lo approvi.",
       "id_pagam_scad_card": "Scadenza di pagamento",
       "id_pagam_scad_card_hint": "Assegnata all'account all'approvazione. Senza, il cliente non è fatturabile.",
+      "id_anagrafica_plantilla": "Account modello dei servizi",
+      "id_anagrafica_plantilla_hint": "ID del cliente i cui servizi e listini ricevono le nuove registrazioni (vedranno solo quelli). Vuoto: vedono tutto il listino base. Non modifica gli account già creati.",
       "require_approval": "Approva manualmente ogni iscrizione",
       "require_approval_hint": "Attivo: i nuovi clienti possono richiedere quotazioni ma non prenotare finché non approvi la loro richiesta. Disattivo: gli account vengono approvati da soli all'attivazione.",
       "infra_tmwe_only": "I link di attivazione, il client di login, Turnstile e il limite giornaliero sono gestiti da TMWE; qui puoi solo vederli. Tutto il resto lo puoi modificare tu.",

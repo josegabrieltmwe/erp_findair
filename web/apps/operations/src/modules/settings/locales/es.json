@@ -3018,6 +3018,7 @@
       "out_of_range": "Fuera de rango (0-10000)",
       "turnstile_not_configured_on_server": "Turnstile no está configurado en el servidor",
       "unknown_payment_schedule": "Vencimiento no disponible para este titular",
+      "unknown_template": "Cuenta no válida: debe ser un cliente activo de este titular",
       "no_card_gateway": "Este titular necesita antes una cuenta de pasarela activa (Stripe o Mollie) que acepte tarjeta"
     },
     "errors": {
@@ -3057,6 +3058,8 @@
       "id_pagam_met_card_hint": "Se asigna a la cuenta al aprobarla.",
       "id_pagam_scad_card": "Vencimiento de pago",
       "id_pagam_scad_card_hint": "Se asigna a la cuenta al aprobarla. Sin él el cliente no es facturable.",
+      "id_anagrafica_plantilla": "Cuenta plantilla de servicios",
+      "id_anagrafica_plantilla_hint": "ID del cliente cuyos servicios y listinos reciben los registros nuevos (solo ellos los verán). Vacío: ven todo el listino base. No cambia las cuentas ya creadas.",
       "require_approval": "Aprobar cada alta manualmente",
       "require_approval_hint": "Activado: los clientes que se registran pueden cotizar, pero no reservar hasta que apruebes su solicitud. Desactivado: se aprueban solos al activar la cuenta.",
       "infra_tmwe_only": "Los enlaces de activación, el cliente de login, Turnstile y el límite diario los gestiona TMWE; aquí solo los ves. Todo lo demás lo puedes cambiar tú.",

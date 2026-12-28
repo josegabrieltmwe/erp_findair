@@ -3018,6 +3018,7 @@
       "out_of_range": "Buiten bereik (0-10000)",
       "turnstile_not_configured_on_server": "Turnstile is niet ingesteld op de server",
       "unknown_payment_schedule": "Betalingstermijn niet beschikbaar voor deze houder",
+      "unknown_template": "Ongeldig account: moet een actieve klant van deze houder zijn",
       "no_card_gateway": "Deze verkoper heeft eerst een actief gateway-account (Stripe of Mollie) nodig dat kaartbetalingen accepteert"
     },
     "errors": {
@@ -3057,6 +3058,8 @@
       "id_pagam_met_card_hint": "Wordt bij goedkeuring aan het account toegewezen.",
       "id_pagam_scad_card": "Betalingstermijn",
       "id_pagam_scad_card_hint": "Wordt bij goedkeuring aan het account toegewezen. Zonder termijn kan de klant niet worden gefactureerd.",
+      "id_anagrafica_plantilla": "Dienstensjabloon (account)",
+      "id_anagrafica_plantilla_hint": "ID van de klant wiens diensten en tarieflijsten nieuwe registraties krijgen (alleen die zijn zichtbaar). Leeg: de volledige basistarieflijst. Bestaande accounts blijven ongewijzigd.",
       "require_approval": "Elke aanmelding handmatig goedkeuren",
       "require_approval_hint": "Aan: nieuwe klanten kunnen offertes opvragen maar pas boeken nadat u hun aanvraag goedkeurt. Uit: accounts worden bij activering automatisch goedgekeurd.",
       "infra_tmwe_only": "Activatielinks, de login-client, Turnstile en de daglimiet worden door TMWE beheerd; hier kun je ze alleen bekijken. Al het andere kun je zelf wijzigen.",
