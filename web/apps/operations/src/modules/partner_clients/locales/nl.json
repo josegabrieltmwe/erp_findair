@@ -238,6 +238,7 @@
         "f_origin": "Herkomst",
         "origin_own": "Eigen",
         "origin_inherited": "Overgenomen",
+        "f_carrier": "Vervoerder (kan verzonden worden met)",
         "f_broken": "Gearchiveerde of ontbrekende prijslijst",
         "f_fuel_min": "Effectieve brandstof vanaf",
         "f_fuel_max": "Effectieve brandstof tot",

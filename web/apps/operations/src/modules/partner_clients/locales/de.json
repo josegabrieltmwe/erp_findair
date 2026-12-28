@@ -238,6 +238,7 @@
         "f_origin": "Herkunft",
         "origin_own": "Eigene",
         "origin_inherited": "Geerbt",
+        "f_carrier": "Frachtführer (möglich mit)",
         "f_broken": "Archivierte oder fehlende Preisliste",
         "f_fuel_min": "Effektiver Treibstoff von",
         "f_fuel_max": "Effektiver Treibstoff bis",

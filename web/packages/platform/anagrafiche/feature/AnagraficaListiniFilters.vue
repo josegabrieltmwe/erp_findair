@@ -86,6 +86,10 @@
         <v-select :model-value="modelValue.listini" :items="listinoOptions" :label="t('anagrafiche.listini.f_listino')"
           multiple density="compact" variant="outlined" hide-details clearable class="cm-filter-search"
           @update:model-value="(v: string[] | null) => set('listini', v ?? [])" />
+        <v-select v-if="carrierItems.length" :model-value="modelValue.carriers" :items="carrierItems"
+          :label="t('anagrafiche.listini.f_carrier')" multiple density="compact" variant="outlined" hide-details clearable
+          class="cm-filter-search" data-testid="f-carriers"
+          @update:model-value="(v: number[] | null) => set('carriers', v ?? [])" />
         <v-select :model-value="modelValue.origin" :items="originItems" :label="t('anagrafiche.listini.f_origin')"
           density="compact" variant="outlined" hide-details clearable class="cm-filter-narrow"
           @update:model-value="(v: 'own' | 'inherited' | null) => set('origin', v ?? null)" />
@@ -191,6 +195,10 @@ const listinoLabelFor = (key: string) => listinoKeyLabel(key, t('anagrafiche.lis
 const listinoOptions = computed(() =>
   unique(props.rows.map(listinoKey)).map((value) => ({ value, title: listinoLabelFor(value) })),
 );
+const carrierItems = computed(() => {
+  const names = new Map(props.rows.flatMap((r) => r.carriers ?? []).map((c) => [c.id, c.name]));
+  return Array.from(names, ([value, title]) => ({ value, title })).sort((a, b) => a.title.localeCompare(b.title));
+});
 const originItems = computed(() => [
   { title: t('anagrafiche.listini.origin_own'), value: 'own' },
   { title: t('anagrafiche.listini.origin_inherited'), value: 'inherited' },
@@ -200,7 +208,7 @@ const originItems = computed(() => [
 const advancedCount = computed(() => {
   const f = props.modelValue;
   return [
-    f.listini.length > 0, f.origin !== null, f.broken,
+    f.listini.length > 0, f.carriers.length > 0, f.origin !== null, f.broken,
     f.fuelMin !== null, f.fuelMax !== null, f.coefMin !== null, f.coefMax !== null,
   ].filter(Boolean).length;
 });
@@ -216,7 +224,7 @@ const chips = computed<Chip[]>(() => {
   const title = (items: { title: string; value: unknown }[], v: unknown) =>
     items.find((i) => i.value === v)?.title ?? String(v);
   const named = (key: string, value: string) => `${t(`anagrafiche.listini.${key}`)}: ${value}`;
-  const many = <K extends 'countries' | 'types' | 'levels' | 'priorities' | 'listini'>(
+  const many = <K extends 'countries' | 'types' | 'levels' | 'priorities' | 'listini' | 'carriers'>(
     key: K, label: (v: ServiceFilters[K][number]) => string,
   ) => {
     for (const v of f[key]) {
@@ -233,6 +241,7 @@ const chips = computed<Chip[]>(() => {
   many('levels', (v) => named('f_level', title(levelItems.value, v)));
   many('priorities', (v) => named('f_priority', title(priorityItems.value, v)));
   many('listini', (v) => named('f_listino', listinoLabelFor(v)));
+  if (carrierItems.value.length) many('carriers', (v) => named('f_carrier', title(carrierItems.value, v)));
   if (f.origin) add('origin', named('f_origin', title(originItems.value, f.origin)), () => set('origin', null));
   if (f.broken) add('broken', t('anagrafiche.listini.f_broken'), () => set('broken', false));
   for (const r of RANGES) {

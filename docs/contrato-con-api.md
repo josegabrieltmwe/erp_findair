@@ -1,6 +1,6 @@
 # Contrato con el API (`tmwe_api`)
 
-> **Estado:** vigente · **Generado:** 2026-10-31 · **Última modificación:** 2026-12-27 · **Clasificación:** automática, pendiente de revisión humana
+> **Estado:** vigente · **Generado:** 2026-10-31 · **Última modificación:** 2026-12-28 · **Clasificación:** automática, pendiente de revisión humana
 
 Lista única de lo que el BFF y la SPA piden a `tmwe_api`, fusión de `peticiones-backend.md` (detalle técnico y evidencia) y `prompt-agente-tmwe-json.md` (lista priorizada, ya obsoleta como prompt). Numeración unificada P01–P41; el detalle de cada una sigue en el `§` indicado de `peticiones-backend.md`.
 
@@ -607,3 +607,7 @@ Una expedición abierta que carece de datos para facturarse es «incompleta» y 
 ## AI. Conectados ahora en la barra (2026-12-27) — sin cambios en el API
 
 El menú del usuario (solo personal TMWE, sin suplantación) pide `GET web_presence_online` (ruta BFF `get.web_presence_online`). Usa `enabled`, `users[].user_id`, `user_name`, `id_anagrafica` y `state`. La respuesta trae además IP y navegador por instancia: la SPA no los muestra. Con `presence.enabled: false` en el API (así está en sandbox a 2026-12-27) la sección no aparece.
+
+## AJ. Transportistas en «Servicios y tarifas» (2026-12-28) — resuelto
+
+`GET api_anagrafica_service_config` añade a cada servicio `carriers: [{id, name}]`: los transportistas que pueden llevarlo (filas activas de `servizi_fornitori` con `id_servizio` = el servicio comercial, sin TMWE). Solo se envía si quien llama es TMWE; sin el campo, el ERP no muestra el filtro.

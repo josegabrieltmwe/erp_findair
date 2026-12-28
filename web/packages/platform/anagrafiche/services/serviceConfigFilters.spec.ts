@@ -44,6 +44,15 @@ describe('filtros de servicios y tarifas', () => {
     expect(filterRows([own, rows[0]!], { ...emptyFilters(), broken: true })).toEqual([own]);
   });
 
+  it('transportista: vale cualquiera de los que pueden llevarlo; sin el dato no filtra', () => {
+    const both = row({ id_servizio: 10, carriers: [{ id: 3, name: 'DHL' }, { id: 7, name: 'ups' }] });
+    const none = row({ id_servizio: 11, carriers: [] });
+    const f = { ...emptyFilters(), carriers: [7] };
+    expect(filterRows([both, none], f)).toEqual([both]);
+    expect(filterRows(rows, f)).toEqual(rows);
+    expect(fromQuery(toQuery(f))).toEqual(f);
+  });
+
   it('cuenta activos y bloqueados con los demás filtros puestos', () => {
     expect(statusCounts(rows, { ...emptyFilters(), countries: ['BE'], status: 'blocked' }))
       .toEqual({ all: 2, active: 1, blocked: 1 });
