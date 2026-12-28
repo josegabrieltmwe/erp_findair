@@ -157,7 +157,7 @@
                pista el operador ve "Profitto" y no sabe que hay un listino
                latente que reaparecerá si vuelve a modo L. -->
           <span
-            v-if="(item as ServiceConfigRow).id_listino_nome"
+            v-if="Number((item as ServiceConfigRow).id_listino_nome) > 0"
             class="text-disabled text-caption ml-2 cm-listino-inactive"
             :title="t('anagrafiche.listini.listino_inactive_hint')"
           >
@@ -442,7 +442,8 @@ function fuelBreakdownTitle(row: ServiceConfigRow): string {
  * ve qué tarifa rige en lugar de una celda ambigua.
  */
 function listinoLabel(row: ServiceConfigRow): string {
-  if (row.id_listino_nome) {
+  // El API lo manda como texto: "0" (sin listino) no puede contar como asignado.
+  if (Number(row.id_listino_nome) > 0) {
     return stripTags(row.listino_nome) || `#${row.id_listino_nome}`;
   }
   const base = stripTags(row.base_listino_nome ?? '');
@@ -598,7 +599,7 @@ function rowActions(row: ServiceConfigRow): RowAction[] {
       key: 'price',
       title: t('anagrafiche.listini.show_price_list'),
       icon: mdiEyeOutline,
-      disabled: row.tipo === 'P' || !row.id_listino_nome,
+      disabled: row.tipo === 'P' || !(Number(row.id_listino_nome) > 0),
       onClick: () => openPriceList(row),
     },
     {
