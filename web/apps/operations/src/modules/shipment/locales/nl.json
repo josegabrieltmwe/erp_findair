@@ -2108,7 +2108,7 @@
     "advanced_open": "Geavanceerde filters openen",
     "advanced_active": "{count} geavanceerde filters actief",
     "empty_text": "Geen resultaten voor de huidige filters. Wis de zoekopdracht of het datumbereik.",
-    "queue": { "all": "Alle zendingen", "label": "Werkwachtrijen", "groups": { "operations_in": "Operatie IN: voor te bereiden", "operations_out": "Operatie OUT: onderweg" }, "left": "{count} verlaten de wachtrij; {remaining} resterend", "empty": "Wachtrij leeg: hier is niets meer te doen" },
+    "queue": { "all": "Alle zendingen", "change": "Werkrij wisselen", "group_all": "Alles", "label": "Werkwachtrijen", "groups": { "operations_in": "Operatie IN: voor te bereiden", "operations_out": "Operatie OUT: onderweg" }, "left": "{count} verlaten de wachtrij; {remaining} resterend", "empty": "Wachtrij leeg: hier is niets meer te doen" },
     "bulk": {
       "mark_controlled": "Markeer als gecontroleerd ({count})",
       "archive": "Archiveren",

@@ -2108,7 +2108,7 @@
     "advanced_open": "Apri filtri avanzati",
     "advanced_active": "{count} filtri avanzati attivi",
     "empty_text": "Nessun risultato corrisponde ai filtri attuali. Prova a pulire la ricerca o l'intervallo di date.",
-    "queue": { "all": "Tutte le spedizioni", "label": "Code di lavoro", "groups": { "operations_in": "Operativo IN: da preparare", "operations_out": "Operativo OUT: in viaggio" }, "left": "{count} escono dalla coda; ne restano {remaining}", "empty": "Coda vuota: non resta niente da fare qui" },
+    "queue": { "all": "Tutte le spedizioni", "change": "Cambia coda di lavoro", "group_all": "Tutto", "label": "Code di lavoro", "groups": { "operations_in": "Operativo IN: da preparare", "operations_out": "Operativo OUT: in viaggio" }, "left": "{count} escono dalla coda; ne restano {remaining}", "empty": "Coda vuota: non resta niente da fare qui" },
     "bulk": {
       "mark_controlled": "Segna controllata ({count})",
       "archive": "Archivia",
