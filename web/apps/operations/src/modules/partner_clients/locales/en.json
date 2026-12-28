@@ -238,6 +238,7 @@
         "f_origin": "Source",
         "origin_own": "Own",
         "origin_inherited": "Inherited",
+        "f_carrier": "Carrier (can ship with)",
         "f_broken": "Archived or missing price list",
         "f_fuel_min": "Effective fuel from",
         "f_fuel_max": "Effective fuel to",

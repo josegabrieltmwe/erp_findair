@@ -20,6 +20,8 @@ export interface ServiceFilters {
   imp: 'S' | 'N' | null;
   lp: 'L' | 'P' | null;
   listini: string[];
+  /** Ids de transportista: vale cualquier servicio que PUEDA ir con alguno. */
+  carriers: number[];
   origin: 'own' | 'inherited' | null;
   broken: boolean;
   fuelMin: number | null;
@@ -31,7 +33,7 @@ export interface ServiceFilters {
 export function emptyFilters(): ServiceFilters {
   return {
     search: '', status: 'all', countries: [], types: [], levels: [], priorities: [],
-    imp: null, lp: null, listini: [], origin: null, broken: false,
+    imp: null, lp: null, listini: [], carriers: [], origin: null, broken: false,
     fuelMin: null, fuelMax: null, coefMin: null, coefMax: null,
   };
 }
@@ -92,6 +94,8 @@ export function matchesFilters(row: ServiceConfigRow, f: ServiceFilters): boolea
   if (f.imp && row.servizio_import !== f.imp) return false;
   if (f.lp && (row.tipo || 'L') !== f.lp) return false;
   if (f.listini.length && !f.listini.includes(listinoKey(row))) return false;
+  // Sin el dato (quien no es TMWE) el filtro no aplica: un enlace con `f_ca` no vacía la tabla.
+  if (f.carriers.length && row.carriers && !row.carriers.some((c) => f.carriers.includes(c.id))) return false;
   if (f.origin && (row.has_row === false ? 'inherited' : 'own') !== f.origin) return false;
   if (f.broken && row.listino_health !== 'archived' && row.listino_health !== 'missing') return false;
   if (!inRange(row.fuel_efectivo, f.fuelMin, f.fuelMax)) return false;
@@ -115,7 +119,7 @@ export function statusCounts(rows: ServiceConfigRow[], f: ServiceFilters): Recor
 /** Parámetro de la URL de cada filtro. El prefijo `f_` evita chocar con otros de la ficha. */
 const PARAMS: Record<keyof ServiceFilters, string> = {
   search: 'f_q', status: 'f_st', countries: 'f_pa', types: 'f_ty', levels: 'f_lv',
-  priorities: 'f_pr', imp: 'f_imp', lp: 'f_lp', listini: 'f_ls', origin: 'f_or',
+  priorities: 'f_pr', imp: 'f_imp', lp: 'f_lp', listini: 'f_ls', carriers: 'f_ca', origin: 'f_or',
   broken: 'f_br', fuelMin: 'f_fmin', fuelMax: 'f_fmax', coefMin: 'f_cmin', coefMax: 'f_cmax',
 };
 
@@ -163,6 +167,7 @@ export function fromQuery(query: Record<string, unknown> | undefined): ServiceFi
   f.imp = oneOf('imp', ['S', 'N'] as const);
   f.lp = oneOf('lp', ['L', 'P'] as const);
   f.listini = list('listini').map((v) => v.slice(0, 200));
+  f.carriers = list('carriers').map(Number).filter((n) => Number.isInteger(n) && n > 0);
   f.origin = oneOf('origin', ['own', 'inherited'] as const);
   f.broken = one('broken') === '1';
   f.fuelMin = num('fuelMin');

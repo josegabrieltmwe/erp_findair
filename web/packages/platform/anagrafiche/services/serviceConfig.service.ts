@@ -53,6 +53,8 @@ export interface ServiceConfigRow {
   blocked?: boolean;
   /** 'house_fee' = fila fija de la consolidata (servicio sintético): solo importe, vacío = valor del titular. */
   special?: 'house_fee';
+  /** Transportistas que pueden llevar el servicio. El API solo lo envía a TMWE. */
+  carriers?: { id: number; name: string }[];
   owner_prf_fix?: number | null;
   [k: string]: unknown;
 }

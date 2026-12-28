@@ -238,6 +238,7 @@
         "f_origin": "Origen",
         "origin_own": "Propia",
         "origin_inherited": "Heredada",
+        "f_carrier": "Transportista (puede ir con)",
         "f_broken": "Listino archivado o inexistente",
         "f_fuel_min": "Fuel efectivo desde",
         "f_fuel_max": "Fuel efectivo hasta",
