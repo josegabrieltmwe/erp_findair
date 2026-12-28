@@ -2108,7 +2108,7 @@
     "advanced_open": "Erweiterte Filter öffnen",
     "advanced_active": "{count} erweiterte Filter aktiv",
     "empty_text": "Keine Ergebnisse entsprechen den aktuellen Filtern. Versuchen Sie, die Suche oder den Datumsbereich zurückzusetzen.",
-    "queue": { "all": "Alle Sendungen", "label": "Arbeitsschlangen", "groups": { "operations_in": "Betrieb IN: vorzubereiten", "operations_out": "Betrieb OUT: unterwegs" }, "left": "{count} haben die Warteschlange verlassen; {remaining} verbleiben", "empty": "Warteschlange leer: hier ist nichts mehr zu tun" },
+    "queue": { "all": "Alle Sendungen", "change": "Arbeitswarteschlange wechseln", "group_all": "Alle", "label": "Arbeitsschlangen", "groups": { "operations_in": "Betrieb IN: vorzubereiten", "operations_out": "Betrieb OUT: unterwegs" }, "left": "{count} haben die Warteschlange verlassen; {remaining} verbleiben", "empty": "Warteschlange leer: hier ist nichts mehr zu tun" },
     "bulk": {
       "mark_controlled": "Als kontrolliert markieren ({count})",
       "archive": "Archivieren",

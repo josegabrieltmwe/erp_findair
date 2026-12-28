@@ -2108,7 +2108,7 @@
     "advanced_open": "Abrir filtros avanzados",
     "advanced_active": "{count} filtros avanzados activos",
     "empty_text": "Ningún resultado coincide con los filtros actuales. Prueba a limpiar la búsqueda o el rango de fechas.",
-    "queue": { "all": "Todas las expediciones", "label": "Colas de trabajo", "groups": { "operations_in": "Operativa IN: por preparar", "operations_out": "Operativa OUT: en viaje" }, "left": "{count} salen de la cola; quedan {remaining}", "empty": "Cola vacía: no queda nada por hacer aquí" },
+    "queue": { "all": "Todas las expediciones", "change": "Cambiar de cola de trabajo", "group_all": "Todo", "label": "Colas de trabajo", "groups": { "operations_in": "Operativa IN: por preparar", "operations_out": "Operativa OUT: en viaje" }, "left": "{count} salen de la cola; quedan {remaining}", "empty": "Cola vacía: no queda nada por hacer aquí" },
     "bulk": {
       "mark_controlled": "Marcar controlada ({count})",
       "archive": "Archivar",

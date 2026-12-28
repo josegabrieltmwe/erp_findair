@@ -2108,7 +2108,7 @@
     "advanced_open": "Open advanced filters",
     "advanced_active": "{count} advanced filters active",
     "empty_text": "No results match the current filters. Try clearing the search or the date range.",
-    "queue": { "all": "All shipments", "label": "Work queues", "groups": { "operations_in": "Operations IN: to prepare", "operations_out": "Operations OUT: in transit" }, "left": "{count} left the queue; {remaining} remaining", "empty": "Queue empty: nothing left to do here" },
+    "queue": { "all": "All shipments", "change": "Change work queue", "group_all": "Everything", "label": "Work queues", "groups": { "operations_in": "Operations IN: to prepare", "operations_out": "Operations OUT: in transit" }, "left": "{count} left the queue; {remaining} remaining", "empty": "Queue empty: nothing left to do here" },
     "bulk": {
       "mark_controlled": "Mark controlled ({count})",
       "archive": "Archive",

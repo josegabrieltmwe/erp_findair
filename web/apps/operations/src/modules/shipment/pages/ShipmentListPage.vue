@@ -80,6 +80,8 @@
           all-key="all"
           :all-label="t('listing.queue.all')"
           label-key-prefix="home.kpi.tile"
+          :counts="queueCounts"
+          :active-count="activeQueueCount"
           @select="onKpiSelect"
         />
         <ListingWorkViewSelector
@@ -248,7 +250,9 @@
                  vía `search`: esa búsqueda libre hace LIKE '%…%' sobre 3 tablas
                  y tardaba hasta 23 s para el mismo resultado. -->
             <div class="client-cell__name">
-              <SelfRegisteredBadge :mark="(item as ShipmentListRow).self_registration" />
+              <SelfRegisteredBadge
+                :mark="(item as ShipmentListRow).self_registration"
+              />
               <button
                 v-if="(item as ShipmentListRow).cliente"
                 type="button"
@@ -567,6 +571,7 @@ import { useVisibilityRefresh } from "@shared/listing/useVisibilityRefresh";
 import ListingQueueSelector from "@shared/listing/ListingQueueSelector.vue";
 import { queuesForPage } from "@shared/listing/queueCatalog";
 import { HOME_KPI_CATALOG } from "@shared/dashboard/home_kpi_catalog";
+import { fetchKpiCounts } from "@shared/dashboard/home_kpi.service";
 import { useBulkRun } from "@shared/listing/useBulkRun";
 import { useNavRole } from "@shared/platform/useNavRole";
 import { sanitizeBulkIds } from "@shared/listing/bulkRun";
@@ -678,8 +683,41 @@ function kpiFilterKey(): string {
 }
 
 function refreshKpiCounts(): Promise<void> {
+  void refreshQueueCounts();
   return kpi.refresh(kpiFilterKey());
 }
+
+/**
+ * Filas de cada cola del selector: los mismos contadores de la home (`/api_courier_kpis`), así que el
+ * número del selector y el de la home no divergen. Un fallo deja la cifra en blanco (no bloquea la lista).
+ */
+const queueCounts = ref<Record<string, number>>({});
+let queueCountsAbort: AbortController | null = null;
+async function refreshQueueCounts(): Promise<void> {
+  queueCountsAbort?.abort();
+  const ctl = new AbortController();
+  queueCountsAbort = ctl;
+  try {
+    const counts = await fetchKpiCounts("/api_courier_kpis", {
+      basePath: window.__TMWE_NAV__?.basePath ?? "/bff/v1",
+      signal: ctl.signal,
+      onPartial: (partial) => {
+        if (queueCountsAbort === ctl)
+          queueCounts.value = { ...queueCounts.value, ...partial };
+      },
+    });
+    if (queueCountsAbort === ctl)
+      queueCounts.value = { ...queueCounts.value, ...counts };
+  } catch {
+    /* sin cifra: el selector sigue funcionando */
+  }
+}
+/** Cifra viva de la cola activa: el total de la lista cuando el `type` es una cola del selector. */
+const activeQueueCount = computed<number | null>(() =>
+  shipmentQueues.some((g) => g.items.some((i) => i.key === state.value.type))
+    ? total.value
+    : null,
+);
 
 /**
  * Peso de la fila: tasado, si no real, si no declarado. Con `||` y no `??`:
@@ -1928,11 +1966,13 @@ useVisibilityRefresh({
 onBeforeUnmount(() => {
   store.cancelInFlight();
   kpi.abort();
+  queueCountsAbort?.abort();
 });
 
 onDeactivated(() => {
   store.cancelInFlight();
   kpi.abort();
+  queueCountsAbort?.abort();
 });
 </script>
 
