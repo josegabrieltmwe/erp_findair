@@ -109,6 +109,8 @@
     "coming_soon": "The new shipment form is under construction. The classic form remains available.",
     "service": {
       "client_title": "Service (client)",
+      "recalc_failed": "The price could not be recalculated: there is no carrier cost. The amounts have not been changed.",
+      "recalc_unavailable": "Price recalculation is not available right now. The amounts have not been changed; try again in a few minutes.",
       "fornitore_title": "Carrier (supplier)",
       "available_count": "{count} available",
       "search_client_placeholder": "Search service or supplier…",

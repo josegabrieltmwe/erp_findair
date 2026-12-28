@@ -12,6 +12,7 @@ import {
 import { fornitoriService } from "@shipment/services/fornitori.service";
 import { localizedErrorText } from "@shared/utils/apiError";
 import { i18n } from "@shipment/plugins/i18n";
+import { awaitAsyncRequest } from "@shared/async/awaitAsyncRequest";
 import { useShipmentStore } from "./shipment.store";
 import { useToastStore } from "./toast.store";
 
@@ -271,6 +272,32 @@ export const useServiceSelectionStore = defineStore("service_selection", () => {
   }
 
   /**
+   * El precio de una asignación manual con coste vivo del courier lo recalcula un consumidor del API fuera de la
+   * petición: se sondea su estado y se recarga la expedición al terminar. Un recálculo que no consigue el coste no toca
+   * los importes y se avisa (nunca se deja un 0 sin decirlo). `selecting` sigue activo mientras se espera.
+   */
+  async function settleRecalc(
+    shipment_id: number,
+    r: { recalc?: { request_id: number; poll_after_ms?: number }; recalc_error?: string },
+  ): Promise<void> {
+    if (r.recalc_error) {
+      toasts.push("warning", i18n.global.t("shipment.service.recalc_failed"), 0);
+      return;
+    }
+    if (!r.recalc) return;
+    try {
+      const state = await awaitAsyncRequest(r.recalc.request_id, r.recalc.poll_after_ms);
+      if (state.status === "done") {
+        await shipmentStore.load(shipment_id);
+      } else if (state.error_code !== "STALE" && state.error_code !== "SUPERSEDED") {
+        toasts.push("warning", i18n.global.t("shipment.service.recalc_failed"), 0);
+      }
+    } catch {
+      toasts.push("warning", i18n.global.t("shipment.service.recalc_unavailable"), 0);
+    }
+  }
+
+  /**
    * Asignación MANUAL de un servicio del courier (click en una fila de la tabla
    * de fornitori). Paridad legacy `FornSet` → spedy_update_forn_set.php:
    * persiste id_fornitore + id_servizio_fornitore (= id de la fila) + los
@@ -304,6 +331,7 @@ export const useServiceSelectionStore = defineStore("service_selection", () => {
       if (r.success && !r.etxt) {
         toasts.push("success", "Servicio del courier asignado");
         await shipmentStore.load(shipment_id);
+        await settleRecalc(shipment_id, r);
         return true;
       }
       toasts.push("error", r.etxt || r.error || "Selection failed");
