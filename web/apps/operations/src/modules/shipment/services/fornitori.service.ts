@@ -62,13 +62,23 @@ export const fornitoriService = {
       valrt?: number;
       apizona?: string;
     },
-  ): Promise<{ success: boolean; error?: string; etxt?: string }> {
+  ): Promise<{
+    success: boolean;
+    error?: string;
+    etxt?: string;
+    /** Recálculo de precio que sigue en el consumidor: se sondea con awaitAsyncRequest. */
+    recalc?: { request_id: number; poll_after_ms?: number };
+    /** Por qué el precio no se pudo recalcular (importes sin tocar). */
+    recalc_error?: string;
+  }> {
     // El controller legacy (spedy_update_forn_set) NO devuelve {success}:
     // responde el array posicional {0:1, 1:"OK", err, etxt, ...}. El éxito se
     // determina por err==0 (y etxt vacío), no por un flag success.
     const raw = await http<{
       err?: number | string;
       etxt?: string;
+      recalc?: { status?: string; request_id?: number; poll_after_ms?: number } | null;
+      recalc_error?: string | null;
       [k: string]: unknown;
     }>("/api_shipment_set_service", {
       method: "POST",
@@ -87,7 +97,16 @@ export const fornitoriService = {
     });
     const etxt = String(raw?.etxt ?? "").trim();
     const err = Number(raw?.err ?? 0);
-    return { success: err === 0 && etxt === "", etxt: etxt || undefined };
+    const recalc =
+      raw?.recalc && typeof raw.recalc.request_id === "number"
+        ? { request_id: raw.recalc.request_id, poll_after_ms: raw.recalc.poll_after_ms }
+        : undefined;
+    return {
+      success: err === 0 && etxt === "",
+      etxt: etxt || undefined,
+      recalc,
+      recalc_error: raw?.recalc_error ? String(raw.recalc_error) : undefined,
+    };
   },
 
   /** spedy_ajax_lista_servizi — list services for the currently selected fornitore. */

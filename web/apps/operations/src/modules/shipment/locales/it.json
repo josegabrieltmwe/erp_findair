@@ -109,6 +109,8 @@
     "coming_soon": "Il nuovo form di gestione spedizioni e' in costruzione. Il form classico rimane disponibile.",
     "service": {
       "client_title": "Servizio (cliente)",
+      "recalc_failed": "Impossibile ricalcolare il prezzo: manca il costo del corriere. Gli importi non sono stati modificati.",
+      "recalc_unavailable": "Il ricalcolo del prezzo non è disponibile al momento. Gli importi non sono stati modificati; riprova tra qualche minuto.",
       "fornitore_title": "Fornitore (corriere)",
       "available_count": "{count} disponibili",
       "search_client_placeholder": "Cerca servizio o fornitore…",

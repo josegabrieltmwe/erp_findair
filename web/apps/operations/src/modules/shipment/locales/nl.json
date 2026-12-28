@@ -109,6 +109,8 @@
     "coming_soon": "Het nieuwe zendingsformulier is in aanbouw. Het klassieke formulier blijft beschikbaar.",
     "service": {
       "client_title": "Dienst (klant)",
+      "recalc_failed": "De prijs kon niet opnieuw worden berekend: er is geen vervoerderskost. De bedragen zijn niet gewijzigd.",
+      "recalc_unavailable": "Prijsherberekening is nu niet beschikbaar. De bedragen zijn niet gewijzigd; probeer het over een paar minuten opnieuw.",
       "fornitore_title": "Vervoerder (leverancier)",
       "available_count": "{count} beschikbaar",
       "search_client_placeholder": "Zoek dienst of leverancier…",

@@ -8,10 +8,12 @@ import { useShipmentStore } from "@shipment/stores/shipment.store";
  * carico/costo without requiring a manual reload.
  *
  * Server-side note: `Express_Shipment_Update_Service::trigger_recalculation()`
- * already queues a daemon job that updates `spedizioni` in place when peso,
- * service, address etc. change. The composable below DOES NOT call any new
- * endpoint — it only re-fetches the shipment ~800ms after a trigger field
- * mutates locally so the cached store reflects the daemon's writes.
+ * recalculates with the modern engine (`Express_Recalc_Dispatch_Service`): inline
+ * when no live courier cost is needed, otherwise in the API's recalc consumer.
+ * The composable below DOES NOT call any new endpoint — it only re-fetches the
+ * shipment ~800ms after a trigger field mutates locally. A recalculation that
+ * is still running is awaited by the action that started it
+ * (service_selection.store `settleRecalc`), never by this timer.
  *
  * Trigger fields (mirroring the legacy `Calcola()` chain in spedy_form_1.php):
  *   - peso, peso_tassato, colli, volume_cliente  → 'weight'

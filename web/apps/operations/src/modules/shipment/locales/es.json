@@ -109,6 +109,8 @@
     "coming_soon": "El nuevo formulario de gestion de envios esta en construccion. El formulario clasico sigue disponible.",
     "service": {
       "client_title": "Servicio (cliente)",
+      "recalc_failed": "No se pudo recalcular el precio: no hay coste del transportista. Los importes no se han modificado.",
+      "recalc_unavailable": "El recálculo del precio no está disponible ahora mismo. Los importes no se han modificado; inténtalo de nuevo en unos minutos.",
       "fornitore_title": "Proveedor (transportista)",
       "available_count": "{count} disponibles",
       "search_client_placeholder": "Buscar servicio o proveedor…",

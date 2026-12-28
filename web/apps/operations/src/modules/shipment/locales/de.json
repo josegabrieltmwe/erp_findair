@@ -109,6 +109,8 @@
     "coming_soon": "Das neue Formular für die Sendungsverwaltung wird gerade erstellt. Das klassische Formular bleibt weiterhin verfügbar.",
     "service": {
       "client_title": "Service (Kunde)",
+      "recalc_failed": "Der Preis konnte nicht neu berechnet werden: Es liegt kein Frachtführerpreis vor. Die Beträge wurden nicht geändert.",
+      "recalc_unavailable": "Die Preisberechnung ist derzeit nicht verfügbar. Die Beträge wurden nicht geändert; versuchen Sie es in einigen Minuten erneut.",
       "fornitore_title": "Lieferant (Frachtführer)",
       "available_count": "{count} verfügbar",
       "search_client_placeholder": "Service oder Lieferant suchen…",
