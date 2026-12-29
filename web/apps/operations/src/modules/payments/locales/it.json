@@ -141,7 +141,10 @@
       "balance": "Saldo",
       "reopen_confirm": "Riaprire questa rata? L'incasso verrà annullato.",
       "reopen_done": "Rata riaperta.",
-      "load_failed": "Impossibile caricare lo scadenzario."
+      "load_failed": "Impossibile caricare lo scadenzario.",
+      "regenerate": "Rigenera scadenze",
+      "regenerate_confirm": "Le rate in sospeso verranno rigenerate con il modello di scadenze del cliente. Le rate già incassate restano. Continuare?",
+      "regenerate_done": "Scadenze rigenerate."
     },
     "reminders": {
       "title": "Solleciti di pagamento",

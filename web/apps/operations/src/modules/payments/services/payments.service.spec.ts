@@ -110,6 +110,16 @@ describe("paymentsApi", () => {
     });
   });
 
+  it("generateSchedule: POST con solo la factura (el API elige plantilla y método del cliente)", async () => {
+    httpMock.mockResolvedValue({ success: true });
+    await paymentsApi.generateSchedule(42);
+    expect(httpMock.mock.calls[0][0]).toBe("/api_payment_generate_schedule");
+    expect(httpMock.mock.calls[0][1]).toEqual({
+      method: "POST",
+      body: { id_fattura: 42 },
+    });
+  });
+
   it("reopen: POST op=reopen", async () => {
     httpMock.mockResolvedValue({ success: true });
     await paymentsApi.reopen(9);

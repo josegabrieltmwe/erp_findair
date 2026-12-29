@@ -141,7 +141,10 @@
       "balance": "Saldo",
       "reopen_confirm": "Diese Rate wieder öffnen? Der Einzug wird rückgängig gemacht.",
       "reopen_done": "Rate wieder geöffnet.",
-      "load_failed": "Der Zahlungsplan konnte nicht geladen werden."
+      "load_failed": "Der Zahlungsplan konnte nicht geladen werden.",
+      "regenerate": "Raten neu erzeugen",
+      "regenerate_confirm": "Die offenen Raten werden mit der Zahlungsbedingungs-Vorlage des Kunden neu erzeugt. Bereits eingegangene Raten bleiben erhalten. Fortfahren?",
+      "regenerate_done": "Raten neu erzeugt."
     },
     "reminders": {
       "title": "Zahlungserinnerungen",

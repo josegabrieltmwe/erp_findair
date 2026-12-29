@@ -1418,8 +1418,8 @@
         "delete_body": "La línea se quita de la factura y los totales se recalculan. Solo es posible mientras la factura no esté transmitida.",
         "descriz": "Descripción",
         "descriz_en": "Descripción en inglés (opcional)",
-        "saved": "Línea guardada y totales recalculados.",
-        "deleted": "Línea eliminada y totales recalculados."
+        "saved": "Línea guardada y totales recalculados. Los plazos no se actualizan solos: usa «Regenerar plazos».",
+        "deleted": "Línea eliminada y totales recalculados. Los plazos no se actualizan solos: usa «Regenerar plazos»."
       },
       "err": {
         "required": "Obligatorio.",

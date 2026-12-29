@@ -1418,8 +1418,8 @@
         "delete_body": "La riga viene tolta dalla fattura e i totali vengono ricalcolati. Possibile solo finché la fattura non è stata trasmessa.",
         "descriz": "Descrizione",
         "descriz_en": "Descrizione in inglese (facoltativa)",
-        "saved": "Riga salvata e totali ricalcolati.",
-        "deleted": "Riga eliminata e totali ricalcolati."
+        "saved": "Riga salvata e totali ricalcolati. Le scadenze non si aggiornano da sole: usa «Rigenera scadenze».",
+        "deleted": "Riga eliminata e totali ricalcolati. Le scadenze non si aggiornano da sole: usa «Rigenera scadenze»."
       },
       "err": {
         "required": "Obbligatorio.",

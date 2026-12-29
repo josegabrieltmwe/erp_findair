@@ -141,7 +141,10 @@
       "balance": "Balance",
       "reopen_confirm": "Reopen this installment? The collection will be undone.",
       "reopen_done": "Installment reopened.",
-      "load_failed": "The payment schedule could not be loaded."
+      "load_failed": "The payment schedule could not be loaded.",
+      "regenerate": "Regenerate instalments",
+      "regenerate_confirm": "The pending instalments will be regenerated from the client's payment-terms template. Instalments already collected are kept. Continue?",
+      "regenerate_done": "Instalments regenerated."
     },
     "reminders": {
       "title": "Payment reminders",

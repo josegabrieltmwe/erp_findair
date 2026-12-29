@@ -155,7 +155,8 @@
       "SDI_TRANSITION_ERROR": "The current SDI status does not allow that change.",
       "EINVOICE_ZIP_EMPTY": "None of the invoices supports an electronic document (issuer without e-invoicing enabled, unsupported country or inaccessible invoice).",
       "EINVOICE_ZIP_TOO_MANY": "A ZIP holds at most 100 invoices.",
-      "EINVOICE_ZIP_LIMIT": "The documents exceed the maximum ZIP size. Reduce the number of invoices."
+      "EINVOICE_ZIP_LIMIT": "The documents exceed the maximum ZIP size. Reduce the number of invoices.",
+      "SCHEDULE_ALREADY_PAID": "What has already been collected covers the invoice total: there is nothing left to regenerate."
     },
     "hint": {
       "CUSTOMS_VALUE_REQUIRED": "Fill in Declared value and Currency in the Customs panel of the shipment, then generate the label again.",
