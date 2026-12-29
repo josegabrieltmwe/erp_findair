@@ -1418,8 +1418,8 @@
         "delete_body": "The line is removed from the invoice and the totals are recalculated. Only possible while the invoice has not been transmitted.",
         "descriz": "Description",
         "descriz_en": "English description (optional)",
-        "saved": "Line saved and totals recalculated.",
-        "deleted": "Line deleted and totals recalculated."
+        "saved": "Line saved and totals recalculated. The instalments are not updated automatically: use “Regenerate instalments”.",
+        "deleted": "Line deleted and totals recalculated. The instalments are not updated automatically: use “Regenerate instalments”."
       },
       "err": {
         "required": "Required.",

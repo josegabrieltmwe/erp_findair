@@ -475,6 +475,7 @@
         :key="store.id"
         :invoice-id="store.id"
         :can-collect="paymentsCaps.canCollect"
+        :can-regenerate="canEdit && paymentsCaps.canCollect"
         class="mt-4"
       />
 

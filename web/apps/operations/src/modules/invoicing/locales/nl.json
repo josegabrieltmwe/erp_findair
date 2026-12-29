@@ -1418,8 +1418,8 @@
         "delete_body": "De regel wordt van de factuur gehaald en de totalen worden herberekend. Alleen mogelijk zolang de factuur niet is verzonden.",
         "descriz": "Omschrijving",
         "descriz_en": "Engelse omschrijving (optioneel)",
-        "saved": "Regel opgeslagen, totalen herberekend.",
-        "deleted": "Regel verwijderd, totalen herberekend."
+        "saved": "Regel opgeslagen, totalen herberekend. De termijnen worden niet automatisch aangepast: gebruik “Termijnen opnieuw genereren”.",
+        "deleted": "Regel verwijderd, totalen herberekend. De termijnen worden niet automatisch aangepast: gebruik “Termijnen opnieuw genereren”."
       },
       "err": {
         "required": "Verplicht.",

@@ -194,6 +194,17 @@ export const paymentsApi = {
     return res.data ?? {};
   },
 
+  /**
+   * Regenera las cuotas ABIERTAS de una factura desde la plantilla del cliente (las ya cobradas se conservan).
+   * Lanza si el API lo rechaza (factura transmitida, lo cobrado ya cubre el total, sin plantilla válida…).
+   */
+  async generateSchedule(invoiceId: number): Promise<void> {
+    await http<Envelope<unknown>>("/api_payment_generate_schedule", {
+      method: "POST",
+      body: { id_fattura: invoiceId },
+    });
+  },
+
   async reopen(id: number): Promise<void> {
     await http<Envelope<unknown>>("/api_payments", {
       method: "POST",

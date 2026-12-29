@@ -141,7 +141,10 @@
       "balance": "Saldo",
       "reopen_confirm": "¿Reabrir esta cuota? Se deshará el cobro.",
       "reopen_done": "Cuota reabierta.",
-      "load_failed": "No se pudo cargar el calendario de pagos."
+      "load_failed": "No se pudo cargar el calendario de pagos.",
+      "regenerate": "Regenerar plazos",
+      "regenerate_confirm": "Se regenerarán las cuotas pendientes con la plantilla de plazos del cliente. Las cuotas ya cobradas se conservan. ¿Continuar?",
+      "regenerate_done": "Plazos regenerados."
     },
     "reminders": {
       "title": "Recordatorios de cobro",

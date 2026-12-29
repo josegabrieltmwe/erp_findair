@@ -1418,8 +1418,8 @@
         "delete_body": "Die Zeile wird aus der Rechnung entfernt und die Summen werden neu berechnet. Nur möglich, solange die Rechnung nicht übermittelt wurde.",
         "descriz": "Beschreibung",
         "descriz_en": "Englische Beschreibung (optional)",
-        "saved": "Zeile gespeichert, Summen neu berechnet.",
-        "deleted": "Zeile gelöscht, Summen neu berechnet."
+        "saved": "Zeile gespeichert, Summen neu berechnet. Die Raten werden nicht automatisch angepasst: nutze „Raten neu erzeugen“.",
+        "deleted": "Zeile gelöscht, Summen neu berechnet. Die Raten werden nicht automatisch angepasst: nutze „Raten neu erzeugen“."
       },
       "err": {
         "required": "Pflichtfeld.",

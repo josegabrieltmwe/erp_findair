@@ -6,6 +6,17 @@
       <v-chip v-if="data" size="x-small" class="ms-2" variant="tonal">{{
         data.payments.length
       }}</v-chip>
+      <v-spacer />
+      <v-btn
+        v-if="canRegenerate"
+        size="small"
+        variant="tonal"
+        prepend-icon="mdi-calendar-refresh-outline"
+        :loading="regenerating"
+        @click="regenerate"
+      >
+        {{ t("payments.invoice.regenerate") }}
+      </v-btn>
     </v-card-title>
     <v-divider />
     <div v-if="loading" class="d-flex justify-center pa-6">
@@ -124,6 +135,7 @@ import { computed, onMounted, ref, watch } from "vue";
 import { useAccess } from "@shared/composables/useAccess";
 import { useI18n } from "vue-i18n";
 import { formatAmount } from "@shared/utils/format";
+import { localizedErrorText } from "@shared/utils/apiError";
 import { paymentsApi } from "../services/payments.service";
 import { useToastStore } from "../stores/toast.store";
 import { isOpenRow } from "../stores/payments.store";
@@ -137,8 +149,13 @@ import type {
   PaymentStatus,
 } from "../types";
 
-const props = defineProps<{ invoiceId: number; canCollect: boolean }>();
-const { t, locale } = useI18n();
+const props = defineProps<{
+  invoiceId: number;
+  canCollect: boolean;
+  /** Mostrar «Regenerar plazos»: factura editable y permiso de escritura. */
+  canRegenerate?: boolean;
+}>();
+const { t, te, locale } = useI18n();
 const toasts = useToastStore();
 
 // Cobro online con tarjeta (Checkout alojado): capacidad derivada del scope payment_gateways:write, independiente
@@ -157,6 +174,7 @@ const failed = ref(false);
 const collectOpen = ref(false);
 const target = ref<InvoicePaymentRow | null>(null);
 const reopening = ref<number | null>(null);
+const regenerating = ref(false);
 
 async function load(): Promise<void> {
   loading.value = true;
@@ -202,6 +220,20 @@ function methodLabel(id: number | null): string {
 function openCollect(p: InvoicePaymentRow): void {
   target.value = p;
   collectOpen.value = true;
+}
+
+async function regenerate(): Promise<void> {
+  if (!window.confirm(t("payments.invoice.regenerate_confirm"))) return;
+  regenerating.value = true;
+  try {
+    await paymentsApi.generateSchedule(props.invoiceId);
+    toasts.push("success", t("payments.invoice.regenerate_done"));
+    await load();
+  } catch (e) {
+    toasts.push("error", localizedErrorText(e, { t, te }));
+  } finally {
+    regenerating.value = false;
+  }
 }
 
 async function reopen(p: InvoicePaymentRow): Promise<void> {

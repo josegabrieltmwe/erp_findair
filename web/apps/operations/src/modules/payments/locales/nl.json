@@ -141,7 +141,10 @@
       "balance": "Saldo",
       "reopen_confirm": "Deze termijn heropenen? De ontvangst wordt ongedaan gemaakt.",
       "reopen_done": "Termijn heropend.",
-      "load_failed": "Het betaalschema kon niet worden geladen."
+      "load_failed": "Het betaalschema kon niet worden geladen.",
+      "regenerate": "Termijnen opnieuw genereren",
+      "regenerate_confirm": "De openstaande termijnen worden opnieuw gegenereerd met het betalingsvoorwaardensjabloon van de klant. Reeds ontvangen termijnen blijven behouden. Doorgaan?",
+      "regenerate_done": "Termijnen opnieuw gegenereerd."
     },
     "reminders": {
       "title": "Betalingsherinneringen",
