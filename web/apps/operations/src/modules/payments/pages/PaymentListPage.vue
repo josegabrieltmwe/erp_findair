@@ -278,97 +278,97 @@
       {{ t("payments.list.load_failed") }}
     </v-alert>
 
-    <v-data-table-server
-      :headers="headers"
-      :items="store.rows"
-      :items-length="store.total"
-      :loading="store.loading"
-      :items-per-page="store.perPage"
-      :items-per-page-options="[10, 25, 50, 100]"
-      :page="store.page"
-      :sort-by="[
-        { key: sortKey, order: store.sortDir === 'ASC' ? 'asc' : 'desc' },
-      ]"
-      :model-value="store.selected"
-      :no-data-text="t('payments.list.empty')"
-      :show-select="caps.canCollect"
-      item-value="id"
-      :item-selectable="isSelectable"
-      hover
-      class="pay-table"
-      @update:model-value="store.setSelected"
-      @update:page="store.setPage"
-      @update:items-per-page="store.setPerPage"
-      @update:sort-by="onSort"
-      @click:row="onRowClick"
-    >
-      <template #[`item.numero`]="{ item }">
-        <span class="font-weight-medium">{{ item.numero }}</span>
-        <div class="text-caption text-medium-emphasis">
-          {{ item.data_fattura }}
-        </div>
-      </template>
-      <template #[`item.rag_soc`]="{ item }">
-        <span
-          :class="{
-            'text-error': item.legale || item.bloccato,
-            'font-weight-bold': item.legale,
-          }"
-        >
-          {{ item.legale ? "* " : "" }}{{ item.rag_soc }}
-        </span>
-        <v-icon
-          v-if="item.legale"
-          icon="mdi-gavel"
-          color="error"
-          size="small"
-          class="ms-1"
-          :title="t('payments.list.customer_legal')"
-        />
-        <v-icon
-          v-if="item.bloccato"
-          icon="mdi-lock-alert-outline"
-          color="error"
-          size="small"
-          class="ms-1"
-          :title="t('payments.list.customer_blocked')"
-        />
-      </template>
-      <template #[`item.importo`]="{ item }">{{ rowAmount(item) }}</template>
-      <template #[`item.scadenza`]="{ item }">
-        {{ item.scadenza }}
-        <div v-if="item.status === 'overdue'" class="text-caption text-error">
-          {{ t("payments.list.days_overdue", { days: item.days_overdue }) }}
-        </div>
-      </template>
-      <template #[`item.data_close`]="{ item }">{{
-        isOpenRow(item) ? "—" : item.data_close
-      }}</template>
-      <template #[`item.id_pagam_metodi`]="{ item }">{{
-        methodLabel(item.id_pagam_metodi)
-      }}</template>
-      <template #[`item.status`]="{ item }">
-        <v-chip
-          :color="statusColor(item.status)"
-          size="small"
-          label
-          variant="tonal"
-        >
-          {{ t(`payments.status.${item.status}`) }}
-        </v-chip>
-      </template>
-      <template #[`item.actions`]="{ item }">
-        <v-btn
-          v-if="caps.canCollect && isOpenRow(item)"
-          size="small"
-          variant="tonal"
-          color="primary"
-          @click.stop="openCollect(item)"
-        >
-          {{ t("payments.actions.collect") }}
-        </v-btn>
-      </template>
-    </v-data-table-server>
+    <div class="pay-list">
+      <ListingDataView
+        :source="listSource"
+        :headers="headers"
+        :selected="selectedRowsForList"
+        mode="paginated"
+        :sort-key-map="sortKeyMap"
+        :selectable="caps.canCollect"
+        :item-selectable="isSelectableRow"
+        @update:selected="onSelectedChange"
+        @row-click="onRowClick"
+      >
+        <template #[`cell.numero`]="{ item }">
+          <span class="font-weight-medium">{{ (item as ListRow).numero }}</span>
+          <div class="text-caption text-medium-emphasis">
+            {{ (item as ListRow).data_fattura }}
+          </div>
+        </template>
+        <template #[`cell.rag_soc`]="{ item }">
+          <span
+            :class="{
+              'text-error':
+                (item as ListRow).legale || (item as ListRow).bloccato,
+              'font-weight-bold': (item as ListRow).legale,
+            }"
+          >
+            {{ (item as ListRow).legale ? "* " : ""
+            }}{{ (item as ListRow).rag_soc }}
+          </span>
+          <v-icon
+            v-if="(item as ListRow).legale"
+            icon="mdi-gavel"
+            color="error"
+            size="small"
+            class="ms-1"
+            :title="t('payments.list.customer_legal')"
+          />
+          <v-icon
+            v-if="(item as ListRow).bloccato"
+            icon="mdi-lock-alert-outline"
+            color="error"
+            size="small"
+            class="ms-1"
+            :title="t('payments.list.customer_blocked')"
+          />
+        </template>
+        <template #[`cell.importo`]="{ item }">{{
+          rowAmount(item as ListRow)
+        }}</template>
+        <template #[`cell.scadenza`]="{ item }">
+          {{ (item as ListRow).scadenza }}
+          <div
+            v-if="(item as ListRow).status === 'overdue'"
+            class="text-caption text-error"
+          >
+            {{
+              t("payments.list.days_overdue", {
+                days: (item as ListRow).days_overdue,
+              })
+            }}
+          </div>
+        </template>
+        <template #[`cell.data_close`]="{ item }">{{
+          isOpenRow(item as ListRow) ? "—" : (item as ListRow).data_close
+        }}</template>
+        <template #[`cell.id_pagam_metodi`]="{ item }">{{
+          methodLabel((item as ListRow).id_pagam_metodi)
+        }}</template>
+        <template #[`cell.status`]="{ item }">
+          <v-chip
+            :color="statusColor((item as ListRow).status)"
+            size="small"
+            label
+            variant="tonal"
+          >
+            {{ t(`payments.status.${(item as ListRow).status}`) }}
+          </v-chip>
+        </template>
+        <template #[`cell.actions`]="{ item }">
+          <v-btn
+            v-if="caps.canCollect && isOpenRow(item as ListRow)"
+            size="small"
+            variant="tonal"
+            color="primary"
+            @click.stop="openCollect(item as ListRow)"
+          >
+            {{ t("payments.actions.collect") }}
+          </v-btn>
+        </template>
+      </ListingDataView>
+    </div>
 
     <CollectDialog
       v-model="collectOpen"
@@ -401,6 +401,8 @@ import { capabilities } from "../env";
 import { useAccess } from "@shared/composables/useAccess";
 import { canListPendingInvoices } from "../components/pendingInvoicesModel";
 import { canViewSurcharges } from "../components/surchargesModel";
+import ListingDataView from "@shared/listing/ListingDataView.vue";
+import type { ListSource } from "@shared/listing/types";
 import CustomerPicker from "../components/CustomerPicker.vue";
 import CollectDialog from "../components/CollectDialog.vue";
 import BulkCollectDialog from "../components/BulkCollectDialog.vue";
@@ -466,22 +468,41 @@ const SORTABLE: PaymentSortKey[] = [
   "rag_soc",
   "id",
 ];
-const sortKey = computed(() => store.sort);
 
-function isSelectable(item: PaymentRow): boolean {
-  return isOpenRow(item);
+/** Solo las cuotas abiertas entran en un cobro masivo. */
+function isSelectableRow(row: Record<string, unknown>): boolean {
+  return isOpenRow(row as unknown as PaymentRow);
 }
 
-function onSort(v: { key: string; order?: "asc" | "desc" | boolean }[]): void {
-  const first = v[0];
-  if (!first || !SORTABLE.includes(first.key as PaymentSortKey)) {
-    store.setSort("scadenza", "ASC");
-    return;
-  }
-  store.setSort(
-    first.key as PaymentSortKey,
-    first.order === "desc" ? "DESC" : "ASC",
-  );
+type ListRow = PaymentRow & Record<string, unknown>;
+
+/** Adaptador del store al contrato ListSource del listado común (paginado servidor; sin modo scroll por la selección). */
+const listSource = computed<ListSource<ListRow>>(() => ({
+  total: store.total,
+  rows: store.rows as ListRow[],
+  loading: store.loading,
+  error: store.error,
+  page: store.page,
+  perPage: store.perPage,
+  sort: store.sort,
+  sortDir: store.sortDir,
+  loadPage: async (p: number) => store.setPage(p),
+  loadMore: async () => undefined,
+  refresh: () => store.load(),
+  setSort: (key: string, dir: "ASC" | "DESC") => {
+    const k = SORTABLE.includes(key as PaymentSortKey)
+      ? (key as PaymentSortKey)
+      : "scadenza";
+    store.setSort(k, dir);
+  },
+  setPerPage: (n: number) => store.setPerPage(n),
+}));
+const sortKeyMap: Record<string, string> = Object.fromEntries(
+  SORTABLE.map((k) => [k, k]),
+);
+const selectedRowsForList = computed(() => store.selectedRows as ListRow[]);
+function onSelectedChange(rows: { id: number }[]): void {
+  store.setSelected(rows.map((r) => r.id));
 }
 
 function onAmountFilter(v: string | number | null): void {
@@ -536,10 +557,12 @@ function onBulkDone(): void {
   void store.load();
 }
 
-function onRowClick(_e: Event, ctx: { item: PaymentRow }): void {
+function onRowClick(row: { id: number }): void {
+  const item = store.rows.find((r) => r.id === row.id);
+  if (!item) return;
   void router.push({
     name: "invoicing-detail",
-    params: { id: String(ctx.item.id_fattura) },
+    params: { id: String(item.id_fattura) },
   });
 }
 
@@ -640,7 +663,15 @@ onMounted(() => {
   font-size: 1.4rem;
   font-weight: 700;
 }
-.pay-table :deep(tbody tr) {
-  cursor: pointer;
+/* Columna flex: Vuetify da a .v-alert `flex: 1 1 0%`, que en vertical colapsa su alto y recorta el texto. */
+.pay-page > * {
+  flex: 0 0 auto;
+}
+/* Alto acotado: el paginado y el scroll viven dentro del listado, como en el resto de listados. */
+.pay-list {
+  display: flex;
+  flex-direction: column;
+  height: clamp(460px, 68vh, 820px);
+  position: relative;
 }
 </style>

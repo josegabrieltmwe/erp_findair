@@ -1,13 +1,24 @@
 <template>
   <div class="sur-page">
     <div class="sur-toolbar">
-      <v-btn variant="text" prepend-icon="mdi-arrow-left" :to="{ name: 'payments' }">
+      <v-btn
+        variant="text"
+        prepend-icon="mdi-arrow-left"
+        :to="{ name: 'payments' }"
+      >
         {{ t("payments.surcharges.back") }}
       </v-btn>
       <h1 class="sur-title">{{ t("payments.surcharges.title") }}</h1>
-      <v-chip v-if="!loading && !errorKind" size="small" variant="tonal">{{ total }}</v-chip>
+      <v-chip v-if="!loading && !errorKind" size="small" variant="tonal">{{
+        total
+      }}</v-chip>
       <v-spacer />
-      <v-btn variant="tonal" prepend-icon="mdi-refresh" :loading="loading" @click="load">
+      <v-btn
+        variant="tonal"
+        prepend-icon="mdi-refresh"
+        :loading="loading"
+        @click="load"
+      >
         {{ t("payments.surcharges.refresh") }}
       </v-btn>
       <!-- Proponer: solo con payment_gateways:write. -->
@@ -22,11 +33,18 @@
       </v-btn>
     </div>
 
-    <div class="text-body-2 text-medium-emphasis">{{ t("payments.surcharges.intro") }}</div>
+    <div class="text-body-2 text-medium-emphasis">
+      {{ t("payments.surcharges.intro") }}
+    </div>
 
     <!-- Pestañas por estado. «Impugnados» es la cola del administrador; «Por transferir» es la vista de liquidación. -->
     <v-tabs v-model="tab" density="comfortable" color="primary" show-arrows>
-      <v-tab v-for="k in SURCHARGE_TABS" :key="k" :value="k" :data-testid="`surcharge-tab-${k}`">
+      <v-tab
+        v-for="k in SURCHARGE_TABS"
+        :key="k"
+        :value="k"
+        :data-testid="`surcharge-tab-${k}`"
+      >
         {{ t(`payments.surcharges.tabs.${k}`) }}
       </v-tab>
     </v-tabs>
@@ -39,7 +57,12 @@
       />
     </div>
 
-    <v-alert v-if="tab === 'pending_transfer'" type="info" variant="tonal" density="compact">
+    <v-alert
+      v-if="tab === 'pending_transfer'"
+      type="info"
+      variant="tonal"
+      density="compact"
+    >
       {{ t("payments.surcharges.transfer_hint") }}
     </v-alert>
 
@@ -58,68 +81,105 @@
       <v-progress-circular indeterminate color="primary" size="32" />
     </div>
 
-    <v-alert v-else-if="!rows.length" type="success" variant="tonal" density="compact" data-testid="surcharge-empty">
+    <v-alert
+      v-else-if="!rows.length"
+      type="success"
+      variant="tonal"
+      density="compact"
+      data-testid="surcharge-empty"
+    >
       {{ t("payments.surcharges.empty") }}
     </v-alert>
 
-    <template v-else>
-      <v-table density="comfortable" class="sur-table" data-testid="surcharge-table">
-        <thead>
-          <tr>
-            <th>{{ t("payments.surcharges.col.id") }}</th>
-            <th>{{ t("payments.list.customer") }}</th>
-            <th>{{ t("payments.surcharges.col.type") }}</th>
-            <th class="text-end">{{ t("payments.surcharges.col.amount") }}</th>
-            <th>{{ t("payments.surcharges.col.status") }}</th>
-            <th>{{ t("payments.surcharges.col.notice_due") }}</th>
-            <th>{{ t("payments.surcharges.col.dispute_until") }}</th>
-            <th class="text-end">{{ t("payments.surcharges.col.actions") }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="r in rows" :key="r.public_id" :data-testid="`surcharge-row-${r.public_id}`">
-            <td class="sur-mono">{{ r.public_id }}</td>
-            <td>{{ r.customer_name || '' }} <span class="text-medium-emphasis">#{{ r.customer_id }}</span></td>
-            <td>{{ t(`payments.surcharges.type.${r.surcharge_type}`) }}</td>
-            <td class="text-end">
-              <strong>{{ formatMinor(r.amount_minor, r.currency) }}</strong>
-            </td>
-            <td>
-              <v-chip :color="statusColor(r.status)" size="small" label variant="tonal">
-                {{ t(`payments.surcharges.status.${r.status}`) }}
-              </v-chip>
-            </td>
-            <td class="text-caption">{{ r.notice_due_at || "—" }}</td>
-            <td class="text-caption">{{ r.dispute_until || "—" }}</td>
-            <td class="text-end sur-actions">
-              <v-btn size="small" variant="text" icon="mdi-eye-outline" :title="t('payments.surcharges.detail.open')" @click="openDetail(r)" />
-              <v-btn
-                v-for="a in actionsOf(r)"
-                :key="a"
-                size="small"
-                variant="tonal"
-                :color="a === 'waive' ? 'warning' : 'primary'"
-                :data-testid="`surcharge-${a}-${r.public_id}`"
-                @click="openAction(a, r)"
-              >
-                {{ t(`payments.surcharges.action.${a}`) }}
-              </v-btn>
-            </td>
-          </tr>
-        </tbody>
-      </v-table>
+    <div v-else class="sur-list" data-testid="surcharge-table">
+      <ListingDataView
+        :source="listSource"
+        :headers="listHeaders"
+        :selected="[]"
+        mode="paginated"
+        :sort-key-map="{}"
+        :selectable="false"
+      >
+        <template #[`cell.public_id`]="{ item }">
+          <span class="sur-mono">{{ (item as SurRow).public_id }}</span>
+        </template>
+        <template #[`cell.customer`]="{ item }">
+          {{ (item as SurRow).customer_name || "" }}
+          <span class="text-medium-emphasis"
+            >#{{ (item as SurRow).customer_id }}</span
+          >
+        </template>
+        <template #[`cell.type`]="{ item }">{{
+          t(`payments.surcharges.type.${(item as SurRow).surcharge_type}`)
+        }}</template>
+        <template #[`cell.amount`]="{ item }">
+          <strong>{{
+            formatMinor(
+              (item as SurRow).amount_minor,
+              (item as SurRow).currency,
+            )
+          }}</strong>
+        </template>
+        <template #[`cell.status`]="{ item }">
+          <v-chip
+            :color="statusColor((item as SurRow).status)"
+            size="small"
+            label
+            variant="tonal"
+          >
+            {{ t(`payments.surcharges.status.${(item as SurRow).status}`) }}
+          </v-chip>
+        </template>
+        <template #[`cell.notice_due`]="{ item }">
+          <span class="text-caption">{{
+            (item as SurRow).notice_due_at || "—"
+          }}</span>
+        </template>
+        <template #[`cell.dispute_until`]="{ item }">
+          <span class="text-caption">{{
+            (item as SurRow).dispute_until || "—"
+          }}</span>
+        </template>
+        <template #[`cell.actions`]="{ item }">
+          <span class="sur-actions">
+            <v-btn
+              size="small"
+              variant="text"
+              icon="mdi-eye-outline"
+              :title="t('payments.surcharges.detail.open')"
+              @click.stop="openDetail(item as SurRow)"
+            />
+            <v-btn
+              v-for="a in actionsOf(item as SurRow)"
+              :key="a"
+              size="small"
+              variant="tonal"
+              :color="a === 'waive' ? 'warning' : 'primary'"
+              :data-testid="`surcharge-${a}-${(item as SurRow).public_id}`"
+              @click.stop="openAction(a, item as SurRow)"
+            >
+              {{ t(`payments.surcharges.action.${a}`) }}
+            </v-btn>
+          </span>
+        </template>
+      </ListingDataView>
+    </div>
 
-      <div v-if="tab !== 'pending_transfer'" class="d-flex justify-center">
-        <v-pagination v-model="page" :length="pageCount(total, perPage)" :total-visible="7" density="comfortable" />
-      </div>
-    </template>
-
-    <div v-if="!canAdmin" class="text-caption text-medium-emphasis" data-testid="surcharge-admin-hint">
+    <div
+      v-if="!canAdmin"
+      class="text-caption text-medium-emphasis"
+      data-testid="surcharge-admin-hint"
+    >
       {{ t("payments.surcharges.admin_hint") }}
     </div>
 
     <SurchargeProposeDialog v-model="proposeOpen" @done="load" />
-    <SurchargeActionDialog v-model="actionOpen" :action="actionName" :surcharge="actionTarget" @done="load" />
+    <SurchargeActionDialog
+      v-model="actionOpen"
+      :action="actionName"
+      :surcharge="actionTarget"
+      @done="load"
+    />
     <SurchargeDetailDialog v-model="detailOpen" :surcharge="detailTarget" />
   </div>
 </template>
@@ -157,6 +217,9 @@ import {
 import CustomerPicker from "../components/CustomerPicker.vue";
 import SurchargeActionDialog from "../components/SurchargeActionDialog.vue";
 import SurchargeDetailDialog from "../components/SurchargeDetailDialog.vue";
+import ListingDataView from "@shared/listing/ListingDataView.vue";
+import { usePagedListSource } from "@shared/listing/usePagedListSource";
+import type { DataTableHeader } from "@shared/listing/types";
 import SurchargeProposeDialog from "../components/SurchargeProposeDialog.vue";
 import {
   SURCHARGE_PER_PAGE,
@@ -216,6 +279,48 @@ function actionsOf(r: PaySurcharge): SurchargeAction[] {
  * Carga la pestaña actual. Ante un error se vacía la lista y se guarda el tipo (la plantilla pinta el aviso, no el estado
  * «sin recargos»). Si la página queda fuera de rango (tras resolver la última fila de la última página) retrocede.
  */
+type SurRow = PaySurcharge & { id: number };
+const listSource = usePagedListSource({
+  rows,
+  total,
+  page,
+  perPage,
+  loading,
+  reload: () => load(),
+});
+const listHeaders = computed<DataTableHeader[]>(() => [
+  { title: t("payments.surcharges.col.id"), key: "public_id", sortable: false },
+  { title: t("payments.list.customer"), key: "customer", sortable: false },
+  { title: t("payments.surcharges.col.type"), key: "type", sortable: false },
+  {
+    title: t("payments.surcharges.col.amount"),
+    key: "amount",
+    sortable: false,
+    align: "end",
+  },
+  {
+    title: t("payments.surcharges.col.status"),
+    key: "status",
+    sortable: false,
+  },
+  {
+    title: t("payments.surcharges.col.notice_due"),
+    key: "notice_due",
+    sortable: false,
+  },
+  {
+    title: t("payments.surcharges.col.dispute_until"),
+    key: "dispute_until",
+    sortable: false,
+  },
+  {
+    title: t("payments.surcharges.col.actions"),
+    key: "actions",
+    sortable: false,
+    align: "end",
+  },
+]);
+
 async function load(): Promise<void> {
   loading.value = true;
   errorKind.value = null;
@@ -227,7 +332,8 @@ async function load(): Promise<void> {
       return;
     }
     const res = await paySurcharges.list({
-      status: tab.value === "all" ? undefined : (tab.value as PaySurchargeStatus),
+      status:
+        tab.value === "all" ? undefined : (tab.value as PaySurchargeStatus),
       customerId: customerId.value ?? undefined,
       page: page.value,
       perPage: perPage.value,
@@ -286,6 +392,17 @@ onMounted(() => void load());
 }
 .sur-filter {
   max-width: 420px;
+}
+/* Columna flex: Vuetify da a .v-alert `flex: 1 1 0%`, que en vertical colapsa su alto y recorta el texto. */
+.sur-page > * {
+  flex: 0 0 auto;
+}
+/* Alto acotado: el paginado vive dentro del listado, como en el resto de listados. */
+.sur-list {
+  display: flex;
+  flex-direction: column;
+  height: clamp(380px, 60vh, 720px);
+  position: relative;
 }
 .sur-mono {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;

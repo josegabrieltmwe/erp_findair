@@ -310,9 +310,9 @@ onMounted(() => void store.load());
 .aging-customer {
   min-width: 260px;
 }
-/* Columna flex: sin esto las alertas (overflow: hidden) se encogen y recortan su texto. */
+/* Columna flex: Vuetify da a .v-alert `flex: 1 1 0%`, que en vertical colapsa su alto y recorta el texto. */
 .aging-page > * {
-  flex-shrink: 0;
+  flex: 0 0 auto;
 }
 .aging-band {
   cursor: pointer;
