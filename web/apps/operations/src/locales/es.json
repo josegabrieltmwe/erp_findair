@@ -140,7 +140,17 @@
       "COURIER_INVALID_PHONE": "{courier} necesita un teléfono válido del remitente y del destinatario.",
       "COURIER_UNAVAILABLE": "{courier} no ha contestado a tiempo. No se ha reservado nada.",
       "READONLY_SHIPMENT": "El proveedor de este envío está bloqueado: no se puede cambiar.",
-      "HASHED_CREDENTIAL": "Este contacto tiene credencial segura (solo FindAir): su contraseña no se puede ver, regenerar ni enviar. Envíale el enlace de acceso para que la cambie."
+      "HASHED_CREDENTIAL": "Este contacto tiene credencial segura (solo FindAir): su contraseña no se puede ver, regenerar ni enviar. Envíale el enlace de acceso para que la cambie.",
+      "COD_REPORT_NO_SHIPMENTS": "Selecciona al menos un envío.",
+      "COD_REPORT_TOO_MANY_SHIPMENTS": "Un informe admite como máximo 200 envíos.",
+      "COD_REPORT_NOT_ELIGIBLE": "Algún envío no se puede informar: no está cobrado, ya tiene informe o está anulado.",
+      "COD_REPORT_MULTIPLE_CLIENTS": "Un informe solo puede incluir envíos de un único cliente. Filtra o selecciona los de un solo cliente.",
+      "COD_REPORT_CLIENT_NOT_FOUND": "No se encuentra el cliente del informe.",
+      "COD_REPORT_NO_RECIPIENT": "El cliente no tiene correo de facturación (ni contactos de contabilidad). No se ha creado el informe.",
+      "COD_REPORT_TEMPLATE_NOT_FOUND": "No hay plantilla de mensaje COD para este cliente.",
+      "COD_REPORT_RECIPIENT_NOT_ALLOWED": "Solo se puede enviar a los destinatarios de facturación del cliente.",
+      "COD_REPORT_CREATE_FAILED": "No se pudo crear el informe.",
+      "COD_REPORT_CONFLICT": "Otro operador informó alguno de estos envíos mientras tanto. No se ha enviado nada; recarga la lista."
     },
     "hint": {
       "CUSTOMS_VALUE_REQUIRED": "Rellena Valor declarado y Divisa en el panel Aduana del envío y vuelve a generar la etiqueta.",

@@ -237,6 +237,22 @@
         "button": "Exportieren",
         "title": "Nachnahmen für die Buchhaltung exportieren",
         "submit": "Herunterladen"
+      },
+      "report": {
+        "button": "Bericht erstellen und senden",
+        "title": "Zahlungsbericht an den Kunden",
+        "loading": "Bericht wird vorbereitet…",
+        "client": "Kunde",
+        "shipments": "Sendungen",
+        "total": "Summe",
+        "recipients": "Wird gesendet an",
+        "recipients_hint": "Entferne das Häkchen bei Empfängern, die ihn nicht erhalten sollen.",
+        "no_recipients": "Wähle mindestens einen Empfänger.",
+        "preview": "Nachrichtenvorschau",
+        "submit": "Bericht senden",
+        "confirm_title": "Bericht an den Kunden senden?",
+        "confirm_body": "Eine E-Mail geht an {count} Empfänger mit {shipments} Sendungen über {amount}. Die Sendungen werden dem Bericht zugeordnet; das lässt sich hier nicht rückgängig machen.",
+        "done": "Bericht {report} gesendet: {shipments} Sendungen über {amount}."
       }
     },
     "capture": {

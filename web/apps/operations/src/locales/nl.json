@@ -140,7 +140,17 @@
       "COURIER_INVALID_PHONE": "{courier} heeft een geldig telefoonnummer van afzender en ontvanger nodig.",
       "COURIER_UNAVAILABLE": "{courier} heeft niet op tijd geantwoord. Er is niets geboekt.",
       "READONLY_SHIPMENT": "De leverancier van deze zending is vergrendeld: deze kan niet worden gewijzigd.",
-      "HASHED_CREDENTIAL": "Dit contact heeft veilige inloggegevens (alleen FindAir): het wachtwoord kan niet worden bekeken, opnieuw gegenereerd of verzonden. Stuur de toegangslink om het te wijzigen."
+      "HASHED_CREDENTIAL": "Dit contact heeft veilige inloggegevens (alleen FindAir): het wachtwoord kan niet worden bekeken, opnieuw gegenereerd of verzonden. Stuur de toegangslink om het te wijzigen.",
+      "COD_REPORT_NO_SHIPMENTS": "Selecteer minstens één zending.",
+      "COD_REPORT_TOO_MANY_SHIPMENTS": "Een rapport bevat maximaal 200 zendingen.",
+      "COD_REPORT_NOT_ELIGIBLE": "Een zending kan niet worden opgenomen: niet geïnd, al in een rapport of geannuleerd.",
+      "COD_REPORT_MULTIPLE_CLIENTS": "Een rapport mag alleen zendingen van één klant bevatten. Filter of selecteer die van één klant.",
+      "COD_REPORT_CLIENT_NOT_FOUND": "De klant van het rapport is niet gevonden.",
+      "COD_REPORT_NO_RECIPIENT": "De klant heeft geen factuur-e-mail (noch boekhoudcontacten). Het rapport is niet aangemaakt.",
+      "COD_REPORT_TEMPLATE_NOT_FOUND": "Er is geen COD-berichtsjabloon voor deze klant.",
+      "COD_REPORT_RECIPIENT_NOT_ALLOWED": "Je kunt alleen naar de factuurontvangers van de klant versturen.",
+      "COD_REPORT_CREATE_FAILED": "Het rapport kon niet worden aangemaakt.",
+      "COD_REPORT_CONFLICT": "Een andere medewerker heeft intussen enkele van deze zendingen opgenomen. Er is niets verzonden; laad de lijst opnieuw."
     },
     "hint": {
       "CUSTOMS_VALUE_REQUIRED": "Vul Aangegeven waarde en Valuta in het paneel Douane van de zending in en maak het label opnieuw.",

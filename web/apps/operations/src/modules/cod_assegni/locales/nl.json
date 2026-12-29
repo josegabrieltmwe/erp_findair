@@ -237,6 +237,22 @@
         "button": "Exporteren",
         "title": "Rembours exporteren voor de boekhouding",
         "submit": "Downloaden"
+      },
+      "report": {
+        "button": "Rapport maken en versturen",
+        "title": "Betalingsrapport aan de klant",
+        "loading": "Rapport wordt voorbereid…",
+        "client": "Klant",
+        "shipments": "Zendingen",
+        "total": "Totaal",
+        "recipients": "Wordt verzonden naar",
+        "recipients_hint": "Vink uit wie het niet moet ontvangen.",
+        "no_recipients": "Selecteer minstens één ontvanger.",
+        "preview": "Voorbeeld van het bericht",
+        "submit": "Rapport versturen",
+        "confirm_title": "Rapport naar de klant sturen?",
+        "confirm_body": "Er wordt een e-mail gestuurd naar {count} ontvanger(s) met {shipments} zendingen ter waarde van {amount}. De zendingen worden aan het rapport toegewezen en dit kan hier niet ongedaan worden gemaakt.",
+        "done": "Rapport {report} verzonden: {shipments} zendingen ter waarde van {amount}."
       }
     },
     "capture": {

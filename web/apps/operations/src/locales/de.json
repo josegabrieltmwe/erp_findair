@@ -140,7 +140,17 @@
       "COURIER_INVALID_PHONE": "{courier} benötigt eine gültige Telefonnummer von Absender und Empfänger.",
       "COURIER_UNAVAILABLE": "{courier} hat nicht rechtzeitig geantwortet. Es wurde nichts gebucht.",
       "READONLY_SHIPMENT": "Der Lieferant dieser Sendung ist gesperrt: er kann nicht geändert werden.",
-      "HASHED_CREDENTIAL": "Dieser Kontakt hat sichere Zugangsdaten (nur FindAir): Das Passwort kann weder angezeigt noch neu erzeugt oder gesendet werden. Sende den Zugangslink, um es zu ändern."
+      "HASHED_CREDENTIAL": "Dieser Kontakt hat sichere Zugangsdaten (nur FindAir): Das Passwort kann weder angezeigt noch neu erzeugt oder gesendet werden. Sende den Zugangslink, um es zu ändern.",
+      "COD_REPORT_NO_SHIPMENTS": "Wähle mindestens eine Sendung aus.",
+      "COD_REPORT_TOO_MANY_SHIPMENTS": "Ein Bericht enthält höchstens 200 Sendungen.",
+      "COD_REPORT_NOT_ELIGIBLE": "Eine Sendung kann nicht aufgenommen werden: nicht kassiert, bereits in einem Bericht oder storniert.",
+      "COD_REPORT_MULTIPLE_CLIENTS": "Ein Bericht darf nur Sendungen eines einzigen Kunden enthalten. Filtere oder wähle die eines Kunden.",
+      "COD_REPORT_CLIENT_NOT_FOUND": "Der Kunde des Berichts wurde nicht gefunden.",
+      "COD_REPORT_NO_RECIPIENT": "Der Kunde hat keine Rechnungs-E-Mail (und keine Buchhaltungskontakte). Der Bericht wurde nicht erstellt.",
+      "COD_REPORT_TEMPLATE_NOT_FOUND": "Für diesen Kunden gibt es keine COD-Nachrichtenvorlage.",
+      "COD_REPORT_RECIPIENT_NOT_ALLOWED": "Der Versand ist nur an die Rechnungsempfänger des Kunden möglich.",
+      "COD_REPORT_CREATE_FAILED": "Der Bericht konnte nicht erstellt werden.",
+      "COD_REPORT_CONFLICT": "Ein anderer Bearbeiter hat einige dieser Sendungen inzwischen gemeldet. Es wurde nichts gesendet; lade die Liste neu."
     },
     "hint": {
       "CUSTOMS_VALUE_REQUIRED": "Trage Deklarierter Wert und Währung im Bereich Zoll der Sendung ein und erstelle das Etikett erneut.",

@@ -4,6 +4,8 @@ vi.mock("@shared/anagrafiche/services/http", () => ({ http: vi.fn() }));
 
 import {
   buildAssignBody,
+  buildCreateReportBody,
+  buildReportPreviewBody,
   buildListUrl,
   buildReconcileBody,
   buildSummaryUrl,
@@ -45,6 +47,29 @@ describe("otros builders", () => {
       action: "assign_report",
       shipment_ids: [1, 2],
       report_id: 9,
+    });
+  });
+});
+
+describe("informe de pago al cliente", () => {
+  it("vista previa: solo los ids", () => {
+    expect(buildReportPreviewBody([3, 4])).toEqual({
+      action: "report_preview",
+      shipment_ids: [3, 4],
+    });
+  });
+  it("crear: sin destinatarios no manda la clave (el servidor usa todos)", () => {
+    expect(buildCreateReportBody([3])).toEqual({
+      action: "create_report",
+      shipment_ids: [3],
+    });
+    expect("recipients" in buildCreateReportBody([3])).toBe(false);
+  });
+  it("crear: con subconjunto lo manda", () => {
+    expect(buildCreateReportBody([3], ["a@x.it"])).toEqual({
+      action: "create_report",
+      shipment_ids: [3],
+      recipients: ["a@x.it"],
     });
   });
 });

@@ -237,6 +237,22 @@
         "button": "Esporta",
         "title": "Esporta i COD per la contabilità",
         "submit": "Scarica"
+      },
+      "report": {
+        "button": "Crea report e invia",
+        "title": "Report di pagamento al cliente",
+        "loading": "Preparazione del report…",
+        "client": "Cliente",
+        "shipments": "Spedizioni",
+        "total": "Totale",
+        "recipients": "Verrà inviato a",
+        "recipients_hint": "Deseleziona chi non deve riceverlo.",
+        "no_recipients": "Seleziona almeno un destinatario.",
+        "preview": "Anteprima del messaggio",
+        "submit": "Invia report",
+        "confirm_title": "Inviare il report al cliente?",
+        "confirm_body": "Verrà inviata una mail a {count} destinatario/i con {shipments} spedizioni per {amount}. Le spedizioni saranno assegnate al report e da qui non si può annullare.",
+        "done": "Report {report} inviato: {shipments} spedizioni per {amount}."
       }
     },
     "capture": {

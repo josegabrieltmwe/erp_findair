@@ -237,6 +237,22 @@
         "button": "Exportar",
         "title": "Exportar COD para contabilidad",
         "submit": "Descargar"
+      },
+      "report": {
+        "button": "Crear informe y enviar",
+        "title": "Informe de pago al cliente",
+        "loading": "Preparando el informe…",
+        "client": "Cliente",
+        "shipments": "Envíos",
+        "total": "Total",
+        "recipients": "Se enviará a",
+        "recipients_hint": "Desmarca los que no deban recibirlo.",
+        "no_recipients": "Selecciona al menos un destinatario.",
+        "preview": "Vista previa del mensaje",
+        "submit": "Enviar informe",
+        "confirm_title": "¿Enviar el informe al cliente?",
+        "confirm_body": "Se enviará un correo a {count} destinatario(s) con {shipments} envíos por {amount}. Los envíos quedarán asignados al informe y no se puede deshacer desde aquí.",
+        "done": "Informe {report} enviado: {shipments} envíos por {amount}."
       }
     },
     "capture": {
