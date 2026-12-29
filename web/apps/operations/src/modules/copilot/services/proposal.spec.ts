@@ -287,3 +287,34 @@ describe("descripcion legible", () => {
     );
   });
 });
+
+describe("acciones de libreta, compartir y chat", () => {
+  const raw = {
+    type: "confirm_proposal",
+    proposal_id: "p1",
+    token: "t",
+    action: "edit_contact",
+    ruta: "rubrica_update",
+    risk: "medium",
+    target: { kind: "contact", id: 3, reference: "Acme" },
+    payload: { id: 3, citta: "Lisboa" },
+    expires_in: 300,
+    changes: [
+      { field: "city", before: "Porto", after: "Lisboa" },
+      { field: "desconocido", after: "x" },
+    ],
+  };
+
+  it("acepta el contacto y muestra antes → después", () => {
+    const p = parseProposal(raw)!;
+    expect(p.changes).toHaveLength(1);
+    expect(describeProposal(p)).toContainEqual({
+      labelKey: "change_city",
+      value: "Porto → Lisboa",
+    });
+  });
+
+  it("sigue descartando tipos de destino desconocidos", () => {
+    expect(parseProposal({ ...raw, target: { kind: "invoice" } })).toBeNull();
+  });
+});

@@ -11,6 +11,7 @@ import type {
   ConfirmResponse,
   CopilotProposal,
   ProposalAction,
+  ProposalChange,
   ProposalCost,
   ProposalView,
 } from "../types";
@@ -24,7 +25,47 @@ const ACTIONS: readonly ProposalAction[] = [
   "cancel_express",
   "complete_ldv_recipient",
   "send_shipment_label",
+  "create_contact",
+  "edit_contact",
+  "share_shipment",
+  "mark_chat_read",
 ];
+
+const KINDS = ["express", "cargo", "contact"] as const;
+const CHANGE_FIELDS = [
+  "name",
+  "address",
+  "zip",
+  "city",
+  "province",
+  "country",
+  "contact",
+  "phone",
+  "email",
+  "partners",
+  "unread_messages",
+];
+
+/** Solo campos conocidos: cada uno tiene su etiqueta. */
+function asChanges(raw: unknown): ProposalChange[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  const out: ProposalChange[] = [];
+  for (const c of raw) {
+    if (
+      isRecord(c) &&
+      typeof c.field === "string" &&
+      CHANGE_FIELDS.includes(c.field) &&
+      typeof c.after === "string"
+    ) {
+      out.push({
+        field: c.field,
+        before: typeof c.before === "string" ? c.before : null,
+        after: c.after,
+      });
+    }
+  }
+  return out.length ? out : undefined;
+}
 
 /** Maximum token life in seconds according to the contract (used to cap a bogus `expires_in`). */
 export const MAX_EXPIRES_IN = 300;
@@ -76,8 +117,8 @@ export function parseProposal(raw: unknown): CopilotProposal | null {
   if (risk !== "medium" && risk !== "high") return null;
   if (!isRecord(payload)) return null;
   const target = isRecord(raw.target) ? raw.target : null;
-  if (!target || (target.kind !== "express" && target.kind !== "cargo"))
-    return null;
+  const kind = KINDS.find((k) => k === target?.kind);
+  if (!target || !kind) return null;
   const expiresIn = Number(raw.expires_in);
   if (!Number.isFinite(expiresIn) || expiresIn <= 0) return null;
   const confirm = isRecord(raw.confirm) ? raw.confirm : null;
@@ -95,7 +136,7 @@ export function parseProposal(raw: unknown): CopilotProposal | null {
       raw.reinforced_confirmation === true || action.startsWith("cancel_"),
     draft: raw.draft === true,
     target: {
-      kind: target.kind,
+      kind,
       id:
         typeof target.id === "number" && Number.isInteger(target.id)
           ? target.id
@@ -110,6 +151,7 @@ export function parseProposal(raw: unknown): CopilotProposal | null {
     expires_at: typeof raw.expires_at === "string" ? raw.expires_at : "",
     expires_in: Math.min(expiresIn, MAX_EXPIRES_IN),
     costs: asCosts(raw.costs),
+    changes: asChanges(raw.changes),
   };
 }
 
@@ -410,6 +452,17 @@ export function describeProposal(p: CopilotProposal): DescribedRow[] {
   if (t.awb) rows.push({ labelKey: "target_awb", value: t.awb });
   if (t.reference)
     rows.push({ labelKey: "target_reference", value: t.reference });
+
+  // Con antes → después, eso es lo que se lee; el payload completo está en la ventana.
+  if (p.changes?.length) {
+    for (const c of p.changes) {
+      rows.push({
+        labelKey: `change_${c.field}`,
+        value: c.before === null ? c.after : `${c.before || "—"} → ${c.after}`,
+      });
+    }
+    return rows;
+  }
 
   const leaves: Array<[string, string]> = [];
   flatten(p.payload, "", leaves);

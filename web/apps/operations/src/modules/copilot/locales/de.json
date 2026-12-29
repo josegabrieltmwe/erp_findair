@@ -42,8 +42,38 @@
       "prepare": "Sendung vorbereiten",
       "prepared": "An den Copilot gesendet"
     },
-    "dock": {"title": "Copilot (Strg + .)", "close": "Schließen", "expand": "Vergrößern", "reduce": "Verkleinern", "resize": "Breite ändern", "context": "Kontext: {route}", "selected": "{n} ausgewählt", "drop_context": "Kontext dieser Seite nicht senden"},
-    "view": {"filter": "Filtern", "export": "CSV exportieren", "open": "Öffnen", "count": "{shown} von {total}", "truncated": "Liste gekürzt", "previous": "Vorherige Seite", "next": "Nächste Seite", "col": {"sub": "Detail", "id": "ID", "type": "Typ", "title": "Titel", "subtitle": "Detail", "label": "Name", "status": "Status", "client": "Kunde", "cliente": "Kunde", "awb": "AWB", "date": "Datum"}},
+    "dock": {
+      "title": "Copilot (Strg + .)",
+      "close": "Schließen",
+      "expand": "Vergrößern",
+      "reduce": "Verkleinern",
+      "resize": "Breite ändern",
+      "context": "Kontext: {route}",
+      "selected": "{n} ausgewählt",
+      "drop_context": "Kontext dieser Seite nicht senden"
+    },
+    "view": {
+      "filter": "Filtern",
+      "export": "CSV exportieren",
+      "open": "Öffnen",
+      "count": "{shown} von {total}",
+      "truncated": "Liste gekürzt",
+      "previous": "Vorherige Seite",
+      "next": "Nächste Seite",
+      "col": {
+        "sub": "Detail",
+        "id": "ID",
+        "type": "Typ",
+        "title": "Titel",
+        "subtitle": "Detail",
+        "label": "Name",
+        "status": "Status",
+        "client": "Kunde",
+        "cliente": "Kunde",
+        "awb": "AWB",
+        "date": "Datum"
+      }
+    },
     "voice_agent": {
       "idle": "Sprachassistent",
       "requesting_permission": "Mikrofon wird angefordert…",
@@ -104,7 +134,11 @@
         "cancel_cargo": "Cargo-Sendung stornieren",
         "cancel_express": "Express-Sendung stornieren",
         "complete_ldv_recipient": "Empfänger des Frachtbriefs ergänzen",
-        "send_shipment_label": "Dokument per E-Mail senden"
+        "send_shipment_label": "Dokument per E-Mail senden",
+        "create_contact": "Kontakt anlegen",
+        "edit_contact": "Kontakt bearbeiten",
+        "share_shipment": "Sendung teilen",
+        "mark_chat_read": "Chat als gelesen markieren"
       },
       "risk": {
         "medium": "Mittleres Risiko",
@@ -113,7 +147,8 @@
       "draft": "Entwurf: kein Frachtführer zugewiesen",
       "kind": {
         "express": "Express-Sendung",
-        "cargo": "Cargo-Sendung"
+        "cargo": "Cargo-Sendung",
+        "contact": "Kontakt"
       },
       "fields": {
         "target_id": "ID",
@@ -135,7 +170,18 @@
         "pickup_date": "Abholdatum",
         "note": "Hinweis",
         "cost": "Kosten",
-        "document": "Dokument"
+        "document": "Dokument",
+        "change_name": "Name",
+        "change_address": "Adresse",
+        "change_zip": "PLZ",
+        "change_city": "Stadt",
+        "change_province": "Provinz",
+        "change_country": "Land",
+        "change_contact": "Ansprechpartner",
+        "change_phone": "Telefon",
+        "change_email": "E-Mail",
+        "change_partners": "Partner",
+        "change_unread_messages": "Ungelesene Nachrichten"
       },
       "reinforced_ack": "Ich verstehe, dass {target} storniert wird und dies von hier aus nicht rückgängig gemacht werden kann",
       "expires_in": "Läuft ab in {time}",
@@ -166,6 +212,16 @@
         "uncertain": "Das Ergebnis konnte nicht bestätigt werden. Der Vorgang wurde MÖGLICHERWEISE ausgeführt. Noch nicht wiederholen: Prüfe die Sendung in der ERP-Liste, bevor du einen neuen Vorschlag anforderst.",
         "forbidden": "NICHT ausgeführt: Du hast keine Berechtigung für diesen Vorgang.",
         "unknown": "NICHT ausgeführt wegen eines unerwarteten Fehlers. Fordere den Vorschlag erneut an."
+      },
+      "no_undo": "Diese Aktion kann nicht rückgängig gemacht werden.",
+      "window": {
+        "open": "Details ansehen",
+        "changes": "Änderungen",
+        "data": "Gesendete Daten",
+        "field": "Feld",
+        "before": "Vorher",
+        "after": "Nachher",
+        "endpoint": "Endpunkt"
       }
     },
     "files": {
