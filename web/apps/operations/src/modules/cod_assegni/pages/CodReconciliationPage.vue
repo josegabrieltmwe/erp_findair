@@ -5,6 +5,9 @@ import { computed, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { formatAmount } from "@shared/utils/format";
 import ConfirmDialog from "@shared/ui/ConfirmDialog.vue";
+import ListingDataView from "@shared/listing/ListingDataView.vue";
+import { usePagedListSource } from "@shared/listing/usePagedListSource";
+import type { DataTableHeader } from "@shared/listing/types";
 import { useToastStore } from "@shared/stores/toast.store";
 import { fetchCarriers } from "../services/cod.service";
 import {
@@ -27,9 +30,7 @@ import {
   isValidReportId,
   rememberAmounts,
   selectedTotalKnown,
-  setPageSelection,
   stateLabelKey,
-  toggleSelection,
 } from "../reconciliation.logic";
 import { capabilities } from "../env";
 import type { Carrier } from "../types";
@@ -117,6 +118,7 @@ async function load(): Promise<void> {
     );
     rows.value = res.items;
     knownAmounts.value = rememberAmounts(knownAmounts.value, res.items);
+    for (const it of res.items) knownRows.value[it.id] = it;
     total.value = res.total;
   } catch (e) {
     error.value =
@@ -163,19 +165,37 @@ function onPage(p: number): void {
   page.value = p;
   void load();
 }
-function onPerPage(n: number): void {
-  perPage.value = n;
-  page.value = 1;
-  void load();
+
+/* ── Listado común (ListingDataView) ───────────────────── */
+const pageModel = computed({
+  get: () => page.value,
+  set: (p: number) => onPage(p),
+});
+const listSource = usePagedListSource<ReconRow>({
+  rows,
+  total,
+  page: pageModel,
+  perPage,
+  loading,
+  error,
+  reload: load,
+});
+/** Fila original de una fila del listado. */
+function r(item: { id: number }): ReconRow {
+  return listSource.rowOf(item.id) as ReconRow;
+}
+// La selección sobrevive al paginar: se guardan las filas ya vistas por id.
+const knownRows = ref<Record<number, ReconRow>>({});
+const selectedRows = computed(() =>
+  selected.value
+    .map((id) => knownRows.value[id])
+    .filter((x): x is ReconRow => !!x),
+);
+function onSelect(list: Array<{ id: number }>): void {
+  selected.value = list.map((x) => x.id);
 }
 
 /* ── Selección ─────────────────────────────────────────── */
-const pageIds = computed(() => rows.value.map((r) => r.id));
-const allOnPage = computed(
-  () =>
-    pageIds.value.length > 0 &&
-    pageIds.value.every((id) => selected.value.includes(id)),
-);
 const selTotal = computed(() =>
   selectedTotalKnown(knownAmounts.value, selected.value),
 );
@@ -461,60 +481,51 @@ async function doExport(): Promise<void> {
       {{ error }}
     </v-alert>
 
-    <v-data-table-server
-      :headers="headers"
-      :items="rows"
-      :items-length="total"
-      :loading="loading"
-      :items-per-page="perPage"
-      :items-per-page-options="[10, 25, 50, 100]"
-      :page="page"
+    <ListingDataView
+      class="cod-list"
+      :source="listSource"
+      :headers="headers as unknown as DataTableHeader[]"
+      mode="paginated"
+      :selectable="tab === 'to_report' && caps.canWrite"
+      :selected="selectedRows"
+      :sort-key-map="{}"
       :no-data-text="t('cod_assegni.recon.empty')"
-      item-value="id"
-      hover
-      @update:page="onPage"
-      @update:items-per-page="onPerPage"
+      @update:selected="onSelect"
     >
-      <template v-if="tab === 'to_report' && caps.canWrite" #[`header.id`]>
-        <v-checkbox-btn
-          :model-value="allOnPage"
-          :aria-label="t('cod_assegni.recon.select_page')"
-          @update:model-value="
-            (v: boolean | null) =>
-              (selected = setPageSelection(selected, pageIds, !!v))
-          "
-        />
-      </template>
-      <template #[`item.id`]="{ item }">
-        <div class="d-flex align-center">
-          <v-checkbox-btn
-            v-if="tab === 'to_report' && caps.canWrite"
-            :model-value="selected.includes(item.id)"
-            @update:model-value="selected = toggleSelection(selected, item.id)"
-          />
-          <span>{{ item.id }}</span>
-        </div>
-      </template>
-      <template #[`item.contras_imp`]="{ item }">{{
-        money(item.contras_imp)
+      <template #[`cell.id`]="{ item }">{{ r(item).id }}</template>
+      <template #[`cell.AWB_forn`]="{ item }">{{ r(item).AWB_forn }}</template>
+      <template #[`cell.cliente_nome`]="{ item }">{{
+        r(item).cliente_nome
       }}</template>
-      <template #[`item.contras_incasso`]="{ item }">
+      <template #[`cell.data_sped0`]="{ item }">{{
+        r(item).data_sped0
+      }}</template>
+      <template #[`cell.consegna_data`]="{ item }">{{
+        r(item).consegna_data
+      }}</template>
+      <template #[`cell.contras_data_inc`]="{ item }">{{
+        r(item).contras_data_inc
+      }}</template>
+      <template #[`cell.contras_imp`]="{ item }">{{
+        money(r(item).contras_imp)
+      }}</template>
+      <template #[`cell.contras_incasso`]="{ item }">
         <v-chip size="small" label variant="tonal">{{
-          t(stateLabelKey(item.contras_incasso))
+          t(stateLabelKey(r(item).contras_incasso))
         }}</v-chip>
       </template>
-      <template #[`item.actions`]="{ item }">
+      <template #[`cell.actions`]="{ item }">
         <v-btn
           v-if="tab === 'pending' && caps.canWrite"
           size="small"
           variant="tonal"
           color="primary"
-          @click="openCollect(item)"
+          @click.stop="openCollect(r(item))"
         >
           {{ t("cod_assegni.recon.collect.button") }}
         </v-btn>
       </template>
-    </v-data-table-server>
+    </ListingDataView>
 
     <!-- Marcar cobrado -->
     <v-dialog
@@ -791,3 +802,9 @@ async function doExport(): Promise<void> {
     </v-dialog>
   </div>
 </template>
+
+<style scoped>
+.cod-list {
+  height: clamp(420px, 62vh, 760px);
+}
+</style>
