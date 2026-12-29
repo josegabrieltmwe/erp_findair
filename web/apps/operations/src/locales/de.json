@@ -156,7 +156,9 @@
       "EINVOICE_ZIP_EMPTY": "Keine der Rechnungen unterstützt ein elektronisches Dokument (Aussteller ohne aktivierte E-Rechnung, nicht unterstütztes Land oder nicht zugängliche Rechnung).",
       "EINVOICE_ZIP_TOO_MANY": "Ein ZIP enthält höchstens 100 Rechnungen.",
       "EINVOICE_ZIP_LIMIT": "Die Dokumente überschreiten die maximale ZIP-Größe. Verringere die Anzahl der Rechnungen.",
-      "SCHEDULE_ALREADY_PAID": "Der bereits eingegangene Betrag deckt die Rechnungssumme: es gibt nichts neu zu erzeugen."
+      "SCHEDULE_ALREADY_PAID": "Der bereits eingegangene Betrag deckt die Rechnungssumme: es gibt nichts neu zu erzeugen.",
+      "SUPPLIER_INVOICE_FILE_INVALID": "Die Datei ist ungültig (Typ, Größe oder Inhalt).",
+      "SUPPLIER_INVOICE_FILE_STORE_FAILED": "Die Datei konnte nicht gespeichert werden. Bitte erneut versuchen."
     },
     "hint": {
       "CUSTOMS_VALUE_REQUIRED": "Trage Deklarierter Wert und Währung im Bereich Zoll der Sendung ein und erstelle das Etikett erneut.",

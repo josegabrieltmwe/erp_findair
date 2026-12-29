@@ -25,6 +25,8 @@ final class InvoiceEditRoutesTest extends TestCase
             'linea borrar' => ['DELETE', 'api_invoice_details'],
             'validar fecha' => ['POST', 'api_invoice_validate_date'],
             'plazos' => ['POST', 'api_payment_generate_schedule'],
+            'fichero de factura de proveedor leer' => ['GET', 'api_supplier_invoice_file'],
+            'fichero de factura de proveedor subir' => ['POST', 'api_supplier_invoice_file'],
         ];
     }
 

@@ -5984,6 +5984,23 @@ routes:
       body: 1m
       timeout: 30
   -
+    id: get.api_supplier_invoice_file
+    method: GET
+    path: /api_supplier_invoice_file
+    upstream:
+      action: api_supplier_invoice_file
+      forward_query: '*'
+  -
+    id: post.api_supplier_invoice_file
+    method: POST
+    path: /api_supplier_invoice_file
+    upstream:
+      action: api_supplier_invoice_file
+      forward_query: '*'
+    limits:
+      body: 12m
+      timeout: 60
+  -
     id: put.api_supplier_invoices
     method: PUT
     path: /api_supplier_invoices

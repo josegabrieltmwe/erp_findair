@@ -1452,6 +1452,22 @@
       "reason_hint": "Required: it is kept in the SDI log.",
       "apply": "Apply",
       "done": "SDI status updated."
+    },
+    "supplier_files": {
+      "title": "Invoice files",
+      "invoice": "Invoice (non-electronic)",
+      "detail": "Detail",
+      "present": "File available",
+      "missing": "No file",
+      "download": "Download",
+      "upload": "Upload",
+      "replace": "Replace",
+      "saved": "File saved.",
+      "problem": {
+        "extension": "File type not allowed (PDF, image, XML, ZIP, Excel or CSV).",
+        "empty": "The file is empty.",
+        "too_big": "The file exceeds the 10 MB limit."
+      }
     }
   }
 }

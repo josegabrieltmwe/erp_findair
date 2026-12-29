@@ -1452,6 +1452,22 @@
       "reason_hint": "Obligatorio: queda en el registro de SDI.",
       "apply": "Aplicar",
       "done": "Estado SDI actualizado."
+    },
+    "supplier_files": {
+      "title": "Ficheros de la factura",
+      "invoice": "Factura (no electrónica)",
+      "detail": "Detalle",
+      "present": "Fichero disponible",
+      "missing": "Sin fichero",
+      "download": "Descargar",
+      "upload": "Subir",
+      "replace": "Sustituir",
+      "saved": "Fichero guardado.",
+      "problem": {
+        "extension": "Tipo de fichero no admitido (PDF, imagen, XML, ZIP, Excel o CSV).",
+        "empty": "El fichero está vacío.",
+        "too_big": "El fichero supera el máximo de 10 MB."
+      }
     }
   }
 }

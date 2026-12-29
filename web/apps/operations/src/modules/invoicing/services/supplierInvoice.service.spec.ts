@@ -226,3 +226,24 @@ describe("alta manual y vínculo de expediciones", () => {
     });
   });
 });
+
+describe("ficheros de factura de proveedor", () => {
+  it("rechaza lo que el API rechazaría, antes de subir", async () => {
+    const m = await import("./supplierInvoice.service");
+    expect(m.supplierFileProblem("f.pdf", 100)).toBeNull();
+    expect(m.supplierFileProblem("F.PDF", 100)).toBeNull();
+    expect(m.supplierFileProblem("f.php", 100)).toBe("extension");
+    expect(m.supplierFileProblem("sin_extension", 100)).toBe("extension");
+    expect(m.supplierFileProblem("f.pdf", 0)).toBe("empty");
+    expect(m.supplierFileProblem("f.pdf", m.SUPPLIER_FILE_MAX_BYTES + 1)).toBe(
+      "too_big",
+    );
+  });
+  it("hay fichero solo con extensión informada", async () => {
+    const m = await import("./supplierInvoice.service");
+    expect(m.hasSupplierFile({ file_extension: "pdf" }, "invoice")).toBe(true);
+    expect(m.hasSupplierFile({ file_extension: "pdf" }, "detail")).toBe(false);
+    expect(m.hasSupplierFile({ file_extension: " " }, "invoice")).toBe(false);
+    expect(m.hasSupplierFile({ filed_extension: null }, "detail")).toBe(false);
+  });
+});

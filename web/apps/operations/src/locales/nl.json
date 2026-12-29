@@ -156,7 +156,9 @@
       "EINVOICE_ZIP_EMPTY": "Geen van de facturen ondersteunt een elektronisch document (uitgever zonder e-facturatie, niet-ondersteund land of ontoegankelijke factuur).",
       "EINVOICE_ZIP_TOO_MANY": "Een ZIP bevat maximaal 100 facturen.",
       "EINVOICE_ZIP_LIMIT": "De documenten overschrijden de maximale ZIP-grootte. Verminder het aantal facturen.",
-      "SCHEDULE_ALREADY_PAID": "Wat al is ontvangen dekt het factuurtotaal: er is niets om opnieuw te genereren."
+      "SCHEDULE_ALREADY_PAID": "Wat al is ontvangen dekt het factuurtotaal: er is niets om opnieuw te genereren.",
+      "SUPPLIER_INVOICE_FILE_INVALID": "Het bestand is ongeldig (type, grootte of inhoud).",
+      "SUPPLIER_INVOICE_FILE_STORE_FAILED": "Het bestand kon niet worden opgeslagen. Probeer het opnieuw."
     },
     "hint": {
       "CUSTOMS_VALUE_REQUIRED": "Vul Aangegeven waarde en Valuta in het paneel Douane van de zending in en maak het label opnieuw.",

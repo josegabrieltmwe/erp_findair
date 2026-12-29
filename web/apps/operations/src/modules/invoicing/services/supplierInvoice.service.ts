@@ -260,7 +260,71 @@ export function parseShipmentIds(text: string): number[] {
   return out;
 }
 
+/** Qué fichero de la factura de proveedor: la factura no electrónica o su detalle. */
+export type SupplierFileKind = "invoice" | "detail";
+
+/** Tope que acepta el API; se comprueba antes de subir para no gastar la subida. */
+export const SUPPLIER_FILE_MAX_BYTES = 10 * 1024 * 1024;
+export const SUPPLIER_FILE_EXTENSIONS = [
+  "pdf",
+  "jpg",
+  "jpeg",
+  "png",
+  "xml",
+  "p7m",
+  "zip",
+  "csv",
+  "xls",
+  "xlsx",
+] as const;
+
+/** Motivo por el que el fichero no se puede subir, o null si es válido (el API lo vuelve a comprobar). */
+export function supplierFileProblem(
+  name: string,
+  size: number,
+): "extension" | "empty" | "too_big" | null {
+  const ext = name.includes(".") ? name.split(".").pop()!.toLowerCase() : "";
+  if (!(SUPPLIER_FILE_EXTENSIONS as readonly string[]).includes(ext))
+    return "extension";
+  if (size <= 0) return "empty";
+  if (size > SUPPLIER_FILE_MAX_BYTES) return "too_big";
+  return null;
+}
+
+/** ¿Hay fichero de este tipo según la factura? (la extensión queda en `file_extension` / `filed_extension`). */
+export function hasSupplierFile(
+  inv: { file_extension?: string | null; filed_extension?: string | null },
+  kind: SupplierFileKind,
+): boolean {
+  const ext = kind === "invoice" ? inv.file_extension : inv.filed_extension;
+  return typeof ext === "string" && ext.trim() !== "";
+}
+
 export const supplierInvoiceApi = {
+  /** Fichero de la factura de proveedor en base64, con el nombre y tipo que fija el API. */
+  async getFile(
+    id: number,
+    kind: SupplierFileKind,
+  ): Promise<{ filename: string; mime_type: string; content: string }> {
+    const res = await http<
+      Envelope<{ filename: string; mime_type: string; content: string }>
+    >("/api_supplier_invoice_file", { query: { id, kind } });
+    return res.data;
+  },
+
+  /** Sube (o sustituye) el fichero de la factura o el de detalle. */
+  async uploadFile(
+    id: number,
+    kind: SupplierFileKind,
+    file: File,
+  ): Promise<void> {
+    const form = new FormData();
+    form.append("id", String(id));
+    form.append("kind", kind);
+    form.append("file", file);
+    await http("/api_supplier_invoice_file", { method: "POST", body: form });
+  },
+
   async list(
     filters: SupplierListFilters,
     signal?: AbortSignal,

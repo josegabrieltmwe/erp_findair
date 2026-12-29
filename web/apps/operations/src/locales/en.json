@@ -156,7 +156,9 @@
       "EINVOICE_ZIP_EMPTY": "None of the invoices supports an electronic document (issuer without e-invoicing enabled, unsupported country or inaccessible invoice).",
       "EINVOICE_ZIP_TOO_MANY": "A ZIP holds at most 100 invoices.",
       "EINVOICE_ZIP_LIMIT": "The documents exceed the maximum ZIP size. Reduce the number of invoices.",
-      "SCHEDULE_ALREADY_PAID": "What has already been collected covers the invoice total: there is nothing left to regenerate."
+      "SCHEDULE_ALREADY_PAID": "What has already been collected covers the invoice total: there is nothing left to regenerate.",
+      "SUPPLIER_INVOICE_FILE_INVALID": "The file is not valid (type, size or content).",
+      "SUPPLIER_INVOICE_FILE_STORE_FAILED": "The file could not be saved. Please try again."
     },
     "hint": {
       "CUSTOMS_VALUE_REQUIRED": "Fill in Declared value and Currency in the Customs panel of the shipment, then generate the label again.",

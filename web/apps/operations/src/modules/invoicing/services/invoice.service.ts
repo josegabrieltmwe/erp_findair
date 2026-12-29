@@ -24,6 +24,9 @@ export interface Invoice {
   /** Descripción y notas de cabecera (editables mientras la factura no esté transmitida). */
   descriz?: string | null;
   note?: string | null;
+  /** Facturas de proveedor: extensión (sin punto) del fichero de la factura y del de detalle; vacío si no hay. */
+  file_extension?: string | null;
+  filed_extension?: string | null;
   tipo_fattura: string;
   cod_sdi_TD?: string;
   id_anagrafica: number;
