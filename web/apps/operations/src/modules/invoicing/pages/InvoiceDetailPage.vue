@@ -130,6 +130,14 @@
         {{ t("invoicing.sdi_override.button") }}
       </v-btn>
       <v-btn
+        v-if="inv?.tipo_fattura === 'P' && canTransmit(caps, audience())"
+        variant="tonal"
+        prepend-icon="mdi-file-swap-outline"
+        @click="autofacturaOpen = true"
+      >
+        {{ t("invoicing.autofattura.button") }}
+      </v-btn>
+      <v-btn
         v-if="canTransmit(caps, audience())"
         variant="tonal"
         prepend-icon="mdi-email-outline"
@@ -590,6 +598,14 @@
       :error="sdiOverrideError"
       @save="saveSdiOverride"
     />
+    <AutofacturaDialog
+      v-if="
+        inv?.tipo_fattura === 'P' && canTransmit(caps, audience()) && store.id
+      "
+      v-model="autofacturaOpen"
+      :invoice-id="store.id"
+      :currency="inv.valuta_sigla"
+    />
     <InvoiceEmailDialog
       v-if="canTransmit(caps, audience()) && store.id"
       v-model="emailOpen"
@@ -663,6 +679,7 @@ import CreditNoteDialog from "../components/invoice/CreditNoteDialog.vue";
 import InvoiceSdiOverrideDialog from "../components/invoice/InvoiceSdiOverrideDialog.vue";
 import type { ManualSdiState } from "../services/einvoice.service";
 import InvoiceEmailDialog from "../components/invoice/InvoiceEmailDialog.vue";
+import AutofacturaDialog from "../components/invoice/AutofacturaDialog.vue";
 import InvoiceHeaderDialog from "../components/invoice/InvoiceHeaderDialog.vue";
 import InvoiceLineDialog from "../components/invoice/InvoiceLineDialog.vue";
 import ConfirmDialog from "@shared/ui/ConfirmDialog.vue";
@@ -720,6 +737,7 @@ async function saveSdiOverride(p: {
   }
 }
 const emailOpen = ref(false);
+const autofacturaOpen = ref(false);
 function onEmailSent(to: string[]): void {
   toasts.push("success", t("invoicing.email.queued", { to: to.join(", ") }));
 }

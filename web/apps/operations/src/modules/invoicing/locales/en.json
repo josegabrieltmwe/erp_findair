@@ -1468,6 +1468,27 @@
         "empty": "The file is empty.",
         "too_big": "The file exceeds the 10 MB limit."
       }
+    },
+    "autofattura": {
+      "button": "Self-invoice (TD17/18/28)",
+      "title": "Self-invoice / integration document",
+      "intro": "For invoices from foreign suppliers: generates the TD17, TD18 or TD28 document chosen by the system from the supplier and puts it in the queue for submission to the tax authority.",
+      "operation": "Operation type",
+      "op": {
+        "SERVIZI": "Services",
+        "BENI": "Goods"
+      },
+      "document": "Document",
+      "number": "Number",
+      "date": "Document date",
+      "vat_rate": "VAT",
+      "taxable": "Taxable amount",
+      "vat": "VAT amount",
+      "disabled": "Self-invoicing is not enabled for this partner.",
+      "generate": "Generate self-invoice",
+      "download": "Download XML",
+      "generated": "Self-invoice {number} generated.",
+      "not_queued": "It did not enter the submission queue:"
     }
   }
 }

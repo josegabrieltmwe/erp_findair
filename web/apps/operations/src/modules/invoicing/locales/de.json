@@ -1468,6 +1468,27 @@
         "empty": "Die Datei ist leer.",
         "too_big": "Die Datei überschreitet das Limit von 10 MB."
       }
+    },
+    "autofattura": {
+      "button": "Eigenrechnung (TD17/18/28)",
+      "title": "Eigenrechnung / Ergänzungsdokument",
+      "intro": "Für Rechnungen ausländischer Lieferanten: erzeugt das vom System je nach Lieferant gewählte Dokument TD17, TD18 oder TD28 und stellt es in die Versandwarteschlange an die Behörde.",
+      "operation": "Art des Vorgangs",
+      "op": {
+        "SERVIZI": "Dienstleistungen",
+        "BENI": "Waren"
+      },
+      "document": "Dokument",
+      "number": "Nummer",
+      "date": "Dokumentdatum",
+      "vat_rate": "MwSt.",
+      "taxable": "Bemessungsgrundlage",
+      "vat": "MwSt.-Betrag",
+      "disabled": "Die Eigenrechnung ist für diesen Partner nicht aktiviert.",
+      "generate": "Eigenrechnung erzeugen",
+      "download": "XML herunterladen",
+      "generated": "Eigenrechnung {number} erzeugt.",
+      "not_queued": "Sie kam nicht in die Versandwarteschlange:"
     }
   }
 }
