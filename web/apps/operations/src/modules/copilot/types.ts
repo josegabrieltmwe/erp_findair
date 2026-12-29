@@ -27,7 +27,11 @@ export type ProposalAction =
   | "cancel_cargo"
   | "cancel_express"
   | "complete_ldv_recipient"
-  | "send_shipment_label";
+  | "send_shipment_label"
+  | "create_contact"
+  | "edit_contact"
+  | "share_shipment"
+  | "mark_chat_read";
 
 export type ProposalRisk = "medium" | "high";
 
@@ -66,15 +70,23 @@ export interface CopilotProposal {
   reinforced_confirmation: boolean;
   draft: boolean;
   target: {
-    kind: "express" | "cargo";
+    kind: "express" | "cargo" | "contact";
     id: number | null;
     awb: string | null;
     reference: string | null;
   };
   payload: Readonly<Record<string, unknown>>;
+  /** Before → after, computed by the server. */
+  changes?: ProposalChange[];
   expires_at: string;
   expires_in: number;
   costs?: ProposalCost[];
+}
+
+export interface ProposalChange {
+  field: string;
+  before: string | null;
+  after: string;
 }
 
 /** Body of POST api_copilot_write_proposal (op=confirmar). */

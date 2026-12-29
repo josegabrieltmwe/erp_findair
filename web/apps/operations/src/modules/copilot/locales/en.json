@@ -42,8 +42,38 @@
       "prepare": "Prepare shipment",
       "prepared": "Sent to the Copilot"
     },
-    "dock": {"title": "Copilot (Ctrl + .)", "close": "Close", "expand": "Expand", "reduce": "Reduce", "resize": "Resize", "context": "Context: {route}", "selected": "{n} selected", "drop_context": "Do not send this screen's context"},
-    "view": {"filter": "Filter", "export": "Export CSV", "open": "Open", "count": "{shown} of {total}", "truncated": "list cut", "previous": "Previous page", "next": "Next page", "col": {"sub": "detail", "id": "ID", "type": "type", "title": "title", "subtitle": "detail", "label": "name", "status": "status", "client": "client", "cliente": "client", "awb": "AWB", "date": "date"}},
+    "dock": {
+      "title": "Copilot (Ctrl + .)",
+      "close": "Close",
+      "expand": "Expand",
+      "reduce": "Reduce",
+      "resize": "Resize",
+      "context": "Context: {route}",
+      "selected": "{n} selected",
+      "drop_context": "Do not send this screen's context"
+    },
+    "view": {
+      "filter": "Filter",
+      "export": "Export CSV",
+      "open": "Open",
+      "count": "{shown} of {total}",
+      "truncated": "list cut",
+      "previous": "Previous page",
+      "next": "Next page",
+      "col": {
+        "sub": "detail",
+        "id": "ID",
+        "type": "type",
+        "title": "title",
+        "subtitle": "detail",
+        "label": "name",
+        "status": "status",
+        "client": "client",
+        "cliente": "client",
+        "awb": "AWB",
+        "date": "date"
+      }
+    },
     "voice_agent": {
       "idle": "Voice assistant",
       "requesting_permission": "Requesting microphone…",
@@ -104,7 +134,11 @@
         "cancel_cargo": "Cancel cargo shipment",
         "cancel_express": "Cancel express shipment",
         "complete_ldv_recipient": "Complete the waybill recipient",
-        "send_shipment_label": "Email the document"
+        "send_shipment_label": "Email the document",
+        "create_contact": "Create contact",
+        "edit_contact": "Edit contact",
+        "share_shipment": "Share shipment",
+        "mark_chat_read": "Mark chat as read"
       },
       "risk": {
         "medium": "Medium risk",
@@ -113,7 +147,8 @@
       "draft": "Draft: no carrier assigned",
       "kind": {
         "express": "Express shipment",
-        "cargo": "Cargo shipment"
+        "cargo": "Cargo shipment",
+        "contact": "Contact"
       },
       "fields": {
         "target_id": "ID",
@@ -135,7 +170,18 @@
         "pickup_date": "Pickup date",
         "note": "Note",
         "cost": "Cost",
-        "document": "Document"
+        "document": "Document",
+        "change_name": "Name",
+        "change_address": "Address",
+        "change_zip": "Postal code",
+        "change_city": "City",
+        "change_province": "Province",
+        "change_country": "Country",
+        "change_contact": "Contact person",
+        "change_phone": "Phone",
+        "change_email": "Email",
+        "change_partners": "Partners",
+        "change_unread_messages": "Unread messages"
       },
       "reinforced_ack": "I understand that {target} will be cancelled and this cannot be undone from here",
       "expires_in": "Expires in {time}",
@@ -166,6 +212,16 @@
         "uncertain": "The result could not be confirmed. The operation MAY have been carried out. Do not repeat it yet: check the shipment in the ERP list before asking for another proposal.",
         "forbidden": "NOT done: you do not have permission for this operation.",
         "unknown": "NOT done because of an unexpected error. Ask for the proposal again."
+      },
+      "no_undo": "This action cannot be undone.",
+      "window": {
+        "open": "View details",
+        "changes": "Changes",
+        "data": "Data sent",
+        "field": "Field",
+        "before": "Before",
+        "after": "After",
+        "endpoint": "Endpoint"
       }
     },
     "files": {

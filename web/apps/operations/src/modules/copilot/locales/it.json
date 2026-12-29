@@ -42,8 +42,38 @@
       "prepare": "Prepara spedizione",
       "prepared": "Inviata al Copilot"
     },
-    "dock": {"title": "Copilota (Ctrl + .)", "close": "Chiudi", "expand": "Espandi", "reduce": "Riduci", "resize": "Cambia larghezza", "context": "Contesto: {route}", "selected": "{n} selezionate", "drop_context": "Non inviare il contesto di questa schermata"},
-    "view": {"filter": "Filtra", "export": "Esporta CSV", "open": "Apri", "count": "{shown} di {total}", "truncated": "elenco troncato", "previous": "Pagina precedente", "next": "Pagina successiva", "col": {"sub": "dettaglio", "id": "ID", "type": "tipo", "title": "titolo", "subtitle": "dettaglio", "label": "nome", "status": "stato", "client": "cliente", "cliente": "cliente", "awb": "AWB", "date": "data"}},
+    "dock": {
+      "title": "Copilota (Ctrl + .)",
+      "close": "Chiudi",
+      "expand": "Espandi",
+      "reduce": "Riduci",
+      "resize": "Cambia larghezza",
+      "context": "Contesto: {route}",
+      "selected": "{n} selezionate",
+      "drop_context": "Non inviare il contesto di questa schermata"
+    },
+    "view": {
+      "filter": "Filtra",
+      "export": "Esporta CSV",
+      "open": "Apri",
+      "count": "{shown} di {total}",
+      "truncated": "elenco troncato",
+      "previous": "Pagina precedente",
+      "next": "Pagina successiva",
+      "col": {
+        "sub": "dettaglio",
+        "id": "ID",
+        "type": "tipo",
+        "title": "titolo",
+        "subtitle": "dettaglio",
+        "label": "nome",
+        "status": "stato",
+        "client": "cliente",
+        "cliente": "cliente",
+        "awb": "AWB",
+        "date": "data"
+      }
+    },
     "voice_agent": {
       "idle": "Assistente vocale",
       "requesting_permission": "Richiesta microfono…",
@@ -104,7 +134,11 @@
         "cancel_cargo": "Annullare spedizione cargo",
         "cancel_express": "Annullare spedizione express",
         "complete_ldv_recipient": "Completare il destinatario della LDV",
-        "send_shipment_label": "Inviare il documento via email"
+        "send_shipment_label": "Inviare il documento via email",
+        "create_contact": "Crea contatto",
+        "edit_contact": "Modifica contatto",
+        "share_shipment": "Condividi spedizione",
+        "mark_chat_read": "Segna chat come letta"
       },
       "risk": {
         "medium": "Rischio medio",
@@ -113,7 +147,8 @@
       "draft": "Bozza: nessun corriere assegnato",
       "kind": {
         "express": "Spedizione express",
-        "cargo": "Spedizione cargo"
+        "cargo": "Spedizione cargo",
+        "contact": "Contatto"
       },
       "fields": {
         "target_id": "ID",
@@ -135,7 +170,18 @@
         "pickup_date": "Data di ritiro",
         "note": "Nota",
         "cost": "Costo",
-        "document": "Documento"
+        "document": "Documento",
+        "change_name": "Nome",
+        "change_address": "Indirizzo",
+        "change_zip": "CAP",
+        "change_city": "Città",
+        "change_province": "Provincia",
+        "change_country": "Paese",
+        "change_contact": "Persona di riferimento",
+        "change_phone": "Telefono",
+        "change_email": "Email",
+        "change_partners": "Partner",
+        "change_unread_messages": "Messaggi non letti"
       },
       "reinforced_ack": "Capisco che {target} verrà annullata e che da qui non si può annullare l'operazione",
       "expires_in": "Scade tra {time}",
@@ -166,6 +212,16 @@
         "uncertain": "Non è stato possibile confermare l'esito. L'operazione POTREBBE essere stata eseguita. Non ripeterla ancora: controlla la spedizione nell'elenco dell'ERP prima di chiedere un'altra proposta.",
         "forbidden": "NON eseguito: non hai il permesso per questa operazione.",
         "unknown": "NON eseguito per un errore imprevisto. Chiedi di nuovo la proposta."
+      },
+      "no_undo": "Questa azione non si può annullare.",
+      "window": {
+        "open": "Vedi dettaglio",
+        "changes": "Modifiche",
+        "data": "Dati inviati",
+        "field": "Campo",
+        "before": "Prima",
+        "after": "Dopo",
+        "endpoint": "Endpoint"
       }
     },
     "files": {

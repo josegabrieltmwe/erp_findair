@@ -74,7 +74,21 @@
       </v-alert>
     </v-card-text>
 
+    <v-card-text v-if="proposal.action === 'mark_chat_read'" class="pt-0 text-caption">
+      {{ t("copilot.proposal.no_undo") }}
+    </v-card-text>
+
+    <ProposalWindow
+      v-model="windowOpen"
+      :proposal="proposal"
+      :can-confirm="card.open.value && card.canConfirm.value"
+      @confirm="confirmFromWindow"
+    />
+
     <v-card-actions v-if="view.status !== 'dismissed'">
+      <v-btn variant="text" size="small" data-testid="proposal-details" @click="windowOpen = true">
+        {{ t("copilot.proposal.window.open") }}
+      </v-btn>
       <span
         v-if="card.open.value"
         class="text-caption ml-2"
@@ -117,7 +131,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, ref } from "vue";
+import ProposalWindow from "./ProposalWindow.vue";
 import { useI18n } from "vue-i18n";
 import { useChatStore } from "../stores/chat.store";
 import { useProposalCard } from "../composables/useProposalCard";
@@ -130,12 +145,23 @@ const store = useChatStore();
 const proposal = computed(() => props.view.proposal);
 const card = useProposalCard(() => props.view);
 
+const windowOpen = ref(false);
+function confirmFromWindow(): void {
+  windowOpen.value = false;
+  void store.confirm(props.bubbleId, card.acknowledged.value);
+}
+
+const ICONS: Record<string, string> = {
+  edit_cargo: "mdi-pencil-outline",
+  edit_contact: "mdi-account-edit-outline",
+  create_contact: "mdi-account-plus-outline",
+  share_shipment: "mdi-share-variant-outline",
+  mark_chat_read: "mdi-check-all",
+};
 const icon = computed(() =>
   proposal.value.action.startsWith("cancel_")
     ? "mdi-close-octagon-outline"
-    : proposal.value.action === "edit_cargo"
-      ? "mdi-pencil-outline"
-      : "mdi-package-variant-plus",
+    : (ICONS[proposal.value.action] ?? "mdi-package-variant-plus"),
 );
 
 type AlertType = "success" | "warning" | "error" | "info";

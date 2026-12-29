@@ -42,8 +42,38 @@
       "prepare": "Preparar expedición",
       "prepared": "Enviada al Copilot"
     },
-    "dock": {"title": "Copiloto (Ctrl + .)", "close": "Cerrar", "expand": "Ampliar", "reduce": "Reducir", "resize": "Cambiar ancho", "context": "Contexto: {route}", "selected": "{n} seleccionadas", "drop_context": "No enviar el contexto de esta pantalla"},
-    "view": {"filter": "Filtrar", "export": "Exportar CSV", "open": "Abrir", "count": "{shown} de {total}", "truncated": "lista recortada", "previous": "Página anterior", "next": "Página siguiente", "col": {"sub": "detalle", "id": "ID", "type": "tipo", "title": "título", "subtitle": "detalle", "label": "nombre", "status": "estado", "client": "cliente", "cliente": "cliente", "awb": "AWB", "date": "fecha"}},
+    "dock": {
+      "title": "Copiloto (Ctrl + .)",
+      "close": "Cerrar",
+      "expand": "Ampliar",
+      "reduce": "Reducir",
+      "resize": "Cambiar ancho",
+      "context": "Contexto: {route}",
+      "selected": "{n} seleccionadas",
+      "drop_context": "No enviar el contexto de esta pantalla"
+    },
+    "view": {
+      "filter": "Filtrar",
+      "export": "Exportar CSV",
+      "open": "Abrir",
+      "count": "{shown} de {total}",
+      "truncated": "lista recortada",
+      "previous": "Página anterior",
+      "next": "Página siguiente",
+      "col": {
+        "sub": "detalle",
+        "id": "ID",
+        "type": "tipo",
+        "title": "título",
+        "subtitle": "detalle",
+        "label": "nombre",
+        "status": "estado",
+        "client": "cliente",
+        "cliente": "cliente",
+        "awb": "AWB",
+        "date": "fecha"
+      }
+    },
     "voice_agent": {
       "idle": "Asistente de voz",
       "requesting_permission": "Pidiendo micrófono…",
@@ -104,7 +134,11 @@
         "cancel_cargo": "Cancelar expedición cargo",
         "cancel_express": "Cancelar expedición express",
         "complete_ldv_recipient": "Completar destinatario de la LDV",
-        "send_shipment_label": "Enviar documento por email"
+        "send_shipment_label": "Enviar documento por email",
+        "create_contact": "Crear contacto",
+        "edit_contact": "Editar contacto",
+        "share_shipment": "Compartir expedición",
+        "mark_chat_read": "Marcar chat como leído"
       },
       "risk": {
         "medium": "Riesgo medio",
@@ -113,7 +147,8 @@
       "draft": "Borrador: sin transportista asignado",
       "kind": {
         "express": "Expedición express",
-        "cargo": "Expedición cargo"
+        "cargo": "Expedición cargo",
+        "contact": "Contacto"
       },
       "fields": {
         "target_id": "ID",
@@ -135,7 +170,18 @@
         "pickup_date": "Fecha de recogida",
         "note": "Nota",
         "cost": "Coste",
-        "document": "Tipo de documento"
+        "document": "Tipo de documento",
+        "change_name": "Nombre",
+        "change_address": "Dirección",
+        "change_zip": "Código postal",
+        "change_city": "Ciudad",
+        "change_province": "Provincia",
+        "change_country": "País",
+        "change_contact": "Persona de contacto",
+        "change_phone": "Teléfono",
+        "change_email": "Email",
+        "change_partners": "Partners",
+        "change_unread_messages": "Mensajes sin leer"
       },
       "reinforced_ack": "Entiendo que se cancelará {target} y que no se puede deshacer desde aquí",
       "expires_in": "Caduca en {time}",
@@ -166,6 +212,16 @@
         "uncertain": "No se pudo confirmar el resultado. Puede que la operación SÍ se haya realizado. No la repitas todavía: comprueba el envío en la lista del ERP antes de pedir otra propuesta.",
         "forbidden": "NO se ha realizado: no tienes permiso para esta operación.",
         "unknown": "NO se ha realizado por un error inesperado. Pide la propuesta de nuevo."
+      },
+      "no_undo": "Esta acción no se puede deshacer.",
+      "window": {
+        "open": "Ver detalle",
+        "changes": "Cambios",
+        "data": "Datos enviados",
+        "field": "Campo",
+        "before": "Antes",
+        "after": "Después",
+        "endpoint": "Endpoint"
       }
     },
     "files": {

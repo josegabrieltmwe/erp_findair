@@ -42,8 +42,38 @@
       "prepare": "Zending voorbereiden",
       "prepared": "Naar de Copilot gestuurd"
     },
-    "dock": {"title": "Copilot (Ctrl + .)", "close": "Sluiten", "expand": "Vergroten", "reduce": "Verkleinen", "resize": "Breedte wijzigen", "context": "Context: {route}", "selected": "{n} geselecteerd", "drop_context": "Context van dit scherm niet versturen"},
-    "view": {"filter": "Filteren", "export": "CSV exporteren", "open": "Openen", "count": "{shown} van {total}", "truncated": "lijst ingekort", "previous": "Vorige pagina", "next": "Volgende pagina", "col": {"sub": "detail", "id": "ID", "type": "type", "title": "titel", "subtitle": "detail", "label": "naam", "status": "status", "client": "klant", "cliente": "klant", "awb": "AWB", "date": "datum"}},
+    "dock": {
+      "title": "Copilot (Ctrl + .)",
+      "close": "Sluiten",
+      "expand": "Vergroten",
+      "reduce": "Verkleinen",
+      "resize": "Breedte wijzigen",
+      "context": "Context: {route}",
+      "selected": "{n} geselecteerd",
+      "drop_context": "Context van dit scherm niet versturen"
+    },
+    "view": {
+      "filter": "Filteren",
+      "export": "CSV exporteren",
+      "open": "Openen",
+      "count": "{shown} van {total}",
+      "truncated": "lijst ingekort",
+      "previous": "Vorige pagina",
+      "next": "Volgende pagina",
+      "col": {
+        "sub": "detail",
+        "id": "ID",
+        "type": "type",
+        "title": "titel",
+        "subtitle": "detail",
+        "label": "naam",
+        "status": "status",
+        "client": "klant",
+        "cliente": "klant",
+        "awb": "AWB",
+        "date": "datum"
+      }
+    },
     "voice_agent": {
       "idle": "Spraakassistent",
       "requesting_permission": "Microfoon aanvragen…",
@@ -104,7 +134,11 @@
         "cancel_cargo": "Cargozending annuleren",
         "cancel_express": "Expresszending annuleren",
         "complete_ldv_recipient": "Ontvanger van de vrachtbrief aanvullen",
-        "send_shipment_label": "Document per e-mail verzenden"
+        "send_shipment_label": "Document per e-mail verzenden",
+        "create_contact": "Contact aanmaken",
+        "edit_contact": "Contact bewerken",
+        "share_shipment": "Zending delen",
+        "mark_chat_read": "Chat als gelezen markeren"
       },
       "risk": {
         "medium": "Gemiddeld risico",
@@ -113,7 +147,8 @@
       "draft": "Concept: geen vervoerder toegewezen",
       "kind": {
         "express": "Expresszending",
-        "cargo": "Cargozending"
+        "cargo": "Cargozending",
+        "contact": "Contact"
       },
       "fields": {
         "target_id": "ID",
@@ -135,7 +170,18 @@
         "pickup_date": "Ophaaldatum",
         "note": "Opmerking",
         "cost": "Kosten",
-        "document": "Document"
+        "document": "Document",
+        "change_name": "Naam",
+        "change_address": "Adres",
+        "change_zip": "Postcode",
+        "change_city": "Plaats",
+        "change_province": "Provincie",
+        "change_country": "Land",
+        "change_contact": "Contactpersoon",
+        "change_phone": "Telefoon",
+        "change_email": "E-mail",
+        "change_partners": "Partners",
+        "change_unread_messages": "Ongelezen berichten"
       },
       "reinforced_ack": "Ik begrijp dat {target} wordt geannuleerd en dat dit vanaf hier niet ongedaan kan worden gemaakt",
       "expires_in": "Verloopt over {time}",
@@ -166,6 +212,16 @@
         "uncertain": "Het resultaat kon niet worden bevestigd. De bewerking is MOGELIJK uitgevoerd. Herhaal hem nog niet: controleer de zending in de ERP-lijst voordat je een nieuw voorstel vraagt.",
         "forbidden": "NIET uitgevoerd: je hebt geen toestemming voor deze bewerking.",
         "unknown": "NIET uitgevoerd door een onverwachte fout. Vraag het voorstel opnieuw."
+      },
+      "no_undo": "Deze actie kan niet ongedaan worden gemaakt.",
+      "window": {
+        "open": "Details bekijken",
+        "changes": "Wijzigingen",
+        "data": "Verzonden gegevens",
+        "field": "Veld",
+        "before": "Voor",
+        "after": "Na",
+        "endpoint": "Endpoint"
       }
     },
     "files": {
