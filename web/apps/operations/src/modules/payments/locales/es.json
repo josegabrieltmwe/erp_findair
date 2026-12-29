@@ -102,7 +102,11 @@
       "by_customer": "Por cliente",
       "col_total": "Pendiente",
       "col_overdue": "Vencido",
-      "other_currency": "Otra moneda:"
+      "other_currency": "Otra moneda:",
+      "search": "Buscar cliente…",
+      "only_overdue": "Solo con vencido",
+      "clear_filters": "Limpiar filtros",
+      "no_match": "Ningún cliente coincide con los filtros"
     },
     "reconciliation": {
       "title": "Conciliación bancaria",

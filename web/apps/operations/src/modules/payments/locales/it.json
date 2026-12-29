@@ -102,7 +102,11 @@
       "by_customer": "Per cliente",
       "col_total": "Da incassare",
       "col_overdue": "Scaduto",
-      "other_currency": "Altra valuta:"
+      "other_currency": "Altra valuta:",
+      "search": "Cerca cliente…",
+      "only_overdue": "Solo con scaduto",
+      "clear_filters": "Pulisci filtri",
+      "no_match": "Nessun cliente corrisponde ai filtri"
     },
     "reconciliation": {
       "title": "Riconciliazione bancaria",
