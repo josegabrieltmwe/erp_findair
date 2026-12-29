@@ -80,6 +80,32 @@ export function buildSdiOverrideBody(
   return { id_fattura: id, new_state: state, response_message: reason.trim() };
 }
 
+/** Resultado del ZIP de documentos de e-factura (`api_invoice_einvoice?zip=1`). */
+export interface EInvoiceZip {
+  filename: string;
+  mime_type: string;
+  /** ZIP en base64. */
+  content: string;
+  count: number;
+  skipped: { id: number; reason: string }[];
+  /** Incluidas pero que no pasan la validación del documento. */
+  invalid: number[];
+}
+
+/** Tope de facturas por ZIP (el API rechaza más). */
+export const ZIP_MAX_INVOICES = 100;
+
+/** Ids únicos y válidos, en orden, sin pasar del tope: lo que la pantalla manda al API. */
+export function zipIds(ids: (number | string)[]): number[] {
+  const out: number[] = [];
+  for (const raw of ids) {
+    const n = Number(raw);
+    if (Number.isInteger(n) && n > 0 && !out.includes(n)) out.push(n);
+    if (out.length === ZIP_MAX_INVOICES) break;
+  }
+  return out;
+}
+
 export const einvoiceService = {
   /** PDF binario (base64). */
   pdf(id: number) {
@@ -119,6 +145,15 @@ export const einvoiceService = {
   /** Estado SDI + timeline + flag locked. */
   sdiStatus(id: number, signal?: AbortSignal) {
     return http<SdiStatus>(`/api_invoice_sdi_status?id=${id}`, { signal });
+  },
+
+  /** ZIP con el documento de e-factura de varias facturas. */
+  async zip(ids: number[]): Promise<EInvoiceZip> {
+    const res = await http<{ data: EInvoiceZip }>(
+      `/api_invoice_einvoice?zip=1&ids=${ids.join(",")}`,
+    );
+    const d = res.data;
+    return { ...d, skipped: d?.skipped ?? [], invalid: d?.invalid ?? [] };
   },
 
   /** Fija el estado SDI a mano (solo TMWE; el API exige motivo y valida la transición). */
