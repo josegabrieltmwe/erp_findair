@@ -292,7 +292,7 @@ import {
 } from "@shipment/services/shipment_pricing.service";
 import ModalWrapper from "../modals/ModalWrapper.vue";
 import PriceComposition from "./PriceComposition.vue";
-import { formatMoney } from "@shipment/utils/currency";
+import { formatMoneyDisplay as formatMoney } from "@shipment/utils/currency"; // lectura: sigue la moneda de visualización
 
 const { t, locale } = useI18n();
 const ui = useUiStore();

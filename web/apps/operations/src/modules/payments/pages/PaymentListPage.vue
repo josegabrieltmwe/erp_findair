@@ -220,7 +220,7 @@
         <span class="ms-4 text-medium-emphasis">
           {{ t("payments.list.total_amount") }}:
           <strong class="text-high-emphasis">{{
-            money(store.totalAmount, store.currency)
+            moneyEq(store.totalAmount, store.currency)
           }}</strong>
         </span>
         <span
@@ -233,7 +233,7 @@
             v-for="(o, i) in otherCurrencies"
             :key="o.currency"
             class="text-high-emphasis"
-            >{{ i ? " · " : "" }}{{ money(o.amount, o.currency) }}</strong
+            >{{ i ? " · " : "" }}{{ moneyEq(o.amount, o.currency) }}</strong
           >
         </span>
         <span
@@ -243,7 +243,7 @@
         >
           <v-icon icon="mdi-gavel" size="small" class="me-1" />
           {{ t("payments.list.legal_amount") }}:
-          <strong>{{ money(store.amountLegal, store.currency) }}</strong>
+          <strong>{{ moneyEq(store.amountLegal, store.currency) }}</strong>
         </span>
       </div>
       <v-spacer />
@@ -389,7 +389,7 @@
 import { computed, onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
-import { formatAmount } from "@shared/utils/format";
+import { formatAmount, formatAmountWithEquivalent } from "@shared/utils/format";
 import {
   usePaymentsStore,
   isOpenRow,
@@ -497,6 +497,10 @@ function onViewChange(v: unknown): void {
   store.setView(view);
 }
 
+/** Totales del resumen: importe real y, si hay moneda de visualización elegida, su equivalencia (sin sumar monedas). */
+function moneyEq(v: number, cur?: string): string {
+  return formatAmountWithEquivalent(v, cur, locale.value);
+}
 function money(v: number, cur?: string): string {
   return formatAmount(v, cur, locale.value);
 }

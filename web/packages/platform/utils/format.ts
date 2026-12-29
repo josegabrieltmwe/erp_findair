@@ -11,6 +11,8 @@
  * (cambiaría el aspecto de cargo).
  */
 
+import { displayedAmount } from './displayCurrencyCore';
+
 /** Coerción defensiva a número finito (acepta string | null | undefined). */
 function toNum(v: number | string | null | undefined): number {
   const n = Number(v ?? 0);
@@ -72,6 +74,46 @@ export function formatAmount(
   }
   const n = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
   return code !== '' ? `${n} ${code}` : n;
+}
+
+/**
+ * Como `formatAmount`, pero si el usuario eligió una moneda de visualización (selector del menú) devuelve el importe
+ * convertido con «≈» delante. SOLO para pantallas de lectura (cotizaciones, tarifas, márgenes, costes): facturas,
+ * cuotas, cobros y todo lo que se manda al API siguen con `formatAmount`, en su moneda real (D5). Sin moneda elegida,
+ * misma moneda o sin tasa devuelve exactamente lo que `formatAmount`.
+ */
+export function formatAmountDisplay(
+  amount: number | string | null | undefined,
+  currency?: string | null,
+  locale: string | string[] = 'it-IT',
+): string {
+  const shown = displayedAmount(toNum(amount), currency);
+  if (!shown) return formatAmount(amount, currency, locale);
+  return `≈ ${formatAmount(shown.amount, shown.currency, locale)}`;
+}
+
+/**
+ * Importe REAL seguido de su equivalencia en la moneda de visualización, para totales por moneda de cuotas, antigüedad y
+ * facturas: «USD 1.234,00 (≈ 1.138,00 €)». El importe real siempre se ve; la equivalencia solo aparece si hay moneda
+ * elegida distinta de la del importe y con tasa. No suma nada entre monedas (D5): cada total lleva la suya.
+ */
+export function formatAmountWithEquivalent(
+  amount: number | string | null | undefined,
+  currency?: string | null,
+  locale: string | string[] = 'it-IT',
+): string {
+  const real = formatAmount(amount, currency, locale);
+  const shown = displayedAmount(toNum(amount), currency);
+  return shown ? `${real} (≈ ${formatAmount(shown.amount, shown.currency, locale)})` : real;
+}
+
+/** Importe original para el `title` de una cifra convertida («Original: 1.234,00 €»); '' si no se convirtió. */
+export function originalAmountTitle(
+  amount: number | string | null | undefined,
+  currency?: string | null,
+  locale: string | string[] = 'it-IT',
+): string {
+  return displayedAmount(toNum(amount), currency) ? formatAmount(amount, currency, locale) : '';
 }
 
 /** Peso en kg con 2 decimales: "12.34 kg". */

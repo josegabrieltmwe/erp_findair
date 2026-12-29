@@ -32,7 +32,7 @@
               {{ t("payments.aging.total_outstanding") }}
             </div>
             <div class="text-h5">
-              {{ money(store.data.summary.total_outstanding) }}
+              {{ moneyEq(store.data.summary.total_outstanding) }}
             </div>
           </v-card>
         </v-col>
@@ -42,7 +42,7 @@
               {{ t("payments.aging.total_overdue") }}
             </div>
             <div class="text-h5">
-              {{ money(store.data.summary.total_overdue) }}
+              {{ moneyEq(store.data.summary.total_overdue) }}
             </div>
           </v-card>
         </v-col>
@@ -59,9 +59,9 @@
       >
         {{ t("payments.aging.other_currency") }} {{ o.currency }}:
         {{ t("payments.aging.total_outstanding") }}
-        <strong>{{ money(o.summary.total_outstanding, o.currency) }}</strong>
+        <strong>{{ moneyEq(o.summary.total_outstanding, o.currency) }}</strong>
         · {{ t("payments.aging.total_overdue") }}
-        <strong>{{ money(o.summary.total_overdue, o.currency) }}</strong>
+        <strong>{{ moneyEq(o.summary.total_overdue, o.currency) }}</strong>
       </v-alert>
 
       <v-row>
@@ -117,7 +117,7 @@
 import { computed, onMounted } from "vue";
 import { useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
-import { formatAmount } from "@shared/utils/format";
+import { formatAmount, formatAmountWithEquivalent } from "@shared/utils/format";
 import { useAgingStore } from "../stores/aging.store";
 import CustomerPicker from "../components/CustomerPicker.vue";
 import { agingBandQuery } from "../components/agingBands";
@@ -154,6 +154,11 @@ const customerHeaders = computed(() => [
     align: "end" as const,
   },
 ]);
+
+/** Totales de las tarjetas (y de las otras monedas): importe real y, con moneda de visualización elegida, su equivalencia. */
+function moneyEq(v: number | string, currency?: string): string {
+  return formatAmountWithEquivalent(v, currency ?? cur.value, locale.value);
+}
 
 function money(v: number | string, currency?: string): string {
   return formatAmount(v, currency ?? cur.value, locale.value);

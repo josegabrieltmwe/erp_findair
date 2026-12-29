@@ -102,7 +102,7 @@
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { storeToRefs } from "pinia";
-import { formatAmount } from "@shared/utils/format";
+import { formatAmountWithEquivalent } from "@shared/utils/format";
 import { offerState } from "@cargo/listing/offerState";
 import { useCargoStore } from "@cargo/stores/cargo.store";
 import { useCargoFlightManagerStore } from "@cargo/stores/cargo_flight_manager.store";
@@ -136,7 +136,8 @@ const price = computed(() => {
   ].reduce<number>((sum, v) => sum + (Number(v) || 0), 0);
   if (!total) return "—";
   const currency = (c?.id_valuta_cliente as string | undefined) || "EUR";
-  return formatAmount(total, currency, locale.value);
+  // Hay un botón de aceptar: el importe real siempre se ve y la equivalencia (moneda de visualización) va al lado.
+  return formatAmountWithEquivalent(total, currency, locale.value);
 });
 const rateMissing = computed(() => flight.renderState === "error");
 
