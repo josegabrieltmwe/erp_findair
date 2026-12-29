@@ -220,7 +220,11 @@
       </v-tabs-window>
 
       <!-- Dialogs (triggered by action bar or buttons) -->
-      <ShipmentChatDialog v-model="chatOpen" :shipment-id="store.id" />
+      <ShipmentChatDialog
+        v-model="chatOpen"
+        :shipment-id="store.id"
+        :initial-draft="chatDraft"
+      />
       <ShipmentProformaDialog v-model="proformaOpen" :shipment-id="store.id" />
       <ShipmentLdvDialog v-model="ldvOpen" :shipment-id="store.id" />
       <ShipmentSubcontractingDialog
@@ -250,7 +254,10 @@
 </template>
 
 <script setup lang="ts">
-import { useCopilotRefresh } from "@shared/platform/copilotDock";
+import {
+  useCopilotDialog,
+  useCopilotRefresh,
+} from "@shared/platform/copilotDock";
 import EmptyState from "@shared/ui/EmptyState.vue";
 import { ref, onMounted, onUnmounted, watch, computed } from "vue";
 import { useI18n } from "vue-i18n";
@@ -320,6 +327,7 @@ const chatOpen = ref(false);
 const proformaOpen = ref(false);
 const ldvOpen = ref(false);
 const subcontractingOpen = ref(false);
+const chatDraft = ref("");
 
 const routeId = computed(() =>
   Number(route.params.id ?? window.__TMWE_SHIPMENT__?.shipmentId ?? 0),
@@ -340,6 +348,20 @@ useCopilotRefresh(reload);
 watch(() => route.params.id, load);
 
 // Wire the sticky action bar to local dialogs.
+useCopilotDialog(
+  () => store.id,
+  (request) => {
+    if (request.dialog === "shipment_chat") {
+      chatDraft.value = request.draft ?? "";
+      chatOpen.value = true;
+    } else if (request.dialog === "shipment_ldv") {
+      ldvOpen.value = true;
+    } else {
+      proformaOpen.value = true;
+    }
+  },
+);
+
 const offChat = eventBus.on("openChat", () => (chatOpen.value = true));
 const offProforma = eventBus.on(
   "openProforma",

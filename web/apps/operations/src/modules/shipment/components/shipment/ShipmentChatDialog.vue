@@ -55,7 +55,12 @@ import { chatService, type ChatMessage } from "@shipment/services/chat.service";
 import { useToastStore } from "@shipment/stores/toast.store";
 
 const { t } = useI18n();
-const props = defineProps<{ modelValue: boolean; shipmentId: number | null }>();
+const props = defineProps<{
+  modelValue: boolean;
+  shipmentId: number | null;
+  /** Texto propuesto (p. ej. por el copiloto): se revisa y se envía a mano. */
+  initialDraft?: string;
+}>();
 const emit = defineEmits<{ (e: "update:modelValue", v: boolean): void }>();
 
 const open = ref(props.modelValue);
@@ -67,6 +72,13 @@ watch(open, (v) => emit("update:modelValue", v));
 
 const messages = ref<ChatMessage[]>([]);
 const draft = ref("");
+watch(
+  () => props.initialDraft,
+  (text) => {
+    if (text) draft.value = text;
+  },
+  { immediate: true },
+);
 const sending = ref(false);
 const toasts = useToastStore();
 

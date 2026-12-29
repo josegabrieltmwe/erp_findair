@@ -9,6 +9,10 @@
  */
 import type { RouteLocationRaw } from "vue-router";
 import type { CopilotAction } from "../types";
+import {
+  copilotDialog,
+  type CopilotDialogRequest,
+} from "@shared/platform/copilotDock";
 
 export type CopilotRouteName =
   | "shipment-list"
@@ -99,11 +103,41 @@ function record(v: unknown): Record<string, unknown> {
     : {};
 }
 
+const SHIPMENT_DIALOGS = [
+  "shipment_chat",
+  "shipment_ldv",
+  "shipment_proforma",
+] as const;
+
+/** `open_dialog` de un diálogo de expedición (lista cerrada); null si no lo es o está mal formado. */
+export function dialogRequest(
+  action: CopilotAction,
+): CopilotDialogRequest | null {
+  if (action.type !== "open_dialog") return null;
+  const dialog = SHIPMENT_DIALOGS.find((d) => d === action.dialog);
+  const id = positiveInt(action.id);
+  if (!dialog || id === null) return null;
+  const draft =
+    dialog === "shipment_chat" && typeof action.draft === "string"
+      ? action.draft.slice(0, 1000)
+      : undefined;
+  return draft ? { dialog, id, draft } : { dialog, id };
+}
+
 /** Pure mapping action -> router location. null = not allowed / malformed. */
 export function resolveAction(
   action: CopilotAction,
   now: Date = new Date(),
 ): RouteLocationRaw | null {
+  if (action.type === "open_dialog") {
+    if (action.dialog === "new_pickup") {
+      return { name: "pickup", query: { new: "1" } };
+    }
+    const request = dialogRequest(action);
+    return request
+      ? { name: "shipment-detail", params: { id: String(request.id) } }
+      : null;
+  }
   if (action.type !== "navigate") return null;
   const name = action.route;
   if (
@@ -163,7 +197,9 @@ export function runActions(
     if (to === null) continue;
     const name = (to as { name?: string }).name;
     if (typeof name !== "string" || !router.hasRoute(name)) continue;
+    const request = dialogRequest(action);
     const go = (): void => {
+      if (request) copilotDialog.value = request;
       void Promise.resolve(router.push(to)).catch(() => undefined);
     };
     const delay = options.delayMs ?? 600;
