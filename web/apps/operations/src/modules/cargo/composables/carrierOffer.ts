@@ -1,5 +1,6 @@
 import type { OtpFailure } from "@tmwe/shared-frontend/http";
 import type { CarrierCharge, CarrierOfferView } from "@cargo/services/carrier_offer.service";
+import { isoDecimals } from "@shared/utils/displayCurrencyCore";
 
 /**
  * Lógica pura de la vista de la aerolínea (sin Vue): qué aviso mostrar, cómo se nombra cada tipo de cargo, cómo se limpia
@@ -35,7 +36,9 @@ export function chargeAmount(value: string | number | null | undefined, opts: { 
 }
 
 export function formatMoney(value: number, currency: string): string {
-  return `${Number(value).toLocaleString("en", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currency}`;
+  // Decimales de la divisa del transportista (JPY y VND 0, JOD 3): 2 fijos falseaban «1850.00 JPY».
+  const decimals = isoDecimals(currency);
+  return `${Number(value).toLocaleString("en", { minimumFractionDigits: decimals, maximumFractionDigits: decimals })} ${currency}`;
 }
 
 /** Líneas de coste con importe propio de la aerolínea ya informado (sus columnas «V»): para marcarlas en la tabla. */
