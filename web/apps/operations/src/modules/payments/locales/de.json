@@ -102,7 +102,11 @@
       "by_customer": "Nach Kunde",
       "col_total": "Offen",
       "col_overdue": "Überfällig",
-      "other_currency": "Andere Währung:"
+      "other_currency": "Andere Währung:",
+      "search": "Kunde suchen…",
+      "only_overdue": "Nur mit Überfälligem",
+      "clear_filters": "Filter zurücksetzen",
+      "no_match": "Kein Kunde entspricht den Filtern"
     },
     "reconciliation": {
       "title": "Bankabstimmung",

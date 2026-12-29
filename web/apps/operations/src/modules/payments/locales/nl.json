@@ -102,7 +102,11 @@
       "by_customer": "Per klant",
       "col_total": "Openstaand",
       "col_overdue": "Achterstallig",
-      "other_currency": "Andere valuta:"
+      "other_currency": "Andere valuta:",
+      "search": "Klant zoeken…",
+      "only_overdue": "Alleen met achterstand",
+      "clear_filters": "Filters wissen",
+      "no_match": "Geen klanten voldoen aan de filters"
     },
     "reconciliation": {
       "title": "Bankafstemming",

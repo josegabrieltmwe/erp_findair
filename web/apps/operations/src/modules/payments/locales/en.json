@@ -102,7 +102,11 @@
       "by_customer": "By customer",
       "col_total": "Outstanding",
       "col_overdue": "Overdue",
-      "other_currency": "Other currency:"
+      "other_currency": "Other currency:",
+      "search": "Search customer…",
+      "only_overdue": "Only with overdue",
+      "clear_filters": "Clear filters",
+      "no_match": "No customers match the filters"
     },
     "reconciliation": {
       "title": "Bank reconciliation",
