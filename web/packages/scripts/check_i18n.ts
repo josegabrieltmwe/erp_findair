@@ -53,7 +53,7 @@ const INTERNATIONAL = new Set(
     'e-mail', 'mail', 'fax', 'export', 'import', 'task', 'awb', 'hawb', 'mawb',
     'admin', 'home', 'dashboard', 'copilot', 'crm', 'cod', 'iban', 'swift',
     'reset', 'ok', 'id', 'url', 'pdf', 'csv', 'excel', 'xml', 'api', 'ai',
-    'no', 'file', 'server', 'client', 'online', 'offline', 'standard', 'extra',
+    'no', 'file', 'server', 'client', 'cliente', 'online', 'offline', 'standard', 'extra',
     'express', 'freight', 'assistance', 'warehouse', 'administrative',
     'commercial', 'settings', 'mailing list', 'sistema', 'status', 'stop',
     'pallet', 'container', 'hub', 'gateway', 'hold', 'label', 'report',

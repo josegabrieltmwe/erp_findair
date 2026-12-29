@@ -43,6 +43,7 @@
       "prepared": "Sent to the Copilot"
     },
     "dock": {"title": "Copilot (Ctrl + .)", "close": "Close", "expand": "Expand", "reduce": "Reduce", "resize": "Resize", "context": "Context: {route}", "selected": "{n} selected", "drop_context": "Do not send this screen's context"},
+    "view": {"filter": "Filter", "export": "Export CSV", "open": "Open", "count": "{shown} of {total}", "truncated": "list cut", "previous": "Previous page", "next": "Next page", "col": {"id": "ID", "type": "type", "title": "title", "subtitle": "detail", "label": "name", "status": "status", "client": "client", "cliente": "client", "awb": "AWB", "date": "date"}},
     "voice_agent": {
       "idle": "Voice assistant",
       "requesting_permission": "Requesting microphone…",

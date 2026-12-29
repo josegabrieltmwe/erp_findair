@@ -9,7 +9,10 @@
       <v-icon icon="mdi-robot-happy-outline" size="18" color="on-primary" />
     </v-avatar>
 
-    <div class="bubble" :class="[bubble.role, { error: bubble.error }]">
+    <div
+      class="bubble"
+      :class="[bubble.role, { error: bubble.error, wide: bubble.views?.length }]"
+    >
       <div v-if="bubble.pending" class="pending">
         <v-progress-circular
           indeterminate
@@ -39,6 +42,12 @@
           v-text="t(bubble.errorKey)"
         />
         <div v-else-if="bubble.text" class="bubble-text" v-text="bubble.text" />
+
+        <DataTableView
+          v-for="(view, i) in bubble.views ?? []"
+          :key="`view-${i}`"
+          :view="view"
+        />
 
         <div v-if="bubble.files?.length" class="files">
           <v-btn
@@ -78,6 +87,7 @@
 </template>
 
 <script setup lang="ts">
+import DataTableView from "./DataTableView.vue";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import type { ChatBubble } from "../types";
@@ -156,5 +166,10 @@ const toolNames = computed(() =>
   margin-top: 8px;
   font-size: 11px;
   opacity: 0.65;
+}
+.bubble.wide {
+  flex: 1 1 auto;
+  max-width: 100%;
+  min-width: 0;
 }
 </style>
