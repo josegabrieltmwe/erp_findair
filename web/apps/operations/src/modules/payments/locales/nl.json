@@ -590,6 +590,29 @@
         "done": "Terugbetaling verzonden.",
         "awaiting": "Een andere persoon moet deze goedkeuren onder ‘Terugbetalingen’."
       }
+    },
+    "installment": {
+      "add": "Termijn toevoegen",
+      "edit": "Termijn bewerken",
+      "remove": "Termijn annuleren",
+      "add_title": "Nieuwe termijn",
+      "edit_title": "Termijn bewerken",
+      "due": "Vervaldatum",
+      "amount": "Bedrag",
+      "method": "Betaalmethode",
+      "total_hint": "Factuurtotaal: {total}",
+      "saved": "Termijn opgeslagen.",
+      "removed": "Termijn geannuleerd.",
+      "remove_confirm": "Deze termijn annuleren?",
+      "gap_missing": "Nog te verdelen: {amount}",
+      "gap_over": "De termijnen overschrijden het totaal met {amount}",
+      "problem": {
+        "date_required": "Geef de vervaldatum op.",
+        "date_invalid": "De datum is ongeldig.",
+        "amount_required": "Geef het bedrag op.",
+        "amount_zero": "Het bedrag mag niet nul zijn.",
+        "sign_mismatch": "Het teken moet gelijk zijn aan dat van het factuurtotaal."
+      }
     }
   }
 }

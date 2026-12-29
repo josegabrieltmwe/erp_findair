@@ -158,7 +158,8 @@
       "EINVOICE_ZIP_LIMIT": "The documents exceed the maximum ZIP size. Reduce the number of invoices.",
       "SCHEDULE_ALREADY_PAID": "What has already been collected covers the invoice total: there is nothing left to regenerate.",
       "SUPPLIER_INVOICE_FILE_INVALID": "The file is not valid (type, size or content).",
-      "SUPPLIER_INVOICE_FILE_STORE_FAILED": "The file could not be saved. Please try again."
+      "SUPPLIER_INVOICE_FILE_STORE_FAILED": "The file could not be saved. Please try again.",
+      "PAYMENT_CLOSED": "The instalment has been collected: undo the collection before changing or cancelling it."
     },
     "hint": {
       "CUSTOMS_VALUE_REQUIRED": "Fill in Declared value and Currency in the Customs panel of the shipment, then generate the label again.",

@@ -158,7 +158,8 @@
       "EINVOICE_ZIP_LIMIT": "I documenti superano la dimensione massima dello ZIP. Riduci il numero di fatture.",
       "SCHEDULE_ALREADY_PAID": "Quanto già incassato copre il totale della fattura: non c'è resto da rigenerare.",
       "SUPPLIER_INVOICE_FILE_INVALID": "Il file non è valido (tipo, dimensione o contenuto).",
-      "SUPPLIER_INVOICE_FILE_STORE_FAILED": "Impossibile salvare il file. Riprova."
+      "SUPPLIER_INVOICE_FILE_STORE_FAILED": "Impossibile salvare il file. Riprova.",
+      "PAYMENT_CLOSED": "La rata è incassata: annulla l'incasso prima di modificarla o annullarla."
     },
     "hint": {
       "CUSTOMS_VALUE_REQUIRED": "Compila Valore dichiarato e Valuta nel pannello Dogana della spedizione e genera di nuovo l'etichetta.",

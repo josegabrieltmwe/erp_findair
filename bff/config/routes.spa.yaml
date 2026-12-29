@@ -5356,6 +5356,13 @@ routes:
       body: 1m
       timeout: 30
   -
+    id: delete.api_payments
+    method: DELETE
+    path: /api_payments
+    upstream:
+      action: api_payments
+      forward_query: '*'
+  -
     id: get.api_pickup_calendar
     method: GET
     path: /api_pickup_calendar

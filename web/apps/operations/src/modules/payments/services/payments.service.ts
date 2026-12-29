@@ -205,6 +205,24 @@ export const paymentsApi = {
     });
   },
 
+  /** Alta de una cuota suelta (nace abierta). El signo del importe debe ser el del total de la factura. */
+  async createInstallment(body: Record<string, unknown>): Promise<void> {
+    await http<Envelope<unknown>>("/api_payments", { method: "POST", body });
+  },
+
+  /** Edición de una cuota ABIERTA; una cobrada responde 409 PAYMENT_CLOSED. */
+  async updateInstallment(body: Record<string, unknown>): Promise<void> {
+    await http<Envelope<unknown>>("/api_payments", { method: "PUT", body });
+  },
+
+  /** Anula una cuota ABIERTA; una cobrada responde 409 PAYMENT_CLOSED. */
+  async deleteInstallment(id: number): Promise<void> {
+    await http<Envelope<unknown>>("/api_payments", {
+      method: "DELETE",
+      query: { id },
+    });
+  },
+
   async reopen(id: number): Promise<void> {
     await http<Envelope<unknown>>("/api_payments", {
       method: "POST",

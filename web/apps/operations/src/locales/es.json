@@ -158,7 +158,8 @@
       "EINVOICE_ZIP_LIMIT": "Los documentos superan el tamaño máximo del ZIP. Reduce el número de facturas.",
       "SCHEDULE_ALREADY_PAID": "Lo ya cobrado cubre el total de la factura: no hay resto que regenerar.",
       "SUPPLIER_INVOICE_FILE_INVALID": "El fichero no es válido (tipo, tamaño o contenido).",
-      "SUPPLIER_INVOICE_FILE_STORE_FAILED": "No se pudo guardar el fichero. Inténtalo de nuevo."
+      "SUPPLIER_INVOICE_FILE_STORE_FAILED": "No se pudo guardar el fichero. Inténtalo de nuevo.",
+      "PAYMENT_CLOSED": "La cuota está cobrada: deshaz el cobro antes de modificarla o anularla."
     },
     "hint": {
       "CUSTOMS_VALUE_REQUIRED": "Rellena Valor declarado y Divisa en el panel Aduana del envío y vuelve a generar la etiqueta.",

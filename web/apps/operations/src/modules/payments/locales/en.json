@@ -590,6 +590,29 @@
         "done": "Refund sent.",
         "awaiting": "Another person must approve it, under “Refunds”."
       }
+    },
+    "installment": {
+      "add": "Add instalment",
+      "edit": "Edit instalment",
+      "remove": "Cancel instalment",
+      "add_title": "New instalment",
+      "edit_title": "Edit instalment",
+      "due": "Due date",
+      "amount": "Amount",
+      "method": "Payment method",
+      "total_hint": "Invoice total: {total}",
+      "saved": "Instalment saved.",
+      "removed": "Instalment cancelled.",
+      "remove_confirm": "Cancel this instalment?",
+      "gap_missing": "{amount} still to be allocated",
+      "gap_over": "Instalments exceed the total by {amount}",
+      "problem": {
+        "date_required": "Enter the due date.",
+        "date_invalid": "The date is not valid.",
+        "amount_required": "Enter the amount.",
+        "amount_zero": "The amount cannot be zero.",
+        "sign_mismatch": "The amount must have the same sign as the invoice total."
+      }
     }
   }
 }
