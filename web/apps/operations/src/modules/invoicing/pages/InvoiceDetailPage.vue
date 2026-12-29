@@ -121,6 +121,15 @@
         {{ t("invoicing.actions.recalculate") }}
       </v-btn>
       <v-btn
+        v-if="isTmwe && canTransmit(caps, audience())"
+        variant="tonal"
+        color="warning"
+        prepend-icon="mdi-state-machine"
+        @click="openSdiOverride"
+      >
+        {{ t("invoicing.sdi_override.button") }}
+      </v-btn>
+      <v-btn
         v-if="canTransmit(caps, audience())"
         variant="tonal"
         prepend-icon="mdi-email-outline"
@@ -560,6 +569,14 @@
       <WhyPanel v-if="store.id" :invoice-id="store.id" />
     </v-container>
 
+    <InvoiceSdiOverrideDialog
+      v-if="isTmwe && canTransmit(caps, audience())"
+      v-model="sdiOverrideOpen"
+      :current="inv?.stato_sdi ?? 'N'"
+      :saving="store.saving"
+      :error="sdiOverrideError"
+      @save="saveSdiOverride"
+    />
     <InvoiceEmailDialog
       v-if="canTransmit(caps, audience()) && store.id"
       v-model="emailOpen"
@@ -630,6 +647,8 @@ import {
   type ShipmentRecapGroup,
 } from "../services/invoice.service";
 import CreditNoteDialog from "../components/invoice/CreditNoteDialog.vue";
+import InvoiceSdiOverrideDialog from "../components/invoice/InvoiceSdiOverrideDialog.vue";
+import type { ManualSdiState } from "../services/einvoice.service";
 import InvoiceEmailDialog from "../components/invoice/InvoiceEmailDialog.vue";
 import InvoiceHeaderDialog from "../components/invoice/InvoiceHeaderDialog.vue";
 import InvoiceLineDialog from "../components/invoice/InvoiceLineDialog.vue";
@@ -666,6 +685,26 @@ async function saveAlfanum(): Promise<void> {
 
 /* ── Edición de cabecera y líneas (factura no transmitida) ── */
 const canEdit = computed(() => caps.canWrite && !store.locked);
+const isTmwe = computed(() => Boolean(window.__TMWE_OPERATIONS__?.isTmwe));
+const sdiOverrideOpen = ref(false);
+const sdiOverrideError = ref<string | null>(null);
+function openSdiOverride(): void {
+  sdiOverrideError.value = null;
+  sdiOverrideOpen.value = true;
+}
+async function saveSdiOverride(p: {
+  state: ManualSdiState;
+  reason: string;
+}): Promise<void> {
+  sdiOverrideError.value = null;
+  try {
+    await store.overrideSdi(p.state, p.reason);
+    sdiOverrideOpen.value = false;
+    toasts.push("success", t("invoicing.sdi_override.done"));
+  } catch (e) {
+    sdiOverrideError.value = localizedErrorText(e, { t, te });
+  }
+}
 const emailOpen = ref(false);
 function onEmailSent(to: string[]): void {
   toasts.push("success", t("invoicing.email.queued", { to: to.join(", ") }));

@@ -1439,6 +1439,16 @@
       "history_empty": "Deze factuur is nog niet per e-mail verstuurd.",
       "send": "Versturen",
       "queued": "Factuur in de wachtrij om naar {to} te sturen."
+    },
+    "sdi_override": {
+      "button": "SDI-status handmatig",
+      "title": "SDI-status handmatig instellen",
+      "hint": "Alleen voor SDI-antwoorden die op een andere manier binnenkwamen (PEC, portaal van de tussenpersoon). Huidige status: {current}. Wordt als handmatige wijziging vastgelegd.",
+      "state": "Nieuwe status",
+      "reason": "Reden",
+      "reason_hint": "Verplicht: wordt in het SDI-logboek bewaard.",
+      "apply": "Toepassen",
+      "done": "SDI-status bijgewerkt."
     }
   }
 }

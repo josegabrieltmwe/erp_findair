@@ -151,7 +151,8 @@
       "COD_REPORT_RECIPIENT_NOT_ALLOWED": "You can only send to the client billing recipients.",
       "COD_REPORT_CREATE_FAILED": "The report could not be created.",
       "COD_REPORT_CONFLICT": "Another operator reported some of these shipments in the meantime. Nothing was sent; reload the list.",
-      "INVOICE_LOCKED": "The invoice has already been transmitted and cannot be changed. To correct it, issue a credit note."
+      "INVOICE_LOCKED": "The invoice has already been transmitted and cannot be changed. To correct it, issue a credit note.",
+      "SDI_TRANSITION_ERROR": "The current SDI status does not allow that change."
     },
     "hint": {
       "CUSTOMS_VALUE_REQUIRED": "Fill in Declared value and Currency in the Customs panel of the shipment, then generate the label again.",

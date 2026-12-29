@@ -1439,6 +1439,16 @@
       "history_empty": "Questa fattura non è ancora stata inviata per e-mail.",
       "send": "Invia",
       "queued": "Fattura in coda per l'invio a {to}."
+    },
+    "sdi_override": {
+      "button": "Stato SDI manuale",
+      "title": "Imposta lo stato SDI a mano",
+      "hint": "Solo per risposte dello SDI arrivate per altra via (PEC, portale dell'intermediario). Stato attuale: {current}. Viene registrato come modifica manuale.",
+      "state": "Nuovo stato",
+      "reason": "Motivo",
+      "reason_hint": "Obbligatorio: resta nel registro SDI.",
+      "apply": "Applica",
+      "done": "Stato SDI aggiornato."
     }
   }
 }

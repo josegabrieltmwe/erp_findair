@@ -1439,6 +1439,16 @@
       "history_empty": "This invoice has not been e-mailed yet.",
       "send": "Send",
       "queued": "Invoice queued to be sent to {to}."
+    },
+    "sdi_override": {
+      "button": "Set SDI status manually",
+      "title": "Set the SDI status manually",
+      "hint": "Only for SDI replies that arrived another way (PEC, intermediary portal). Current status: {current}. It is recorded as a manual change.",
+      "state": "New status",
+      "reason": "Reason",
+      "reason_hint": "Required: it is kept in the SDI log.",
+      "apply": "Apply",
+      "done": "SDI status updated."
     }
   }
 }

@@ -6,7 +6,11 @@ import {
   type InvoiceHeaderPatch,
   type InvoiceLinePatch,
 } from "../services/invoice.service";
-import { einvoiceService, type SdiStatus } from "../services/einvoice.service";
+import {
+  einvoiceService,
+  type ManualSdiState,
+  type SdiStatus,
+} from "../services/einvoice.service";
 import { useToastStore } from "./toast.store";
 import { capabilities, audience } from "../services/http";
 import { canTransmit } from "../services/invoiceActions";
@@ -157,6 +161,21 @@ export const useInvoiceStore = defineStore("invoice", () => {
     }
   }
 
+  /** Estado SDI fijado a mano por TMWE. Lanza si el API lo rechaza (transición no válida, sin permiso…). */
+  async function overrideSdi(
+    state: ManualSdiState,
+    reason: string,
+  ): Promise<void> {
+    if (!id.value) return;
+    saving.value = true;
+    try {
+      await einvoiceService.overrideSdi(id.value, state, reason);
+      await load(id.value);
+    } finally {
+      saving.value = false;
+    }
+  }
+
   function reset(): void {
     ctrl?.abort();
     invoice.value = null;
@@ -179,6 +198,7 @@ export const useInvoiceStore = defineStore("invoice", () => {
     editHeader,
     saveLine,
     removeLine,
+    overrideSdi,
     reset,
   };
 });
