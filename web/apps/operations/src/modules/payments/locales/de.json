@@ -590,6 +590,29 @@
         "done": "Erstattung gesendet.",
         "awaiting": "Eine andere Person muss sie unter „Erstattungen“ freigeben."
       }
+    },
+    "installment": {
+      "add": "Rate hinzufügen",
+      "edit": "Rate bearbeiten",
+      "remove": "Rate stornieren",
+      "add_title": "Neue Rate",
+      "edit_title": "Rate bearbeiten",
+      "due": "Fälligkeit",
+      "amount": "Betrag",
+      "method": "Zahlungsart",
+      "total_hint": "Rechnungssumme: {total}",
+      "saved": "Rate gespeichert.",
+      "removed": "Rate storniert.",
+      "remove_confirm": "Diese Rate stornieren?",
+      "gap_missing": "Noch zu verteilen: {amount}",
+      "gap_over": "Die Raten übersteigen die Summe um {amount}",
+      "problem": {
+        "date_required": "Fälligkeit angeben.",
+        "date_invalid": "Das Datum ist ungültig.",
+        "amount_required": "Betrag angeben.",
+        "amount_zero": "Der Betrag darf nicht null sein.",
+        "sign_mismatch": "Das Vorzeichen muss dem der Rechnungssumme entsprechen."
+      }
     }
   }
 }

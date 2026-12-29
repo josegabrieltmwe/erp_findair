@@ -590,6 +590,29 @@
         "done": "Reembolso enviado.",
         "awaiting": "Pendiente de que lo apruebe otra persona, en «Reembolsos»."
       }
+    },
+    "installment": {
+      "add": "Añadir cuota",
+      "edit": "Editar cuota",
+      "remove": "Anular cuota",
+      "add_title": "Nueva cuota",
+      "edit_title": "Editar cuota",
+      "due": "Vencimiento",
+      "amount": "Importe",
+      "method": "Método de pago",
+      "total_hint": "Total de la factura: {total}",
+      "saved": "Cuota guardada.",
+      "removed": "Cuota anulada.",
+      "remove_confirm": "¿Anular esta cuota?",
+      "gap_missing": "Faltan por repartir {amount}",
+      "gap_over": "Las cuotas superan el total en {amount}",
+      "problem": {
+        "date_required": "Indica el vencimiento.",
+        "date_invalid": "La fecha no es válida.",
+        "amount_required": "Indica el importe.",
+        "amount_zero": "El importe no puede ser cero.",
+        "sign_mismatch": "El signo del importe debe ser el del total de la factura."
+      }
     }
   }
 }

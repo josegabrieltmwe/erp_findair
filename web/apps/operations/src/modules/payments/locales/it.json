@@ -590,6 +590,29 @@
         "done": "Rimborso inviato.",
         "awaiting": "Deve approvarlo un’altra persona, in «Rimborsi»."
       }
+    },
+    "installment": {
+      "add": "Aggiungi rata",
+      "edit": "Modifica rata",
+      "remove": "Annulla rata",
+      "add_title": "Nuova rata",
+      "edit_title": "Modifica rata",
+      "due": "Scadenza",
+      "amount": "Importo",
+      "method": "Metodo di pagamento",
+      "total_hint": "Totale della fattura: {total}",
+      "saved": "Rata salvata.",
+      "removed": "Rata annullata.",
+      "remove_confirm": "Annullare questa rata?",
+      "gap_missing": "Mancano {amount} da ripartire",
+      "gap_over": "Le rate superano il totale di {amount}",
+      "problem": {
+        "date_required": "Indica la scadenza.",
+        "date_invalid": "La data non è valida.",
+        "amount_required": "Indica l'importo.",
+        "amount_zero": "L'importo non può essere zero.",
+        "sign_mismatch": "Il segno dell'importo deve essere quello del totale della fattura."
+      }
     }
   }
 }

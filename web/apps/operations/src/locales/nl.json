@@ -158,7 +158,8 @@
       "EINVOICE_ZIP_LIMIT": "De documenten overschrijden de maximale ZIP-grootte. Verminder het aantal facturen.",
       "SCHEDULE_ALREADY_PAID": "Wat al is ontvangen dekt het factuurtotaal: er is niets om opnieuw te genereren.",
       "SUPPLIER_INVOICE_FILE_INVALID": "Het bestand is ongeldig (type, grootte of inhoud).",
-      "SUPPLIER_INVOICE_FILE_STORE_FAILED": "Het bestand kon niet worden opgeslagen. Probeer het opnieuw."
+      "SUPPLIER_INVOICE_FILE_STORE_FAILED": "Het bestand kon niet worden opgeslagen. Probeer het opnieuw.",
+      "PAYMENT_CLOSED": "De termijn is ontvangen: maak de ontvangst eerst ongedaan voordat je hem wijzigt of annuleert."
     },
     "hint": {
       "CUSTOMS_VALUE_REQUIRED": "Vul Aangegeven waarde en Valuta in het paneel Douane van de zending in en maak het label opnieuw.",
