@@ -43,7 +43,7 @@
       "prepared": "Inviata al Copilot"
     },
     "dock": {"title": "Copilota (Ctrl + .)", "close": "Chiudi", "expand": "Espandi", "reduce": "Riduci", "resize": "Cambia larghezza", "context": "Contesto: {route}", "selected": "{n} selezionate", "drop_context": "Non inviare il contesto di questa schermata"},
-    "view": {"filter": "Filtra", "export": "Esporta CSV", "open": "Apri", "count": "{shown} di {total}", "truncated": "elenco troncato", "previous": "Pagina precedente", "next": "Pagina successiva", "col": {"id": "ID", "type": "tipo", "title": "titolo", "subtitle": "dettaglio", "label": "nome", "status": "stato", "client": "cliente", "cliente": "cliente", "awb": "AWB", "date": "data"}},
+    "view": {"filter": "Filtra", "export": "Esporta CSV", "open": "Apri", "count": "{shown} di {total}", "truncated": "elenco troncato", "previous": "Pagina precedente", "next": "Pagina successiva", "col": {"sub": "dettaglio", "id": "ID", "type": "tipo", "title": "titolo", "subtitle": "dettaglio", "label": "nome", "status": "stato", "client": "cliente", "cliente": "cliente", "awb": "AWB", "date": "data"}},
     "voice_agent": {
       "idle": "Assistente vocale",
       "requesting_permission": "Richiesta microfono…",

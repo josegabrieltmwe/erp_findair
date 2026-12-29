@@ -43,7 +43,7 @@
       "prepared": "Naar de Copilot gestuurd"
     },
     "dock": {"title": "Copilot (Ctrl + .)", "close": "Sluiten", "expand": "Vergroten", "reduce": "Verkleinen", "resize": "Breedte wijzigen", "context": "Context: {route}", "selected": "{n} geselecteerd", "drop_context": "Context van dit scherm niet versturen"},
-    "view": {"filter": "Filteren", "export": "CSV exporteren", "open": "Openen", "count": "{shown} van {total}", "truncated": "lijst ingekort", "previous": "Vorige pagina", "next": "Volgende pagina", "col": {"id": "ID", "type": "type", "title": "titel", "subtitle": "detail", "label": "naam", "status": "status", "client": "klant", "cliente": "klant", "awb": "AWB", "date": "datum"}},
+    "view": {"filter": "Filteren", "export": "CSV exporteren", "open": "Openen", "count": "{shown} van {total}", "truncated": "lijst ingekort", "previous": "Vorige pagina", "next": "Volgende pagina", "col": {"sub": "detail", "id": "ID", "type": "type", "title": "titel", "subtitle": "detail", "label": "naam", "status": "status", "client": "klant", "cliente": "klant", "awb": "AWB", "date": "datum"}},
     "voice_agent": {
       "idle": "Spraakassistent",
       "requesting_permission": "Microfoon aanvragen…",

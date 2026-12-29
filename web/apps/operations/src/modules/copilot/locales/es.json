@@ -43,7 +43,7 @@
       "prepared": "Enviada al Copilot"
     },
     "dock": {"title": "Copiloto (Ctrl + .)", "close": "Cerrar", "expand": "Ampliar", "reduce": "Reducir", "resize": "Cambiar ancho", "context": "Contexto: {route}", "selected": "{n} seleccionadas", "drop_context": "No enviar el contexto de esta pantalla"},
-    "view": {"filter": "Filtrar", "export": "Exportar CSV", "open": "Abrir", "count": "{shown} de {total}", "truncated": "lista recortada", "previous": "Página anterior", "next": "Página siguiente", "col": {"id": "ID", "type": "tipo", "title": "título", "subtitle": "detalle", "label": "nombre", "status": "estado", "client": "cliente", "cliente": "cliente", "awb": "AWB", "date": "fecha"}},
+    "view": {"filter": "Filtrar", "export": "Exportar CSV", "open": "Abrir", "count": "{shown} de {total}", "truncated": "lista recortada", "previous": "Página anterior", "next": "Página siguiente", "col": {"sub": "detalle", "id": "ID", "type": "tipo", "title": "título", "subtitle": "detalle", "label": "nombre", "status": "estado", "client": "cliente", "cliente": "cliente", "awb": "AWB", "date": "fecha"}},
     "voice_agent": {
       "idle": "Asistente de voz",
       "requesting_permission": "Pidiendo micrófono…",
