@@ -122,6 +122,14 @@
       </v-btn>
       <v-btn
         v-if="canTransmit(caps, audience())"
+        variant="tonal"
+        prepend-icon="mdi-email-outline"
+        @click="emailOpen = true"
+      >
+        {{ t("invoicing.email.button") }}
+      </v-btn>
+      <v-btn
+        v-if="canTransmit(caps, audience())"
         color="primary"
         prepend-icon="mdi-send"
         :disabled="store.locked"
@@ -552,6 +560,12 @@
       <WhyPanel v-if="store.id" :invoice-id="store.id" />
     </v-container>
 
+    <InvoiceEmailDialog
+      v-if="canTransmit(caps, audience()) && store.id"
+      v-model="emailOpen"
+      :invoice-id="store.id"
+      @sent="onEmailSent"
+    />
     <InvoiceHeaderDialog
       v-if="canEdit && inv"
       v-model="headerOpen"
@@ -616,6 +630,7 @@ import {
   type ShipmentRecapGroup,
 } from "../services/invoice.service";
 import CreditNoteDialog from "../components/invoice/CreditNoteDialog.vue";
+import InvoiceEmailDialog from "../components/invoice/InvoiceEmailDialog.vue";
 import InvoiceHeaderDialog from "../components/invoice/InvoiceHeaderDialog.vue";
 import InvoiceLineDialog from "../components/invoice/InvoiceLineDialog.vue";
 import ConfirmDialog from "@shared/ui/ConfirmDialog.vue";
@@ -651,6 +666,10 @@ async function saveAlfanum(): Promise<void> {
 
 /* ── Edición de cabecera y líneas (factura no transmitida) ── */
 const canEdit = computed(() => caps.canWrite && !store.locked);
+const emailOpen = ref(false);
+function onEmailSent(to: string[]): void {
+  toasts.push("success", t("invoicing.email.queued", { to: to.join(", ") }));
+}
 const headerOpen = ref(false);
 const lineOpen = ref(false);
 const lineEditing = ref<InvoiceLine | null>(null);

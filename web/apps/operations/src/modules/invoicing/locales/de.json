@@ -1426,6 +1426,19 @@
         "fiscal_year": "Das Geschäftsjahr der Rechnung kann nicht geändert werden.",
         "date_order": "Das Datum stört die zeitliche Reihenfolge der Serie."
       }
+    },
+    "email": {
+      "button": "Per E-Mail senden",
+      "title": "Rechnung per E-Mail senden",
+      "loading": "Empfänger werden geladen…",
+      "recipients": "Wird gesendet an",
+      "recipients_hint": "Nur Adressen, die beim Kunden hinterlegt sind (Rechnungsadresse und Buchhaltungskontakte). Entferne das Häkchen bei Empfängern, die sie nicht erhalten sollen.",
+      "no_recipients": "Der Kunde hat weder eine Rechnungs-E-Mail noch einen Buchhaltungskontakt. Lege eine in der Kundenakte an, um die Rechnung senden zu können.",
+      "choose_one": "Wähle mindestens einen Empfänger.",
+      "history": "Frühere Sendungen",
+      "history_empty": "Diese Rechnung wurde noch nicht per E-Mail gesendet.",
+      "send": "Senden",
+      "queued": "Rechnung zum Versand an {to} eingereiht."
     }
   }
 }

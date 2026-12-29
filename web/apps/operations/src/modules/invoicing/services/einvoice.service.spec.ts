@@ -1,0 +1,20 @@
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("./http", () => ({ http: vi.fn() }));
+
+import { buildSendEmailBody } from "./einvoice.service";
+
+describe("buildSendEmailBody", () => {
+  it("sin destinatarios elegidos no manda `to` (el API usa todos los del cliente)", () => {
+    expect(buildSendEmailBody(7)).toEqual({ id: 7, send_email: 1 });
+    expect(buildSendEmailBody(7, [])).toEqual({ id: 7, send_email: 1 });
+    expect("to" in buildSendEmailBody(7, [])).toBe(false);
+  });
+  it("con un subconjunto lo manda tal cual", () => {
+    expect(buildSendEmailBody(7, ["a@x.it"])).toEqual({
+      id: 7,
+      send_email: 1,
+      to: ["a@x.it"],
+    });
+  });
+});
