@@ -142,6 +142,7 @@
           :selected="selectedRowsForList"
           mode="paginated"
           :sort-key-map="{}"
+          :no-data-text="t(`invoicing.envios.empty.${store.tab}`)"
           :selectable="store.tab === 'listas' && store.puedeEnviar"
           @update:selected="onSelectedChange"
         >
@@ -351,12 +352,6 @@
             </div>
           </template>
         </ListingDataView>
-        <div
-          v-if="!store.items.length && !store.loading"
-          class="text-medium-emphasis py-6 text-center"
-        >
-          {{ t(`invoicing.envios.empty.${store.tab}`) }}
-        </div>
       </div>
     </div>
 

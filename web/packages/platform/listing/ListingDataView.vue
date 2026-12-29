@@ -67,6 +67,7 @@
         hover
         :show-select="selectable"
         :item-selectable="itemSelectable"
+        :no-data-text="noDataText"
         return-object
         item-value="id"
         :value-comparator="sameRow"
@@ -192,6 +193,8 @@ const props = withDefaults(
      * P. ej. pagos: las cuotas ya cobradas no entran en un cobro masivo.
      */
     itemSelectable?: (row: Record<string, unknown>) => boolean;
+    /** Texto de «sin filas» del modo paginado. OPCIONAL: sin él, el de Vuetify. */
+    noDataText?: string;
     /**
      * Identidad de fila para el `:key` del v-for. OPCIONAL: sin ella se sigue
      * usando `row.id`, asi que los 25 consumidores actuales no cambian.
@@ -214,7 +217,7 @@ const props = withDefaults(
      */
     rowClass?: (row: Record<string, unknown>) => string | undefined;
   }>(),
-  { selectable: true, itemSelectable: undefined, rowKey: undefined, activeRowId: null, rowClass: undefined },
+  { selectable: true, itemSelectable: undefined, noDataText: undefined, rowKey: undefined, activeRowId: null, rowClass: undefined },
 );
 
 /**

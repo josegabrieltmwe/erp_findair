@@ -130,6 +130,11 @@
             :mode="viewMode"
             :sort-key-map="sortKeyMap"
             :selectable="false"
+            :no-data-text="
+              rows.length
+                ? t('payments.aging.no_match')
+                : t('payments.list.empty')
+            "
             @update:mode="viewMode = $event"
             @row-click="onCustomerRow"
           >
@@ -149,16 +154,6 @@
               >
             </template>
           </ListingDataView>
-          <div
-            v-if="!filteredRows.length"
-            class="aging-empty text-medium-emphasis"
-          >
-            {{
-              rows.length
-                ? t("payments.aging.no_match")
-                : t("payments.list.empty")
-            }}
-          </div>
         </div>
       </v-card>
     </template>
@@ -343,9 +338,5 @@ onMounted(() => void store.load());
   flex-direction: column;
   height: clamp(420px, 62vh, 760px);
   position: relative;
-}
-.aging-empty {
-  padding: 16px;
-  text-align: center;
 }
 </style>
