@@ -1426,6 +1426,19 @@
         "fiscal_year": "Het boekjaar van de factuur kan niet worden gewijzigd.",
         "date_order": "De datum verstoort de chronologische volgorde van de reeks."
       }
+    },
+    "email": {
+      "button": "Per e-mail versturen",
+      "title": "Factuur per e-mail versturen",
+      "loading": "Ontvangers laden…",
+      "recipients": "Wordt verzonden naar",
+      "recipients_hint": "Alleen adressen die bij de klant bekend zijn (factuuradres en boekhoudcontacten). Vink uit wie de factuur niet moet ontvangen.",
+      "no_recipients": "De klant heeft geen factuur-e-mail of boekhoudcontact. Voeg er een toe in het klantdossier om de factuur te kunnen versturen.",
+      "choose_one": "Selecteer minstens één ontvanger.",
+      "history": "Eerdere verzendingen",
+      "history_empty": "Deze factuur is nog niet per e-mail verstuurd.",
+      "send": "Versturen",
+      "queued": "Factuur in de wachtrij om naar {to} te sturen."
     }
   }
 }

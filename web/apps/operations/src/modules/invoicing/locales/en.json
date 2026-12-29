@@ -1426,6 +1426,19 @@
         "fiscal_year": "The fiscal year of the invoice cannot be changed.",
         "date_order": "The date breaks the chronological order of the series."
       }
+    },
+    "email": {
+      "button": "Send by e-mail",
+      "title": "Send the invoice by e-mail",
+      "loading": "Loading recipients…",
+      "recipients": "Will be sent to",
+      "recipients_hint": "Only addresses on record for the client (billing site and accounting contacts). Untick those who should not receive it.",
+      "no_recipients": "The client has no billing e-mail or accounting contact. Add one to the client record to be able to send the invoice.",
+      "choose_one": "Select at least one recipient.",
+      "history": "Previous sends",
+      "history_empty": "This invoice has not been e-mailed yet.",
+      "send": "Send",
+      "queued": "Invoice queued to be sent to {to}."
     }
   }
 }

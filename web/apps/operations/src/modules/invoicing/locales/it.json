@@ -1426,6 +1426,19 @@
         "fiscal_year": "Non si può cambiare l'anno fiscale della fattura.",
         "date_order": "La data rompe l'ordine cronologico della serie."
       }
+    },
+    "email": {
+      "button": "Invia per e-mail",
+      "title": "Invia la fattura per e-mail",
+      "loading": "Caricamento destinatari…",
+      "recipients": "Verrà inviata a",
+      "recipients_hint": "Solo indirizzi presenti per il cliente (sede di fatturazione e contatti di contabilità). Deseleziona chi non deve riceverla.",
+      "no_recipients": "Il cliente non ha alcuna e-mail di fatturazione né contatto di contabilità. Aggiungila nella scheda del cliente per poter inviare la fattura.",
+      "choose_one": "Seleziona almeno un destinatario.",
+      "history": "Invii precedenti",
+      "history_empty": "Questa fattura non è ancora stata inviata per e-mail.",
+      "send": "Invia",
+      "queued": "Fattura in coda per l'invio a {to}."
     }
   }
 }

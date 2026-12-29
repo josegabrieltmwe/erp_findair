@@ -43,6 +43,31 @@ export interface SdiStatus {
   timeline: TimelineEvent[];
 }
 
+/** Lo que el API sabe antes de enviar la factura por correo (`api_invoice_einvoice?mail_info=1`). */
+export interface InvoiceMailInfo {
+  recipients: { to: string[]; pec: string[]; bookkeeper: string[] };
+  sends: {
+    id: number;
+    dest_msg: string;
+    esito: string;
+    insert_datetime: string;
+    file1_nome: string | null;
+  }[];
+}
+
+export interface InvoiceMailSent {
+  invoice_id: number;
+  sent_to: string[];
+  attachments?: unknown[];
+  warnings?: string[];
+  docsstory_id?: number | null;
+}
+
+/** `to` omitido = todos los destinatarios que constan del cliente; el API solo admite un subconjunto de ellos. */
+export function buildSendEmailBody(id: number, to?: string[]) {
+  return { id, send_email: 1, ...(to && to.length ? { to } : {}) };
+}
+
 export const einvoiceService = {
   /** PDF binario (base64). */
   pdf(id: number) {
@@ -52,6 +77,31 @@ export const einvoiceService = {
   /** Documento e-invoice del país emisor, para descarga. */
   einvoice(id: number) {
     return http<EInvoiceDoc>(`/api_invoice_einvoice?id=${id}&download=1`);
+  },
+
+  /** Destinatarios que constan del cliente y últimos envíos de esta factura. */
+  async mailInfo(id: number): Promise<InvoiceMailInfo> {
+    const res = await http<{ data: InvoiceMailInfo }>(
+      `/api_invoice_einvoice?id=${id}&mail_info=1`,
+    );
+    const d = res.data;
+    return {
+      recipients: {
+        to: d?.recipients?.to ?? [],
+        pec: d?.recipients?.pec ?? [],
+        bookkeeper: d?.recipients?.bookkeeper ?? [],
+      },
+      sends: d?.sends ?? [],
+    };
+  },
+
+  /** Envía la factura por correo (asíncrono: el API la encola y devuelve a quién). */
+  async sendEmail(id: number, to?: string[]): Promise<InvoiceMailSent> {
+    const res = await http<{ data: InvoiceMailSent }>(
+      `/api_invoice_einvoice?op=send_email`,
+      { method: "POST", body: buildSendEmailBody(id, to) },
+    );
+    return res.data;
   },
 
   /** Estado SDI + timeline + flag locked. */
