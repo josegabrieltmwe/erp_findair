@@ -1489,6 +1489,24 @@
       "download": "Descargar XML",
       "generated": "Autofactura {number} generada.",
       "not_queued": "No entró en la cola de envíos:"
+    },
+    "currency_convert": {
+      "button": "Convertir a euros",
+      "title": "Convertir importe a euros",
+      "intro": "Calcula el neto en euros dividiendo el importe en moneda por la tasa de la fecha elegida (si ese día no hay tasa, se usa la última) y lo guarda en la factura.",
+      "currency": "Moneda",
+      "amount": "Importe en la moneda",
+      "date": "Fecha de la tasa",
+      "date_hint": "Por defecto, la fecha de la factura.",
+      "convert": "Convertir y guardar",
+      "done": "Neto actualizado a {eur} (tasa {rate} {currency}/EUR).",
+      "unchanged": "Sin cambios: el neto ya es {eur} (tasa {rate} {currency}/EUR).",
+      "problem": {
+        "currency_required": "Elige una moneda distinta del euro.",
+        "amount_required": "Indica un importe mayor que cero.",
+        "date_required": "Indica la fecha de la tasa.",
+        "date_invalid": "La fecha no es válida."
+      }
     }
   }
 }

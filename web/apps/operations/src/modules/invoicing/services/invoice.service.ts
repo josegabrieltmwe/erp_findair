@@ -422,6 +422,29 @@ export const invoiceService = {
   },
 
   /**
+   * Convierte a euros el importe en otra moneda de una factura de PROVEEDOR con la tasa de la fecha indicada y lo deja
+   * como neto en euros (paridad `fatt_f_form_change.php`). Lanza 409 INVOICE_LOCKED si ya está transmitida.
+   */
+  async convertCurrency(body: Record<string, unknown>): Promise<{
+    currency: string;
+    eur_amount: number;
+    rate: number;
+    old_value: number;
+    updated: boolean;
+  }> {
+    const res = await http<
+      ApiEnvelope<{
+        currency: string;
+        eur_amount: number;
+        rate: number;
+        old_value: number;
+        updated: boolean;
+      }>
+    >("/api_invoice_currency_convert", { method: "POST", body });
+    return res.data;
+  },
+
+  /**
    * Creación de una factura PASIVA (proveedor) con su distribución de coste
    * (quotes, DIV-12) y el número EXTERNO del proveedor (numero_alfanum, DIV-13).
    * Backend: Supplier_Invoice_Controller op=create (register_supplier_invoice).

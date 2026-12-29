@@ -130,6 +130,14 @@
         {{ t("invoicing.sdi_override.button") }}
       </v-btn>
       <v-btn
+        v-if="inv?.tipo_fattura === 'P' && canEdit"
+        variant="tonal"
+        prepend-icon="mdi-currency-eur"
+        @click="convertOpen = true"
+      >
+        {{ t("invoicing.currency_convert.button") }}
+      </v-btn>
+      <v-btn
         v-if="inv?.tipo_fattura === 'P' && canTransmit(caps, audience())"
         variant="tonal"
         prepend-icon="mdi-file-swap-outline"
@@ -598,6 +606,13 @@
       :error="sdiOverrideError"
       @save="saveSdiOverride"
     />
+    <CurrencyConvertDialog
+      v-if="inv?.tipo_fattura === 'P' && canEdit && store.id"
+      v-model="convertOpen"
+      :invoice-id="store.id"
+      :invoice-date="String(inv.data_fattura)"
+      @converted="store.load(store.id)"
+    />
     <AutofacturaDialog
       v-if="
         inv?.tipo_fattura === 'P' && canTransmit(caps, audience()) && store.id
@@ -679,6 +694,7 @@ import CreditNoteDialog from "../components/invoice/CreditNoteDialog.vue";
 import InvoiceSdiOverrideDialog from "../components/invoice/InvoiceSdiOverrideDialog.vue";
 import type { ManualSdiState } from "../services/einvoice.service";
 import InvoiceEmailDialog from "../components/invoice/InvoiceEmailDialog.vue";
+import CurrencyConvertDialog from "../components/invoice/CurrencyConvertDialog.vue";
 import AutofacturaDialog from "../components/invoice/AutofacturaDialog.vue";
 import InvoiceHeaderDialog from "../components/invoice/InvoiceHeaderDialog.vue";
 import InvoiceLineDialog from "../components/invoice/InvoiceLineDialog.vue";
@@ -738,6 +754,7 @@ async function saveSdiOverride(p: {
 }
 const emailOpen = ref(false);
 const autofacturaOpen = ref(false);
+const convertOpen = ref(false);
 function onEmailSent(to: string[]): void {
   toasts.push("success", t("invoicing.email.queued", { to: to.join(", ") }));
 }

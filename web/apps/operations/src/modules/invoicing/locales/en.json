@@ -1489,6 +1489,24 @@
       "download": "Download XML",
       "generated": "Self-invoice {number} generated.",
       "not_queued": "It did not enter the submission queue:"
+    },
+    "currency_convert": {
+      "button": "Convert to euros",
+      "title": "Convert amount to euros",
+      "intro": "Computes the net in euros by dividing the amount in the currency by the rate of the chosen date (if that day has no rate, the latest is used) and saves it on the invoice.",
+      "currency": "Currency",
+      "amount": "Amount in the currency",
+      "date": "Rate date",
+      "date_hint": "Defaults to the invoice date.",
+      "convert": "Convert and save",
+      "done": "Net updated to {eur} (rate {rate} {currency}/EUR).",
+      "unchanged": "No change: the net is already {eur} (rate {rate} {currency}/EUR).",
+      "problem": {
+        "currency_required": "Choose a currency other than the euro.",
+        "amount_required": "Enter an amount greater than zero.",
+        "date_required": "Enter the rate date.",
+        "date_invalid": "The date is not valid."
+      }
     }
   }
 }

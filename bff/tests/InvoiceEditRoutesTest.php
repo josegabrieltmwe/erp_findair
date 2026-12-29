@@ -25,6 +25,7 @@ final class InvoiceEditRoutesTest extends TestCase
             'linea borrar' => ['DELETE', 'api_invoice_details'],
             'validar fecha' => ['POST', 'api_invoice_validate_date'],
             'plazos' => ['POST', 'api_payment_generate_schedule'],
+            'convertir a euros' => ['POST', 'api_invoice_currency_convert'],
             'cuota manual crear' => ['POST', 'api_payments'],
             'cuota manual editar' => ['PUT', 'api_payments'],
             'cuota manual anular' => ['DELETE', 'api_payments'],

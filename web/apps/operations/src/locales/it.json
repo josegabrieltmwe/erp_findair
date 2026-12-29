@@ -179,7 +179,8 @@
       "AUTOFATTURA_XML_INVALIDO": "L'XML generato non supera la validazione.",
       "AUTOFATTURA_NO_GUARDADA": "Impossibile salvare l'autofattura.",
       "FALTA_VALOR_VIGENTE": "Manca una regola fiscale vigente (parametro IVA) per questa data e paese. Chiedi di configurarla.",
-      "AUTOFATTURA_REGLA_FISCAL": "Non è stato possibile applicare la regola fiscale dell'autofattura."
+      "AUTOFATTURA_REGLA_FISCAL": "Non è stato possibile applicare la regola fiscale dell'autofattura.",
+      "RATE_ERROR": "Non c'è un cambio valido per quella valuta."
     },
     "hint": {
       "CUSTOMS_VALUE_REQUIRED": "Compila Valore dichiarato e Valuta nel pannello Dogana della spedizione e genera di nuovo l'etichetta.",

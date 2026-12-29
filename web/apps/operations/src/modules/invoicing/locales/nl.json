@@ -1489,6 +1489,24 @@
       "download": "XML downloaden",
       "generated": "Zelffactuur {number} gemaakt.",
       "not_queued": "Niet in de verzendwachtrij gekomen:"
+    },
+    "currency_convert": {
+      "button": "Omzetten naar euro",
+      "title": "Bedrag omzetten naar euro",
+      "intro": "Berekent het netto bedrag in euro door het bedrag in vreemde valuta te delen door de koers van de gekozen datum (is er die dag geen koers, dan wordt de laatste gebruikt) en slaat het op in de factuur.",
+      "currency": "Valuta",
+      "amount": "Bedrag in de valuta",
+      "date": "Koersdatum",
+      "date_hint": "Standaard de factuurdatum.",
+      "convert": "Omzetten en opslaan",
+      "done": "Netto bijgewerkt naar {eur} (koers {rate} {currency}/EUR).",
+      "unchanged": "Geen wijziging: het netto is al {eur} (koers {rate} {currency}/EUR).",
+      "problem": {
+        "currency_required": "Kies een andere valuta dan de euro.",
+        "amount_required": "Geef een bedrag groter dan nul op.",
+        "date_required": "Geef de koersdatum op.",
+        "date_invalid": "De datum is ongeldig."
+      }
     }
   }
 }

@@ -1489,6 +1489,24 @@
       "download": "XML herunterladen",
       "generated": "Eigenrechnung {number} erzeugt.",
       "not_queued": "Sie kam nicht in die Versandwarteschlange:"
+    },
+    "currency_convert": {
+      "button": "In Euro umrechnen",
+      "title": "Betrag in Euro umrechnen",
+      "intro": "Berechnet den Nettobetrag in Euro, indem der Betrag in Fremdwährung durch den Kurs des gewählten Datums geteilt wird (gibt es an dem Tag keinen Kurs, gilt der letzte), und speichert ihn in der Rechnung.",
+      "currency": "Währung",
+      "amount": "Betrag in der Währung",
+      "date": "Kursdatum",
+      "date_hint": "Standardmäßig das Rechnungsdatum.",
+      "convert": "Umrechnen und speichern",
+      "done": "Netto auf {eur} aktualisiert (Kurs {rate} {currency}/EUR).",
+      "unchanged": "Keine Änderung: Das Netto ist bereits {eur} (Kurs {rate} {currency}/EUR).",
+      "problem": {
+        "currency_required": "Wähle eine andere Währung als den Euro.",
+        "amount_required": "Gib einen Betrag größer als null an.",
+        "date_required": "Gib das Kursdatum an.",
+        "date_invalid": "Das Datum ist ungültig."
+      }
     }
   }
 }

@@ -179,7 +179,8 @@
       "AUTOFATTURA_XML_INVALIDO": "The generated XML does not pass validation.",
       "AUTOFATTURA_NO_GUARDADA": "The self-invoice could not be saved.",
       "FALTA_VALOR_VIGENTE": "A valid tax rule (VAT parameter) is missing for this date and country. Ask for it to be set up.",
-      "AUTOFATTURA_REGLA_FISCAL": "The self-invoice tax rule could not be applied."
+      "AUTOFATTURA_REGLA_FISCAL": "The self-invoice tax rule could not be applied.",
+      "RATE_ERROR": "There is no valid exchange rate for that currency."
     },
     "hint": {
       "CUSTOMS_VALUE_REQUIRED": "Fill in Declared value and Currency in the Customs panel of the shipment, then generate the label again.",
