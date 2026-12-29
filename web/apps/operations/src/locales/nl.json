@@ -463,6 +463,13 @@
       "findair_clients_failed": "De FindAir-applicaties konden niet worden geladen.",
       "findair_open": "FindAir openen als deze gebruiker",
       "err_findair_url": "FindAir kon niet worden geopend. Sta pop-ups toe en probeer het opnieuw."
+    },
+    "currency": {
+      "switch": "Bedragen tonen in",
+      "original": "Oorspronkelijke valuta",
+      "info": "Informatie over de wisselkoers",
+      "note": "Indicatieve bedragen: 1 EUR = {rate} {code} (koers van {date}). Facturen en betalingen blijven in de oorspronkelijke valuta.",
+      "error": "Deze valuta is op dit moment niet beschikbaar."
     }
   },
   "sections": {

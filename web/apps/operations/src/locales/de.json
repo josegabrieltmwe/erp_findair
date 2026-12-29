@@ -463,6 +463,13 @@
       "findair_clients_failed": "Die FindAir-Anwendungen konnten nicht geladen werden.",
       "findair_open": "FindAir als dieser Benutzer öffnen",
       "err_findair_url": "FindAir konnte nicht geöffnet werden. Erlauben Sie Pop-ups und versuchen Sie es erneut."
+    },
+    "currency": {
+      "switch": "Beträge anzeigen in",
+      "original": "Originalwährung",
+      "info": "Informationen zum Wechselkurs",
+      "note": "Ungefähre Beträge: 1 EUR = {rate} {code} (Kurs vom {date}). Rechnungen und Zahlungen bleiben in der Originalwährung.",
+      "error": "Diese Währung ist derzeit nicht verfügbar."
     }
   },
   "sections": {

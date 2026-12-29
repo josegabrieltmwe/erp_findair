@@ -608,3 +608,9 @@ Una expedición abierta que carece de datos para facturarse es «incompleta» y 
 ## AI. Conectados ahora en la barra (2026-12-27) — sin cambios en el API
 
 El menú del usuario (solo personal TMWE, sin suplantación) pide `GET web_presence_online` (ruta BFF `get.web_presence_online`). Usa `enabled`, `users[].user_id`, `user_name`, `id_anagrafica` y `state`. La respuesta trae además IP y navegador por instancia: la SPA no los muestra. Con `presence.enabled: false` en el API (así está en sandbox a 2026-12-27) la sección no aparece.
+
+## AK. Moneda de visualización en el ERP (2026-12-29) — sin cambios en el API
+
+El selector del menú del usuario («Mostrar importes en») pide `GET api_currency_display_rates` (ruta BFF `currency.display_rates`, declarada a mano en `routes.bff.yaml` porque no existe en el backend legado y `routes.spa.yaml` no la genera). Respuesta: `{success, data: {base: "EUR", date, max_age_days, count, rates: [{code, name, rate, rate_date, decimals}]}}`, con `rate` = unidades de la divisa por 1 EUR; solo trae monedas con tasa reciente (7 días por omisión) y EUR siempre a 1. Es de solo lectura y sin parámetros.
+
+El SPA convierte en el navegador con el mismo redondeo que `Display_Rates_Service::convert` (`round(importe / tasa_origen * tasa_destino, decimales_destino)`, mitad hacia arriba) y marca el resultado con «≈». La elección vive solo en `sessionStorage` de la pestaña: no se envía al API ni se guarda. Facturas, cuotas, cobros, reembolsos y pagos online siguen con `formatAmount` en su moneda real (regla D5: un total es de una sola moneda). Pantallas que ya convierten: resultados de la búsqueda de vuelos de cargo (`formatRateAmount` / `formatRateNumber`).

@@ -266,6 +266,15 @@ routes:
     # de catálogos is_secured()=false más arriba).
     check_effective_partner: false
 
+  # Snapshot de tasas EUR para VER importes en otra moneda (solo pantalla; el selector del menú del usuario). Solo
+  # lectura: Currency_Display_Rates_Controller es is_secured() = true (Bearer del usuario), sin parámetros. La
+  # ruta no existe en el backend legado, por eso no la genera routes.spa.yaml y va a mano aquí.
+  - id: currency.display_rates
+    method: GET
+    path: /api_currency_display_rates
+    upstream:
+      action: api_currency_display_rates
+
   # Forzar la actualización diaria de tipos de cambio (reemplaza el disparo manual que el legacy
   # hacía desde valute_exe_ajax.php al crear una divisa nueva). admin_only lo exige la API
   # (Currency_Refresh_Controller::get_authz_policy); el BFF no reimplementa ese techo, solo
