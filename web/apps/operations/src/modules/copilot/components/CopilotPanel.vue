@@ -67,11 +67,7 @@
           v-if="voiceAgent.state.value === 'error'"
           class="text-caption text-error ml-2"
         >
-          {{
-            voiceAgent.errorMessage.value === "unsupported_browser"
-              ? t("copilot.voice_agent.unsupported")
-              : voiceAgent.errorMessage.value
-          }}
+          {{ voiceAgentError }}
         </span>
         <v-spacer />
         <v-chip v-if="store.lastProvider" size="x-small" variant="tonal">
@@ -117,6 +113,11 @@ import { copilotSelection } from "@shared/platform/copilotDock";
 import { useChatStore } from "../stores/chat.store";
 import { useVoice } from "../composables/useVoice";
 import { useCopilotVoiceAgent } from "../composables/useCopilotVoiceAgent";
+import {
+  isRealtimeVoiceEnabled,
+  useCopilotRealtimeVoice,
+  type RealtimeVoiceHandlers,
+} from "../composables/useCopilotRealtimeVoice";
 import { useFileDrop } from "../composables/useFileDrop";
 import ChatBubble from "./ChatBubble.vue";
 import ChatComposer from "./ChatComposer.vue";
@@ -131,7 +132,38 @@ const router = useRouter();
 const route = useRoute();
 const scrollEl = ref<HTMLElement | null>(null);
 const voice = useVoice(locale.value);
-const voiceAgent = useCopilotVoiceAgent();
+// Voz del botón: OpenAI Realtime si el servidor la ofrece a esta persona; si no, el agente ElevenLabs.
+const elevenLabsAgent = useCopilotVoiceAgent();
+const realtimeAgent = useCopilotRealtimeVoice();
+const realtimeOn = ref(false);
+void isRealtimeVoiceEnabled().then((on) => (realtimeOn.value = on));
+const activeAgent = () => (realtimeOn.value ? realtimeAgent : elevenLabsAgent);
+
+let voiceBubbleId = 2_000_000_000 + (Date.now() % 1_000_000_000);
+const realtimeHandlers: RealtimeVoiceHandlers = {
+  context: () => {
+    const { router: _router, locale: lang, currentRoute, selectedIds } = chatContext();
+    return { locale: lang.slice(0, 2), current_route: currentRoute, selected_ids: selectedIds };
+  },
+  add: (role, text, views) => {
+    const id = voiceBubbleId++;
+    store.bubbles.push({ id, role, text, ...(views ? { views } : {}) });
+    return id;
+  },
+  update: (id, text) => {
+    const bubble = store.bubbles.find((b) => b.id === id);
+    if (bubble) bubble.text = text;
+  },
+};
+
+const voiceAgent = {
+  state: computed(() => activeAgent().state.value),
+  mode: computed(() => activeAgent().mode.value),
+  errorMessage: computed(() => activeAgent().errorMessage.value),
+  transcript: elevenLabsAgent.transcript,
+  toggle: () =>
+    realtimeOn.value ? realtimeAgent.toggle(realtimeHandlers) : elevenLabsAgent.toggle(),
+};
 
 const voiceTurn = ref(false);
 
@@ -153,6 +185,13 @@ const voiceAgentLabel = computed(() => {
     default:
       return t("copilot.voice_agent.idle");
   }
+});
+const voiceAgentError = computed(() => {
+  const error = voiceAgent.errorMessage.value;
+  if (error === "unsupported_browser") return t("copilot.voice_agent.unsupported");
+  if (error === "mic_denied") return t("copilot.voice_agent.mic_denied");
+  if (error === "failed") return t("copilot.voice_agent.failed");
+  return error;
 });
 const voiceAgentIcon = computed(() =>
   voiceAgent.state.value === "connected" ? "mdi-phone-hangup" : "mdi-headset",

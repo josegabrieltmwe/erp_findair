@@ -81,7 +81,9 @@
       "speaking": "Hablando…",
       "listening": "Escuchando…",
       "error": "Reintentar asistente de voz",
-      "unsupported": "Tu navegador no soporta conversaciones de voz."
+      "unsupported": "Tu navegador no soporta conversaciones de voz.",
+      "mic_denied": "Se ha denegado el acceso al micrófono.",
+      "failed": "No se ha podido iniciar la conversación de voz."
     },
     "suggestions": {
       "today": "Lístame las expediciones que entraron hoy",
