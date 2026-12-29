@@ -9,6 +9,10 @@ import cargoEs from "@/modules/cargo/locales/es.json";
 import { useCargoStore } from "@cargo/stores/cargo.store";
 import { clientOfferService } from "@cargo/services/client_offer.service";
 import CargoOfferCard from "./CargoOfferCard.vue";
+import {
+  displayCurrency,
+  displaySnapshot,
+} from "@shared/utils/displayCurrencyCore";
 
 const i18n = createI18n({
   legacy: false,
@@ -65,5 +69,37 @@ describe("CargoOfferCard", () => {
     expect(setStatus).toHaveBeenCalledWith(5025135, "A");
     expect(store.load).toHaveBeenCalledWith(5025135);
     wrapper.unmount();
+  });
+
+  it("con moneda de visualización elegida el precio real sigue visible y la equivalencia va al lado", async () => {
+    const row = (code: string, rate: number, decimals: number) => ({
+      code,
+      name: code,
+      rate,
+      rate_date: "2026-12-29",
+      decimals,
+    });
+    displaySnapshot.value = {
+      base: "EUR",
+      date: "2026-12-29",
+      max_age_days: 7,
+      count: 2,
+      rates: [row("EUR", 1, 2), row("USD", 1.0842, 2)],
+    };
+    try {
+      const { wrapper } = render(staff);
+      const price = () =>
+        wrapper.find('[data-testid="cargo-offer-price"]').text();
+      expect(price()).not.toContain("≈");
+      displayCurrency.value = "USD";
+      await flushPromises();
+      expect(price()).toContain("151");
+      expect(price()).toContain("(≈");
+      expect(price()).toMatch(/164[.,]0\d/);
+      wrapper.unmount();
+    } finally {
+      displayCurrency.value = null;
+      displaySnapshot.value = null;
+    }
   });
 });

@@ -13,7 +13,7 @@
           <span class="ms-4 text-medium-emphasis">
             {{ t("invoicing.invoice.summary.count", { count: g.count }) }} ·
             <strong class="text-high-emphasis">{{
-              money(g.importo_netto + g.importo_iva, g.valuta_sigla)
+              moneyEq(g.importo_netto + g.importo_iva, g.valuta_sigla)
             }}</strong>
             <span v-if="g.margine_pct != null"> ({{ g.margine_pct }}%)</span>
           </span>
@@ -48,7 +48,7 @@
                 {{ money(g.importo_iva, g.valuta_sigla) }}
               </td>
               <td class="text-end font-weight-medium">
-                {{ money(g.importo_netto + g.importo_iva, g.valuta_sigla) }}
+                {{ moneyEq(g.importo_netto + g.importo_iva, g.valuta_sigla) }}
               </td>
             </tr>
           </tbody>
@@ -161,7 +161,7 @@
  */
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
-import { formatAmount } from "@shared/utils/format";
+import { formatAmount, formatAmountWithEquivalent } from "@shared/utils/format";
 import type {
   InvoiceAggregateGroup,
   InvoiceListAggregates,
@@ -184,6 +184,11 @@ const hasData = computed(
     byClient.value.length > 0 ||
     byAgent.value.length > 0,
 );
+
+/** Total por moneda: importe real y, con moneda de visualización elegida, su equivalencia (nunca se suman monedas). */
+function moneyEq(v: number, cur: string): string {
+  return formatAmountWithEquivalent(v, cur || "EUR", locale.value);
+}
 
 function money(v: number, cur: string): string {
   return formatAmount(v, cur || "EUR", locale.value);

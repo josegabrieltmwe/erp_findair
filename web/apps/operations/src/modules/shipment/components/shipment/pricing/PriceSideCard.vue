@@ -188,7 +188,7 @@ import type {
   PriceCheck,
   PriceSide,
 } from "@shipment/services/shipment_pricing.service";
-import { formatMoney } from "@shipment/utils/currency";
+import { formatMoneyDisplay as formatMoney } from "@shipment/utils/currency"; // lectura: sigue la moneda de visualización
 
 const props = defineProps<{ title: string; side: PriceSide | null }>();
 

@@ -151,7 +151,7 @@ import {
   type LiveRates,
   type ShipmentPriceComposition,
 } from "@shipment/services/shipment_pricing.service";
-import { formatMoney } from "@shipment/utils/currency";
+import { formatMoneyDisplay as formatMoney } from "@shipment/utils/currency"; // lectura: sigue la moneda de visualización
 import PriceSideCard from "./PriceSideCard.vue";
 
 const props = defineProps<{
