@@ -115,6 +115,7 @@ describe("proformaService", () => {
     expect(await proformaService.generatePdf(7)).toEqual({
       success: false,
       error: "No proforma invoice",
+      notFound: true,
     });
   });
 

@@ -901,6 +901,7 @@
         "save_failed": "Error al guardar",
         "saved": "Proforma guardada",
         "pdf_failed": "Error al generar el PDF",
+        "pdf_not_found": "Proforma no disponible: no existe o no tienes acceso a este envío",
         "header_section": "Datos de la proforma"
       },
       "stato": {

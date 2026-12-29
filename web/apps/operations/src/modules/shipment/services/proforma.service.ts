@@ -168,9 +168,13 @@ export const proformaService = {
    * PDF de la proforma. `api_proforma_file` devuelve el BINARIO (no JSON con
    * `url`): se descarga como blob y se devuelve una URL local para abrirla.
    */
-  async generatePdf(
-    shipment_id: number,
-  ): Promise<{ success: boolean; url?: string; error?: string }> {
+  async generatePdf(shipment_id: number): Promise<{
+    success: boolean;
+    url?: string;
+    error?: string;
+    /** 404: sin proforma, o la expedición no está al alcance del usuario. */
+    notFound?: boolean;
+  }> {
     const base =
       (typeof window !== "undefined" && window.__TMWE_SHIPMENT__?.basePath) ||
       "/bff/v1";
@@ -184,7 +188,11 @@ export const proformaService = {
       const body = (await res.json().catch(() => null)) as {
         detail?: string;
       } | null;
-      return { success: false, error: body?.detail };
+      return {
+        success: false,
+        error: body?.detail,
+        notFound: res.status === 404,
+      };
     }
     const url = URL.createObjectURL(await res.blob());
     setTimeout(() => URL.revokeObjectURL(url), 60_000);

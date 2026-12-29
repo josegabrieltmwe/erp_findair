@@ -901,6 +901,7 @@
         "save_failed": "Opslaan mislukt",
         "saved": "Proforma opgeslagen",
         "pdf_failed": "PDF genereren mislukt",
+        "pdf_not_found": "Proforma niet beschikbaar: deze bestaat niet of u hebt geen toegang tot deze zending",
         "header_section": "Proformagegevens"
       },
       "stato": {

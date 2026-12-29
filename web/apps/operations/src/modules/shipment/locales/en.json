@@ -901,6 +901,7 @@
         "save_failed": "Save failed",
         "saved": "Proforma saved",
         "pdf_failed": "PDF generation failed",
+        "pdf_not_found": "Proforma not available: it does not exist or you do not have access to this shipment",
         "header_section": "Proforma details"
       },
       "stato": {
