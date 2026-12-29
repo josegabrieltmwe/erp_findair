@@ -150,7 +150,8 @@
       "COD_REPORT_TEMPLATE_NOT_FOUND": "Für diesen Kunden gibt es keine COD-Nachrichtenvorlage.",
       "COD_REPORT_RECIPIENT_NOT_ALLOWED": "Der Versand ist nur an die Rechnungsempfänger des Kunden möglich.",
       "COD_REPORT_CREATE_FAILED": "Der Bericht konnte nicht erstellt werden.",
-      "COD_REPORT_CONFLICT": "Ein anderer Bearbeiter hat einige dieser Sendungen inzwischen gemeldet. Es wurde nichts gesendet; lade die Liste neu."
+      "COD_REPORT_CONFLICT": "Ein anderer Bearbeiter hat einige dieser Sendungen inzwischen gemeldet. Es wurde nichts gesendet; lade die Liste neu.",
+      "INVOICE_LOCKED": "Die Rechnung wurde bereits übermittelt und kann nicht geändert werden. Zur Korrektur eine Gutschrift ausstellen."
     },
     "hint": {
       "CUSTOMS_VALUE_REQUIRED": "Trage Deklarierter Wert und Währung im Bereich Zoll der Sendung ein und erstelle das Etikett erneut.",

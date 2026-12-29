@@ -1,6 +1,11 @@
 import { defineStore } from "pinia";
 import { ref, computed } from "vue";
-import { invoiceService, type Invoice } from "../services/invoice.service";
+import {
+  invoiceService,
+  type Invoice,
+  type InvoiceHeaderPatch,
+  type InvoiceLinePatch,
+} from "../services/invoice.service";
 import { einvoiceService, type SdiStatus } from "../services/einvoice.service";
 import { useToastStore } from "./toast.store";
 import { capabilities, audience } from "../services/http";
@@ -97,6 +102,61 @@ export const useInvoiceStore = defineStore("invoice", () => {
     }
   }
 
+  /**
+   * Edición de la cabecera (fecha, descripción, notas). Lanza si el API la rechaza (factura transmitida, fecha fuera de
+   * la serie…): el texto lo muestra la página, que tiene i18n.
+   */
+  async function editHeader(patch: InvoiceHeaderPatch): Promise<void> {
+    if (!id.value || locked.value) return;
+    saving.value = true;
+    try {
+      await invoiceService.update(id.value, patch);
+      await load(id.value);
+    } finally {
+      saving.value = false;
+    }
+  }
+
+  /**
+   * Alta (`lineId` null) o cambio de una línea y recálculo de totales. El API solo suma: si el recálculo falla la
+   * línea ya está guardada, así que se recarga igualmente para que la pantalla no mienta.
+   */
+  async function saveLine(
+    lineId: number | null,
+    patch: InvoiceLinePatch,
+  ): Promise<void> {
+    if (!id.value || locked.value) return;
+    const invoiceId = id.value;
+    saving.value = true;
+    try {
+      try {
+        if (lineId === null) await invoiceService.addLine(invoiceId, patch);
+        else await invoiceService.updateLine(lineId, patch);
+        await invoiceService.recalculate(invoiceId);
+      } finally {
+        await load(invoiceId);
+      }
+    } finally {
+      saving.value = false;
+    }
+  }
+
+  async function removeLine(lineId: number): Promise<void> {
+    if (!id.value || locked.value) return;
+    const invoiceId = id.value;
+    saving.value = true;
+    try {
+      try {
+        await invoiceService.deleteLine(lineId);
+        await invoiceService.recalculate(invoiceId);
+      } finally {
+        await load(invoiceId);
+      }
+    } finally {
+      saving.value = false;
+    }
+  }
+
   function reset(): void {
     ctrl?.abort();
     invoice.value = null;
@@ -116,6 +176,9 @@ export const useInvoiceStore = defineStore("invoice", () => {
     recalculate,
     transmit,
     updateNumeroAlfanum,
+    editHeader,
+    saveLine,
+    removeLine,
     reset,
   };
 });

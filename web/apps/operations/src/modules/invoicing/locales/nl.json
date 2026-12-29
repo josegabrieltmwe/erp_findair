@@ -1395,6 +1395,37 @@
         "stale": "Gewijzigd",
         "missing": "Niet gecontroleerd"
       }
+    },
+    "edit": {
+      "cancel": "Annuleren",
+      "save": "Opslaan",
+      "saved": "Wijzigingen opgeslagen.",
+      "header": {
+        "button": "Kop bewerken",
+        "title": "Factuurkop bewerken",
+        "date_hint": "Alleen binnen hetzelfde boekjaar en zonder de chronologische volgorde van de reeks te verstoren.",
+        "descriz": "Omschrijving",
+        "note": "Notities"
+      },
+      "line": {
+        "add": "Regel toevoegen",
+        "edit": "Regel bewerken",
+        "delete": "Regel verwijderen",
+        "delete_title": "Regel verwijderen?",
+        "delete_body": "De regel wordt van de factuur gehaald en de totalen worden herberekend. Alleen mogelijk zolang de factuur niet is verzonden.",
+        "descriz": "Omschrijving",
+        "descriz_en": "Engelse omschrijving (optioneel)",
+        "saved": "Regel opgeslagen, totalen herberekend.",
+        "deleted": "Regel verwijderd, totalen herberekend."
+      },
+      "err": {
+        "required": "Verplicht.",
+        "number": "Voer een geldig bedrag in.",
+        "rate": "Het tarief moet tussen 0 en 100 liggen.",
+        "date_invalid": "Ongeldige datum.",
+        "fiscal_year": "Het boekjaar van de factuur kan niet worden gewijzigd.",
+        "date_order": "De datum verstoort de chronologische volgorde van de reeks."
+      }
     }
   }
 }

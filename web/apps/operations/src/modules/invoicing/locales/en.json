@@ -1395,6 +1395,37 @@
         "stale": "Changed",
         "missing": "Not checked"
       }
+    },
+    "edit": {
+      "cancel": "Cancel",
+      "save": "Save",
+      "saved": "Changes saved.",
+      "header": {
+        "button": "Edit header",
+        "title": "Edit invoice header",
+        "date_hint": "Only within the same fiscal year and without breaking the chronological order of the series.",
+        "descriz": "Description",
+        "note": "Notes"
+      },
+      "line": {
+        "add": "Add line",
+        "edit": "Edit line",
+        "delete": "Delete line",
+        "delete_title": "Delete the line?",
+        "delete_body": "The line is removed from the invoice and the totals are recalculated. Only possible while the invoice has not been transmitted.",
+        "descriz": "Description",
+        "descriz_en": "English description (optional)",
+        "saved": "Line saved and totals recalculated.",
+        "deleted": "Line deleted and totals recalculated."
+      },
+      "err": {
+        "required": "Required.",
+        "number": "Enter a valid amount.",
+        "rate": "The rate must be between 0 and 100.",
+        "date_invalid": "Invalid date.",
+        "fiscal_year": "The fiscal year of the invoice cannot be changed.",
+        "date_order": "The date breaks the chronological order of the series."
+      }
     }
   }
 }

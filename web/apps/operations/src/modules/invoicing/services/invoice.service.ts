@@ -21,6 +21,9 @@ export interface Invoice {
   numero: string | number;
   numero_alfanum?: string;
   data_fattura: string;
+  /** Descripción y notas de cabecera (editables mientras la factura no esté transmitida). */
+  descriz?: string | null;
+  note?: string | null;
   tipo_fattura: string;
   cod_sdi_TD?: string;
   id_anagrafica: number;
@@ -218,6 +221,34 @@ export interface BillableDiagnostic {
   code: BillableDiagnosticCode;
 }
 
+/** Cabecera editable de una factura emitida (whitelist del API: `USER_UPDATABLE_FIELDS_ACTIVE`). */
+export interface InvoiceHeaderPatch {
+  numero_alfanum?: string;
+  data_fattura?: string;
+  descriz?: string;
+  note?: string;
+}
+
+/** Campos de una línea que el API acepta escribir (`Invoice_Detail_Model::ALLOWED_FIELDS`). */
+export interface InvoiceLinePatch {
+  descriz?: string;
+  descrizEN?: string | null;
+  importo_netto?: number;
+  importo_iva?: number;
+  aliquota_iva?: number | null;
+  cod_iva?: string | null;
+  note?: string | null;
+}
+
+export interface DateValidation {
+  valid: boolean;
+  message?: string;
+}
+
+export function buildValidateDateBody(id: number, dataFattura: string) {
+  return { id, data_fattura: dataFattura };
+}
+
 export const invoiceService = {
   /** Detalle de una factura. */
   async getById(id: number, signal?: AbortSignal): Promise<Invoice> {
@@ -288,15 +319,45 @@ export const invoiceService = {
    * Por ahora solo se usa para numero_alfanum (identificador manual, p. ej.
    * "1938/A", que una nota de credito referencia despues).
    */
-  async update(
-    id: number,
-    patch: Partial<Pick<Invoice, "numero_alfanum">>,
-  ): Promise<Invoice> {
+  async update(id: number, patch: InvoiceHeaderPatch): Promise<Invoice> {
     const res = await http<ApiEnvelope<Invoice>>(`/api_invoices_crud`, {
       method: "PATCH",
       body: { id, ...patch },
     });
     return res.data;
+  },
+
+  /** ¿Cabe esta fecha en la serie (año fiscal y orden cronológico)? Lo decide el servidor. */
+  async validateDate(id: number, dataFattura: string): Promise<DateValidation> {
+    const res = await http<ApiEnvelope<DateValidation>>(
+      `/api_invoice_validate_date`,
+      { method: "POST", body: buildValidateDateBody(id, dataFattura) },
+    );
+    return res.data;
+  },
+
+  /** Alta de una línea (el API pone el cliente de la factura y exige que siga siendo editable). */
+  async addLine(
+    idFattura: number,
+    line: InvoiceLinePatch,
+  ): Promise<InvoiceLine> {
+    const res = await http<ApiEnvelope<InvoiceLine>>(`/api_invoice_details`, {
+      method: "POST",
+      body: { id_fattura: idFattura, tipo_record: "M", ...line },
+    });
+    return res.data;
+  },
+
+  async updateLine(id: number, patch: InvoiceLinePatch): Promise<InvoiceLine> {
+    const res = await http<ApiEnvelope<InvoiceLine>>(`/api_invoice_details`, {
+      method: "PUT",
+      body: { id, ...patch },
+    });
+    return res.data;
+  },
+
+  async deleteLine(id: number): Promise<void> {
+    await http(`/api_invoice_details?id=${id}`, { method: "DELETE" });
   },
 
   /**

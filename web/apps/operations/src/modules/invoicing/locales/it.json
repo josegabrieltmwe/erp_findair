@@ -1395,6 +1395,37 @@
         "stale": "Cambiato",
         "missing": "Non controllato"
       }
+    },
+    "edit": {
+      "cancel": "Annulla",
+      "save": "Salva",
+      "saved": "Modifiche salvate.",
+      "header": {
+        "button": "Modifica intestazione",
+        "title": "Modifica intestazione della fattura",
+        "date_hint": "Solo nello stesso anno fiscale e senza rompere l'ordine cronologico della serie.",
+        "descriz": "Descrizione",
+        "note": "Note"
+      },
+      "line": {
+        "add": "Aggiungi riga",
+        "edit": "Modifica riga",
+        "delete": "Elimina riga",
+        "delete_title": "Eliminare la riga?",
+        "delete_body": "La riga viene tolta dalla fattura e i totali vengono ricalcolati. Possibile solo finché la fattura non è stata trasmessa.",
+        "descriz": "Descrizione",
+        "descriz_en": "Descrizione in inglese (facoltativa)",
+        "saved": "Riga salvata e totali ricalcolati.",
+        "deleted": "Riga eliminata e totali ricalcolati."
+      },
+      "err": {
+        "required": "Obbligatorio.",
+        "number": "Inserisci un importo valido.",
+        "rate": "L'aliquota deve essere tra 0 e 100.",
+        "date_invalid": "Data non valida.",
+        "fiscal_year": "Non si può cambiare l'anno fiscale della fattura.",
+        "date_order": "La data rompe l'ordine cronologico della serie."
+      }
     }
   }
 }
