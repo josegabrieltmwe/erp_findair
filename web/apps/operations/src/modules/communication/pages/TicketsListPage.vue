@@ -1,7 +1,17 @@
 <script setup lang="ts">
-import { computed, onActivated, onDeactivated, onMounted, onUnmounted, ref } from "vue";
+import {
+  computed,
+  onActivated,
+  onDeactivated,
+  onMounted,
+  onUnmounted,
+  ref,
+} from "vue";
 import { useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
+import { storeToRefs } from "pinia";
+import ListingDataView from "@shared/listing/ListingDataView.vue";
+import { usePagedListSource } from "@shared/listing/usePagedListSource";
 
 import { useCommunicationStore } from "../stores/communication.store";
 import { useCommStream } from "../composables/useCommStream";
@@ -15,12 +25,42 @@ const { t } = useI18n();
 const showNewTicket = ref(false);
 const search = ref("");
 
+// Listado común (ListingDataView) sobre el estado paginado del store.
+const { items, total, page, perPage, loadingList } = storeToRefs(store);
+const pageModel = computed({
+  get: () => page.value,
+  set: (n: number) => void store.setPage(n),
+});
+const listSource = usePagedListSource<Conversation>({
+  rows: items,
+  total,
+  page: pageModel,
+  perPage,
+  loading: loadingList,
+  reload: () => store.fetchList(),
+});
+/** Conversación original de una fila del listado (su id es posicional). */
+function conv(item: { id: number }): Conversation {
+  return listSource.rowOf(item.id) as Conversation;
+}
+
 const headers = computed(() => [
   { title: t("communication.list.subject"), key: "subject" },
   { title: t("communication.list.contact"), key: "contact", width: 180 },
   { title: t("communication.list.opened_at"), key: "opened_at", width: 110 },
-  { title: t("communication.list.status"), key: "is_open", width: 100, align: "center" as const },
-  { title: "", key: "unread_count", width: 60, sortable: false, align: "center" as const },
+  {
+    title: t("communication.list.status"),
+    key: "is_open",
+    width: 100,
+    align: "center" as const,
+  },
+  {
+    title: "",
+    key: "unread_count",
+    width: 60,
+    sortable: false,
+    align: "center" as const,
+  },
 ]);
 
 function fmtDate(v: string | null | undefined): string {
@@ -29,8 +69,8 @@ function fmtDate(v: string | null | undefined): string {
   return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString();
 }
 
-function openThread(_evt: unknown, row: { item: Conversation }): void {
-  const idNum = row.item.id.split(":")[1];
+function openThread(row: { id: number }): void {
+  const idNum = conv(row).id.split(":")[1];
   router.push({ name: "communication-thread", params: { id: idNum } });
 }
 
@@ -45,10 +85,6 @@ function refresh(): void {
 
 function onStatusChange(next: ConversationStatusFilter): void {
   void store.setStatus(next);
-}
-
-function onTableOptions(opts: { page: number }): void {
-  if (opts.page !== store.page) void store.setPage(opts.page);
 }
 
 const { start, stop } = useCommStream({
@@ -87,11 +123,21 @@ onUnmounted(stop);
   <div class="communication-list pa-4">
     <div class="d-flex align-center mb-4">
       <h2 class="text-h5">{{ t("communication.list.title") }}</h2>
-      <v-chip v-if="store.unreadTotal > 0" class="ml-3" color="error" size="small" label>
+      <v-chip
+        v-if="store.unreadTotal > 0"
+        class="ml-3"
+        color="error"
+        size="small"
+        label
+      >
         {{ t("communication.list.unread_total", { n: store.unreadTotal }) }}
       </v-chip>
       <v-spacer />
-      <v-btn color="primary" prepend-icon="mdi-plus" @click="showNewTicket = true">
+      <v-btn
+        color="primary"
+        prepend-icon="mdi-plus"
+        @click="showNewTicket = true"
+      >
         {{ t("communication.list.new_ticket") }}
       </v-btn>
     </div>
@@ -111,7 +157,11 @@ onUnmounted(stop);
             @click:clear="refresh"
           >
             <template #append-inner>
-              <v-icon icon="mdi-magnify" style="cursor: pointer" @click="refresh" />
+              <v-icon
+                icon="mdi-magnify"
+                style="cursor: pointer"
+                @click="refresh"
+              />
             </template>
           </v-text-field>
           <v-select
@@ -131,45 +181,72 @@ onUnmounted(stop);
         </div>
       </v-card-text>
 
-      <v-data-table-server
+      <ListingDataView
+        class="tk-list"
+        :source="listSource"
         :headers="headers"
-        :items="store.items"
-        :items-length="store.total"
-        :loading="store.loadingList"
-        :page="store.page"
-        :items-per-page="store.perPage"
-        item-value="id"
-        hover
-        @click:row="openThread"
-        @update:options="onTableOptions"
+        mode="paginated"
+        :selected="[]"
+        :selectable="false"
+        :sort-key-map="{}"
+        :no-data-text="t('common.noData')"
+        @row-click="openThread"
       >
-        <template #[`item.subject`]="{ item }">
-          <span class="font-weight-medium">{{ item.subject || `#${item.id}` }}</span>
+        <template #[`cell.subject`]="{ item }">
+          <span class="font-weight-medium">{{
+            conv(item).subject || `#${conv(item).id}`
+          }}</span>
           <div class="text-caption text-medium-emphasis">
-            {{ item.last_message?.body_preview ?? "" }}
+            {{ conv(item).last_message?.body_preview ?? "" }}
           </div>
         </template>
 
-        <template #[`item.contact`]="{ item }">
-          {{ item.contact?.name ?? "" }}
+        <template #[`cell.contact`]="{ item }">
+          {{ conv(item).contact?.name ?? "" }}
         </template>
 
-        <template #[`item.opened_at`]="{ item }">
-          {{ fmtDate(item.opened_at) }}
+        <template #[`cell.opened_at`]="{ item }">
+          {{ fmtDate(conv(item).opened_at) }}
         </template>
 
-        <template #[`item.is_open`]="{ item }">
-          <v-chip :color="item.is_open ? 'success' : 'grey'" size="small" label>
-            {{ item.is_open ? t("communication.status.open") : t("communication.status.closed") }}
+        <template #[`cell.is_open`]="{ item }">
+          <v-chip
+            :color="conv(item).is_open ? 'success' : 'grey'"
+            size="small"
+            label
+          >
+            {{
+              conv(item).is_open
+                ? t("communication.status.open")
+                : t("communication.status.closed")
+            }}
           </v-chip>
         </template>
 
-        <template #[`item.unread_count`]="{ item }">
-          <v-badge v-if="item.unread_count > 0" :content="item.unread_count" color="error" inline />
+        <template #[`cell.unread_count`]="{ item }">
+          <v-badge
+            v-if="conv(item).unread_count > 0"
+            :content="conv(item).unread_count"
+            color="error"
+            inline
+          />
         </template>
-      </v-data-table-server>
+      </ListingDataView>
     </v-card>
 
     <NewTicketDialog v-model="showNewTicket" @created="onCreated" />
   </div>
 </template>
+
+<style scoped>
+.communication-list {
+  display: flex;
+  flex-direction: column;
+}
+.communication-list > * {
+  flex: 0 0 auto;
+}
+.tk-list {
+  height: clamp(420px, 62vh, 760px);
+}
+</style>

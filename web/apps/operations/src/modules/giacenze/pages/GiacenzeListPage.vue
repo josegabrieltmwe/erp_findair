@@ -148,24 +148,6 @@
         <span class="giac-count-label">{{ t("giacenze.giacenze.title") }}</span>
       </div>
       <v-spacer />
-      <template v-if="selected.length">
-        <span class="giac-selected">{{
-          t("giacenze.giacenze.bulk.selected", { count: selected.length })
-        }}</span>
-        <v-btn
-          color="primary"
-          variant="tonal"
-          prepend-icon="mdi-check-circle-outline"
-          :loading="bulkBusy"
-          data-testid="giac-bulk-close"
-          @click="bulkClose"
-        >
-          {{ t("giacenze.giacenze.bulk.close") }}
-        </v-btn>
-        <v-btn variant="text" @click="selected = []">{{
-          t("giacenze.giacenze.bulk.clear")
-        }}</v-btn>
-      </template>
       <v-btn
         v-if="isTmwe"
         variant="tonal"
@@ -191,48 +173,68 @@
     </div>
 
     <!-- ── Tabla ───────────────────────────────────────────────────── -->
-    <v-data-table
-      v-model="selected"
-      :headers="headers"
-      :items="store.items"
-      :loading="store.loading"
-      item-value="id"
-      show-select
+    <ListingDataView
       class="giac-table"
-      hover
-      :row-props="rowProps"
-      @click:row="onRowClick"
+      :source="listSource"
+      :headers="headers as unknown as DataTableHeader[]"
+      mode="paginated"
+      :selected="selectedRows"
+      :sort-key-map="{}"
+      :row-class="rowClassOf"
+      :no-data-text="emptyText"
+      @update:selected="onSelect"
+      @row-click="(r) => openEdit(g(r))"
     >
-      <template #no-data>
-        <p class="giac-empty" data-testid="giac-empty">{{ emptyText }}</p>
+      <template #bulk-actions>
+        <v-btn
+          color="primary"
+          variant="tonal"
+          size="small"
+          prepend-icon="mdi-check-circle-outline"
+          :loading="bulkBusy"
+          data-testid="giac-bulk-close"
+          @click="bulkClose"
+        >
+          {{ t("giacenze.giacenze.bulk.close") }}
+        </v-btn>
       </template>
 
-      <template #[`item.id_spedizione`]="{ item }">
+      <template #[`cell.id_spedizione`]="{ item }">
         <a
-          v-if="item.id_spedizione"
+          v-if="g(item).id_spedizione"
           class="giac-link"
-          :href="detailHref('shipment', item.id_spedizione)"
+          :href="detailHref('shipment', g(item).id_spedizione)"
           :title="t('giacenze.giacenze.openShipment')"
           @click.stop
-          >{{ item.id_spedizione }}</a
+          >{{ g(item).id_spedizione }}</a
         >
         <span v-else>—</span>
       </template>
 
-      <template #[`item.step`]="{ item }">
+      <template #[`cell.cliente_rag_soc`]="{ item }">{{
+        g(item).cliente_rag_soc
+      }}</template>
+      <template #[`cell.tracking_descr`]="{ item }">{{
+        g(item).tracking_descr
+      }}</template>
+      <template #[`cell.giacenza_gg`]="{ item }">{{
+        g(item).giacenza_gg
+      }}</template>
+
+      <template #[`cell.step`]="{ item }">
         <v-chip
           size="small"
           label
-          :color="stepColor(item)"
-          :data-testid="`giac-step-${item.id}`"
+          :color="stepColor(g(item))"
+          :data-testid="`giac-step-${g(item).id}`"
         >
-          {{ t(`giacenze.giacenze.step.${lifecycleStep(item)}`) }}
+          {{ t(`giacenze.giacenze.step.${lifecycleStep(g(item))}`) }}
         </v-chip>
       </template>
 
-      <template #[`item.cont_cliente_data`]="{ item }">
+      <template #[`cell.cont_cliente_data`]="{ item }">
         <v-chip
-          v-if="hasDate(item.cont_cliente_data)"
+          v-if="hasDate(g(item).cont_cliente_data)"
           size="x-small"
           color="success"
           variant="tonal"
@@ -243,9 +245,9 @@
         }}</v-chip>
       </template>
 
-      <template #[`item.risp_cliente_data`]="{ item }">
+      <template #[`cell.risp_cliente_data`]="{ item }">
         <v-chip
-          v-if="hasDate(item.risp_cliente_data)"
+          v-if="hasDate(g(item).risp_cliente_data)"
           size="x-small"
           color="success"
           variant="tonal"
@@ -256,9 +258,9 @@
         }}</v-chip>
       </template>
 
-      <template #[`item.cont_fornitore_data`]="{ item }">
+      <template #[`cell.cont_fornitore_data`]="{ item }">
         <v-chip
-          v-if="hasDate(item.cont_fornitore_data)"
+          v-if="hasDate(g(item).cont_fornitore_data)"
           size="x-small"
           color="success"
           variant="tonal"
@@ -267,49 +269,39 @@
         <span v-else>—</span>
       </template>
 
-      <template #[`item.operazione`]="{ item }">
+      <template #[`cell.operazione`]="{ item }">
         <button
-          v-if="item.operazione"
+          v-if="g(item).operazione"
           type="button"
           class="filterable"
           :title="t('giacenze.giacenze.filterClick.byOperation')"
-          @click.stop="setFilterFromCell('operazione', item.operazione)"
+          @click.stop="setFilterFromCell('operazione', g(item).operazione)"
         >
           <v-chip
             size="small"
-            :color="operationColor(item.operazione)"
+            :color="operationColor(g(item).operazione)"
             label
             style="cursor: pointer"
           >
-            {{ operationLabel(item.operazione) }}
+            {{ operationLabel(g(item).operazione) }}
           </v-chip>
         </button>
         <span v-else>—</span>
       </template>
 
-      <template #[`item.addebito_riconsegna`]="{ item }">{{
-        formatCharge(item)
+      <template #[`cell.addebito_riconsegna`]="{ item }">{{
+        formatCharge(g(item))
       }}</template>
-      <template #[`item.data_open`]="{ item }">{{
-        formatDate(item.data_open, String(locale))
+      <template #[`cell.data_open`]="{ item }">{{
+        formatDate(g(item).data_open, String(locale))
       }}</template>
-      <template #[`item.data_close`]="{ item }">{{
-        formatDate(item.data_close, String(locale))
+      <template #[`cell.data_close`]="{ item }">{{
+        formatDate(g(item).data_close, String(locale))
       }}</template>
-      <template #[`item.actions`]="{ item }">
-        <span @click.stop><CmRowActions :actions="rowActions(item)" /></span>
+      <template #[`cell.actions`]="{ item }">
+        <span @click.stop><CmRowActions :actions="rowActions(g(item))" /></span>
       </template>
-    </v-data-table>
-
-    <div v-if="pageCount > 1" class="giac-pagination">
-      <v-pagination
-        :model-value="store.page"
-        :length="pageCount"
-        :total-visible="7"
-        density="comfortable"
-        @update:model-value="goToPage"
-      />
-    </div>
+    </ListingDataView>
 
     <GiacenzaCreateDialog v-model="createOpen" @created="onCreated" />
     <GiacenzaEditDialog
@@ -361,6 +353,10 @@ import ListingKpiStrip, {
   type KpiTileDescriptor,
 } from "@shared/listing/ListingKpiStrip.vue";
 import ActiveFilterChips from "@shared/listing/ActiveFilterChips.vue";
+import ListingDataView from "@shared/listing/ListingDataView.vue";
+import { usePagedListSource } from "@shared/listing/usePagedListSource";
+import { storeToRefs } from "pinia";
+import type { DataTableHeader } from "@shared/listing/types";
 import CmRowActions, {
   type RowAction,
 } from "@shared/anagrafiche/components/CmRowActions.vue";
@@ -486,7 +482,33 @@ const headers = computed(() => {
   return cols;
 });
 
-const pageCount = computed(() => store.pagination?.total_pages ?? 1);
+// Listado común (ListingDataView) sobre el estado paginado del store.
+const { items, page, perPage, loading } = storeToRefs(store);
+const pageModel = computed({
+  get: () => page.value,
+  set: (n: number) => goToPage(n),
+});
+const listSource = usePagedListSource<Giacenza>({
+  rows: items,
+  total: computed(() => store.total),
+  page: pageModel,
+  perPage,
+  loading,
+  reload: () => store.fetchList(),
+});
+/** Giacencia original de una fila del listado. */
+function g(item: { id: number }): Giacenza {
+  return listSource.rowOf(item.id) as Giacenza;
+}
+const selectedRows = computed(() =>
+  listSource.rows.filter((r) => selected.value.includes(r.id)),
+);
+function onSelect(rows: Array<{ id: number }>): void {
+  selected.value = rows.map((r) => r.id);
+}
+function rowClassOf(row: Record<string, unknown>): string | undefined {
+  return isStale(row as unknown as Giacenza) ? "giac-row--stale" : undefined;
+}
 
 const agingTiles = computed<KpiTileDescriptor[]>(() => {
   const a = store.aging;
@@ -549,10 +571,6 @@ function stepColor(item: Giacenza): string {
     default:
       return "warning";
   }
-}
-
-function rowProps(data: { item: Giacenza }): Record<string, unknown> {
-  return { class: isStale(data.item) ? "giac-row--stale" : "" };
 }
 
 function queueCount(q: QueueId): number | null {
@@ -694,10 +712,6 @@ function refresh(): void {
     store.fetchAging(),
     store.fetchQueueCounts(),
   ]);
-}
-
-function onRowClick(_e: Event, row: { item: Giacenza }): void {
-  openEdit(row.item);
 }
 
 function openEdit(item: Giacenza): void {
@@ -1037,10 +1051,11 @@ onMounted(() => {
   outline: none;
   box-shadow: 0 0 0 2px rgb(var(--v-theme-primary));
 }
-.giac-pagination {
-  display: flex;
-  justify-content: center;
-  margin-top: 8px;
+.giac-page > * {
+  flex: 0 0 auto;
+}
+.giac-table {
+  height: clamp(420px, 62vh, 760px);
 }
 .giac-autoclose-hint {
   margin-bottom: 16px;

@@ -63,66 +63,70 @@
     />
 
     <!-- ── Tabla ───────────────────────────────────────────── -->
-    <v-data-table
-      :headers="headers"
-      :items="store.items"
-      :loading="store.loading"
-      :no-data-text="t('common.noData')"
-      item-value="id"
+    <ListingDataView
       class="pf-table"
-      hover
+      :source="listSource"
+      :headers="headers"
+      mode="paginated"
+      :selected="[]"
+      :selectable="false"
+      :sort-key-map="{}"
+      :no-data-text="t('common.noData')"
     >
-      <template #[`item.id_spedizione`]="{ item }">
+      <template #[`cell.id`]="{ item }">
+        {{ pf(item).id }}
+      </template>
+
+      <template #[`cell.id_spedizione`]="{ item }">
         <button
-          v-if="item.id_spedizione"
+          v-if="pf(item).id_spedizione"
           type="button"
           class="filterable"
           :title="t('proforma.proforma.filterClick.byShipment')"
-          @click.stop="setFilterFromCell('id_spedizione', item.id_spedizione)"
+          @click.stop="
+            setFilterFromCell('id_spedizione', pf(item).id_spedizione)
+          "
         >
-          {{ item.id_spedizione }}
+          {{ pf(item).id_spedizione }}
         </button>
         <span v-else>—</span>
       </template>
 
-      <template #[`item.iso_paese_origine`]="{ item }">
+      <template #[`cell.data`]="{ item }">
+        {{ pf(item).data }}
+      </template>
+
+      <template #[`cell.iso_paese_origine`]="{ item }">
         <button
-          v-if="item.iso_paese_origine"
+          v-if="pf(item).iso_paese_origine"
           type="button"
           class="filterable"
           :title="t('proforma.proforma.filterClick.byOrigin')"
           @click.stop="
-            setFilterFromCell('iso_paese_origine', item.iso_paese_origine)
+            setFilterFromCell('iso_paese_origine', pf(item).iso_paese_origine)
           "
         >
-          {{ item.iso_paese_origine }}
+          {{ pf(item).iso_paese_origine }}
         </button>
         <span v-else>—</span>
       </template>
 
-      <template #[`item.motivo`]="{ item }">
-        {{ item.motivo_descr || item.motivo || "—" }}
+      <template #[`cell.motivo`]="{ item }">
+        {{ pf(item).motivo_descr || pf(item).motivo || "—" }}
       </template>
 
-      <template #[`item.id_valuta`]="{ item }">
-        {{ item.currency_code || "—" }}
+      <template #[`cell.id_valuta`]="{ item }">
+        {{ pf(item).currency_code || "—" }}
       </template>
 
-      <template #[`item.actions`]="{ item }">
-        <CmRowActions :actions="rowActions(item)" />
+      <template #[`cell.RIF_cliente`]="{ item }">
+        {{ pf(item).RIF_cliente }}
       </template>
-    </v-data-table>
 
-    <!-- ── Paginación ──────────────────────────────────────── -->
-    <div v-if="pageCount > 1" class="pf-pagination">
-      <v-pagination
-        :model-value="store.page"
-        :length="pageCount"
-        :total-visible="7"
-        density="comfortable"
-        @update:model-value="goToPage"
-      />
-    </div>
+      <template #[`cell.actions`]="{ item }">
+        <CmRowActions :actions="rowActions(pf(item))" />
+      </template>
+    </ListingDataView>
 
     <!-- ── Diálogo crear/editar ────────────────────────────── -->
     <ProformaEditDialog
@@ -167,6 +171,9 @@ import { useConfirmStore } from "@shared/anagrafiche/stores/confirm.store";
 import { useProformaStore } from "../stores/proforma.store";
 import ProformaEditDialog from "../components/ProformaEditDialog.vue";
 import ActiveFilterChips from "@shared/listing/ActiveFilterChips.vue";
+import ListingDataView from "@shared/listing/ListingDataView.vue";
+import { usePagedListSource } from "@shared/listing/usePagedListSource";
+import { storeToRefs } from "pinia";
 import CmRowActions, {
   type RowAction,
 } from "@shared/anagrafiche/components/CmRowActions.vue";
@@ -228,7 +235,24 @@ const headers = computed(() => [
   },
 ]);
 
-const pageCount = computed(() => store.pagination?.total_pages ?? 1);
+// Listado común (ListingDataView) sobre el estado paginado del store.
+const { items, page, perPage, loading } = storeToRefs(store);
+const pageModel = computed({
+  get: () => page.value,
+  set: (n: number) => goToPage(n),
+});
+const listSource = usePagedListSource<Proforma>({
+  rows: items,
+  total: computed(() => store.total),
+  page: pageModel,
+  perPage,
+  loading,
+  reload: () => store.fetchList(),
+});
+/** Proforma original de una fila del listado. */
+function pf(item: { id: number }): Proforma {
+  return listSource.rowOf(item.id) as Proforma;
+}
 
 // ── Diálogos ─────────────────────────────────────────────────
 const dialogOpen = ref(false);
@@ -422,10 +446,11 @@ onMounted(() => {
   outline: none;
   box-shadow: 0 0 0 2px rgb(var(--v-theme-primary));
 }
-.pf-pagination {
-  display: flex;
-  justify-content: center;
-  margin-top: 8px;
+.pf-page > * {
+  flex: 0 0 auto;
+}
+.pf-table {
+  height: clamp(420px, 62vh, 760px);
 }
 .pf-dup-hint {
   margin-bottom: 16px;
