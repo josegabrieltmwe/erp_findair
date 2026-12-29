@@ -42,6 +42,7 @@
       "prepare": "Prepara spedizione",
       "prepared": "Inviata al Copilot"
     },
+    "dock": {"title": "Copilota (Ctrl + .)", "close": "Chiudi", "expand": "Espandi", "reduce": "Riduci", "resize": "Cambia larghezza", "context": "Contesto: {route}", "selected": "{n} selezionate", "drop_context": "Non inviare il contesto di questa schermata"},
     "voice_agent": {
       "idle": "Assistente vocale",
       "requesting_permission": "Richiesta microfono…",

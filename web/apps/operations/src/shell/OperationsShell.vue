@@ -82,6 +82,8 @@
     <AppConfirmHost />
     <BusyHost />
     <NotificationActionHost />
+    <!-- El copiloto se monta una sola vez: sigue abierto al cambiar de pantalla. -->
+    <CopilotDock v-if="copilotHere" />
   </v-app>
 </template>
 
@@ -100,6 +102,7 @@ import AppToaster from "@/shell/AppToaster.vue";
 import AppConfirmHost from "@/shell/AppConfirmHost.vue";
 import BusyHost from "@/shell/BusyHost.vue";
 import NotificationActionHost from "@/shell/NotificationActionHost.vue";
+import CopilotDock from "@/modules/copilot/components/CopilotDock.vue";
 
 const router = useRouter();
 const route = useRoute();
@@ -118,6 +121,11 @@ const isFullscreen = computed<boolean>(
 // La landing y las actividades del día llevan su propia cabecera: sin barra de página.
 const isHomeRoute = computed<boolean>(
   () => route.name === "home" || String(route.name ?? "").startsWith("home-"),
+);
+
+// Sin panel en el modo OTP ni en la propia página del copiloto (ya es la vista completa).
+const copilotHere = computed<boolean>(
+  () => !isOtpMode() && !!route.name && route.name !== "copilot",
 );
 
 /** ME1 — nombres de componente (inferidos del nombre de archivo SFC) a mantener vivos entre navegaciones. */

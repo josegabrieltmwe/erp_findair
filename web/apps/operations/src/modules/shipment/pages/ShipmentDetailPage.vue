@@ -250,6 +250,7 @@
 </template>
 
 <script setup lang="ts">
+import { useCopilotRefresh } from "@shared/platform/copilotDock";
 import EmptyState from "@shared/ui/EmptyState.vue";
 import { ref, onMounted, onUnmounted, watch, computed } from "vue";
 import { useI18n } from "vue-i18n";
@@ -335,6 +336,7 @@ async function reload(): Promise<void> {
 }
 
 onMounted(load);
+useCopilotRefresh(reload);
 watch(() => route.params.id, load);
 
 // Wire the sticky action bar to local dialogs.

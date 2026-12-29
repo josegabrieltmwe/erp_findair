@@ -42,6 +42,7 @@
       "prepare": "Zending voorbereiden",
       "prepared": "Naar de Copilot gestuurd"
     },
+    "dock": {"title": "Copilot (Ctrl + .)", "close": "Sluiten", "expand": "Vergroten", "reduce": "Verkleinen", "resize": "Breedte wijzigen", "context": "Context: {route}", "selected": "{n} geselecteerd", "drop_context": "Context van dit scherm niet versturen"},
     "voice_agent": {
       "idle": "Spraakassistent",
       "requesting_permission": "Microfoon aanvragen…",

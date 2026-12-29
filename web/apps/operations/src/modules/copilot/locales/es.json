@@ -42,6 +42,7 @@
       "prepare": "Preparar expedición",
       "prepared": "Enviada al Copilot"
     },
+    "dock": {"title": "Copiloto (Ctrl + .)", "close": "Cerrar", "expand": "Ampliar", "reduce": "Reducir", "resize": "Cambiar ancho", "context": "Contexto: {route}", "selected": "{n} seleccionadas", "drop_context": "No enviar el contexto de esta pantalla"},
     "voice_agent": {
       "idle": "Asistente de voz",
       "requesting_permission": "Pidiendo micrófono…",

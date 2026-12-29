@@ -42,6 +42,7 @@
       "prepare": "Sendung vorbereiten",
       "prepared": "An den Copilot gesendet"
     },
+    "dock": {"title": "Copilot (Strg + .)", "close": "Schließen", "expand": "Vergrößern", "reduce": "Verkleinern", "resize": "Breite ändern", "context": "Kontext: {route}", "selected": "{n} ausgewählt", "drop_context": "Kontext dieser Seite nicht senden"},
     "voice_agent": {
       "idle": "Sprachassistent",
       "requesting_permission": "Mikrofon wird angefordert…",
