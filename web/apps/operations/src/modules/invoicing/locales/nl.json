@@ -1452,6 +1452,22 @@
       "reason_hint": "Verplicht: wordt in het SDI-logboek bewaard.",
       "apply": "Toepassen",
       "done": "SDI-status bijgewerkt."
+    },
+    "supplier_files": {
+      "title": "Factuurbestanden",
+      "invoice": "Factuur (niet-elektronisch)",
+      "detail": "Detail",
+      "present": "Bestand beschikbaar",
+      "missing": "Geen bestand",
+      "download": "Downloaden",
+      "upload": "Uploaden",
+      "replace": "Vervangen",
+      "saved": "Bestand opgeslagen.",
+      "problem": {
+        "extension": "Bestandstype niet toegestaan (PDF, afbeelding, XML, ZIP, Excel of CSV).",
+        "empty": "Het bestand is leeg.",
+        "too_big": "Het bestand overschrijdt de limiet van 10 MB."
+      }
     }
   }
 }

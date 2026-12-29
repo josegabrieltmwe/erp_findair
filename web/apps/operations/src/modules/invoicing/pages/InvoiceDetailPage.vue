@@ -469,6 +469,18 @@
         </v-card-text>
       </v-card>
 
+      <!-- Facturas de proveedor: la factura no electrónica y su detalle (paridad fatt_f_file.php) -->
+      <SupplierInvoiceFilesCard
+        v-if="store.id && inv?.tipo_fattura === 'P'"
+        :key="`files-${store.id}`"
+        :invoice-id="store.id"
+        :file-extension="inv.file_extension"
+        :filed-extension="inv.filed_extension"
+        :can-edit="canEdit"
+        class="mt-4"
+        @changed="store.load(store.id)"
+      />
+
       <!-- Cuotas reales de la factura (cobro, reapertura) -->
       <InvoicePaymentsCard
         v-if="store.id && paymentsCaps.canRead"
@@ -658,6 +670,7 @@ import { localizedErrorText } from "@shared/utils/apiError";
 import { isEditableLine } from "../services/invoiceEdit.logic";
 import type { InvoiceLine } from "../services/invoice.service";
 import WhyPanel from "../components/invoice/WhyPanel.vue";
+import SupplierInvoiceFilesCard from "../components/invoice/SupplierInvoiceFilesCard.vue";
 import InvoicePaymentsCard from "../../payments/components/InvoicePaymentsCard.vue";
 import { capabilities as paymentsCapabilities } from "../../payments/env";
 

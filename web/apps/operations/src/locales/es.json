@@ -156,7 +156,9 @@
       "EINVOICE_ZIP_EMPTY": "Ninguna de las facturas admite documento electrónico (emisor sin e-factura habilitada, país no soportado o factura no accesible).",
       "EINVOICE_ZIP_TOO_MANY": "Un ZIP admite como máximo 100 facturas.",
       "EINVOICE_ZIP_LIMIT": "Los documentos superan el tamaño máximo del ZIP. Reduce el número de facturas.",
-      "SCHEDULE_ALREADY_PAID": "Lo ya cobrado cubre el total de la factura: no hay resto que regenerar."
+      "SCHEDULE_ALREADY_PAID": "Lo ya cobrado cubre el total de la factura: no hay resto que regenerar.",
+      "SUPPLIER_INVOICE_FILE_INVALID": "El fichero no es válido (tipo, tamaño o contenido).",
+      "SUPPLIER_INVOICE_FILE_STORE_FAILED": "No se pudo guardar el fichero. Inténtalo de nuevo."
     },
     "hint": {
       "CUSTOMS_VALUE_REQUIRED": "Rellena Valor declarado y Divisa en el panel Aduana del envío y vuelve a generar la etiqueta.",

@@ -156,7 +156,9 @@
       "EINVOICE_ZIP_EMPTY": "Nessuna delle fatture ammette un documento elettronico (emittente senza fatturazione elettronica abilitata, paese non supportato o fattura non accessibile).",
       "EINVOICE_ZIP_TOO_MANY": "Uno ZIP accetta al massimo 100 fatture.",
       "EINVOICE_ZIP_LIMIT": "I documenti superano la dimensione massima dello ZIP. Riduci il numero di fatture.",
-      "SCHEDULE_ALREADY_PAID": "Quanto già incassato copre il totale della fattura: non c'è resto da rigenerare."
+      "SCHEDULE_ALREADY_PAID": "Quanto già incassato copre il totale della fattura: non c'è resto da rigenerare.",
+      "SUPPLIER_INVOICE_FILE_INVALID": "Il file non è valido (tipo, dimensione o contenuto).",
+      "SUPPLIER_INVOICE_FILE_STORE_FAILED": "Impossibile salvare il file. Riprova."
     },
     "hint": {
       "CUSTOMS_VALUE_REQUIRED": "Compila Valore dichiarato e Valuta nel pannello Dogana della spedizione e genera di nuovo l'etichetta.",

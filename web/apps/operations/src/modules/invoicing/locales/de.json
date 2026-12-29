@@ -1452,6 +1452,22 @@
       "reason_hint": "Pflicht: wird im SDI-Protokoll gespeichert.",
       "apply": "Anwenden",
       "done": "SDI-Status aktualisiert."
+    },
+    "supplier_files": {
+      "title": "Rechnungsdateien",
+      "invoice": "Rechnung (nicht elektronisch)",
+      "detail": "Detail",
+      "present": "Datei vorhanden",
+      "missing": "Keine Datei",
+      "download": "Herunterladen",
+      "upload": "Hochladen",
+      "replace": "Ersetzen",
+      "saved": "Datei gespeichert.",
+      "problem": {
+        "extension": "Dateityp nicht zulässig (PDF, Bild, XML, ZIP, Excel oder CSV).",
+        "empty": "Die Datei ist leer.",
+        "too_big": "Die Datei überschreitet das Limit von 10 MB."
+      }
     }
   }
 }
