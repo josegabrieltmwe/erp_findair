@@ -50,89 +50,87 @@
       {{ t("payments.pending.empty") }}
     </v-alert>
 
-    <template v-else>
-      <v-table density="comfortable" class="pend-table">
-        <thead>
-          <tr>
-            <th>{{ t("payments.pending.col.number") }}</th>
-            <th>{{ t("payments.pending.col.invoice_date") }}</th>
-            <th>{{ t("payments.pending.col.due") }}</th>
-            <th>{{ t("payments.pending.col.status") }}</th>
-            <th class="text-end">{{ t("payments.pending.col.total") }}</th>
-            <th class="text-end">{{ t("payments.pending.col.pending") }}</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="r in rows" :key="r.invoice_id">
-            <td>{{ r.number }}</td>
-            <td>{{ r.invoice_date || "—" }}</td>
-            <td>{{ r.due_date || t("payments.pending.no_due") }}</td>
-            <td>
-              <v-chip
-                :color="statusColor(pendingRowStatus(r))"
-                size="small"
-                label
-                variant="tonal"
-              >
-                {{ t(`payments.pending.status.${pendingRowStatus(r)}`) }}
-              </v-chip>
-              <!-- Pago en curso: aviso aparte aunque la fila siga vencida o cobrable (contrato del API). -->
-              <v-tooltip
-                v-if="hasPaymentInProgress(r)"
-                location="top"
-                :text="
-                  t('payments.pending.in_progress_hint', {
-                    amount: money(r.in_progress_amount, r.currency),
-                  })
-                "
-              >
-                <template #activator="{ props: tip }">
-                  <v-icon
-                    v-bind="tip"
-                    icon="mdi-timer-sand"
-                    size="18"
-                    class="ms-1"
-                    color="info"
-                  />
-                </template>
-              </v-tooltip>
-            </td>
-            <td class="text-end">{{ money(r.total, r.currency) }}</td>
-            <td class="text-end">
-              <strong>{{ money(r.pending, r.currency) }}</strong>
-            </td>
-            <td class="text-end">
-              <v-btn
-                v-if="rowAction(r, access) === 'pay'"
-                size="small"
-                color="primary"
-                variant="tonal"
-                prepend-icon="mdi-credit-card-outline"
-                @click="openPay(r)"
-              >
-                {{ t("payments.actions.pay_online") }}
-              </v-btn>
-              <span
-                v-else-if="rowAction(r, access) === 'blocked'"
-                class="text-caption text-medium-emphasis"
-              >
-                {{ blockedText(r) }}
-              </span>
-            </td>
-          </tr>
-        </tbody>
-      </v-table>
-
-      <div class="d-flex justify-center">
-        <v-pagination
-          v-model="page"
-          :length="pageCount(total, perPage)"
-          :total-visible="7"
-          density="comfortable"
-        />
-      </div>
-    </template>
+    <div v-else class="pend-list">
+      <ListingDataView
+        :source="listSource"
+        :headers="listHeaders"
+        :selected="[]"
+        mode="paginated"
+        :sort-key-map="{}"
+        :selectable="false"
+      >
+        <template #[`cell.number`]="{ item }">{{
+          (item as PendRow).number
+        }}</template>
+        <template #[`cell.invoice_date`]="{ item }">{{
+          (item as PendRow).invoice_date || "—"
+        }}</template>
+        <template #[`cell.due`]="{ item }">{{
+          (item as PendRow).due_date || t("payments.pending.no_due")
+        }}</template>
+        <template #[`cell.status`]="{ item }">
+          <v-chip
+            :color="statusColor(pendingRowStatus(item as PendRow))"
+            size="small"
+            label
+            variant="tonal"
+          >
+            {{
+              t(`payments.pending.status.${pendingRowStatus(item as PendRow)}`)
+            }}
+          </v-chip>
+          <!-- Pago en curso: aviso aparte aunque la fila siga vencida o cobrable (contrato del API). -->
+          <v-tooltip
+            v-if="hasPaymentInProgress(item as PendRow)"
+            location="top"
+            :text="
+              t('payments.pending.in_progress_hint', {
+                amount: money(
+                  (item as PendRow).in_progress_amount,
+                  (item as PendRow).currency,
+                ),
+              })
+            "
+          >
+            <template #activator="{ props: tip }">
+              <v-icon
+                v-bind="tip"
+                icon="mdi-timer-sand"
+                size="18"
+                class="ms-1"
+                color="info"
+              />
+            </template>
+          </v-tooltip>
+        </template>
+        <template #[`cell.total`]="{ item }">{{
+          money((item as PendRow).total, (item as PendRow).currency)
+        }}</template>
+        <template #[`cell.pending`]="{ item }">
+          <strong>{{
+            money((item as PendRow).pending, (item as PendRow).currency)
+          }}</strong>
+        </template>
+        <template #[`cell.actions`]="{ item }">
+          <v-btn
+            v-if="rowAction(item as PendRow, access) === 'pay'"
+            size="small"
+            color="primary"
+            variant="tonal"
+            prepend-icon="mdi-credit-card-outline"
+            @click.stop="openPay(item as PendRow)"
+          >
+            {{ t("payments.actions.pay_online") }}
+          </v-btn>
+          <span
+            v-else-if="rowAction(item as PendRow, access) === 'blocked'"
+            class="text-caption text-medium-emphasis"
+          >
+            {{ blockedText(item as PendRow) }}
+          </span>
+        </template>
+      </ListingDataView>
+    </div>
 
     <!-- Se reutiliza el diálogo de cobro online tal cual: abre el Checkout de la factura de la fila. -->
     <PayOnlineDialog
@@ -164,7 +162,7 @@
  * cobro), al cerrar el diálogo (puede haber un pago en curso nuevo) y a mano con el botón. Lógica pura en
  * `pendingInvoicesModel.ts`.
  */
-import { onMounted, ref, watch } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { formatAmount } from "@shared/utils/format";
 import { useAccess } from "@shared/composables/useAccess";
@@ -174,6 +172,9 @@ import {
   type PendingInvoice,
   type PendingInvoicesErrorKind,
 } from "@shared/payment_gateways/services/paymentGateways.service";
+import ListingDataView from "@shared/listing/ListingDataView.vue";
+import { usePagedListSource } from "@shared/listing/usePagedListSource";
+import type { DataTableHeader } from "@shared/listing/types";
 import PayOnlineDialog from "../components/PayOnlineDialog.vue";
 import {
   PENDING_PER_PAGE,
@@ -205,6 +206,39 @@ const payOpen = ref(false);
  * no el estado «sin facturas»). Si la página pedida queda fuera de rango (tras cobrar la última fila de la última
  * página) se retrocede a la última existente.
  */
+type PendRow = PendingInvoice & { id: number };
+const listSource = usePagedListSource({
+  rows,
+  total,
+  page,
+  perPage,
+  loading,
+  reload: () => load(),
+});
+const listHeaders = computed<DataTableHeader[]>(() => [
+  { title: t("payments.pending.col.number"), key: "number", sortable: false },
+  {
+    title: t("payments.pending.col.invoice_date"),
+    key: "invoice_date",
+    sortable: false,
+  },
+  { title: t("payments.pending.col.due"), key: "due", sortable: false },
+  { title: t("payments.pending.col.status"), key: "status", sortable: false },
+  {
+    title: t("payments.pending.col.total"),
+    key: "total",
+    sortable: false,
+    align: "end",
+  },
+  {
+    title: t("payments.pending.col.pending"),
+    key: "pending",
+    sortable: false,
+    align: "end",
+  },
+  { title: "", key: "actions", sortable: false, align: "end" },
+]);
+
 async function load(): Promise<void> {
   loading.value = true;
   errorKind.value = null;
@@ -262,6 +296,17 @@ onMounted(() => void load());
   display: flex;
   flex-direction: column;
   gap: 16px;
+}
+/* Columna flex: Vuetify da a .v-alert `flex: 1 1 0%`, que en vertical colapsa su alto y recorta el texto. */
+.pend-page > * {
+  flex: 0 0 auto;
+}
+/* Alto acotado: el paginado vive dentro del listado, como en el resto de listados. */
+.pend-list {
+  display: flex;
+  flex-direction: column;
+  height: clamp(380px, 60vh, 720px);
+  position: relative;
 }
 .pend-toolbar {
   display: flex;

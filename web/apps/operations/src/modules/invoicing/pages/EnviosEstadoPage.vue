@@ -135,210 +135,229 @@
         {{ store.error }}
       </v-alert>
 
-      <v-data-table-server
-        v-model="selectedModel"
-        :headers="headers"
-        :items="store.items"
-        :items-length="store.total"
-        :loading="store.loading"
-        :items-per-page="store.perPage"
-        :page="store.page"
-        :show-select="store.tab === 'listas' && store.puedeEnviar"
-        item-value="id"
-        density="compact"
-        class="envios-table"
-        @update:page="onPage"
-        @update:items-per-page="onPerPage"
-      >
-        <template #[`item.partner`]="{ item }">
-          <div class="d-flex align-center ga-1">
-            <v-icon
-              :icon="processIcon(item.validacion_estado)"
-              :color="processColor(item.validacion_estado)"
-              size="16"
-              :title="processLabel(item.validacion_estado)"
-            />
-            <span class="text-truncate envios-cell-partner">{{
-              item.partner_rag_soc || item.id_anagrafica_partn
+      <div class="envios-list">
+        <ListingDataView
+          :source="listSource"
+          :headers="headers"
+          :selected="selectedRowsForList"
+          mode="paginated"
+          :sort-key-map="{}"
+          :selectable="store.tab === 'listas' && store.puedeEnviar"
+          @update:selected="onSelectedChange"
+        >
+          <template #[`cell.data_fattura`]="{ item }">{{
+            (item as EnvioRow).data_fattura
+          }}</template>
+          <template #[`cell.cliente_rag_soc`]="{ item }">{{
+            (item as EnvioRow).cliente_rag_soc
+          }}</template>
+          <template #[`cell.plazo_limite`]="{ item }">{{
+            (item as EnvioRow).plazo_limite
+          }}</template>
+          <template #[`cell.partner`]="{ item }">
+            <div class="d-flex align-center ga-1">
+              <v-icon
+                :icon="processIcon((item as EnvioRow).validacion_estado)"
+                :color="processColor((item as EnvioRow).validacion_estado)"
+                size="16"
+                :title="processLabel((item as EnvioRow).validacion_estado)"
+              />
+              <span class="text-truncate envios-cell-partner">{{
+                (item as EnvioRow).partner_rag_soc ||
+                (item as EnvioRow).id_anagrafica_partn
+              }}</span>
+            </div>
+          </template>
+
+          <template #[`cell.canal`]="{ item }">
+            <span class="text-no-wrap">{{
+              channelLabel(item as EnvioRow)
             }}</span>
-          </div>
-        </template>
+            <div
+              v-if="(item as EnvioRow).intermediario_codice"
+              class="text-caption text-medium-emphasis"
+            >
+              {{ (item as EnvioRow).intermediario_codice }}
+            </div>
+          </template>
 
-        <template #[`item.canal`]="{ item }">
-          <span class="text-no-wrap">{{ channelLabel(item) }}</span>
-          <div
-            v-if="item.intermediario_codice"
-            class="text-caption text-medium-emphasis"
-          >
-            {{ item.intermediario_codice }}
-          </div>
-        </template>
+          <template #[`cell.numero`]="{ item }">
+            <span class="text-no-wrap">
+              <v-icon
+                v-if="(item as EnvioRow).is_first"
+                icon="mdi-star"
+                color="amber-darken-2"
+                size="14"
+                :title="t('invoicing.envios.first_of_series')"
+              />
+              {{
+                (item as EnvioRow).numero_alfanum || (item as EnvioRow).numero
+              }}
+            </span>
+            <v-chip
+              v-if="(item as EnvioRow).tipo_documento === 'AUTOFACTURA'"
+              size="x-small"
+              variant="tonal"
+              color="indigo"
+              class="ml-1"
+              :title="t('invoicing.envios.autofactura.hint')"
+            >
+              {{
+                (item as EnvioRow).cod_sdi_TD ||
+                t("invoicing.envios.autofactura.label")
+              }}
+            </v-chip>
+            <div
+              v-if="
+                store.tab === 'retenidas' && (item as EnvioRow).motivos.length
+              "
+              class="text-caption text-warning envios-reasons"
+            >
+              {{ (item as EnvioRow).motivos.join(" · ") }}
+            </div>
+            <div
+              v-else-if="store.tab === 'rechazadas' && (item as EnvioRow).error"
+              class="text-caption text-error envios-reasons"
+            >
+              {{ (item as EnvioRow).error }}
+            </div>
+          </template>
 
-        <template #[`item.numero`]="{ item }">
-          <span class="text-no-wrap">
-            <v-icon
-              v-if="item.is_first"
-              icon="mdi-star"
-              color="amber-darken-2"
-              size="14"
-              :title="t('invoicing.envios.first_of_series')"
-            />
-            {{ item.numero_alfanum || item.numero }}
-          </span>
-          <v-chip
-            v-if="item.tipo_documento === 'AUTOFACTURA'"
-            size="x-small"
-            variant="tonal"
-            color="indigo"
-            class="ml-1"
-            :title="t('invoicing.envios.autofactura.hint')"
-          >
-            {{ item.cod_sdi_TD || t("invoicing.envios.autofactura.label") }}
-          </v-chip>
-          <div
-            v-if="store.tab === 'retenidas' && item.motivos.length"
-            class="text-caption text-warning envios-reasons"
-          >
-            {{ item.motivos.join(" · ") }}
-          </div>
-          <div
-            v-else-if="store.tab === 'rechazadas' && item.error"
-            class="text-caption text-error envios-reasons"
-          >
-            {{ item.error }}
-          </div>
-        </template>
+          <template #[`cell.total`]="{ item }">
+            <span class="text-no-wrap">{{ totalOf(item as EnvioRow) }}</span>
+          </template>
 
-        <template #[`item.total`]="{ item }">
-          <span class="text-no-wrap">{{ totalOf(item) }}</span>
-        </template>
+          <template #[`cell.verificacion`]="{ item }">
+            <v-chip
+              v-if="(item as EnvioRow).tipo_documento === 'AUTOFACTURA'"
+              size="x-small"
+              variant="tonal"
+              :color="(item as EnvioRow).autofactura?.ok ? 'success' : 'error'"
+              :title="t('invoicing.envios.autofactura.xsd_hint')"
+              @click="openDetail(item as EnvioRow, 'verificacion')"
+            >
+              {{
+                (item as EnvioRow).autofactura?.ok
+                  ? t("invoicing.envios.autofactura.xsd_ok")
+                  : t("invoicing.envios.autofactura.xsd_ko")
+              }}
+            </v-chip>
+            <v-chip
+              v-else
+              size="x-small"
+              variant="tonal"
+              :color="certColor((item as EnvioRow).cert_resultado)"
+              @click="openDetail(item as EnvioRow, 'verificacion')"
+            >
+              {{ certLabel((item as EnvioRow).cert_resultado) }}
+            </v-chip>
+          </template>
 
-        <template #[`item.verificacion`]="{ item }">
-          <v-chip
-            v-if="item.tipo_documento === 'AUTOFACTURA'"
-            size="x-small"
-            variant="tonal"
-            :color="item.autofactura?.ok ? 'success' : 'error'"
-            :title="t('invoicing.envios.autofactura.xsd_hint')"
-            @click="openDetail(item, 'verificacion')"
-          >
-            {{
-              item.autofactura?.ok
-                ? t("invoicing.envios.autofactura.xsd_ok")
-                : t("invoicing.envios.autofactura.xsd_ko")
-            }}
-          </v-chip>
-          <v-chip
-            v-else
-            size="x-small"
-            variant="tonal"
-            :color="certColor(item.cert_resultado)"
-            @click="openDetail(item, 'verificacion')"
-          >
-            {{ certLabel(item.cert_resultado) }}
-          </v-chip>
-        </template>
+          <template #[`cell.restante`]="{ item }">
+            <v-chip
+              v-if="(item as EnvioRow).semaforo"
+              size="x-small"
+              variant="flat"
+              :color="lightColor((item as EnvioRow).semaforo)"
+            >
+              {{ remainingLabel((item as EnvioRow).dias_restantes) }}
+            </v-chip>
+          </template>
 
-        <template #[`item.restante`]="{ item }">
-          <v-chip
-            v-if="item.semaforo"
-            size="x-small"
-            variant="flat"
-            :color="lightColor(item.semaforo)"
-          >
-            {{ remainingLabel(item.dias_restantes) }}
-          </v-chip>
-        </template>
+          <template #[`cell.estado`]="{ item }">
+            <v-chip
+              size="x-small"
+              variant="tonal"
+              :color="stateColor(item as EnvioRow)"
+            >
+              {{ stateLabel(item as EnvioRow) }}
+            </v-chip>
+            <div
+              v-if="(item as EnvioRow).acuse_codigo"
+              class="text-caption text-medium-emphasis"
+            >
+              {{ (item as EnvioRow).acuse_codigo }}
+            </div>
+          </template>
 
-        <template #[`item.estado`]="{ item }">
-          <v-chip size="x-small" variant="tonal" :color="stateColor(item)">
-            {{ stateLabel(item) }}
-          </v-chip>
-          <div
-            v-if="item.acuse_codigo"
-            class="text-caption text-medium-emphasis"
-          >
-            {{ item.acuse_codigo }}
-          </div>
-        </template>
-
-        <template #[`item.actions`]="{ item }">
-          <div class="d-flex align-center flex-nowrap">
-            <v-btn
-              v-if="item.tipo_documento !== 'AUTOFACTURA'"
-              icon="mdi-file-pdf-box"
-              size="x-small"
-              variant="text"
-              :title="t('invoicing.envios.actions.view_pdf')"
-              @click="viewPdf(item)"
-            />
-            <v-btn
-              icon="mdi-xml"
-              size="x-small"
-              variant="text"
-              :title="t('invoicing.envios.actions.view_xml')"
-              @click="viewXml(item)"
-            />
-            <v-btn
-              icon="mdi-check-decagram-outline"
-              size="x-small"
-              variant="text"
-              :title="t('invoicing.envios.actions.view_verification')"
-              @click="openDetail(item, 'verificacion')"
-            />
-            <v-btn
-              v-if="canSend(item)"
-              icon="mdi-send"
-              size="x-small"
-              variant="text"
-              color="primary"
-              :loading="store.working"
-              :title="t('invoicing.envios.actions.send')"
-              @click="sendOne(item)"
-            />
-            <v-btn
-              v-if="canRetry(item)"
-              icon="mdi-reload"
-              size="x-small"
-              variant="text"
-              color="warning"
-              :loading="store.working"
-              :title="t('invoicing.envios.actions.retry')"
-              @click="retryOne(item)"
-            />
-            <v-btn
-              v-if="item.tiene_fichero"
-              icon="mdi-download"
-              size="x-small"
-              variant="text"
-              :title="t('invoicing.envios.actions.download_file')"
-              @click="store.downloadFile(item.id)"
-            />
-            <v-btn
-              v-if="canUpload(item)"
-              icon="mdi-upload"
-              size="x-small"
-              variant="text"
-              color="success"
-              :title="t('invoicing.envios.actions.upload_receipt')"
-              @click="openUpload(item)"
-            />
-            <v-btn
-              icon="mdi-information-outline"
-              size="x-small"
-              variant="text"
-              :title="t('invoicing.envios.actions.detail')"
-              @click="openDetail(item, 'resumen')"
-            />
-          </div>
-        </template>
-
-        <template #no-data>
-          <div class="text-medium-emphasis py-6">
-            {{ t(`invoicing.envios.empty.${store.tab}`) }}
-          </div>
-        </template>
-      </v-data-table-server>
+          <template #[`cell.actions`]="{ item }">
+            <div class="d-flex align-center flex-nowrap">
+              <v-btn
+                v-if="(item as EnvioRow).tipo_documento !== 'AUTOFACTURA'"
+                icon="mdi-file-pdf-box"
+                size="x-small"
+                variant="text"
+                :title="t('invoicing.envios.actions.view_pdf')"
+                @click="viewPdf(item as EnvioRow)"
+              />
+              <v-btn
+                icon="mdi-xml"
+                size="x-small"
+                variant="text"
+                :title="t('invoicing.envios.actions.view_xml')"
+                @click="viewXml(item as EnvioRow)"
+              />
+              <v-btn
+                icon="mdi-check-decagram-outline"
+                size="x-small"
+                variant="text"
+                :title="t('invoicing.envios.actions.view_verification')"
+                @click="openDetail(item as EnvioRow, 'verificacion')"
+              />
+              <v-btn
+                v-if="canSend(item as EnvioRow)"
+                icon="mdi-send"
+                size="x-small"
+                variant="text"
+                color="primary"
+                :loading="store.working"
+                :title="t('invoicing.envios.actions.send')"
+                @click="sendOne(item as EnvioRow)"
+              />
+              <v-btn
+                v-if="canRetry(item as EnvioRow)"
+                icon="mdi-reload"
+                size="x-small"
+                variant="text"
+                color="warning"
+                :loading="store.working"
+                :title="t('invoicing.envios.actions.retry')"
+                @click="retryOne(item as EnvioRow)"
+              />
+              <v-btn
+                v-if="(item as EnvioRow).tiene_fichero"
+                icon="mdi-download"
+                size="x-small"
+                variant="text"
+                :title="t('invoicing.envios.actions.download_file')"
+                @click="store.downloadFile((item as EnvioRow).id)"
+              />
+              <v-btn
+                v-if="canUpload(item as EnvioRow)"
+                icon="mdi-upload"
+                size="x-small"
+                variant="text"
+                color="success"
+                :title="t('invoicing.envios.actions.upload_receipt')"
+                @click="openUpload(item as EnvioRow)"
+              />
+              <v-btn
+                icon="mdi-information-outline"
+                size="x-small"
+                variant="text"
+                :title="t('invoicing.envios.actions.detail')"
+                @click="openDetail(item as EnvioRow, 'resumen')"
+              />
+            </div>
+          </template>
+        </ListingDataView>
+        <div
+          v-if="!store.items.length && !store.loading"
+          class="text-medium-emphasis py-6 text-center"
+        >
+          {{ t(`invoicing.envios.empty.${store.tab}`) }}
+        </div>
+      </div>
     </div>
 
     <EnvioDetailDialog
@@ -363,6 +382,8 @@ import { useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 import DashboardShell from "@shared/listing/DashboardShell.vue";
 import OperationsNav from "@shared/platform/OperationsNav.vue";
+import ListingDataView from "@shared/listing/ListingDataView.vue";
+import type { ListSource } from "@shared/listing/types";
 import EnvioDetailDialog from "../components/envios/EnvioDetailDialog.vue";
 import UploadReceiptDialog from "../components/envios/UploadReceiptDialog.vue";
 import { useEnviosStore } from "../stores/envios.store";
@@ -450,12 +471,31 @@ const headers = computed(() => [
   },
 ]);
 
-const selectedModel = computed<number[]>({
-  get: () => store.selected,
-  set: (v) => {
-    store.selected = v;
-  },
-});
+type EnvioListRow = EnvioRow & Record<string, unknown>;
+
+/** Adaptador del store al contrato ListSource del listado común (paginado de servidor). */
+const listSource = computed<ListSource<EnvioListRow>>(() => ({
+  total: store.total,
+  rows: store.items as EnvioListRow[],
+  loading: store.loading,
+  error: store.error,
+  page: store.page,
+  perPage: store.perPage,
+  sort: "",
+  sortDir: "ASC",
+  loadPage: async (p: number) => onPage(p),
+  loadMore: async () => undefined,
+  refresh: async () => store.load(),
+  setSort: () => undefined,
+  setPerPage: (n: number) => onPerPage(n),
+}));
+const selectedRowsForList = computed(
+  () =>
+    store.items.filter((r) => store.selected.includes(r.id)) as EnvioListRow[],
+);
+function onSelectedChange(rows: { id: number }[]): void {
+  store.selected = rows.map((r) => r.id);
+}
 
 // ── Detalle / verificación ───────────────────────────────────────────
 const detailOpen = ref(false);
@@ -750,6 +790,13 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
+/* Columna flex: Vuetify da a .v-alert `flex: 1 1 0%`, que en vertical colapsa su alto y recorta el texto. */
+.envios-list {
+  display: flex;
+  flex-direction: column;
+  height: clamp(420px, 62vh, 760px);
+  position: relative;
+}
 .envios-filters {
   display: grid;
   grid-template-columns: minmax(200px, 2fr) repeat(4, minmax(120px, 1fr)) auto;
