@@ -3875,6 +3875,43 @@ routes:
       action: api_invoice_clients
       forward_query: '*'
   -
+    id: get.api_invoice_details
+    method: GET
+    path: /api_invoice_details
+    upstream:
+      action: api_invoice_details
+      forward_query: '*'
+  -
+    id: post.api_invoice_details
+    method: POST
+    path: /api_invoice_details
+    upstream:
+      action: api_invoice_details
+      forward_query: '*'
+    limits:
+      body: 1m
+      timeout: 30
+  -
+    id: put.api_invoice_details
+    method: PUT
+    path: /api_invoice_details
+    upstream:
+      action: api_invoice_details
+      forward_query: '*'
+    limits:
+      body: 1m
+      timeout: 30
+  -
+    id: delete.api_invoice_details
+    method: DELETE
+    path: /api_invoice_details
+    upstream:
+      action: api_invoice_details
+      forward_query: '*'
+    limits:
+      body: 1m
+      timeout: 30
+  -
     id: get.api_invoice_einvoice
     method: GET
     path: /api_invoice_einvoice
@@ -4064,6 +4101,16 @@ routes:
       action: api_invoice_shipments
       forward_query: '*'
   -
+    id: post.api_invoice_validate_date
+    method: POST
+    path: /api_invoice_validate_date
+    upstream:
+      action: api_invoice_validate_date
+      forward_query: '*'
+    limits:
+      body: 1m
+      timeout: 30
+  -
     id: get.api_invoices_crud
     method: GET
     path: /api_invoices_crud
@@ -4073,6 +4120,16 @@ routes:
   -
     id: post.api_invoices_crud
     method: POST
+    path: /api_invoices_crud
+    upstream:
+      action: api_invoices_crud
+      forward_query: '*'
+    limits:
+      body: 1m
+      timeout: 30
+  -
+    id: patch.api_invoices_crud
+    method: PATCH
     path: /api_invoices_crud
     upstream:
       action: api_invoices_crud
@@ -5187,6 +5244,16 @@ routes:
     upstream:
       action: api_payment_aging
       forward_query: '*'
+  -
+    id: post.api_payment_generate_schedule
+    method: POST
+    path: /api_payment_generate_schedule
+    upstream:
+      action: api_payment_generate_schedule
+      forward_query: '*'
+    limits:
+      body: 1m
+      timeout: 30
   -
     id: get.api_payment_methods
     method: GET

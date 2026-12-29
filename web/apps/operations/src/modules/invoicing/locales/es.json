@@ -1395,6 +1395,37 @@
         "stale": "Cambió",
         "missing": "Sin revisar"
       }
+    },
+    "edit": {
+      "cancel": "Cancelar",
+      "save": "Guardar",
+      "saved": "Cambios guardados.",
+      "header": {
+        "button": "Editar cabecera",
+        "title": "Editar cabecera de la factura",
+        "date_hint": "Solo dentro del mismo año fiscal y sin romper el orden cronológico de la serie.",
+        "descriz": "Descripción",
+        "note": "Notas"
+      },
+      "line": {
+        "add": "Añadir línea",
+        "edit": "Editar línea",
+        "delete": "Eliminar línea",
+        "delete_title": "¿Eliminar la línea?",
+        "delete_body": "La línea se quita de la factura y los totales se recalculan. Solo es posible mientras la factura no esté transmitida.",
+        "descriz": "Descripción",
+        "descriz_en": "Descripción en inglés (opcional)",
+        "saved": "Línea guardada y totales recalculados.",
+        "deleted": "Línea eliminada y totales recalculados."
+      },
+      "err": {
+        "required": "Obligatorio.",
+        "number": "Introduce un importe válido.",
+        "rate": "La tarifa debe estar entre 0 y 100.",
+        "date_invalid": "Fecha no válida.",
+        "fiscal_year": "No se puede cambiar el año fiscal de la factura.",
+        "date_order": "La fecha rompe el orden cronológico de la serie."
+      }
     }
   }
 }

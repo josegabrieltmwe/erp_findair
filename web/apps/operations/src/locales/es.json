@@ -150,7 +150,8 @@
       "COD_REPORT_TEMPLATE_NOT_FOUND": "No hay plantilla de mensaje COD para este cliente.",
       "COD_REPORT_RECIPIENT_NOT_ALLOWED": "Solo se puede enviar a los destinatarios de facturación del cliente.",
       "COD_REPORT_CREATE_FAILED": "No se pudo crear el informe.",
-      "COD_REPORT_CONFLICT": "Otro operador informó alguno de estos envíos mientras tanto. No se ha enviado nada; recarga la lista."
+      "COD_REPORT_CONFLICT": "Otro operador informó alguno de estos envíos mientras tanto. No se ha enviado nada; recarga la lista.",
+      "INVOICE_LOCKED": "La factura ya está transmitida y no se puede modificar. Para corregirla, emite una nota de crédito."
     },
     "hint": {
       "CUSTOMS_VALUE_REQUIRED": "Rellena Valor declarado y Divisa en el panel Aduana del envío y vuelve a generar la etiqueta.",

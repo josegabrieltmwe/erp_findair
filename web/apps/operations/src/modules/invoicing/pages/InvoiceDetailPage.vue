@@ -103,6 +103,14 @@
         {{ t("invoicing.actions.download_einvoice") }}
       </v-btn>
       <v-btn
+        v-if="canEdit"
+        variant="tonal"
+        prepend-icon="mdi-pencil-outline"
+        @click="headerOpen = true"
+      >
+        {{ t("invoicing.edit.header.button") }}
+      </v-btn>
+      <v-btn
         v-if="caps.canWrite"
         variant="tonal"
         prepend-icon="mdi-calculator"
@@ -271,6 +279,16 @@
           <v-chip size="x-small" class="ms-2" variant="tonal">{{
             lines.length
           }}</v-chip>
+          <v-spacer />
+          <v-btn
+            v-if="canEdit"
+            size="small"
+            variant="tonal"
+            prepend-icon="mdi-plus"
+            @click="openLine(null)"
+          >
+            {{ t("invoicing.edit.line.add") }}
+          </v-btn>
         </v-card-title>
         <v-divider />
         <v-data-table
@@ -308,6 +326,25 @@
           </template>
           <template #[`item.importo_iva`]="{ item }">
             {{ item.importo_iva ? money(item.importo_iva) : "" }}
+          </template>
+          <template #[`item.actions`]="{ item }">
+            <template v-if="canEdit && isEditableLine(item)">
+              <v-btn
+                variant="text"
+                icon="mdi-pencil-outline"
+                size="x-small"
+                :title="t('invoicing.edit.line.edit')"
+                @click="openLine(item)"
+              />
+              <v-btn
+                variant="text"
+                icon="mdi-delete-outline"
+                size="x-small"
+                color="error"
+                :title="t('invoicing.edit.line.delete')"
+                @click="lineToDelete = item"
+              />
+            </template>
           </template>
           <template #no-data>
             <div class="pa-6 text-medium-emphasis">—</div>
@@ -515,6 +552,36 @@
       <WhyPanel v-if="store.id" :invoice-id="store.id" />
     </v-container>
 
+    <InvoiceHeaderDialog
+      v-if="canEdit && inv"
+      v-model="headerOpen"
+      :invoice-id="inv.id"
+      :original="headerOriginal"
+      :saving="store.saving"
+      @save="saveHeader"
+    />
+    <InvoiceLineDialog
+      v-if="canEdit"
+      v-model="lineOpen"
+      :line="lineEditing"
+      :saving="store.saving"
+      @save="saveLine"
+    />
+    <ConfirmDialog
+      :model-value="!!lineToDelete"
+      :title="t('invoicing.edit.line.delete_title')"
+      :body="t('invoicing.edit.line.delete_body')"
+      :confirm-label="t('invoicing.edit.line.delete')"
+      :cancel-label="t('invoicing.edit.cancel')"
+      confirm-color="error"
+      :loading="store.saving"
+      @update:model-value="
+        (v: boolean) => {
+          if (!v) lineToDelete = null;
+        }
+      "
+      @confirm="removeLine"
+    />
     <CreditNoteDialog
       v-if="caps.canWrite"
       v-model="creditNoteOpen"
@@ -549,12 +616,18 @@ import {
   type ShipmentRecapGroup,
 } from "../services/invoice.service";
 import CreditNoteDialog from "../components/invoice/CreditNoteDialog.vue";
+import InvoiceHeaderDialog from "../components/invoice/InvoiceHeaderDialog.vue";
+import InvoiceLineDialog from "../components/invoice/InvoiceLineDialog.vue";
+import ConfirmDialog from "@shared/ui/ConfirmDialog.vue";
+import { localizedErrorText } from "@shared/utils/apiError";
+import { isEditableLine } from "../services/invoiceEdit.logic";
+import type { InvoiceLine } from "../services/invoice.service";
 import WhyPanel from "../components/invoice/WhyPanel.vue";
 import InvoicePaymentsCard from "../../payments/components/InvoicePaymentsCard.vue";
 import { capabilities as paymentsCapabilities } from "../../payments/env";
 
 const props = defineProps<{ id: string }>();
-const { t, locale } = useI18n();
+const { t, te, locale } = useI18n();
 const router = useRouter();
 const store = useInvoiceStore();
 const toasts = useToastStore();
@@ -574,6 +647,59 @@ function openAlfanumEdit(): void {
 async function saveAlfanum(): Promise<void> {
   const ok = await store.updateNumeroAlfanum(alfanumDraft.value);
   if (ok) editingAlfanum.value = false;
+}
+
+/* ── Edición de cabecera y líneas (factura no transmitida) ── */
+const canEdit = computed(() => caps.canWrite && !store.locked);
+const headerOpen = ref(false);
+const lineOpen = ref(false);
+const lineEditing = ref<InvoiceLine | null>(null);
+const lineToDelete = ref<InvoiceLine | null>(null);
+
+const headerOriginal = computed(() => ({
+  data_fattura: String(store.invoice?.data_fattura ?? "").slice(0, 10),
+  descriz: store.invoice?.descriz ?? "",
+  note: store.invoice?.note ?? "",
+}));
+
+function openLine(line: InvoiceLine | null): void {
+  lineEditing.value = line;
+  lineOpen.value = true;
+}
+
+async function saveHeader(patch: Record<string, string>): Promise<void> {
+  try {
+    await store.editHeader(patch);
+    headerOpen.value = false;
+    toasts.push("success", t("invoicing.edit.saved"));
+  } catch (e) {
+    toasts.push("error", localizedErrorText(e, { t, te }));
+  }
+}
+
+async function saveLine(
+  patch: Parameters<typeof store.saveLine>[1],
+): Promise<void> {
+  try {
+    await store.saveLine(lineEditing.value?.id ?? null, patch);
+    lineOpen.value = false;
+    toasts.push("success", t("invoicing.edit.line.saved"));
+  } catch (e) {
+    toasts.push("error", localizedErrorText(e, { t, te }));
+  }
+}
+
+async function removeLine(): Promise<void> {
+  const l = lineToDelete.value;
+  if (!l) return;
+  try {
+    await store.removeLine(l.id);
+    toasts.push("success", t("invoicing.edit.line.deleted"));
+  } catch (e) {
+    toasts.push("error", localizedErrorText(e, { t, te }));
+  } finally {
+    lineToDelete.value = null;
+  }
 }
 
 // Listado de expediciones (riepilogo) — colapsable, carga lazy al expandir.
@@ -661,6 +787,17 @@ const lineHeaders = computed(() => [
     align: "end" as const,
     width: 120,
   },
+  ...(canEdit.value
+    ? [
+        {
+          title: "",
+          key: "actions",
+          sortable: false,
+          align: "end" as const,
+          width: 90,
+        },
+      ]
+    : []),
 ]);
 
 /** La línea tiene info de IVA mostrable (es una línea de servicio C/M). */

@@ -150,7 +150,8 @@
       "COD_REPORT_TEMPLATE_NOT_FOUND": "Non esiste un modello di messaggio COD per questo cliente.",
       "COD_REPORT_RECIPIENT_NOT_ALLOWED": "Si può inviare solo ai destinatari di fatturazione del cliente.",
       "COD_REPORT_CREATE_FAILED": "Impossibile creare il report.",
-      "COD_REPORT_CONFLICT": "Un altro operatore ha incluso alcune di queste spedizioni nel frattempo. Non è stato inviato nulla; ricarica la lista."
+      "COD_REPORT_CONFLICT": "Un altro operatore ha incluso alcune di queste spedizioni nel frattempo. Non è stato inviato nulla; ricarica la lista.",
+      "INVOICE_LOCKED": "La fattura è già stata trasmessa e non si può modificare. Per correggerla, emetti una nota di credito."
     },
     "hint": {
       "CUSTOMS_VALUE_REQUIRED": "Compila Valore dichiarato e Valuta nel pannello Dogana della spedizione e genera di nuovo l'etichetta.",

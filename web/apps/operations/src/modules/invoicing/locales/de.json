@@ -1395,6 +1395,37 @@
         "stale": "Geändert",
         "missing": "Nicht geprüft"
       }
+    },
+    "edit": {
+      "cancel": "Abbrechen",
+      "save": "Speichern",
+      "saved": "Änderungen gespeichert.",
+      "header": {
+        "button": "Kopfdaten bearbeiten",
+        "title": "Rechnungskopf bearbeiten",
+        "date_hint": "Nur im selben Geschäftsjahr und ohne die zeitliche Reihenfolge der Serie zu stören.",
+        "descriz": "Beschreibung",
+        "note": "Notizen"
+      },
+      "line": {
+        "add": "Zeile hinzufügen",
+        "edit": "Zeile bearbeiten",
+        "delete": "Zeile löschen",
+        "delete_title": "Zeile löschen?",
+        "delete_body": "Die Zeile wird aus der Rechnung entfernt und die Summen werden neu berechnet. Nur möglich, solange die Rechnung nicht übermittelt wurde.",
+        "descriz": "Beschreibung",
+        "descriz_en": "Englische Beschreibung (optional)",
+        "saved": "Zeile gespeichert, Summen neu berechnet.",
+        "deleted": "Zeile gelöscht, Summen neu berechnet."
+      },
+      "err": {
+        "required": "Pflichtfeld.",
+        "number": "Gib einen gültigen Betrag ein.",
+        "rate": "Der Satz muss zwischen 0 und 100 liegen.",
+        "date_invalid": "Ungültiges Datum.",
+        "fiscal_year": "Das Geschäftsjahr der Rechnung kann nicht geändert werden.",
+        "date_order": "Das Datum stört die zeitliche Reihenfolge der Serie."
+      }
     }
   }
 }
