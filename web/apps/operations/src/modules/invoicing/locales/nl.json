@@ -1468,6 +1468,27 @@
         "empty": "Het bestand is leeg.",
         "too_big": "Het bestand overschrijdt de limiet van 10 MB."
       }
+    },
+    "autofattura": {
+      "button": "Zelffactuur (TD17/18/28)",
+      "title": "Zelffactuur / aanvullend document",
+      "intro": "Voor facturen van buitenlandse leveranciers: maakt het door het systeem op basis van de leverancier gekozen document TD17, TD18 of TD28 en zet het in de verzendwachtrij naar de belastingdienst.",
+      "operation": "Soort handeling",
+      "op": {
+        "SERVIZI": "Diensten",
+        "BENI": "Goederen"
+      },
+      "document": "Document",
+      "number": "Nummer",
+      "date": "Documentdatum",
+      "vat_rate": "Btw",
+      "taxable": "Belastbaar bedrag",
+      "vat": "Btw-bedrag",
+      "disabled": "Zelffacturatie is niet ingeschakeld voor deze partner.",
+      "generate": "Zelffactuur maken",
+      "download": "XML downloaden",
+      "generated": "Zelffactuur {number} gemaakt.",
+      "not_queued": "Niet in de verzendwachtrij gekomen:"
     }
   }
 }

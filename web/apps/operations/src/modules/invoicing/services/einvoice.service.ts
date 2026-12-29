@@ -5,6 +5,10 @@
  *   - estado SDI + timeline (api_invoice_sdi_status)
  *   - nota de crédito (api_credit_notes)
  */
+import type {
+  AutofacturaPreview,
+  AutofacturaResult,
+} from "./autofattura.logic";
 import { http } from "./http";
 import type { CreditRemaining } from "./creditNote.logic";
 
@@ -115,6 +119,29 @@ export const einvoiceService = {
   /** Documento e-invoice del país emisor, para descarga. */
   einvoice(id: number) {
     return http<EInvoiceDoc>(`/api_invoice_einvoice?id=${id}&download=1`);
+  },
+
+  /** Vista previa (sin efectos) de la autofactura de una pasiva; si ya existe, devuelve la guardada. */
+  async autofacturaPreview(
+    id: number,
+    tipoOperazione: string,
+  ): Promise<AutofacturaPreview> {
+    const res = await http<{ data: AutofacturaPreview }>(
+      `/api_invoice_einvoice_autofattura?id=${id}&tipo_operazione=${encodeURIComponent(tipoOperazione)}`,
+    );
+    return res.data;
+  },
+
+  /** Genera la autofactura (numera en su serie y la pone en la cola de envíos). Idempotente. */
+  async autofacturaGenerate(
+    id: number,
+    tipoOperazione: string,
+  ): Promise<AutofacturaResult> {
+    const res = await http<{ data: AutofacturaResult }>(
+      "/api_invoice_einvoice_autofattura",
+      { method: "POST", body: { id, tipo_operazione: tipoOperazione } },
+    );
+    return res.data;
   },
 
   /** Destinatarios que constan del cliente y últimos envíos de esta factura. */

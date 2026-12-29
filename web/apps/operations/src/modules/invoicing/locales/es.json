@@ -1468,6 +1468,27 @@
         "empty": "El fichero está vacío.",
         "too_big": "El fichero supera el máximo de 10 MB."
       }
+    },
+    "autofattura": {
+      "button": "Autofactura (TD17/18/28)",
+      "title": "Autofactura / documento integrativo",
+      "intro": "Para facturas de proveedores extranjeros: genera el documento TD17, TD18 o TD28 que el sistema decide según el proveedor y lo pone en la cola de envíos al Estado.",
+      "operation": "Tipo de operación",
+      "op": {
+        "SERVIZI": "Servicios",
+        "BENI": "Bienes"
+      },
+      "document": "Documento",
+      "number": "Número",
+      "date": "Fecha del documento",
+      "vat_rate": "IVA",
+      "taxable": "Base imponible",
+      "vat": "Cuota de IVA",
+      "disabled": "La autofactura no está habilitada para este partner.",
+      "generate": "Generar autofactura",
+      "download": "Descargar XML",
+      "generated": "Autofactura {number} generada.",
+      "not_queued": "No entró en la cola de envíos:"
     }
   }
 }
