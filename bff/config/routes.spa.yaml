@@ -5012,6 +5012,33 @@ routes:
       body: 1m
       timeout: 30
   -
+    id: get.api_message_templates_web
+    method: GET
+    path: /api_message_templates_web
+    upstream:
+      action: api_message_templates_web
+      forward_query: '*'
+  -
+    id: post.api_message_templates_web
+    method: POST
+    path: /api_message_templates_web
+    upstream:
+      action: api_message_templates_web
+      forward_query: '*'
+    limits:
+      body: 1m
+      timeout: 30
+  -
+    id: put.api_message_templates_web
+    method: PUT
+    path: /api_message_templates_web
+    upstream:
+      action: api_message_templates_web
+      forward_query: '*'
+    limits:
+      body: 1m
+      timeout: 30
+  -
     id: post.api_modelli_assist_web
     method: POST
     path: /api_modelli_assist_web
