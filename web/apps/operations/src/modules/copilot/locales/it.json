@@ -81,7 +81,9 @@
       "speaking": "Sta parlando…",
       "listening": "In ascolto…",
       "error": "Riprova assistente vocale",
-      "unsupported": "Il tuo browser non supporta le conversazioni vocali."
+      "unsupported": "Il tuo browser non supporta le conversazioni vocali.",
+      "mic_denied": "Accesso al microfono negato.",
+      "failed": "Impossibile avviare la conversazione vocale."
     },
     "suggestions": {
       "today": "Elenca le spedizioni entrate oggi",

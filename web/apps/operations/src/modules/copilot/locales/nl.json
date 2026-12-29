@@ -81,7 +81,9 @@
       "speaking": "Spreekt…",
       "listening": "Luistert…",
       "error": "Spraakassistent opnieuw proberen",
-      "unsupported": "Uw browser ondersteunt geen spraakgesprekken."
+      "unsupported": "Uw browser ondersteunt geen spraakgesprekken.",
+      "mic_denied": "Toegang tot de microfoon geweigerd.",
+      "failed": "Het spraakgesprek kon niet worden gestart."
     },
     "suggestions": {
       "today": "Toon de vandaag binnengekomen zendingen",

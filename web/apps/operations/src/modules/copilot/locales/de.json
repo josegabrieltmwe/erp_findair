@@ -81,7 +81,9 @@
       "speaking": "Spricht…",
       "listening": "Hört zu…",
       "error": "Sprachassistent erneut versuchen",
-      "unsupported": "Ihr Browser unterstützt keine Sprachgespräche."
+      "unsupported": "Ihr Browser unterstützt keine Sprachgespräche.",
+      "mic_denied": "Zugriff auf das Mikrofon verweigert.",
+      "failed": "Das Sprachgespräch konnte nicht gestartet werden."
     },
     "suggestions": {
       "today": "Zeige die heute eingegangenen Sendungen",

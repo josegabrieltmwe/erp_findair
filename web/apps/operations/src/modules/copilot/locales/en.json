@@ -81,7 +81,9 @@
       "speaking": "Speaking…",
       "listening": "Listening…",
       "error": "Retry voice assistant",
-      "unsupported": "Your browser does not support voice conversations."
+      "unsupported": "Your browser does not support voice conversations.",
+      "mic_denied": "Microphone access was denied.",
+      "failed": "The voice conversation could not be started."
     },
     "suggestions": {
       "today": "List the shipments that came in today",

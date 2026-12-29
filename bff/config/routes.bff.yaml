@@ -604,6 +604,21 @@ routes:
     # 1 chat simultáneo por usuario, tope global y ritmo por minuto (contadores atómicos en Valkey; ver Settings).
     throttle: copilot_chat
 
+  # Voz del copiloto (OpenAI Realtime): credencial efímera y herramientas de lectura. El audio no pasa por aquí.
+  - id: copilot.voice.session
+    method: POST
+    path: /copilot_voice_session
+    upstream:
+      action: copilot_voice_session
+    limits: { body: 64k, timeout: 30 }
+
+  - id: copilot.voice.tool
+    method: POST
+    path: /copilot_voice_tool
+    upstream:
+      action: copilot_voice_tool
+    limits: { body: 64k, timeout: 45 }
+
   # Estado de una conversación encargada con async:true (la procesa el demonio del API, PLAN_MIGRACION_RPC_DEMONIO.md
   # R2): eventos desde el cursor y, al terminar, la misma respuesta que el POST síncrono. Ruta propia porque
   # GET /copilot_chat está excluida arriba.
