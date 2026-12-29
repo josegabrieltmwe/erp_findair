@@ -152,7 +152,10 @@
       "COD_REPORT_CREATE_FAILED": "The report could not be created.",
       "COD_REPORT_CONFLICT": "Another operator reported some of these shipments in the meantime. Nothing was sent; reload the list.",
       "INVOICE_LOCKED": "The invoice has already been transmitted and cannot be changed. To correct it, issue a credit note.",
-      "SDI_TRANSITION_ERROR": "The current SDI status does not allow that change."
+      "SDI_TRANSITION_ERROR": "The current SDI status does not allow that change.",
+      "EINVOICE_ZIP_EMPTY": "None of the invoices supports an electronic document (issuer without e-invoicing enabled, unsupported country or inaccessible invoice).",
+      "EINVOICE_ZIP_TOO_MANY": "A ZIP holds at most 100 invoices.",
+      "EINVOICE_ZIP_LIMIT": "The documents exceed the maximum ZIP size. Reduce the number of invoices."
     },
     "hint": {
       "CUSTOMS_VALUE_REQUIRED": "Fill in Declared value and Currency in the Customs panel of the shipment, then generate the label again.",

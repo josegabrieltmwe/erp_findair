@@ -1342,7 +1342,10 @@
       "type_passive": "Ontvangen",
       "format": "Formaat",
       "download": "Downloaden",
-      "empty": "De server heeft voor deze periode geen bestand teruggegeven."
+      "empty": "De server heeft voor deze periode geen bestand teruggegeven.",
+      "zip": "E-factuurdocumenten (ZIP)",
+      "zip_hint": "Van de getoonde facturen (max. 100)",
+      "zip_done": "ZIP gedownload: {count} documenten. Overgeslagen: {skipped}. Met validatiewaarschuwingen: {invalid}."
     },
     "price_check": {
       "start": "Prijzen controleren",

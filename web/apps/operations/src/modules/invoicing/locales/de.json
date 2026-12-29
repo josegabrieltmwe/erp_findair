@@ -1342,7 +1342,10 @@
       "type_passive": "Erhalten",
       "format": "Format",
       "download": "Herunterladen",
-      "empty": "Der Server hat für diesen Zeitraum keine Datei geliefert."
+      "empty": "Der Server hat für diesen Zeitraum keine Datei geliefert.",
+      "zip": "E-Rechnungsdokumente (ZIP)",
+      "zip_hint": "Der angezeigten Rechnungen (max. 100)",
+      "zip_done": "ZIP heruntergeladen: {count} Dokumente. Übersprungen: {skipped}. Mit Validierungshinweisen: {invalid}."
     },
     "price_check": {
       "start": "Preise prüfen",

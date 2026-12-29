@@ -6,6 +6,8 @@ import {
   MANUAL_SDI_STATES,
   buildSdiOverrideBody,
   buildSendEmailBody,
+  ZIP_MAX_INVOICES,
+  zipIds,
 } from "./einvoice.service";
 
 describe("buildSendEmailBody", () => {
@@ -33,5 +35,16 @@ describe("override manual del estado SDI", () => {
       new_state: "O",
       response_message: "aceptada por PEC",
     });
+  });
+});
+
+describe("zipIds", () => {
+  it("quita repetidos, no válidos y respeta el orden", () => {
+    expect(zipIds([3, "3", 0, -1, "x", 2, 1.5, "7"])).toEqual([3, 2, 7]);
+  });
+  it("no pasa del tope del API", () => {
+    const many = Array.from({ length: 250 }, (_, i) => i + 1);
+    expect(zipIds(many)).toHaveLength(ZIP_MAX_INVOICES);
+    expect(zipIds(many)[ZIP_MAX_INVOICES - 1]).toBe(ZIP_MAX_INVOICES);
   });
 });

@@ -152,7 +152,10 @@
       "COD_REPORT_CREATE_FAILED": "Het rapport kon niet worden aangemaakt.",
       "COD_REPORT_CONFLICT": "Een andere medewerker heeft intussen enkele van deze zendingen opgenomen. Er is niets verzonden; laad de lijst opnieuw.",
       "INVOICE_LOCKED": "De factuur is al verzonden en kan niet worden gewijzigd. Maak een creditnota om te corrigeren.",
-      "SDI_TRANSITION_ERROR": "De huidige SDI-status staat die wijziging niet toe."
+      "SDI_TRANSITION_ERROR": "De huidige SDI-status staat die wijziging niet toe.",
+      "EINVOICE_ZIP_EMPTY": "Geen van de facturen ondersteunt een elektronisch document (uitgever zonder e-facturatie, niet-ondersteund land of ontoegankelijke factuur).",
+      "EINVOICE_ZIP_TOO_MANY": "Een ZIP bevat maximaal 100 facturen.",
+      "EINVOICE_ZIP_LIMIT": "De documenten overschrijden de maximale ZIP-grootte. Verminder het aantal facturen."
     },
     "hint": {
       "CUSTOMS_VALUE_REQUIRED": "Vul Aangegeven waarde en Valuta in het paneel Douane van de zending in en maak het label opnieuw.",

@@ -152,7 +152,10 @@
       "COD_REPORT_CREATE_FAILED": "No se pudo crear el informe.",
       "COD_REPORT_CONFLICT": "Otro operador informó alguno de estos envíos mientras tanto. No se ha enviado nada; recarga la lista.",
       "INVOICE_LOCKED": "La factura ya está transmitida y no se puede modificar. Para corregirla, emite una nota de crédito.",
-      "SDI_TRANSITION_ERROR": "El estado SDI actual no admite ese cambio."
+      "SDI_TRANSITION_ERROR": "El estado SDI actual no admite ese cambio.",
+      "EINVOICE_ZIP_EMPTY": "Ninguna de las facturas admite documento electrónico (emisor sin e-factura habilitada, país no soportado o factura no accesible).",
+      "EINVOICE_ZIP_TOO_MANY": "Un ZIP admite como máximo 100 facturas.",
+      "EINVOICE_ZIP_LIMIT": "Los documentos superan el tamaño máximo del ZIP. Reduce el número de facturas."
     },
     "hint": {
       "CUSTOMS_VALUE_REQUIRED": "Rellena Valor declarado y Divisa en el panel Aduana del envío y vuelve a generar la etiqueta.",

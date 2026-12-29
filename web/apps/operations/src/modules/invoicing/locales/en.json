@@ -1342,7 +1342,10 @@
       "type_passive": "Received",
       "format": "Format",
       "download": "Download",
-      "empty": "The server returned no file for this period."
+      "empty": "The server returned no file for this period.",
+      "zip": "E-invoice documents (ZIP)",
+      "zip_hint": "Of the invoices shown (max. 100)",
+      "zip_done": "ZIP downloaded: {count} documents. Skipped: {skipped}. With validation warnings: {invalid}."
     },
     "price_check": {
       "start": "Check prices",

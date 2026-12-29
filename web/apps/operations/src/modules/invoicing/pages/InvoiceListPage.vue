@@ -49,6 +49,14 @@
             :title="t('invoicing.exports.balance')"
             @click="openExport('balance')"
           />
+          <v-list-item
+            v-if="!isSupplier"
+            prepend-icon="mdi-folder-zip-outline"
+            :title="t('invoicing.exports.zip')"
+            :subtitle="t('invoicing.exports.zip_hint')"
+            :disabled="zipBusy || !store.rows.length"
+            @click="downloadZip"
+          />
         </v-list>
       </v-menu>
       <v-menu v-if="caps.canWrite">
@@ -484,6 +492,12 @@ import InvoiceListSummaryFooter from "../components/invoice/InvoiceListSummaryFo
 import ManualInvoiceDialog from "../components/invoice/ManualInvoiceDialog.vue";
 import SupplierInvoiceDialog from "../components/invoice/SupplierInvoiceDialog.vue";
 import { useToastStore } from "../stores/toast.store";
+import { localizedErrorText } from "@shared/utils/apiError";
+import {
+  downloadBase64,
+  einvoiceService,
+  zipIds,
+} from "../services/einvoice.service";
 import { useInvoiceListStore } from "../stores/invoice_list.store";
 import { capabilities, can } from "../services/http";
 import type {
@@ -507,7 +521,7 @@ import {
 /** Fila con `id` numérico que exige el contrato genérico ListSource. */
 type IdRow = { id: number };
 
-const { t, locale } = useI18n();
+const { t, te, locale } = useI18n();
 const router = useRouter();
 const route = useRoute();
 const store = useInvoiceListStore();
@@ -573,6 +587,30 @@ const exportKind = ref<"intra" | "balance">("intra");
 function openExport(kind: "intra" | "balance"): void {
   exportKind.value = kind;
   exportOpen.value = true;
+}
+const zipBusy = ref(false);
+/** ZIP de los documentos de e-factura de las facturas que muestra la página (con los filtros aplicados). */
+async function downloadZip(): Promise<void> {
+  const ids = zipIds(store.rows.map((r) => r.id));
+  if (!ids.length) return;
+  zipBusy.value = true;
+  try {
+    const z = await einvoiceService.zip(ids);
+    downloadBase64(z.content, z.filename, z.mime_type);
+    const left = z.skipped.length;
+    toasts.push(
+      left || z.invalid.length ? "warning" : "success",
+      t("invoicing.exports.zip_done", {
+        count: z.count,
+        skipped: left,
+        invalid: z.invalid.length,
+      }),
+    );
+  } catch (e) {
+    toasts.push("error", localizedErrorText(e, { t, te }));
+  } finally {
+    zipBusy.value = false;
+  }
 }
 const supplierOpen = ref(false);
 const filterPanelOpen = ref(false);

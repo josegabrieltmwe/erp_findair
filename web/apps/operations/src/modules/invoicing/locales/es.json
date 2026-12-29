@@ -1342,7 +1342,10 @@
       "type_passive": "Recibidas",
       "format": "Formato",
       "download": "Descargar",
-      "empty": "El servidor no devolvió ningún fichero para este periodo."
+      "empty": "El servidor no devolvió ningún fichero para este periodo.",
+      "zip": "Documentos de e-factura (ZIP)",
+      "zip_hint": "De las facturas que se ven (máx. 100)",
+      "zip_done": "ZIP descargado: {count} documentos. Omitidas: {skipped}. Con avisos de validación: {invalid}."
     },
     "price_check": {
       "start": "Revisar precios",
