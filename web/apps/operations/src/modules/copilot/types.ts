@@ -112,6 +112,17 @@ export interface CopilotChatResponse {
   conversation: unknown[];
   /** 0 or 1 write proposal per turn; validate with parseProposal(). */
   proposals?: unknown[];
+  /** Tables built by the server; validate with parseViews(). */
+  views?: unknown[];
+}
+
+export interface CopilotTableView {
+  type: "table";
+  source: string;
+  columns: string[];
+  rows: Record<string, string | number | boolean | null>[];
+  total: number;
+  truncated: boolean;
 }
 
 /** A bubble rendered in the chat transcript. */
@@ -120,6 +131,7 @@ export interface ChatBubble {
   role: "user" | "assistant";
   text: string;
   toolsUsed?: ToolUsed[];
+  views?: CopilotTableView[];
   error?: boolean;
   /** i18n key for a known error (rate limit, busy…); `text` keeps the raw message as fallback. */
   errorKey?: string;

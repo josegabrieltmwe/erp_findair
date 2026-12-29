@@ -207,6 +207,7 @@ import {
   restoreConversation,
   saveConversation,
 } from "../services/persistence";
+import { parseViews } from "../services/views";
 
 /**
  * Conversation state for the Copilot. Keeps the rendered transcript (bubbles)
@@ -288,6 +289,9 @@ export const useChatStore = defineStore("copilotChat", () => {
         // Plain text only: rendered with textContent (v-text), never as HTML/markdown.
         bubble.text = typeof res.answer === "string" ? res.answer : "";
         bubble.toolsUsed = res.tools_used?.length ? res.tools_used : undefined;
+
+        const views = parseViews(res.views);
+        if (views.length) bubble.views = views;
 
         const files = parseFiles(res.actions ?? []);
         if (files.length) bubble.files = files;
