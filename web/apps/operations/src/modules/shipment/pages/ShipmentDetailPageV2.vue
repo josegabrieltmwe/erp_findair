@@ -42,6 +42,7 @@
 
       <!-- Modal stack -->
       <ShipmentModals />
+      <ShipmentLdvDialog v-model="ldvOpen" :shipment-id="store.id" />
     </template>
   </div>
 </template>
@@ -50,6 +51,10 @@
 import { computed, ref, watch, onMounted } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute } from "vue-router";
+import {
+  useCopilotDialog,
+  useCopilotRefresh,
+} from "@shared/platform/copilotDock";
 import { useShipmentStore } from "@shipment/stores/shipment.store";
 import { useToastStore } from "@shipment/stores/toast.store";
 import { useUiStore, type ModalName } from "@shipment/stores/ui.store";
@@ -72,6 +77,7 @@ import ChatDrawer from "@shipment/components/shipment/drawers/ChatDrawer.vue";
 import ShipmentAuditDrawer from "@shipment/components/shipment/audit/ShipmentAuditDrawer.vue";
 import ShipmentTrackingDrawer from "@shipment/components/shipment/tracking/ShipmentTrackingDrawer.vue";
 import ShipmentModals from "@shipment/components/shipment/modals/ShipmentModals.vue";
+import ShipmentLdvDialog from "@shipment/components/shipment/ShipmentLdvDialog.vue";
 
 const { t } = useI18n();
 
@@ -164,6 +170,23 @@ const loadErrorDetail = computed(() =>
   loadErrorPermanent.value ? "" : String(store.error ?? ""),
 );
 const routeIdLabel = computed(() => `#${String(route.params.id ?? "")}`);
+
+// El copiloto refresca la ficha tras una acción confirmada y puede pedir uno de sus diálogos.
+useCopilotRefresh(reload);
+const ldvOpen = ref(false);
+useCopilotDialog(
+  () => store.id,
+  (request) => {
+    if (request.dialog === "shipment_chat") {
+      ui.chatDraft = request.draft ?? "";
+      ui.openChat();
+    } else if (request.dialog === "shipment_ldv") {
+      ldvOpen.value = true;
+    } else {
+      ui.openModal("proforma");
+    }
+  },
+);
 
 onMounted(load);
 watch(() => route.params.id, load);
