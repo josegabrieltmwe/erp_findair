@@ -1439,6 +1439,16 @@
       "history_empty": "Esta factura aún no se ha enviado por correo.",
       "send": "Enviar",
       "queued": "Factura en cola para enviar a {to}."
+    },
+    "sdi_override": {
+      "button": "Estado SDI a mano",
+      "title": "Fijar el estado SDI a mano",
+      "hint": "Solo para respuestas del SDI que llegaron por otra vía (PEC, portal del intermediario). Estado actual: {current}. Queda registrado como cambio manual.",
+      "state": "Nuevo estado",
+      "reason": "Motivo",
+      "reason_hint": "Obligatorio: queda en el registro de SDI.",
+      "apply": "Aplicar",
+      "done": "Estado SDI actualizado."
     }
   }
 }

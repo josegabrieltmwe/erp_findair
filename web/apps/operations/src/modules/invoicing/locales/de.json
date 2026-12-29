@@ -1439,6 +1439,16 @@
       "history_empty": "Diese Rechnung wurde noch nicht per E-Mail gesendet.",
       "send": "Senden",
       "queued": "Rechnung zum Versand an {to} eingereiht."
+    },
+    "sdi_override": {
+      "button": "SDI-Status manuell",
+      "title": "SDI-Status manuell setzen",
+      "hint": "Nur für SDI-Antworten, die auf anderem Weg eintrafen (PEC, Portal des Intermediärs). Aktueller Status: {current}. Wird als manuelle Änderung protokolliert.",
+      "state": "Neuer Status",
+      "reason": "Grund",
+      "reason_hint": "Pflicht: wird im SDI-Protokoll gespeichert.",
+      "apply": "Anwenden",
+      "done": "SDI-Status aktualisiert."
     }
   }
 }

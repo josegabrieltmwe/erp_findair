@@ -68,6 +68,18 @@ export function buildSendEmailBody(id: number, to?: string[]) {
   return { id, send_email: 1, ...(to && to.length ? { to } : {}) };
 }
 
+/** Estados de esito que TMWE puede fijar a mano (el resto los gestiona el envío real al SDI). */
+export const MANUAL_SDI_STATES = ["O", "K", "W"] as const;
+export type ManualSdiState = (typeof MANUAL_SDI_STATES)[number];
+
+export function buildSdiOverrideBody(
+  id: number,
+  state: ManualSdiState,
+  reason: string,
+) {
+  return { id_fattura: id, new_state: state, response_message: reason.trim() };
+}
+
 export const einvoiceService = {
   /** PDF binario (base64). */
   pdf(id: number) {
@@ -107,6 +119,18 @@ export const einvoiceService = {
   /** Estado SDI + timeline + flag locked. */
   sdiStatus(id: number, signal?: AbortSignal) {
     return http<SdiStatus>(`/api_invoice_sdi_status?id=${id}`, { signal });
+  },
+
+  /** Fija el estado SDI a mano (solo TMWE; el API exige motivo y valida la transición). */
+  async overrideSdi(
+    id: number,
+    state: ManualSdiState,
+    reason: string,
+  ): Promise<void> {
+    await http(`/api_invoice_sdi_status?op=override`, {
+      method: "POST",
+      body: buildSdiOverrideBody(id, state, reason),
+    });
   },
 
   /** Transmite por el canal del país (IT=SDI, NL file=export). */
