@@ -145,6 +145,15 @@ const draft = ref("");
 const sending = ref(false);
 const loading = ref(false);
 const msgsRef = ref<HTMLDivElement | null>(null);
+watch(
+  () => ui.chatDraft,
+  (text) => {
+    if (!text) return;
+    draft.value = text;
+    ui.chatDraft = "";
+  },
+  { immediate: true },
+);
 
 const { targetLang, translations, translate, seed } = useChatTranslation(
   shipmentType,

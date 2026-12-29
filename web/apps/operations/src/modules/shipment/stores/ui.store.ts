@@ -129,6 +129,8 @@ export const useUiStore = defineStore("shipment_ui", () => {
   const sidebarOpen = ref(false);
   const docOpen = ref(false);
   const chatOpen = ref(false);
+  /** Texto propuesto para el chat (copiloto); el cajón lo pasa a su caja y el usuario lo envía a mano. */
+  const chatDraft = ref("");
   const auditOpen = ref(false);
   const trackingOpen = ref(false);
 
@@ -227,6 +229,7 @@ export const useUiStore = defineStore("shipment_ui", () => {
     sidebarOpen,
     docOpen,
     chatOpen,
+    chatDraft,
     auditOpen,
     trackingOpen,
     activeModal,
