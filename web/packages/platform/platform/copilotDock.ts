@@ -16,6 +16,27 @@ export const copilotSelection = ref<{ route: string; ids: number[] }>({ route: '
 /** Sube cada vez que una acción confirmada cambia datos. */
 export const copilotDataVersion = ref(0);
 
+/** Diálogo que el copiloto pide abrir; lo consume la ficha de esa expedición. */
+export interface CopilotDialogRequest {
+  dialog: 'shipment_chat' | 'shipment_ldv' | 'shipment_proforma';
+  id: number;
+  draft?: string;
+}
+export const copilotDialog = ref<CopilotDialogRequest | null>(null);
+
+/** La ficha `currentId` abre lo que le hayan pedido y lo da por atendido. */
+export function useCopilotDialog(currentId: () => number | null | undefined, open: (request: CopilotDialogRequest) => void): void {
+  watch(
+    [copilotDialog, currentId],
+    ([request, id]) => {
+      if (!request || request.id !== Number(id)) return;
+      copilotDialog.value = null;
+      open(request);
+    },
+    { immediate: true },
+  );
+}
+
 export function toggleCopilot(): void {
   copilotMode.value = copilotMode.value === 'closed' ? 'panel' : 'closed';
 }

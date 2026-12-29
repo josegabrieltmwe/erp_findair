@@ -59,6 +59,7 @@ import { useI18n } from "vue-i18n";
 import { useRoute } from "vue-router";
 import {
   copilotAvailable,
+  copilotDialog,
   copilotMode,
   copilotPending,
   copilotSelection,
@@ -79,6 +80,11 @@ const store = useChatStore();
 const opened = ref(copilotMode.value !== "closed");
 watch(copilotMode, (mode) => {
   if (mode !== "closed") opened.value = true;
+});
+
+// En el móvil el panel taparía el diálogo que se acaba de pedir.
+watch(copilotDialog, (request) => {
+  if (request && window.innerWidth < 700) copilotMode.value = "closed";
 });
 
 const sendContext = ref(true);

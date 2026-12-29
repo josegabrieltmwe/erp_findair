@@ -5,8 +5,7 @@ import {
   COPILOT_ROUTE_NAMES,
   periodRange,
   resolveAction,
-  runActions,
-} from "./actions";
+  runActions, dialogRequest } from "./actions";
 
 const NOW = new Date(2026, 9, 23, 10, 0, 0); // Fri 2026-10-23
 
@@ -217,5 +216,16 @@ describe("mapeo de acciones del copilot", () => {
     vi.advanceTimersByTime(600);
     expect(push).toHaveBeenCalledWith({ name: "tracking" });
     vi.useRealTimers();
+  });
+});
+
+describe("open_dialog", () => {
+  it("solo abre diálogos de la lista y con id válido", () => {
+    const chat = { type: "open_dialog", dialog: "shipment_chat", id: 9, draft: "Hola" };
+    expect(dialogRequest(chat as never)).toEqual({ dialog: "shipment_chat", id: 9, draft: "Hola" });
+    expect(resolveAction(chat as never)).toEqual({ name: "shipment-detail", params: { id: "9" } });
+    expect(resolveAction({ type: "open_dialog", dialog: "new_pickup" } as never)).toEqual({ name: "pickup", query: { new: "1" } });
+    expect(resolveAction({ type: "open_dialog", dialog: "borrar", id: 9 } as never)).toBeNull();
+    expect(dialogRequest({ ...chat, id: "9; x" } as never)).toBeNull();
   });
 });
