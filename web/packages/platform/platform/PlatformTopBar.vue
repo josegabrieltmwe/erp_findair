@@ -74,6 +74,21 @@
     <!-- Solo para el personal TMWE (el BFF da 403 al resto). -->
     <PlatformPartnerSwitch v-if="canImpersonate" />
     <PlatformSearch v-if="showSearch" />
+    <!-- Copiloto: solo donde el shell ha montado el panel. -->
+    <button
+      v-if="copilotAvailable"
+      type="button"
+      class="ptb-iconbtn ptb-copilot"
+      :class="{ 'ptb-copilot--open': copilotMode !== 'closed' }"
+      :title="t('platform.topbar.copilot')"
+      :aria-label="t('platform.topbar.copilot')"
+      :aria-expanded="copilotMode !== 'closed'"
+      data-testid="copilot-btn"
+      @click="toggleCopilot"
+    >
+      <v-icon icon="mdi-robot-outline" size="18" />
+      <span v-if="copilotPending > 0" class="ptb-copilot-dot">{{ copilotPending }}</span>
+    </button>
     <PlatformChatBadge />
     <PlatformNotificationBell />
 
@@ -96,6 +111,7 @@ import { isRealTmweUser, isUserImpersonation } from './tmweSession';
 import PlatformChatBadge from './PlatformChatBadge.vue';
 import PlatformNotificationBell from './PlatformNotificationBell.vue';
 import UserMenu from './UserMenu.vue';
+import { copilotAvailable, copilotMode, copilotPending, toggleCopilot } from './copilotDock';
 
 withDefaults(
   defineProps<{
@@ -230,5 +246,19 @@ onMounted(async () => {
 
 @media (max-width: 720px) {
   .ptb-title { display: none; }
+}
+.ptb-copilot { position: relative; }
+.ptb-copilot--open { color: rgb(var(--v-theme-primary)); }
+.ptb-copilot-dot {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-width: 15px;
+  padding: 0 3px;
+  border-radius: 8px;
+  background: rgb(var(--v-theme-error));
+  color: #fff;
+  font-size: 10px;
+  line-height: 15px;
 }
 </style>

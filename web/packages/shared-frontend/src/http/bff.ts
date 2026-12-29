@@ -201,6 +201,17 @@ async function handleImpersonationEnded(response: Response): Promise<void> {
 /** Cierra la sesión en el BFF (revoca tokens y destruye la sesión) y vuelve al inicio. */
 let logoutInFlight = false;
 
+/** La conversación del copiloto no sobrevive al cierre de sesión. */
+function forgetCopilotConversations(): void {
+  try {
+    for (const key of Object.keys(window.sessionStorage)) {
+      if (key.startsWith('tmwe.copilot.')) window.sessionStorage.removeItem(key);
+    }
+  } catch {
+    // Sin almacenamiento no hay nada que borrar y el cierre de sesión sigue.
+  }
+}
+
 export async function bffLogout(): Promise<void> {
   // Un segundo clic mientras el primero sigue en curso no repite la petición.
   if (logoutInFlight) return;
@@ -209,6 +220,7 @@ export async function bffLogout(): Promise<void> {
   busyLabelKey = BUSY_LABEL_LOGOUT;
   notifyBusy();
   try {
+    forgetCopilotConversations();
     await fetch(`${BFF_AUTH_PATH}/logout`, { method: 'POST', credentials: 'same-origin' });
   } finally {
     window.location.assign('/');
@@ -383,6 +395,8 @@ export async function bootstrapBff(): Promise<boolean> {
     // Con suplantación de usuario, `user`/`capabilities` ya son los del suplantado (isTmwe=false).
     userImpersonation: session.user_impersonation ?? null,
     partnerId: effectivePartnerId(session),
+    // Identifica quién mira: la conversación del copiloto no pasa de un usuario a otro.
+    userKey: session.user?.username ?? null,
     capabilities: session.capabilities ?? [],
     noAccess: sessionHasNoAccess(session),
   };

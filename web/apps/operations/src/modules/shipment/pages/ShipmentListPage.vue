@@ -514,6 +514,10 @@
 </template>
 
 <script setup lang="ts">
+import {
+  setCopilotSelection,
+  useCopilotRefresh,
+} from "@shared/platform/copilotDock";
 import { detailHref as spaDetailHref } from "@shared/platform/navTargets";
 import EmptyState from "@shared/ui/EmptyState.vue";
 import { computed, onBeforeUnmount, onDeactivated, ref, watch } from "vue";
@@ -1219,6 +1223,8 @@ const toasts = useToastStore();
 const selected = ref<ShipmentListRow[]>([]);
 const bulkBusy = ref(false);
 const selectedIds = computed<number[]>(() => selected.value.map((r) => r.id));
+watch(selectedIds, (ids) => setCopilotSelection("shipment-list", ids));
+useCopilotRefresh(() => store.fetchPage());
 
 /**
  * Params handed to the export endpoint — the very same ones the listing sends,

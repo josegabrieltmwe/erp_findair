@@ -222,6 +222,7 @@
     },
     "topbar": {
       "home_title": "TMWE — Home",
+      "copilot": "Copilota (Ctrl + .)",
       "breadcrumb": "Percorso di navigazione",
       "light_theme": "Tema chiaro",
       "dark_theme": "Tema scuro"

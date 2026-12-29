@@ -75,6 +75,7 @@
 </template>
 
 <script setup lang="ts">
+import { useCopilotRefresh } from "@shared/platform/copilotDock";
 import { useI18n } from "vue-i18n";
 import EmptyState from "@shared/ui/EmptyState.vue";
 import { ref, computed, onMounted, watch } from "vue";
@@ -186,6 +187,7 @@ async function reload(): Promise<void> {
 }
 
 onMounted(load);
+useCopilotRefresh(reload);
 watch(() => route.params.id, load);
 </script>
 

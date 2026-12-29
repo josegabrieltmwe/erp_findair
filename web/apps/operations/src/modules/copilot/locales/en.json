@@ -42,6 +42,7 @@
       "prepare": "Prepare shipment",
       "prepared": "Sent to the Copilot"
     },
+    "dock": {"title": "Copilot (Ctrl + .)", "close": "Close", "expand": "Expand", "reduce": "Reduce", "resize": "Resize", "context": "Context: {route}", "selected": "{n} selected", "drop_context": "Do not send this screen's context"},
     "voice_agent": {
       "idle": "Voice assistant",
       "requesting_permission": "Requesting microphone…",

@@ -1,5 +1,6 @@
 import { defineStore } from "pinia";
-import { ref } from "vue";
+import { ref, watch } from "vue";
+import { notifyCopilotDataChanged } from "@shared/platform/copilotDock";
 import { http } from "@shared/anagrafiche/services/http";
 import {
   AiExtractError,
@@ -76,6 +77,8 @@ export interface SendContext {
   locale?: string;
   /** SPA route path (e.g. "/shipment/list"), without query string. */
   currentRoute?: string;
+  /** Ids de las filas seleccionadas en la pantalla. */
+  selectedIds?: number[];
   /** Router used to materialize `actions[]` by route name. */
   router?: ActionRouter;
 }
@@ -200,6 +203,11 @@ function extractErrorKey(e: unknown): string {
   return "copilot.errors.ai_unavailable";
 }
 
+import {
+  restoreConversation,
+  saveConversation,
+} from "../services/persistence";
+
 /**
  * Conversation state for the Copilot. Keeps the rendered transcript (bubbles)
  * and the canonical history (user/assistant) sent back to the backend so the
@@ -218,6 +226,18 @@ export const useChatStore = defineStore("copilotChat", () => {
   const pendingGrouping = ref<AiExtractGrouping>("single");
 
   let nextId = 1;
+
+  const saved = restoreConversation();
+  if (saved) {
+    bubbles.value = saved.bubbles;
+    history.value = saved.history;
+    nextId = saved.nextId;
+  }
+  watch(
+    [bubbles, history],
+    () => saveConversation(bubbles.value, history.value, nextId),
+    { deep: true },
+  );
 
   function reset(): void {
     bubbles.value = [];
@@ -238,10 +258,11 @@ export const useChatStore = defineStore("copilotChat", () => {
     pendingId: number,
     ctx: SendContext,
   ): Promise<void> {
-    const context: Record<string, string> = {};
+    const context: Record<string, unknown> = {};
     const locale = normalizeLocale(ctx.locale);
     if (locale) context.locale = locale;
     if (ctx.currentRoute) context.current_route = ctx.currentRoute;
+    if (ctx.selectedIds?.length) context.selected_ids = ctx.selectedIds;
 
     try {
       const first = await http<CopilotChatResponse | CopilotChatQueued>(
@@ -597,6 +618,10 @@ export const useChatStore = defineStore("copilotChat", () => {
         await confirmProposal(view.proposal),
       );
       view.status = outcome.status === "uncertain" ? "error" : outcome.status;
+      // La pantalla de detrás se recarga aunque el resultado sea dudoso: puede haber cambiado.
+      if (view.status === "verified" || outcome.status === "uncertain") {
+        notifyCopilotDataChanged();
+      }
       view.errorKind = outcome.status === "uncertain" ? "uncertain" : undefined;
       view.retryable = false;
       view.outcome = {
