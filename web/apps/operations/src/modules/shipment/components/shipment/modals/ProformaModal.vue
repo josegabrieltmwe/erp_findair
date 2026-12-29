@@ -420,7 +420,10 @@ async function generatePdf(): Promise<void> {
     if (r.success && r.url) {
       window.open(r.url, "_blank");
     } else {
-      toasts.push("error", r.error ?? t("shipment.modals.proforma.pdf_failed"));
+      const fallback = r.notFound
+        ? "shipment.modals.proforma.pdf_not_found"
+        : "shipment.modals.proforma.pdf_failed";
+      toasts.push("error", r.error ?? t(fallback));
     }
   } finally {
     pdfLoading.value = false;

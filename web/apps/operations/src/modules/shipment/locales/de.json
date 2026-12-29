@@ -901,6 +901,7 @@
         "save_failed": "Fehler beim Speichern",
         "saved": "Proforma gespeichert",
         "pdf_failed": "Fehler beim Erstellen des PDF",
+        "pdf_not_found": "Proforma nicht verfügbar: Sie existiert nicht oder Sie haben keinen Zugriff auf diese Sendung",
         "header_section": "Proforma-Daten"
       },
       "stato": {

@@ -901,6 +901,7 @@
         "save_failed": "Salvataggio fallito",
         "saved": "Proforma salvata",
         "pdf_failed": "Generazione PDF fallita",
+        "pdf_not_found": "Proforma non disponibile: non esiste o non hai accesso a questa spedizione",
         "header_section": "Dati proforma"
       },
       "stato": {

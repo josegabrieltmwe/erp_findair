@@ -173,7 +173,15 @@ async function generatePdf(): Promise<void> {
   try {
     const r = await proformaService.generatePdf(props.shipmentId);
     if (r.success && r.url) window.open(r.url, "_blank");
-    else toasts.push("error", t("shipment.modals.proforma.pdf_failed"));
+    else
+      toasts.push(
+        "error",
+        t(
+          r.notFound
+            ? "shipment.modals.proforma.pdf_not_found"
+            : "shipment.modals.proforma.pdf_failed",
+        ),
+      );
   } finally {
     pdfLoading.value = false;
   }
