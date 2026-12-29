@@ -1489,6 +1489,24 @@
       "download": "Scarica XML",
       "generated": "Autofattura {number} generata.",
       "not_queued": "Non è entrata nella coda di invio:"
+    },
+    "currency_convert": {
+      "button": "Converti in euro",
+      "title": "Converti l'importo in euro",
+      "intro": "Calcola il netto in euro dividendo l'importo in valuta per il cambio della data scelta (se quel giorno non c'è cambio si usa l'ultimo) e lo salva nella fattura.",
+      "currency": "Valuta",
+      "amount": "Importo in valuta",
+      "date": "Data del cambio",
+      "date_hint": "Di default, la data della fattura.",
+      "convert": "Converti e salva",
+      "done": "Netto aggiornato a {eur} (cambio {rate} {currency}/EUR).",
+      "unchanged": "Nessuna variazione: il netto è già {eur} (cambio {rate} {currency}/EUR).",
+      "problem": {
+        "currency_required": "Scegli una valuta diversa dall'euro.",
+        "amount_required": "Indica un importo maggiore di zero.",
+        "date_required": "Indica la data del cambio.",
+        "date_invalid": "La data non è valida."
+      }
     }
   }
 }

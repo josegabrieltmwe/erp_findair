@@ -179,7 +179,8 @@
       "AUTOFATTURA_XML_INVALIDO": "Das erzeugte XML besteht die Validierung nicht.",
       "AUTOFATTURA_NO_GUARDADA": "Die Eigenrechnung konnte nicht gespeichert werden.",
       "FALTA_VALOR_VIGENTE": "Für dieses Datum und Land fehlt eine gültige Steuerregel (MwSt.-Parameter). Bitte einrichten lassen.",
-      "AUTOFATTURA_REGLA_FISCAL": "Die Steuerregel der Eigenrechnung konnte nicht angewendet werden."
+      "AUTOFATTURA_REGLA_FISCAL": "Die Steuerregel der Eigenrechnung konnte nicht angewendet werden.",
+      "RATE_ERROR": "Für diese Währung gibt es keinen gültigen Kurs."
     },
     "hint": {
       "CUSTOMS_VALUE_REQUIRED": "Trage Deklarierter Wert und Währung im Bereich Zoll der Sendung ein und erstelle das Etikett erneut.",

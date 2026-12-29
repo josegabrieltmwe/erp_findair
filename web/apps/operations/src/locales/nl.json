@@ -179,7 +179,8 @@
       "AUTOFATTURA_XML_INVALIDO": "De gegenereerde XML doorstaat de validatie niet.",
       "AUTOFATTURA_NO_GUARDADA": "De zelffactuur kon niet worden opgeslagen.",
       "FALTA_VALOR_VIGENTE": "Voor deze datum en dit land ontbreekt een geldige belastingregel (btw-parameter). Laat die instellen.",
-      "AUTOFATTURA_REGLA_FISCAL": "De belastingregel van de zelffactuur kon niet worden toegepast."
+      "AUTOFATTURA_REGLA_FISCAL": "De belastingregel van de zelffactuur kon niet worden toegepast.",
+      "RATE_ERROR": "Er is geen geldige koers voor die valuta."
     },
     "hint": {
       "CUSTOMS_VALUE_REQUIRED": "Vul Aangegeven waarde en Valuta in het paneel Douane van de zending in en maak het label opnieuw.",

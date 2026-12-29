@@ -179,7 +179,8 @@
       "AUTOFATTURA_XML_INVALIDO": "El XML generado no supera la validación.",
       "AUTOFATTURA_NO_GUARDADA": "No se pudo guardar la autofactura.",
       "FALTA_VALOR_VIGENTE": "Falta una regla fiscal vigente (parámetro del IVA) para esta fecha y país. Pide que la den de alta.",
-      "AUTOFATTURA_REGLA_FISCAL": "No se pudo aplicar la regla fiscal de la autofactura."
+      "AUTOFATTURA_REGLA_FISCAL": "No se pudo aplicar la regla fiscal de la autofactura.",
+      "RATE_ERROR": "No hay una tasa de cambio válida para esa moneda."
     },
     "hint": {
       "CUSTOMS_VALUE_REQUIRED": "Rellena Valor declarado y Divisa en el panel Aduana del envío y vuelve a generar la etiqueta.",
