@@ -25,6 +25,8 @@ describe("carrierOffer · importes", () => {
     expect(chargeAmount("5.5")).toBe("5.50");
     expect(chargeAmount(1250)).toBe("1,250.00");
     expect(formatMoney(120.5, "USD")).toBe("120.50 USD");
+    expect(formatMoney(1850, "JPY")).toBe("1,850 JPY");
+    expect(formatMoney(7.7, "JOD")).toBe("7.700 JOD");
   });
 
   it("reconoce el tipo de cargo y deja pasar los desconocidos", () => {
