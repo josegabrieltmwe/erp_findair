@@ -140,7 +140,17 @@
       "COURIER_INVALID_PHONE": "{courier} richiede un telefono valido per mittente e destinatario.",
       "COURIER_UNAVAILABLE": "{courier} non ha risposto in tempo. Non è stato prenotato nulla.",
       "READONLY_SHIPMENT": "Il fornitore di questa spedizione è bloccato: non può essere cambiato.",
-      "HASHED_CREDENTIAL": "Questo contatto ha una credenziale sicura (solo FindAir): la password non si può vedere, rigenerare né inviare. Invia il link di accesso per cambiarla."
+      "HASHED_CREDENTIAL": "Questo contatto ha una credenziale sicura (solo FindAir): la password non si può vedere, rigenerare né inviare. Invia il link di accesso per cambiarla.",
+      "COD_REPORT_NO_SHIPMENTS": "Seleziona almeno una spedizione.",
+      "COD_REPORT_TOO_MANY_SHIPMENTS": "Un report accetta al massimo 200 spedizioni.",
+      "COD_REPORT_NOT_ELIGIBLE": "Una spedizione non può essere inclusa: non è incassata, ha già un report o è annullata.",
+      "COD_REPORT_MULTIPLE_CLIENTS": "Un report può contenere solo spedizioni di un unico cliente. Filtra o seleziona quelle di un solo cliente.",
+      "COD_REPORT_CLIENT_NOT_FOUND": "Cliente del report non trovato.",
+      "COD_REPORT_NO_RECIPIENT": "Il cliente non ha una mail di fatturazione (né contatti di contabilità). Il report non è stato creato.",
+      "COD_REPORT_TEMPLATE_NOT_FOUND": "Non esiste un modello di messaggio COD per questo cliente.",
+      "COD_REPORT_RECIPIENT_NOT_ALLOWED": "Si può inviare solo ai destinatari di fatturazione del cliente.",
+      "COD_REPORT_CREATE_FAILED": "Impossibile creare il report.",
+      "COD_REPORT_CONFLICT": "Un altro operatore ha incluso alcune di queste spedizioni nel frattempo. Non è stato inviato nulla; ricarica la lista."
     },
     "hint": {
       "CUSTOMS_VALUE_REQUIRED": "Compila Valore dichiarato e Valuta nel pannello Dogana della spedizione e genera di nuovo l'etichetta.",

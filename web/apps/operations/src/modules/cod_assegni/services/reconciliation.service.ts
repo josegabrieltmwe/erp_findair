@@ -4,6 +4,7 @@
  *   GET  api_cod_reconciliation?list=pending|to_report&page&per_page&...
  *   GET  api_cod_reconciliation?summary=1&date_from&date_to
  *   POST api_cod_reconciliation {action:'reconcile'|'assign_report', ...}
+ *   POST api_cod_reconciliation {action:'report_preview'|'create_report', shipment_ids, recipients?}
  *   POST api_cod_export {date_from,date_to,format}  -> fichero en base64
  */
 import { http } from "@shared/anagrafiche/services/http";
@@ -110,6 +111,47 @@ export function buildAssignBody(shipmentIds: number[], reportId: number) {
   };
 }
 
+export interface ReportPreview {
+  client: { id: number; name: string };
+  lang: string;
+  count: number;
+  total: number;
+  recipients: string[];
+  subject: string;
+  body: string;
+  shipments: {
+    id: number;
+    consignee: string;
+    ref: string;
+    amount: number;
+    delivered: string;
+  }[];
+}
+
+export interface ReportCreated {
+  report_id: number;
+  count: number;
+  total: number;
+  recipients: string[];
+  esito: string;
+}
+
+export function buildReportPreviewBody(shipmentIds: number[]) {
+  return { action: "report_preview", shipment_ids: shipmentIds };
+}
+
+/** `recipients` omitido = todos los del cliente; el servidor solo admite un subconjunto de los suyos. */
+export function buildCreateReportBody(
+  shipmentIds: number[],
+  recipients?: string[],
+) {
+  return {
+    action: "create_report",
+    shipment_ids: shipmentIds,
+    ...(recipients ? { recipients } : {}),
+  };
+}
+
 function ensure<T>(res: ApiEnvelope<T>, fallback: string): T {
   if (!res.success || res.data === undefined) {
     throw new Error(errorText(res.error, fallback));
@@ -170,6 +212,37 @@ export async function assignReport(
     body: buildAssignBody(shipmentIds, reportId),
   });
   return ensure(res, "Could not assign the remittance report");
+}
+
+export async function previewReport(
+  shipmentIds: number[],
+): Promise<ReportPreview> {
+  const res = await http<ApiEnvelope<ReportPreview>>(BASE, {
+    method: "POST",
+    body: buildReportPreviewBody(shipmentIds),
+  });
+  const d = ensure(res, "Could not prepare the payment report");
+  return {
+    ...d,
+    total: Number(d.total) || 0,
+    count: Number(d.count) || 0,
+    recipients: d.recipients ?? [],
+    shipments: (d.shipments ?? []).map((x) => ({
+      ...x,
+      amount: Number(x.amount) || 0,
+    })),
+  };
+}
+
+export async function createReport(
+  shipmentIds: number[],
+  recipients?: string[],
+): Promise<ReportCreated> {
+  const res = await http<ApiEnvelope<ReportCreated>>(BASE, {
+    method: "POST",
+    body: buildCreateReportBody(shipmentIds, recipients),
+  });
+  return ensure(res, "Could not create the payment report");
 }
 
 export async function exportCod(

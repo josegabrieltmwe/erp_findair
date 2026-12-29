@@ -9,11 +9,14 @@ import { useToastStore } from "@shared/stores/toast.store";
 import { fetchCarriers } from "../services/cod.service";
 import {
   assignReport,
+  createReport,
   exportCod,
   fetchList,
   fetchSummary,
+  previewReport,
   reconcile,
   saveBase64File,
+  type ReportPreview,
   type ReconList,
   type ReconRow,
   type ReconSummary,
@@ -244,6 +247,61 @@ async function doAssign(): Promise<void> {
   }
 }
 
+/* ── Informe de pago al cliente ───────────────────────── */
+const reportOpen = ref(false);
+const reportLoading = ref(false);
+const reportConfirm = ref(false);
+const reportError = ref<string | null>(null);
+const reportPreview = ref<ReportPreview | null>(null);
+const reportRecipients = ref<string[]>([]);
+
+async function openReport(): Promise<void> {
+  reportPreview.value = null;
+  reportError.value = null;
+  reportRecipients.value = [];
+  reportOpen.value = true;
+  reportLoading.value = true;
+  try {
+    const p = await previewReport(selected.value);
+    reportPreview.value = p;
+    reportRecipients.value = [...p.recipients];
+  } catch (e) {
+    reportError.value = localizedErrorText(e, { t, te });
+  } finally {
+    reportLoading.value = false;
+  }
+}
+
+async function doCreateReport(): Promise<void> {
+  const p = reportPreview.value;
+  if (!p || !reportRecipients.value.length) return;
+  saving.value = true;
+  try {
+    // Solo se manda la lista si el usuario quitó a alguien: sin ella el servidor usa todos los del cliente.
+    const subset =
+      reportRecipients.value.length === p.recipients.length
+        ? undefined
+        : reportRecipients.value;
+    const res = await createReport(selected.value, subset);
+    toasts.push(
+      "success",
+      t("cod_assegni.recon.report.done", {
+        report: res.report_id,
+        shipments: res.count,
+        amount: money(res.total),
+      }),
+    );
+    reportConfirm.value = false;
+    reportOpen.value = false;
+    refreshAll();
+  } catch (e) {
+    reportConfirm.value = false;
+    toasts.push("error", localizedErrorText(e, { t, te }));
+  } finally {
+    saving.value = false;
+  }
+}
+
 /* ── Exportar ──────────────────────────────────────────── */
 const exportOpen = ref(false);
 const exportFrom = ref("");
@@ -376,6 +434,14 @@ async function doExport(): Promise<void> {
         </span>
         <v-btn
           color="primary"
+          prepend-icon="mdi-email-fast-outline"
+          :disabled="!selected.length"
+          @click="openReport"
+        >
+          {{ t("cod_assegni.recon.report.button") }}
+        </v-btn>
+        <v-btn
+          variant="outlined"
           prepend-icon="mdi-file-send-outline"
           :disabled="!selected.length"
           @click="openAssign"
@@ -566,6 +632,105 @@ async function doExport(): Promise<void> {
       confirm-color="primary"
       :loading="saving"
       @confirm="doAssign"
+    />
+
+    <!-- Informe de pago al cliente -->
+    <v-dialog v-model="reportOpen" max-width="760" scrollable>
+      <v-card>
+        <v-card-title class="text-subtitle-1">{{
+          t("cod_assegni.recon.report.title")
+        }}</v-card-title>
+        <v-card-text>
+          <v-progress-linear
+            v-if="reportLoading"
+            indeterminate
+            :aria-label="t('cod_assegni.recon.report.loading')"
+          />
+          <v-alert
+            v-if="reportError"
+            type="error"
+            variant="tonal"
+            density="compact"
+          >
+            {{ reportError }}
+          </v-alert>
+          <template v-if="reportPreview">
+            <div class="text-body-2 mb-2">
+              <strong>{{ t("cod_assegni.recon.report.client") }}:</strong>
+              {{ reportPreview.client.name }} ·
+              <strong>{{ t("cod_assegni.recon.report.shipments") }}:</strong>
+              {{ reportPreview.count }} ·
+              <strong>{{ t("cod_assegni.recon.report.total") }}:</strong>
+              {{ money(reportPreview.total) }}
+            </div>
+            <div class="text-body-2 font-weight-medium">
+              {{ t("cod_assegni.recon.report.recipients") }}
+            </div>
+            <div class="text-caption mb-1">
+              {{ t("cod_assegni.recon.report.recipients_hint") }}
+            </div>
+            <v-checkbox
+              v-for="m in reportPreview.recipients"
+              :key="m"
+              v-model="reportRecipients"
+              :value="m"
+              :label="m"
+              density="compact"
+              hide-details
+            />
+            <div
+              v-if="!reportRecipients.length"
+              class="text-caption text-error mt-1"
+            >
+              {{ t("cod_assegni.recon.report.no_recipients") }}
+            </div>
+            <div class="text-body-2 font-weight-medium mt-3 mb-1">
+              {{ t("cod_assegni.recon.report.preview") }}
+            </div>
+            <!-- La plantilla es editable: se muestra aislada, sin scripts ni acceso a la página. -->
+            <iframe
+              sandbox=""
+              :srcdoc="reportPreview.body"
+              :title="t('cod_assegni.recon.report.preview')"
+              :style="{
+                width: '100%',
+                height: '320px',
+                border: '1px solid #ccc',
+                background: '#fff',
+              }"
+            />
+          </template>
+        </v-card-text>
+        <v-card-actions>
+          <v-spacer />
+          <v-btn variant="text" @click="reportOpen = false">{{
+            t("cod_assegni.recon.cancel")
+          }}</v-btn>
+          <v-btn
+            color="primary"
+            :disabled="!reportPreview || !reportRecipients.length"
+            @click="reportConfirm = true"
+          >
+            {{ t("cod_assegni.recon.report.submit") }}
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
+    <ConfirmDialog
+      v-model="reportConfirm"
+      :title="t('cod_assegni.recon.report.confirm_title')"
+      :body="
+        t('cod_assegni.recon.report.confirm_body', {
+          count: reportRecipients.length,
+          shipments: reportPreview?.count ?? 0,
+          amount: money(reportPreview?.total ?? 0),
+        })
+      "
+      :confirm-label="t('cod_assegni.recon.report.submit')"
+      :cancel-label="t('cod_assegni.recon.cancel')"
+      confirm-color="primary"
+      :loading="saving"
+      @confirm="doCreateReport"
     />
 
     <!-- Exportar -->

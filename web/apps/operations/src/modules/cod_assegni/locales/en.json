@@ -237,6 +237,22 @@
         "button": "Export",
         "title": "Export COD for accounting",
         "submit": "Download"
+      },
+      "report": {
+        "button": "Create report and send",
+        "title": "Payment report to the client",
+        "loading": "Preparing the report…",
+        "client": "Client",
+        "shipments": "Shipments",
+        "total": "Total",
+        "recipients": "Will be sent to",
+        "recipients_hint": "Untick those who should not receive it.",
+        "no_recipients": "Select at least one recipient.",
+        "preview": "Message preview",
+        "submit": "Send report",
+        "confirm_title": "Send the report to the client?",
+        "confirm_body": "An e-mail will be sent to {count} recipient(s) with {shipments} shipments totalling {amount}. The shipments will be assigned to the report and this cannot be undone from here.",
+        "done": "Report {report} sent: {shipments} shipments totalling {amount}."
       }
     },
     "capture": {
