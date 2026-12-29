@@ -11,6 +11,7 @@ import type { RouteLocationRaw } from "vue-router";
 import type { CopilotAction } from "../types";
 import {
   copilotDialog,
+  copilotMode,
   type CopilotDialogRequest,
 } from "@shared/platform/copilotDock";
 
@@ -199,6 +200,8 @@ export function runActions(
     if (typeof name !== "string" || !router.hasRoute(name)) continue;
     const request = dialogRequest(action);
     const go = (): void => {
+      // El panel taparía el diálogo pedido; la conversación se conserva y vuelve con el botón.
+      if (action.type === "open_dialog") copilotMode.value = "closed";
       if (request) copilotDialog.value = request;
       void Promise.resolve(router.push(to)).catch(() => undefined);
     };
