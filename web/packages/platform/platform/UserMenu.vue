@@ -50,6 +50,7 @@
       <div class="um-section">
         <ThemeToggle row />
         <LanguageSwitcher row />
+        <CurrencySwitcher />
       </div>
 
       <div class="um-section">
@@ -72,10 +73,12 @@ import { bffLogout } from '@tmwe/shared-frontend/http';
 import PlatformUserImpersonationDialog from './PlatformUserImpersonationDialog.vue';
 import ThemeToggle from './ThemeToggle.vue';
 import LanguageSwitcher from './LanguageSwitcher.vue';
+import CurrencySwitcher from './CurrencySwitcher.vue';
 import PlatformOnlineUsers from './PlatformOnlineUsers.vue';
 import { canStartUserImpersonation, isTmweWithoutImpersonation, isUserImpersonation } from './tmweSession';
 import { endUserImpersonation } from './userImpersonationApi';
 import { useToastStore } from '../anagrafiche/stores/toast.store';
+import { restoreDisplayCurrency } from '../utils/displayCurrency';
 
 const { t } = useI18n();
 const { profile: rawProfile, ensureProfile } = useProfile();
@@ -156,6 +159,7 @@ function onKey(ev: KeyboardEvent): void {
 
 onMounted(() => {
   void loadProfile();
+  void restoreDisplayCurrency(); // la moneda de visualización elegida en esta pestaña
   window.addEventListener('keydown', onKey);
 });
 onBeforeUnmount(() => {

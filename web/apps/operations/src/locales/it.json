@@ -464,6 +464,13 @@
       "findair_clients_failed": "Impossibile caricare le applicazioni FindAir.",
       "findair_open": "Apri FindAir come questo utente",
       "err_findair_url": "Impossibile aprire FindAir. Consenti i popup e riprova."
+    },
+    "currency": {
+      "switch": "Mostra gli importi in",
+      "original": "Valuta originale",
+      "info": "Informazioni sul cambio",
+      "note": "Importi indicativi: 1 EUR = {rate} {code} (cambio del {date}). Fatture e pagamenti restano nella valuta originale.",
+      "error": "Questa valuta non è disponibile al momento."
     }
   },
   "price_lists": {

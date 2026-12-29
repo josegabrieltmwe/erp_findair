@@ -464,6 +464,13 @@
       "findair_clients_failed": "The FindAir applications could not be loaded.",
       "findair_open": "Open FindAir as this user",
       "err_findair_url": "FindAir could not be opened. Allow pop-ups and try again."
+    },
+    "currency": {
+      "switch": "Show amounts in",
+      "original": "Original currency",
+      "info": "Exchange rate information",
+      "note": "Approximate amounts: 1 EUR = {rate} {code} (rate of {date}). Invoices and payments stay in the original currency.",
+      "error": "This currency is not available right now."
     }
   },
   "price_lists": {

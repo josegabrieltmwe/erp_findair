@@ -29,6 +29,7 @@
 
 import { isAbortLikeError } from "@tmwe/shared-frontend/http";
 import { stripCarrierMarkup } from "./carrierName";
+import { displayedAmount, isoDecimals } from "../utils/displayCurrency";
 
 // `klm` = catalogue rate sheet (/sales/v1/rates); `klm_quote` = firm, bookable
 // quote (generate-quotes). Same carrier, different guarantees: a quote carries
@@ -1445,6 +1446,9 @@ export function formatRateAmount(
   currency?: string | null,
 ): string {
   const cur = String(currency ?? "").trim().toUpperCase() || "EUR";
+  const shown = displayedAmount(Number(amount ?? 0), cur);
+  // Moneda de visualización elegida (solo pantalla): «≈ USD 1.234,56». Los importes reales no se tocan.
+  if (shown) return `≈ ${shown.currency} ${formatRateNumber(shown.amount, shown.currency)}`;
   return `${cur} ${formatRateNumber(amount, cur)}`;
 }
 
@@ -1454,25 +1458,35 @@ export function formatRateAmount(
  * Para las lineas que van DEBAJO de un importe que ya nombra la moneda (el
  * coste bajo el precio de venta, por ejemplo): repetir "EUR" en cada linea es
  * ruido, pero los separadores deben seguir siendo los de esa moneda.
+ *
+ * Con moneda de visualizacion activa convierte igual que `formatRateAmount`,
+ * de modo que la linea de debajo siempre cuadra con el importe que la nombra.
+ * Los decimales son los de la divisa (JPY y VND 0, JOD 3), no 2 fijos.
  */
 export function formatRateNumber(
   amount: number | string | null | undefined,
   currency?: string | null,
 ): string {
   const n = Number(amount ?? 0);
-  const value = Number.isFinite(n) ? n : 0;
-  const cur = String(currency ?? "").trim().toUpperCase() || "EUR";
+  let value = Number.isFinite(n) ? n : 0;
+  let cur = String(currency ?? "").trim().toUpperCase() || "EUR";
+  const shown = displayedAmount(value, cur);
+  if (shown) {
+    value = shown.amount;
+    cur = shown.currency;
+  }
   const locale = CURRENCY_LOCALE[cur] ?? "it-IT";
+  const decimals = isoDecimals(cur);
 
   // `Intl` puede lanzar con un locale/moneda raros; el importe debe salir
   // igualmente, aunque sea sin agrupar.
   try {
     return value.toLocaleString(locale, {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals,
     });
   } catch {
-    return value.toFixed(2);
+    return value.toFixed(decimals);
   }
 }
 

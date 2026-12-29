@@ -612,3 +612,9 @@ El menú del usuario (solo personal TMWE, sin suplantación) pide `GET web_prese
 ## AJ. Transportistas en «Servicios y tarifas» (2026-12-28) — resuelto
 
 `GET api_anagrafica_service_config` añade a cada servicio `carriers: [{id, name}]`: los transportistas que pueden llevarlo (filas activas de `servizi_fornitori` con `id_servizio` = el servicio comercial, sin TMWE). Solo se envía si quien llama es TMWE; sin el campo, el ERP no muestra el filtro.
+
+## AK. Moneda de visualización en el ERP (2026-12-29) — sin cambios en el API
+
+El selector del menú del usuario («Mostrar importes en») pide `GET api_currency_display_rates` (ruta BFF `currency.display_rates`, declarada a mano en `routes.bff.yaml` porque no existe en el backend legado y `routes.spa.yaml` no la genera). Respuesta: `{success, data: {base: "EUR", date, max_age_days, count, rates: [{code, name, rate, rate_date, decimals}]}}`, con `rate` = unidades de la divisa por 1 EUR; solo trae monedas con tasa reciente (7 días por omisión) y EUR siempre a 1. Es de solo lectura y sin parámetros.
+
+El SPA convierte en el navegador con el mismo redondeo que `Display_Rates_Service::convert` (`round(importe / tasa_origen * tasa_destino, decimales_destino)`, mitad hacia arriba) y marca el resultado con «≈». La elección vive solo en `sessionStorage` de la pestaña: no se envía al API ni se guarda. Facturas, cuotas, cobros, reembolsos y pagos online siguen con `formatAmount` en su moneda real (regla D5: un total es de una sola moneda). Pantallas que ya convierten: resultados de la búsqueda de vuelos de cargo (`formatRateAmount` / `formatRateNumber`).

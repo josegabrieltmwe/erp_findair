@@ -156,6 +156,11 @@ routes:
     upstream:
       action: api_booking_postcharge
     limits: { body: 4k, timeout: 60 }
+  - id: currency.display_rates
+    method: GET
+    path: /api_currency_display_rates
+    upstream:
+      action: api_currency_display_rates
   - id: fixture.presence_heartbeat
     method: POST
     path: /presence
