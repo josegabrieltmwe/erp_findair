@@ -28,9 +28,9 @@
         {{ t("payments.list.collect_selected", { count: selectedIds.length }) }}
       </v-btn>
     </template>
-    <template #[`cell.numero`]="{ item }">{{ row(item).numero }}</template>
+    <template #[`cell.numero`]="{ item }">{{ row(item).numero }}<div class="text-caption">{{ row(item).data_fattura }}</div></template>
     <template #[`cell.cliente`]="{ item }">{{ row(item).rag_soc }}</template>
-    <template #[`cell.due`]="{ item }">{{ date(row(item).scadenza) }}</template>
+    <template #[`cell.due`]="{ item }">{{ row(item).scadenza }}</template>
     <template #[`cell.overdue`]="{ item }">{{ row(item).days_overdue }}</template>
     <template #[`cell.amount`]="{ item }">{{ money(row(item)) }}</template>
   </ListingDataView>
@@ -56,14 +56,14 @@ const caps = capabilities();
 
 const source = useQueueSource<PaymentRow>(async (page, perPage) => {
   const statop = props.tile.link.query.statop as PaymentStatop;
-  const res = await paymentsApi.list({ statop }, { page, perPage });
+  // Como el listado: «vencidas» son solo cobros a clientes (tipo A), no pagos a proveedores.
+  const res = await paymentsApi.list({ statop, tipo: "A" }, { page, perPage });
   return { rows: res.rows, total: res.total };
 });
 
 const selected = ref<PaymentRow[]>([]);
 const collectOpen = ref(false);
 const row = (x: unknown) => x as PaymentRow;
-const date = (v: string) => (v ? new Date(v).toLocaleDateString(locale.value) : "—");
 const money = (r: PaymentRow) =>
   new Intl.NumberFormat(locale.value, { style: "currency", currency: r.valuta_sigla || "EUR" }).format(r.importo);
 
