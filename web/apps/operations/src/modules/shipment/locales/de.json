@@ -696,7 +696,7 @@
           "opt_AB1": "Bankgutschrift 1",
           "opt_B": "Überweisung",
           "opt_AB2": "Bankgutschrift 2",
-          "opt_AC": "Scheck",
+          "opt_AC": "Bankbestätigter Scheck",
           "opt_CLC": "Kundeninkasso"
         }
       },
@@ -1711,7 +1711,7 @@
         "opt_AB1": "Auf TM ausgestellter Scheck eingezogen",
         "opt_B": "Überweisung eingezogen",
         "opt_AB2": "Auf den Absender ausgestellter Bankscheck eingezogen",
-        "opt_AC": "Auf den Absender ausgestellter Bankscheck",
+        "opt_AC": "Auf den Absender ausgestellter bankbestätigter Scheck eingezogen",
         "opt_CLC": "Nachnahme vom Kunden storniert"
       }
     },

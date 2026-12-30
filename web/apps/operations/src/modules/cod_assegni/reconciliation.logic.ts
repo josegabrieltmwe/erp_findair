@@ -23,7 +23,10 @@ export const DEFAULT_COLLECT_STATE: CodState = "C";
 /** Color del chip en listados: cobrado, anulado por el cliente (CLC) o pendiente. */
 export function codChipColor(state: string): "success" | "warning" | "default" {
   if (state === "CLC") return "default";
-  return (COLLECT_STATES as string[]).includes(state) ? "success" : "warning";
+  // AC (cheque circular a nombre del remitente) es un cobro aunque no se ofrezca al marcar.
+  return state === "AC" || (COLLECT_STATES as string[]).includes(state)
+    ? "success"
+    : "warning";
 }
 
 /** Clave i18n del estado; los desconocidos caen en "unknown". */

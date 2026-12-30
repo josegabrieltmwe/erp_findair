@@ -696,7 +696,7 @@
           "opt_AB1": "Bank credit 1",
           "opt_B": "Bank transfer",
           "opt_AB2": "Bank credit 2",
-          "opt_AC": "Cheque",
+          "opt_AC": "Cashier's check",
           "opt_CLC": "Client collection"
         }
       },
@@ -1752,7 +1752,7 @@
         "opt_AB1": "Cashed check made out to TM",
         "opt_B": "Bank transfer cashed",
         "opt_AB2": "Cashed bank check made out to the sender",
-        "opt_AC": "Cashier's check made out to sender",
+        "opt_AC": "Cashed cashier's check made out to sender",
         "opt_CLC": "Cash on delivery canceled by the customer"
       }
     },
