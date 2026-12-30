@@ -116,9 +116,11 @@ async function load(): Promise<void> {
       page.value,
       perPage.value,
     );
-    rows.value = res.items;
-    knownAmounts.value = rememberAmounts(knownAmounts.value, res.items);
-    for (const it of res.items) knownRows.value[it.id] = it;
+    // El API devuelve el id como texto: el listado y la selección necesitan un id numérico.
+    const items = res.items.map((it) => ({ ...it, id: Number(it.id) }));
+    rows.value = items;
+    knownAmounts.value = rememberAmounts(knownAmounts.value, items);
+    for (const it of items) knownRows.value[it.id] = it;
     total.value = res.total;
   } catch (e) {
     error.value =

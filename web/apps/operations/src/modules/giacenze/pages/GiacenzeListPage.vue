@@ -488,8 +488,12 @@ const pageModel = computed({
   get: () => page.value,
   set: (n: number) => goToPage(n),
 });
+// El API puede devolver el id como texto: el listado y la selección necesitan un id numérico.
+const numericRows = computed(() =>
+  items.value.map((r) => ({ ...r, id: Number(r.id) })),
+);
 const listSource = usePagedListSource<Giacenza>({
-  rows: items,
+  rows: numericRows,
   total: computed(() => store.total),
   page: pageModel,
   perPage,
