@@ -2629,7 +2629,7 @@
     "voice": {
       "transcripts_enabled": "Keep transcripts",
       "listener_down": "The transcription process is stopped: new conversations are not being saved.",
-      "history": "History (90 days)",
+      "history": "History (90 days and preserved)",
       "to": "To",
       "partner": "Partner",
       "transcript": "Transcript",
@@ -2677,7 +2677,12 @@
       "range": "Between {min} and {max}",
       "erase": "Delete",
       "erase_confirm": "Delete the text of this conversation? It cannot be recovered. Who deleted it is recorded.",
-      "transcript_deleted": "Deleted"
+      "transcript_deleted": "Deleted",
+      "preserve": "Preserve",
+      "release": "Stop preserving",
+      "preserved": "Preserved",
+      "preserved_only": "Preserved only",
+      "release_confirm": "Stop preserving? The clean-up will apply again: if the conversation is older than 90 days, it will be deleted within a minute and cannot be recovered."
     }
   },
   "partner_smtp": {

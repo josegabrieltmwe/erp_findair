@@ -2629,7 +2629,7 @@
     "voice": {
       "transcripts_enabled": "Transkripte speichern",
       "listener_down": "Der Transkriptionsprozess ist angehalten: Neue Gespräche werden nicht gespeichert.",
-      "history": "Verlauf (90 Tage)",
+      "history": "Verlauf (90 Tage und aufbewahrte)",
       "to": "Bis",
       "partner": "Partner",
       "transcript": "Transkript",
@@ -2677,7 +2677,12 @@
       "range": "Zwischen {min} und {max}",
       "erase": "Löschen",
       "erase_confirm": "Den Text dieses Gesprächs löschen? Er kann nicht wiederhergestellt werden. Es wird festgehalten, wer ihn gelöscht hat.",
-      "transcript_deleted": "Gelöscht"
+      "transcript_deleted": "Gelöscht",
+      "preserve": "Aufbewahren",
+      "release": "Aufbewahrung aufheben",
+      "preserved": "Aufbewahrt",
+      "preserved_only": "Nur aufbewahrte",
+      "release_confirm": "Aufbewahrung aufheben? Die Bereinigung gilt dann wieder: Ist das Gespräch älter als 90 Tage, wird es innerhalb einer Minute gelöscht und kann nicht wiederhergestellt werden."
     }
   },
   "partner_smtp": {

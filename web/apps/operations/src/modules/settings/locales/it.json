@@ -2629,7 +2629,7 @@
     "voice": {
       "transcripts_enabled": "Salva le trascrizioni",
       "listener_down": "Il processo di trascrizione è fermo: le nuove conversazioni non vengono salvate.",
-      "history": "Cronologia (90 giorni)",
+      "history": "Cronologia (90 giorni e conservate)",
       "to": "Al",
       "partner": "Partner",
       "transcript": "Trascrizione",
@@ -2677,7 +2677,12 @@
       "range": "Tra {min} e {max}",
       "erase": "Elimina",
       "erase_confirm": "Eliminare il testo di questa conversazione? Non si può recuperare. Resta traccia di chi l’ha eliminata.",
-      "transcript_deleted": "Eliminata"
+      "transcript_deleted": "Eliminata",
+      "preserve": "Conserva",
+      "release": "Rimuovi conservazione",
+      "preserved": "Conservata",
+      "preserved_only": "Solo conservate",
+      "release_confirm": "Rimuovere la conservazione? La pulizia tornerà ad applicarsi: se la conversazione ha più di 90 giorni, sarà eliminata entro un minuto e non si potrà recuperare."
     }
   },
   "partner_smtp": {

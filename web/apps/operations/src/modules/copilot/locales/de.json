@@ -244,7 +244,7 @@
       "who": "Bei jeder Nutzung der KI wird erfasst, wer Sie sind, Ihr Unternehmen, das Datum, die Funktion, die abgefragten Werkzeuge, das Ergebnis und der Verbrauch. Handelt ein Administrator in Ihrem Namen, wird auch das erfasst. Dieses Protokoll enthält weder den Text Ihrer Fragen noch der Antworten und wird 12 Monate aufbewahrt.",
       "why": "Es dient der Sicherheit, der Kostenkontrolle, dem technischen Support und der Bearbeitung von Reklamationen.",
       "content": "Was Sie schreiben, sagen oder anhängen, wird an einen externen KI-Anbieter gesendet, damit er Ihnen antworten kann. Was der Assistent sich merken soll, bleibt gespeichert, bis es gelöscht wird. Geben Sie keine unnötigen personenbezogenen Daten an.",
-      "voice": "Sprachgespräche werden nicht als Ton aufgezeichnet. Die Niederschrift wird 90 Tage aufbewahrt; nur befugte TMWE-Mitarbeiter können sie lesen, und jeder Zugriff wird protokolliert.",
+      "voice": "Sprachgespräche werden nicht als Ton aufgezeichnet. Die Niederschrift wird 90 Tage aufbewahrt; nur befugte TMWE-Mitarbeiter können sie lesen, und jeder Zugriff wird protokolliert. Gespräche, die ein Administrator zur Aufbewahrung markiert (zum Beispiel wegen einer Reklamation), bleiben gespeichert, bis die Markierung aufgehoben wird.",
       "rights": "Sie können über die zuständige Person in Ihrem Unternehmen oder über TMWE Auskunft, Berichtigung oder Löschung Ihrer Daten verlangen oder der Verarbeitung widersprechen und sich bei der Datenschutzbehörde beschweren."
     }
   }

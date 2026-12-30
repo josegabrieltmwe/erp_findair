@@ -2629,7 +2629,7 @@
     "voice": {
       "transcripts_enabled": "Guardar transcripciones",
       "listener_down": "El proceso que transcribe está parado: las conversaciones nuevas no se están guardando.",
-      "history": "Historial (90 días)",
+      "history": "Historial (90 días y preservadas)",
       "to": "Hasta",
       "partner": "Partner",
       "transcript": "Transcripción",
@@ -2677,7 +2677,12 @@
       "range": "Entre {min} y {max}",
       "erase": "Borrar",
       "erase_confirm": "¿Borrar el texto de esta conversación? No se puede recuperar. Quedará constancia de quién la borró.",
-      "transcript_deleted": "Borrada"
+      "transcript_deleted": "Borrada",
+      "preserve": "Preservar",
+      "release": "Quitar preservación",
+      "preserved": "Preservada",
+      "preserved_only": "Solo preservadas",
+      "release_confirm": "¿Quitar la preservación? La limpieza volverá a aplicarse: si la conversación tiene más de 90 días, se borrará en el siguiente minuto y no se podrá recuperar."
     }
   },
   "partner_smtp": {

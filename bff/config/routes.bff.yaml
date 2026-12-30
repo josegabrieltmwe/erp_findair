@@ -611,7 +611,7 @@ routes:
     path: /api_admin_ai_voice
     upstream:
       action: api_admin_ai_voice
-      forward_query: [history, session, from, to, user_id, partner_id, offset]
+      forward_query: [history, session, from, to, user_id, partner_id, preserved, offset]
 
   - id: ai_admin.voice.put
     method: PUT
