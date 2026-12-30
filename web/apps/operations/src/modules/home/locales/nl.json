@@ -362,7 +362,11 @@
             "incomplete": "Onvolledig",
             "shipment": "Zending",
             "opened": "Geopend",
-            "days": "Dagen"
+            "days": "Dagen",
+            "airline": "Luchtvaartmaatschappij",
+            "invoice": "Factuur",
+            "due": "Vervaldatum",
+            "amount": "Bedrag"
         }
     },
     "kpi": {

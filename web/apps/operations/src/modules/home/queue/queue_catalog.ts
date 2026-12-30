@@ -12,7 +12,7 @@ import {
   type ShipmentBulkActionId,
 } from "@shipment/listing/shipment-work-views";
 
-export type QueueKind = "shipment" | "pickup" | "giacenze";
+export type QueueKind = "shipment" | "cargo" | "pickup" | "giacenze" | "crm" | "payments";
 
 interface ShipmentQueueDef {
   kind: "shipment";
@@ -20,7 +20,7 @@ interface ShipmentQueueDef {
   actions: readonly ShipmentBulkActionId[];
 }
 
-export type QueueDef = ShipmentQueueDef | { kind: "pickup" } | { kind: "giacenze" };
+export type QueueDef = ShipmentQueueDef | { kind: Exclude<QueueKind, "shipment"> };
 
 const shipment = (...actions: ShipmentBulkActionId[]): ShipmentQueueDef => ({
   kind: "shipment",
@@ -38,6 +38,13 @@ export const HOME_QUEUES: Readonly<Record<string, QueueDef>> = {
   presefornS: shipment("send_label_email", "send_ldv_mittente"),
   presefornF: shipment("pickup_reset", "pickup_send", "pickup_confirm"),
   presefornX: shipment("pickup_reset", "pickup_send", "pickup_confirm"),
+  chat_express: shipment(),
+  toqt: { kind: "cargo" },
+  toorg: { kind: "cargo" },
+  chat_cargo: { kind: "cargo" },
+  open_cases: { kind: "crm" },
+  pratiche_lav: { kind: "crm" },
+  payments_overdue_customers: { kind: "payments" },
   prese_daaff: { kind: "pickup" },
   giac_to_notify_client: { kind: "giacenze" },
   giac_to_instruct_supplier: { kind: "giacenze" },

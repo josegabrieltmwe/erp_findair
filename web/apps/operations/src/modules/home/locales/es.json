@@ -362,7 +362,11 @@
             "incomplete": "Incompleto",
             "shipment": "Envío",
             "opened": "Abierta",
-            "days": "Días"
+            "days": "Días",
+            "airline": "Aerolínea",
+            "invoice": "Factura",
+            "due": "Vencimiento",
+            "amount": "Importe"
         }
     },
     "kpi": {
