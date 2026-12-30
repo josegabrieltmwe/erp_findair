@@ -2550,7 +2550,8 @@
       "tab_audit": "Audit",
       "tab_memory": "Memoria",
       "tab_mine": "Il mio uso",
-      "no_access": "Non hai i permessi per vedere nessuna sezione del Centro IA"
+      "no_access": "Non hai i permessi per vedere nessuna sezione del Centro IA",
+      "tab_voice": "Voce"
     },
     "mine": {
       "title": "Il mio utilizzo IA",
@@ -2623,6 +2624,34 @@
       "user": "Utente",
       "tools": "Tool",
       "request_id": "ID richiesta"
+    },
+    "voice": {
+      "title": "Voce del copilota",
+      "subtitle": "Attivazione, limiti e consumo dell’assistente vocale (solo TMWE).",
+      "enabled": "Voce attiva",
+      "model": "Modello",
+      "save": "Salva",
+      "saved": "Salvato",
+      "today": "Usati oggi",
+      "month": "Usati questo mese",
+      "active": "Conversazioni aperte",
+      "none": "Nessuna conversazione aperta.",
+      "users": "Uso per utente questo mese",
+      "user": "Utente",
+      "sessions": "Conversazioni",
+      "queries": "Consultazioni",
+      "minutes": "Minuti",
+      "started": "Inizio",
+      "hangup": "Chiudi",
+      "refresh": "Aggiorna",
+      "unavailable": "Manca la tabella delle sessioni: la voce non si può aprire.",
+      "session_minutes": "Minuti massimi per conversazione",
+      "user_daily_minutes": "Minuti per utente al giorno",
+      "global_daily_minutes": "Minuti al giorno, tutti gli utenti",
+      "monthly_minutes": "Minuti al mese, tutti gli utenti",
+      "sessions_per_hour": "Conversazioni per utente all’ora",
+      "tool_calls": "Consultazioni per conversazione",
+      "range": "Tra {min} e {max}"
     }
   },
   "partner_smtp": {

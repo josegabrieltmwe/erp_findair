@@ -125,6 +125,7 @@ describe('Centro de IA: pestanas y scopes', () => {
       usage: 'ai:admin',
       budgets: 'ai:admin',
       flags: 'ai:admin',
+      voice: 'ai:admin',
       audit: 'ai:audit:read',
       memory: 'ai:memory:erase',
       health: 'ai:admin',
@@ -134,9 +135,9 @@ describe('Centro de IA: pestanas y scopes', () => {
 
   it('oculta pestanas sin permiso', () => {
     expect(visibleAiTabs({ scopes: ['ai:audit:read'] }, false)).toEqual(['audit', 'mine']);
-    expect(visibleAiTabs({ scopes: 'ai:admin' }, false)).toEqual(['usage', 'budgets', 'flags', 'audit', 'memory', 'health', 'mine']);
+    expect(visibleAiTabs({ scopes: 'ai:admin' }, false)).toEqual(['usage', 'budgets', 'flags', 'voice', 'audit', 'memory', 'health', 'mine']);
     expect(visibleAiTabs({ scopes: ['ai:generate'] }, false)).toEqual(['mine']);
-    expect(visibleAiTabs({}, true)).toHaveLength(7);
+    expect(visibleAiTabs({}, true)).toHaveLength(8);
     expect(visibleAiTabs({}, false)).toEqual(['mine']);
   });
 

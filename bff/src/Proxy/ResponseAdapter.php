@@ -44,6 +44,12 @@ final class ResponseAdapter
         'AI_BUDGET_EXCEEDED' => 'Se ha agotado el presupuesto de IA.',
         'AI_BAD_REQUEST' => 'El servicio de IA rechazó la petición.',
         'AI_PROTOCOL_UNSUPPORTED' => 'El servicio de IA no es compatible.',
+        'AI_VOICE_UNAVAILABLE' => 'La voz no está disponible.',
+        'AI_VOICE_RATE_LIMIT' => 'Demasiadas conversaciones de voz en la última hora.',
+        'AI_VOICE_USER_QUOTA' => 'Has agotado tus minutos de voz de hoy.',
+        'AI_VOICE_DAILY_QUOTA' => 'Se han agotado los minutos de voz de hoy.',
+        'AI_VOICE_MONTHLY_QUOTA' => 'Se han agotado los minutos de voz del mes.',
+        'AI_VOICE_SESSION_LIMIT' => 'La conversación de voz terminó o alcanzó su límite.',
     ];
 
     /**

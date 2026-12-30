@@ -83,7 +83,10 @@
       "error": "Riprova assistente vocale",
       "unsupported": "Il tuo browser non supporta le conversazioni vocali.",
       "mic_denied": "Accesso al microfono negato.",
-      "failed": "Impossibile avviare la conversazione vocale."
+      "failed": "Impossibile avviare la conversazione vocale.",
+      "user_quota": "Hai esaurito i tuoi minuti vocali di oggi.",
+      "quota": "I minuti vocali disponibili sono esauriti.",
+      "rate_limit": "Troppe conversazioni vocali nell’ultima ora. Riprova più tardi."
     },
     "suggestions": {
       "today": "Elenca le spedizioni entrate oggi",

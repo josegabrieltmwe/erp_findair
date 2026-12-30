@@ -83,7 +83,10 @@
       "error": "Spraakassistent opnieuw proberen",
       "unsupported": "Uw browser ondersteunt geen spraakgesprekken.",
       "mic_denied": "Toegang tot de microfoon geweigerd.",
-      "failed": "Het spraakgesprek kon niet worden gestart."
+      "failed": "Het spraakgesprek kon niet worden gestart.",
+      "user_quota": "Je spraakminuten voor vandaag zijn op.",
+      "quota": "De beschikbare spraakminuten zijn op.",
+      "rate_limit": "Te veel spraakgesprekken in het afgelopen uur. Probeer het later opnieuw."
     },
     "suggestions": {
       "today": "Toon de vandaag binnengekomen zendingen",

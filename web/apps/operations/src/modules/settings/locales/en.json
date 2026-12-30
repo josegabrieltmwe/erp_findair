@@ -2550,7 +2550,8 @@
       "tab_audit": "Audit",
       "tab_memory": "Memory",
       "tab_mine": "My usage",
-      "no_access": "You have no permission to see any AI Center section"
+      "no_access": "You have no permission to see any AI Center section",
+      "tab_voice": "Voice"
     },
     "mine": {
       "title": "My AI usage",
@@ -2623,6 +2624,34 @@
       "user": "User",
       "tools": "Tools",
       "request_id": "Request ID"
+    },
+    "voice": {
+      "title": "Copilot voice",
+      "subtitle": "Switch, limits and consumption of the voice assistant (TMWE only).",
+      "enabled": "Voice enabled",
+      "model": "Model",
+      "save": "Save",
+      "saved": "Saved",
+      "today": "Used today",
+      "month": "Used this month",
+      "active": "Open conversations",
+      "none": "No open conversations.",
+      "users": "Use per user this month",
+      "user": "User",
+      "sessions": "Conversations",
+      "queries": "Queries",
+      "minutes": "Minutes",
+      "started": "Started",
+      "hangup": "Hang up",
+      "refresh": "Refresh",
+      "unavailable": "The sessions table is missing: voice cannot be opened.",
+      "session_minutes": "Maximum minutes per conversation",
+      "user_daily_minutes": "Minutes per user per day",
+      "global_daily_minutes": "Minutes per day, all users",
+      "monthly_minutes": "Minutes per month, all users",
+      "sessions_per_hour": "Conversations per user per hour",
+      "tool_calls": "Queries per conversation",
+      "range": "Between {min} and {max}"
     }
   },
   "partner_smtp": {

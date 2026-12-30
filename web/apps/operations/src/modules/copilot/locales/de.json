@@ -83,7 +83,10 @@
       "error": "Sprachassistent erneut versuchen",
       "unsupported": "Ihr Browser unterstützt keine Sprachgespräche.",
       "mic_denied": "Zugriff auf das Mikrofon verweigert.",
-      "failed": "Das Sprachgespräch konnte nicht gestartet werden."
+      "failed": "Das Sprachgespräch konnte nicht gestartet werden.",
+      "user_quota": "Deine Sprachminuten für heute sind aufgebraucht.",
+      "quota": "Die verfügbaren Sprachminuten sind aufgebraucht.",
+      "rate_limit": "Zu viele Sprachgespräche in der letzten Stunde. Versuche es später erneut."
     },
     "suggestions": {
       "today": "Zeige die heute eingegangenen Sendungen",

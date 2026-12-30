@@ -9,7 +9,7 @@ export const AI_SCOPES = ['ai:admin', 'ai:audit:read', 'ai:memory:erase', 'ai:ge
 export type AiScope = (typeof AI_SCOPES)[number];
 
 /** Pestañas del Centro de IA (orden de aparición). */
-export const AI_CENTER_TABS = ['usage', 'budgets', 'flags', 'audit', 'memory', 'health', 'mine'] as const;
+export const AI_CENTER_TABS = ['usage', 'budgets', 'flags', 'voice', 'audit', 'memory', 'health', 'mine'] as const;
 export type AiCenterTab = (typeof AI_CENTER_TABS)[number];
 
 /**
@@ -21,6 +21,7 @@ export const AI_TAB_SCOPES = {
   usage: 'ai:admin',
   budgets: 'ai:admin',
   flags: 'ai:admin',
+  voice: 'ai:admin',
   audit: 'ai:audit:read',
   memory: 'ai:memory:erase',
   health: 'ai:admin',

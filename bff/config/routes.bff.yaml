@@ -605,6 +605,27 @@ routes:
     throttle: copilot_chat
 
   # Voz del copiloto (OpenAI Realtime): credencial efímera y herramientas de lectura. El audio no pasa por aquí.
+  # Panel de control de la voz (solo TMWE; lo decide el API).
+  - id: ai_admin.voice.get
+    method: GET
+    path: /api_admin_ai_voice
+    upstream:
+      action: api_admin_ai_voice
+
+  - id: ai_admin.voice.put
+    method: PUT
+    path: /api_admin_ai_voice
+    upstream:
+      action: api_admin_ai_voice
+    limits: { body: 16k, timeout: 15 }
+
+  - id: ai_admin.voice.post
+    method: POST
+    path: /api_admin_ai_voice
+    upstream:
+      action: api_admin_ai_voice
+    limits: { body: 16k, timeout: 30 }
+
   - id: copilot.voice.session
     method: POST
     path: /copilot_voice_session

@@ -83,7 +83,10 @@
       "error": "Retry voice assistant",
       "unsupported": "Your browser does not support voice conversations.",
       "mic_denied": "Microphone access was denied.",
-      "failed": "The voice conversation could not be started."
+      "failed": "The voice conversation could not be started.",
+      "user_quota": "You have used up your voice minutes for today.",
+      "quota": "The voice minutes available are used up.",
+      "rate_limit": "Too many voice conversations in the last hour. Try again later."
     },
     "suggestions": {
       "today": "List the shipments that came in today",
