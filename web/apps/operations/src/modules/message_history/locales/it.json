@@ -1,0 +1,37 @@
+{
+  "sections": {
+    "message_history": "Storico messaggi inviati"
+  },
+  "message_history": {
+    "subtitle": "Storico dei messaggi inviati ai clienti via email, SMS, fax, lettera o push.",
+    "filter_tipo": "Tipo",
+    "filter_channel": "Canale",
+    "filter_outcome": "Esito",
+    "filter_customer": "N. cliente",
+    "all": "Tutti",
+    "search": "Cerca",
+    "col_date": "Inviato",
+    "col_customer": "Cliente",
+    "col_type": "Tipo",
+    "col_channel": "Canale",
+    "col_recipient": "Destinatario",
+    "col_description": "Descrizione",
+    "col_outcome": "Esito",
+    "col_file": "File",
+    "empty": "Nessun messaggio.",
+    "load_failed": "Impossibile caricare i messaggi.",
+    "resend": "Reinvia",
+    "resend_title": "Reinvia messaggio",
+    "resend_confirm": "Lo stesso messaggio sarà inviato di nuovo sul suo canale a {dest}. Continuare?",
+    "resend_done": "Messaggio reinviato.",
+    "resend_failed": "Impossibile reinviare il messaggio.",
+    "ch_M": "Email",
+    "ch_S": "SMS",
+    "ch_F": "Fax",
+    "ch_C": "Lettera",
+    "ch_P": "Push",
+    "outcome_WRK": "In corso",
+    "outcome_OK": "Inviato",
+    "outcome_KO": "Errore"
+  }
+}

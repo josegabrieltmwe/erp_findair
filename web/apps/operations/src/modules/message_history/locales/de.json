@@ -1,0 +1,37 @@
+{
+  "sections": {
+    "message_history": "Gesendete Nachrichten"
+  },
+  "message_history": {
+    "subtitle": "Verlauf der an Kunden gesendeten Nachrichten per E-Mail, SMS, Fax, Brief oder Push.",
+    "filter_tipo": "Typ",
+    "filter_channel": "Kanal",
+    "filter_outcome": "Ergebnis",
+    "filter_customer": "Kunden-Nr.",
+    "all": "Alle",
+    "search": "Suchen",
+    "col_date": "Gesendet",
+    "col_customer": "Kunde",
+    "col_type": "Typ",
+    "col_channel": "Kanal",
+    "col_recipient": "Empfänger",
+    "col_description": "Beschreibung",
+    "col_outcome": "Ergebnis",
+    "col_file": "Datei",
+    "empty": "Keine Nachrichten.",
+    "load_failed": "Die Nachrichten konnten nicht geladen werden.",
+    "resend": "Erneut senden",
+    "resend_title": "Nachricht erneut senden",
+    "resend_confirm": "Dieselbe Nachricht wird über ihren Kanal erneut an {dest} gesendet. Fortfahren?",
+    "resend_done": "Nachricht erneut gesendet.",
+    "resend_failed": "Die Nachricht konnte nicht erneut gesendet werden.",
+    "ch_M": "E-Mail",
+    "ch_S": "SMS",
+    "ch_F": "Fax",
+    "ch_C": "Brief",
+    "ch_P": "Push",
+    "outcome_WRK": "In Bearbeitung",
+    "outcome_OK": "Gesendet",
+    "outcome_KO": "Fehler"
+  }
+}

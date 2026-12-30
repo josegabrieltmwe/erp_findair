@@ -1,0 +1,37 @@
+{
+  "sections": {
+    "message_history": "Sent messages"
+  },
+  "message_history": {
+    "subtitle": "History of messages sent to customers by email, SMS, fax, letter or push.",
+    "filter_tipo": "Type",
+    "filter_channel": "Channel",
+    "filter_outcome": "Outcome",
+    "filter_customer": "Customer #",
+    "all": "All",
+    "search": "Search",
+    "col_date": "Sent",
+    "col_customer": "Customer",
+    "col_type": "Type",
+    "col_channel": "Channel",
+    "col_recipient": "Recipient",
+    "col_description": "Description",
+    "col_outcome": "Outcome",
+    "col_file": "File",
+    "empty": "No messages found.",
+    "load_failed": "Could not load the messages.",
+    "resend": "Resend",
+    "resend_title": "Resend message",
+    "resend_confirm": "The same message will be sent again through its channel to {dest}. Continue?",
+    "resend_done": "Message resent.",
+    "resend_failed": "Could not resend the message.",
+    "ch_M": "Email",
+    "ch_S": "SMS",
+    "ch_F": "Fax",
+    "ch_C": "Letter",
+    "ch_P": "Push",
+    "outcome_WRK": "In progress",
+    "outcome_OK": "Sent",
+    "outcome_KO": "Error"
+  }
+}

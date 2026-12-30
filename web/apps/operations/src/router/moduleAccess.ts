@@ -56,6 +56,8 @@ export const MODULE_ROUTE_SCOPES: Readonly<Record<string, readonly string[]>> = 
   "warehouse-deliveries": ["driver:read", "driver:write"],
   // Plantillas de correo: master_data (config:read) o el administrador del partner, las suyas (partner:manage).
   email_templates: ["config:read", "partner:manage"],
+  // Histórico de mensajes enviados (docsstory): lectura del API api_docsstory_crud.
+  message_history: ["docsstory:read"],
 };
 
 /**

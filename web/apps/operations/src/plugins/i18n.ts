@@ -129,6 +129,7 @@ const BUNDLES: ReadonlyArray<{ dir: string; lift?: boolean }> = [
   { dir: "../modules/cod_assegni/locales" },
   { dir: "../modules/home/locales" },
   { dir: "../modules/email_templates/locales" },
+  { dir: "../modules/message_history/locales" },
 ];
 
 /**
