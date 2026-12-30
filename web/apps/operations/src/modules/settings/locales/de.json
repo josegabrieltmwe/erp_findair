@@ -2550,7 +2550,8 @@
       "tab_audit": "Audit",
       "tab_memory": "Speicher",
       "tab_mine": "Meine Nutzung",
-      "no_access": "Keine Berechtigung für Bereiche des KI-Zentrums"
+      "no_access": "Keine Berechtigung für Bereiche des KI-Zentrums",
+      "tab_voice": "Sprache"
     },
     "mine": {
       "title": "Meine KI-Nutzung",
@@ -2623,6 +2624,34 @@
       "user": "Benutzer",
       "tools": "Tools",
       "request_id": "Anfrage-ID"
+    },
+    "voice": {
+      "title": "Sprachassistent des Copiloten",
+      "subtitle": "Schalter, Limits und Verbrauch des Sprachassistenten (nur TMWE).",
+      "enabled": "Sprache aktiviert",
+      "model": "Modell",
+      "save": "Speichern",
+      "saved": "Gespeichert",
+      "today": "Heute verbraucht",
+      "month": "Diesen Monat verbraucht",
+      "active": "Offene Gespräche",
+      "none": "Keine offenen Gespräche.",
+      "users": "Nutzung pro Person diesen Monat",
+      "user": "Benutzer",
+      "sessions": "Gespräche",
+      "queries": "Abfragen",
+      "minutes": "Minuten",
+      "started": "Beginn",
+      "hangup": "Auflegen",
+      "refresh": "Aktualisieren",
+      "unavailable": "Die Sitzungstabelle fehlt: Sprache kann nicht geöffnet werden.",
+      "session_minutes": "Maximale Minuten pro Gespräch",
+      "user_daily_minutes": "Minuten pro Person und Tag",
+      "global_daily_minutes": "Minuten pro Tag, alle zusammen",
+      "monthly_minutes": "Minuten pro Monat, alle zusammen",
+      "sessions_per_hour": "Gespräche pro Person und Stunde",
+      "tool_calls": "Abfragen pro Gespräch",
+      "range": "Zwischen {min} und {max}"
     }
   },
   "partner_smtp": {

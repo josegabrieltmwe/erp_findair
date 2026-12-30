@@ -5,7 +5,10 @@ vi.mock("@shared/anagrafiche/services/http", () => ({
   http: (...a: unknown[]) => http(...a),
 }));
 
-import { createRealtimeEventHandler } from "./useCopilotRealtimeVoice";
+import {
+  createRealtimeEventHandler,
+  voiceErrorKey,
+} from "./useCopilotRealtimeVoice";
 
 function setup() {
   const bubbles: Array<{ role: string; text: string; views?: unknown }> = [];
@@ -77,6 +80,7 @@ describe("eventos de la voz Realtime", () => {
     expect(http).toHaveBeenCalledWith("/copilot_voice_tool", {
       method: "POST",
       body: {
+        session_id: 0,
         name: "listShipments",
         arguments: { period: "today" },
         context: { locale: "es" },
@@ -94,6 +98,16 @@ describe("eventos de la voz Realtime", () => {
       transcript: "Aquí están",
     });
     expect(bubbles[0].views).toHaveLength(2);
+  });
+
+  it("distingue los límites de un fallo", () => {
+    expect(
+      voiceErrorKey({ details: { error_code: "AI_VOICE_USER_QUOTA" } }),
+    ).toBe("user_quota");
+    expect(
+      voiceErrorKey({ details: { error_code: "AI_VOICE_MONTHLY_QUOTA" } }),
+    ).toBe("quota");
+    expect(voiceErrorKey(new Error("x"))).toBe("failed");
   });
 
   it("si la herramienta falla, el modelo recibe el fallo y no un silencio", async () => {

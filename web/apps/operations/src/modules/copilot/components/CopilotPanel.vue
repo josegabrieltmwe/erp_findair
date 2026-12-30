@@ -190,7 +190,8 @@ const voiceAgentError = computed(() => {
   const error = voiceAgent.errorMessage.value;
   if (error === "unsupported_browser") return t("copilot.voice_agent.unsupported");
   if (error === "mic_denied") return t("copilot.voice_agent.mic_denied");
-  if (error === "failed") return t("copilot.voice_agent.failed");
+  if (error && ["failed", "user_quota", "quota", "rate_limit"].includes(error))
+    return t(`copilot.voice_agent.${error}`);
   return error;
 });
 const voiceAgentIcon = computed(() =>

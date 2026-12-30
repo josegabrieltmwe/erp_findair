@@ -83,7 +83,10 @@
       "error": "Reintentar asistente de voz",
       "unsupported": "Tu navegador no soporta conversaciones de voz.",
       "mic_denied": "Se ha denegado el acceso al micrófono.",
-      "failed": "No se ha podido iniciar la conversación de voz."
+      "failed": "No se ha podido iniciar la conversación de voz.",
+      "user_quota": "Has agotado tus minutos de voz de hoy.",
+      "quota": "Se han agotado los minutos de voz disponibles.",
+      "rate_limit": "Demasiadas conversaciones de voz en la última hora. Inténtalo más tarde."
     },
     "suggestions": {
       "today": "Lístame las expediciones que entraron hoy",

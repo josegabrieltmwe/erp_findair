@@ -2550,7 +2550,8 @@
       "tab_audit": "Audit",
       "tab_memory": "Geheugen",
       "tab_mine": "Mijn gebruik",
-      "no_access": "Je hebt geen rechten voor onderdelen van het AI-centrum"
+      "no_access": "Je hebt geen rechten voor onderdelen van het AI-centrum",
+      "tab_voice": "Spraak"
     },
     "mine": {
       "title": "Mijn AI-gebruik",
@@ -2623,6 +2624,34 @@
       "user": "Gebruiker",
       "tools": "Tools",
       "request_id": "Verzoek-ID"
+    },
+    "voice": {
+      "title": "Spraak van de copilot",
+      "subtitle": "Aan/uit, limieten en verbruik van de spraakassistent (alleen TMWE).",
+      "enabled": "Spraak ingeschakeld",
+      "model": "Model",
+      "save": "Opslaan",
+      "saved": "Opgeslagen",
+      "today": "Vandaag gebruikt",
+      "month": "Deze maand gebruikt",
+      "active": "Open gesprekken",
+      "none": "Geen open gesprekken.",
+      "users": "Gebruik per persoon deze maand",
+      "user": "Gebruiker",
+      "sessions": "Gesprekken",
+      "queries": "Opvragingen",
+      "minutes": "Minuten",
+      "started": "Begin",
+      "hangup": "Ophangen",
+      "refresh": "Vernieuwen",
+      "unavailable": "De sessietabel ontbreekt: spraak kan niet worden geopend.",
+      "session_minutes": "Maximale minuten per gesprek",
+      "user_daily_minutes": "Minuten per persoon per dag",
+      "global_daily_minutes": "Minuten per dag, samen",
+      "monthly_minutes": "Minuten per maand, samen",
+      "sessions_per_hour": "Gesprekken per persoon per uur",
+      "tool_calls": "Opvragingen per gesprek",
+      "range": "Tussen {min} en {max}"
     }
   },
   "partner_smtp": {

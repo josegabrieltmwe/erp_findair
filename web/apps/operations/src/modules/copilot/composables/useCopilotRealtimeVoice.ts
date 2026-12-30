@@ -6,12 +6,10 @@
  */
 import { getCurrentInstance, onBeforeUnmount, ref } from "vue";
 import { http } from "@shared/anagrafiche/services/http";
+import { backendCode } from "../services/proposal";
 import { parseViews } from "../services/views";
 import type { CopilotTableView } from "../types";
 import type { VoiceAgentState } from "./useCopilotVoiceAgent";
-
-/** Tope de duración de una conversación (coste). */
-export const REALTIME_MAX_SESSION_MS = 10 * 60_000;
 
 export interface RealtimeVoiceHandlers {
   /** Contexto de pantalla (idioma, ruta, filas seleccionadas), como en el chat de texto. */
@@ -26,8 +24,9 @@ export interface RealtimeVoiceHandlers {
 }
 
 interface SessionResponse {
-  client_secret: string;
-  calls_url: string;
+  sdp: string;
+  session_id: number;
+  max_seconds: number;
   model: string;
 }
 
@@ -54,6 +53,16 @@ export interface RealtimeEvent {
   error?: { code?: string; type?: string };
 }
 
+/** Motivo que se enseña: los límites tienen su propio texto. */
+export function voiceErrorKey(e: unknown): string {
+  const code = backendCode(e);
+  if (code === "ai_voice_user_quota") return "user_quota";
+  if (code === "ai_voice_daily_quota" || code === "ai_voice_monthly_quota")
+    return "quota";
+  if (code === "ai_voice_rate_limit") return "rate_limit";
+  return "failed";
+}
+
 export async function isRealtimeVoiceEnabled(): Promise<boolean> {
   try {
     const res = await http<{ enabled?: boolean }>("/copilot_voice_session", {
@@ -73,6 +82,7 @@ export function createRealtimeEventHandler(
   handlers: RealtimeVoiceHandlers,
   send: (event: Record<string, unknown>) => void,
   onMode: (mode: "speaking" | "listening") => void,
+  sessionId: () => number = () => 0,
 ) {
   const userBubbles = new Map<string, number>();
   let pendingViews: CopilotTableView[] = [];
@@ -84,7 +94,12 @@ export function createRealtimeEventHandler(
       const args: unknown = JSON.parse(call.arguments || "{}");
       const res = await http<ToolResponse>("/copilot_voice_tool", {
         method: "POST",
-        body: { name: call.name, arguments: args, context: handlers.context() },
+        body: {
+          session_id: sessionId(),
+          name: call.name,
+          arguments: args,
+          context: handlers.context(),
+        },
       });
       output = res.output;
       if (res.view) pendingViews.push(...parseViews([res.view]));
@@ -160,6 +175,14 @@ export function useCopilotRealtimeVoice() {
   let audio: HTMLAudioElement | null = null;
   let limit: ReturnType<typeof setTimeout> | undefined;
   let report: (() => void) | null = null;
+  let sessionId = 0;
+
+  /** El API cuelga la llamada; si esto se pierde, la corta su tarea al vencer el tiempo. */
+  function hangup(id: number): void {
+    void Promise.resolve(
+      http("/copilot_voice_session", { method: "POST", body: { end: id } }),
+    ).catch(() => undefined);
+  }
   /** Cambia en cada arranque o parada: lo que quede en vuelo de una sesión anterior se descarta. */
   let generation = 0;
 
@@ -168,6 +191,8 @@ export function useCopilotRealtimeVoice() {
     clearTimeout(limit);
     report?.();
     report = null;
+    if (sessionId) hangup(sessionId);
+    sessionId = 0;
     peer?.close();
     peer = null;
     mic?.getTracks().forEach((t) => t.stop());
@@ -213,12 +238,6 @@ export function useCopilotRealtimeVoice() {
     }
     state.value = "connecting";
     try {
-      const session = await http<SessionResponse>("/copilot_voice_session", {
-        method: "POST",
-        body: { context: handlers.context() },
-      });
-      if (mine !== generation) return;
-
       const pc = new RTCPeerConnection();
       peer = pc;
       const player = new Audio();
@@ -239,6 +258,7 @@ export function useCopilotRealtimeVoice() {
         (m) => {
           mode.value = m;
         },
+        () => sessionId,
       );
       channel.onopen = () => {
         if (mine !== generation) return;
@@ -267,18 +287,17 @@ export function useCopilotRealtimeVoice() {
 
       const offer = await pc.createOffer();
       await pc.setLocalDescription(offer);
-      const answer = await fetch(session.calls_url, {
+      // El API negocia la llamada con OpenAI: aquí no llega ninguna credencial y el API puede colgar.
+      const session = await http<SessionResponse>("/copilot_voice_session", {
         method: "POST",
-        body: offer.sdp,
-        headers: {
-          Authorization: `Bearer ${session.client_secret}`,
-          "Content-Type": "application/sdp",
-        },
+        body: { sdp: offer.sdp, context: handlers.context() },
       });
-      if (!answer.ok) throw new Error(`realtime ${answer.status}`);
-      const sdp = await answer.text();
-      if (mine !== generation) return;
-      await pc.setRemoteDescription({ type: "answer", sdp });
+      if (mine !== generation) {
+        hangup(session.session_id);
+        return;
+      }
+      sessionId = session.session_id;
+      await pc.setRemoteDescription({ type: "answer", sdp: session.sdp });
 
       const startedAt = Date.now();
       report = () =>
@@ -287,9 +306,9 @@ export function useCopilotRealtimeVoice() {
           seconds: Math.round((Date.now() - startedAt) / 1000),
           tokens: { ...events.usage },
         });
-      limit = setTimeout(stop, REALTIME_MAX_SESSION_MS);
-    } catch {
-      if (mine === generation) fail("failed");
+      limit = setTimeout(stop, session.max_seconds * 1000);
+    } catch (e) {
+      if (mine === generation) fail(voiceErrorKey(e));
     }
   }
 

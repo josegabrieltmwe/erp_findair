@@ -11,6 +11,7 @@
           <AiUsagePanel v-if="k === 'usage'" />
           <AiBudgetsPage v-else-if="k === 'budgets'" />
           <AiFlagsPage v-else-if="k === 'flags'" />
+          <AiVoicePage v-else-if="k === 'voice'" />
           <AiAuditPage v-else-if="k === 'audit'" />
           <VoiceMemoryPage v-else-if="k === 'memory'" />
           <ElevenlabsHealthPanel v-else-if="k === 'health'" />
@@ -32,6 +33,7 @@ import { resolveAiTab, visibleAiTabs, type AiCenterTab } from '../composables/us
 import { useProfile } from '../../composables/useProfile';
 import AiBudgetsPage from './AiBudgetsPage.vue';
 import AiFlagsPage from './AiFlagsPage.vue';
+import AiVoicePage from './AiVoicePage.vue';
 import AiAuditPage from './AiAuditPage.vue';
 import VoiceMemoryPage from './VoiceMemoryPage.vue';
 import MyAiUsagePage from './MyAiUsagePage.vue';
