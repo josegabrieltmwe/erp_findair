@@ -89,79 +89,73 @@
 
       <template #default>
         <v-card variant="outlined">
-          <v-table density="compact" class="cm-table-zebra">
-            <thead>
-              <tr>
-                <th style="width: 110px">{{ t("email_templates.tipo") }}</th>
-                <th style="width: 90px">{{ t("email_templates.lingua") }}</th>
-                <th style="width: 150px">{{ t("email_templates.owner") }}</th>
-                <th>{{ t("email_templates.descriz") }}</th>
-                <th>{{ t("email_templates.oggetto") }}</th>
-                <th style="width: 110px">{{ t("email_templates.status") }}</th>
-                <th style="width: 110px">{{ t("email_templates.engine") }}</th>
-                <th style="width: 90px">{{ t("email_templates.channel") }}</th>
-                <th style="width: 130px" />
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="row in filtered" :key="row.id">
-                <td>
-                  <code>{{ row.tipo }}</code>
-                </td>
-                <td>{{ localeName(row.lingua) }}</td>
-                <td>
-                  <v-chip
-                    size="x-small"
-                    variant="tonal"
-                    :color="row.id_anagrafica === 1 ? 'primary' : undefined"
-                  >
-                    {{
-                      row.id_anagrafica === 1
-                        ? t("email_templates.owner_base")
-                        : ownerNames[row.id_anagrafica] ||
-                          `#${row.id_anagrafica}`
-                    }}
-                  </v-chip>
-                </td>
-                <td>{{ row.descriz || "—" }}</td>
-                <td class="text-truncate" style="max-width: 320px">
-                  {{ row.oggetto || "—" }}
-                </td>
-                <td>
-                  <v-chip
-                    size="x-small"
-                    variant="tonal"
-                    :color="statusColor(row.status)"
-                  >
-                    {{ t(`email_templates.status_${row.status}`) }}
-                  </v-chip>
-                </td>
-                <td>
-                  <v-chip
-                    size="x-small"
-                    :color="row.engine === 'modern' ? 'primary' : undefined"
-                    variant="tonal"
-                  >
-                    {{
-                      row.engine === "modern"
-                        ? t("email_templates.engine_modern")
-                        : t("email_templates.engine_legacy")
-                    }}
-                  </v-chip>
-                </td>
-                <td>
-                  <span
-                    class="et-channels"
-                    :title="t(`email_templates.ch_${row.channel}`)"
-                    >{{ CHANNEL_ICON[row.channel] }}</span
-                  >
-                </td>
-                <td>
-                  <CmRowActions :actions="actionsFor(row)" />
-                </td>
-              </tr>
-            </tbody>
-          </v-table>
+          <ListingDataView
+            :source="listSource"
+            :headers="headers"
+            :selected="[]"
+            :sort-key-map="{}"
+            mode="paginated"
+            :selectable="false"
+          >
+            <template #[`cell.tipo`]="{ item }">
+              <code>{{ tpl(item).tipo }}</code>
+            </template>
+            <template #[`cell.lingua`]="{ item }">
+              {{ localeName(tpl(item).lingua) }}
+            </template>
+            <template #[`cell.owner`]="{ item }">
+              <v-chip
+                size="x-small"
+                variant="tonal"
+                :color="tpl(item).id_anagrafica === 1 ? 'primary' : undefined"
+              >
+                {{
+                  tpl(item).id_anagrafica === 1
+                    ? t("email_templates.owner_base")
+                    : ownerNames[tpl(item).id_anagrafica] ||
+                      `#${tpl(item).id_anagrafica}`
+                }}
+              </v-chip>
+            </template>
+            <template #[`cell.descriz`]="{ item }">
+              {{ tpl(item).descriz || "—" }}
+            </template>
+            <template #[`cell.oggetto`]="{ item }">
+              <span class="et-subject">{{ tpl(item).oggetto || "—" }}</span>
+            </template>
+            <template #[`cell.status`]="{ item }">
+              <v-chip
+                size="x-small"
+                variant="tonal"
+                :color="statusColor(tpl(item).status)"
+              >
+                {{ t(`email_templates.status_${tpl(item).status}`) }}
+              </v-chip>
+            </template>
+            <template #[`cell.engine`]="{ item }">
+              <v-chip
+                size="x-small"
+                :color="tpl(item).engine === 'modern' ? 'primary' : undefined"
+                variant="tonal"
+              >
+                {{
+                  tpl(item).engine === "modern"
+                    ? t("email_templates.engine_modern")
+                    : t("email_templates.engine_legacy")
+                }}
+              </v-chip>
+            </template>
+            <template #[`cell.channel`]="{ item }">
+              <span
+                class="et-channels"
+                :title="t(`email_templates.ch_${tpl(item).channel}`)"
+                >{{ CHANNEL_ICON[tpl(item).channel] }}</span
+              >
+            </template>
+            <template #[`cell.actions`]="{ item }">
+              <CmRowActions :actions="actionsFor(tpl(item))" />
+            </template>
+          </ListingDataView>
         </v-card>
 
         <div class="text-caption mt-2">
@@ -193,6 +187,9 @@ import {
   mdiPublish,
   mdiArchiveArrowDownOutline,
 } from "@mdi/js";
+import ListingDataView from "@shared/listing/ListingDataView.vue";
+import { useClientSideListSource } from "@shared/listing/useClientSideListSource";
+import type { DataTableHeader } from "@shared/listing/types";
 import CmSectionHeader from "@shared/anagrafiche/components/CmSectionHeader.vue";
 import CmRowActions, {
   type RowAction,
@@ -341,6 +338,58 @@ const filtered = computed(() => {
     );
   });
 });
+
+const listSource = useClientSideListSource(filtered, {
+  loading,
+  initialPerPage: 25,
+});
+
+const headers = computed<DataTableHeader[]>(() => [
+  {
+    key: "tipo",
+    title: t("email_templates.tipo"),
+    width: 110,
+    sortable: false,
+  },
+  {
+    key: "lingua",
+    title: t("email_templates.lingua"),
+    width: 90,
+    sortable: false,
+  },
+  {
+    key: "owner",
+    title: t("email_templates.owner"),
+    width: 150,
+    sortable: false,
+  },
+  { key: "descriz", title: t("email_templates.descriz"), sortable: false },
+  { key: "oggetto", title: t("email_templates.oggetto"), sortable: false },
+  {
+    key: "status",
+    title: t("email_templates.status"),
+    width: 110,
+    sortable: false,
+  },
+  {
+    key: "engine",
+    title: t("email_templates.engine"),
+    width: 110,
+    sortable: false,
+  },
+  {
+    key: "channel",
+    title: t("email_templates.channel"),
+    width: 90,
+    sortable: false,
+  },
+  { key: "actions", title: "", width: 130, sortable: false },
+]);
+
+/** Las filas del listado vuelven tipadas como genéricas; se recupera la plantilla. */
+function tpl(item: unknown): Row {
+  return item as Row;
+}
 
 /**
  * ¿El usuario puede modificar esta fila? Lo decide el API (`can_write`): TMWE
@@ -500,6 +549,14 @@ onMounted(load);
 </script>
 
 <style scoped>
+.et-subject {
+  display: inline-block;
+  max-width: 320px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
 .et-channels {
   display: inline-flex;
   gap: 6px;
