@@ -13,6 +13,7 @@
  *    esta capa no ofrece filtro de partner y trata el 404 como «no existe para ti».
  *  - Todo está apagado por defecto en el servidor: 503 `PAYMENT_NOT_ACTIVE` es un estado esperado, no una avería.
  */
+import { isoDecimals, minorToMajor } from "@shared/utils/displayCurrencyCore";
 import { ApiError } from "@shared/anagrafiche/services/api.types";
 import { hasScope, type AccessSnapshot } from "@shared/composables/useAccess";
 import type {
@@ -136,7 +137,8 @@ export function eurosToMinor(input: string | number | null | undefined): number 
 export function formatMinor(minor: number | null | undefined, currency = "EUR", locale = "it-IT"): string {
   const n = Number(minor ?? 0);
   if (!Number.isFinite(n)) return "—";
-  const euros = (n / 100).toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const dec = isoDecimals(currency);
+  const euros = minorToMajor(n, currency).toLocaleString(locale, { minimumFractionDigits: dec, maximumFractionDigits: dec });
   return `${euros} ${currency}`.trim();
 }
 

@@ -149,8 +149,7 @@
                   </td>
                   <td class="text-right">{{ b.margin_percent }}%</td>
                   <td class="text-right text-medium-emphasis">
-                    {{ currency }}
-                    {{ (cost * (1 + b.margin_percent / 100)).toFixed(2) }}
+                    {{ money(cost * (1 + b.margin_percent / 100)) }}
                   </td>
                 </tr>
               </tbody>
@@ -197,7 +196,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import { formatAmount } from "@shared/utils/format";
+import { formatAmount, formatAmountDisplay } from "@shared/utils/format";
 import { storeToRefs } from "pinia";
 import { useCargoStore } from "@cargo/stores/cargo.store";
 import {
@@ -215,7 +214,8 @@ const n = (v: unknown): number => Number(v ?? 0) || 0;
 /* EUR fijo: `costo_volo_*` y `carico_volo` se guardan siempre en la moneda
    canónica del modelo cargo, no en la del carico. */
 const currency = "EUR";
-const money = (v: number): string => formatAmount(v, currency, locale.value);
+const money = (v: number): string =>
+  formatAmountDisplay(v, currency, locale.value);
 const num = (v: number): string => formatAmount(v, undefined, locale.value);
 
 /* Coste y venta DEL VUELO, no los totales de la ficha.

@@ -112,7 +112,7 @@
 <script setup lang="ts">
 import { computed, onMounted, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import { formatAmount } from "@shared/utils/format";
+import { formatAmountDisplay } from "@shared/utils/format";
 import { storeToRefs } from "pinia";
 import { useRoute } from "vue-router";
 import { useUiStore } from "@cargo/stores/ui.store";
@@ -166,7 +166,7 @@ const highlight = computed(() => {
   const cost = Number(pick.costo);
   const amount =
     cost > 0
-      ? formatAmount(
+      ? formatAmountDisplay(
           cost,
           String(pick.change_valuta ?? "").trim() || undefined,
           locale.value,

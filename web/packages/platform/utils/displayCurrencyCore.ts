@@ -84,3 +84,10 @@ export function isoDecimals(currency: string | null | undefined): number {
   return 2;
 }
 
+/**
+ * Unidades menores (céntimos, o yenes enteros en JPY) → importe en unidades de la divisa. `minor / 100` fijo mostraría
+ * el JPY y el VND ×100: el divisor sale de los decimales ISO de cada divisa.
+ */
+export function minorToMajor(minor: number, currency: string | null | undefined): number {
+  return minor / 10 ** isoDecimals(currency);
+}

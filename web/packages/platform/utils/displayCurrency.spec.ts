@@ -123,3 +123,14 @@ describe("carga y elección", () => {
     expect(displayCurrency.value).toBe("JPY");
   });
 });
+
+describe('minorToMajor', () => {
+  it('usa los decimales de cada divisa', async () => {
+    const { minorToMajor } = await import('./displayCurrencyCore');
+    expect(minorToMajor(1234, 'EUR')).toBe(12.34);
+    expect(minorToMajor(1234, 'JPY')).toBe(1234);
+    expect(minorToMajor(1234, 'VND')).toBe(1234);
+    expect(minorToMajor(1234, 'JOD')).toBe(1.234);
+    expect(minorToMajor(500, null)).toBe(5);
+  });
+});
