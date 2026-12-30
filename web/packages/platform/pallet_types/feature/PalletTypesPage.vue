@@ -224,7 +224,7 @@ function openEdit(row: PalletType) {
 const listRows = computed(() => rows.value.map((x) => ({ ...x, id: Number(x.id) })));
 const listSource = useClientSideListSource(listRows, { loading, initialPerPage: 25 });
 const headers = computed<DataTableHeader[]>(() => [
-  { key: 'c0', title: '<tr>\n                <th style="width:60px">{{ t(\'pallet_types.liv\') }}', sortable: false },
+  { key: 'c0', title: t('pallet_types.liv'), width: 60, sortable: false },
   { key: 'c1', title: t('pallet_types.nome'), sortable: false },
   { key: 'c2', title: t('pallet_types.code_type'), width: 90, sortable: false },
   { key: 'c3', title: t('pallet_types.internaz'), width: 80, sortable: false },

@@ -192,7 +192,7 @@ function openEdit(row: CrmType) {
 const listRows = computed(() => filtered.value.map((x) => ({ ...x, id: Number(x.id) })));
 const listSource = useClientSideListSource(listRows, { loading, initialPerPage: 25 });
 const headers = computed<DataTableHeader[]>(() => [
-  { key: 'c0', title: "<tr>\n                <th>{{ t('crm_types.descr') }}", sortable: false },
+  { key: 'c0', title: t('crm_types.descr'), sortable: false },
   { key: 'c1', title: t('crm_types.descrEN'), sortable: false },
   { key: 'c2', title: t('crm_types.tipo_voce'), width: 110, sortable: false },
   { key: 'c3', title: t('common.actions'), width: 110, align: 'center', sortable: false },

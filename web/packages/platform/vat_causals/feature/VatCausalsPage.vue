@@ -214,7 +214,7 @@ function openEdit(row: ClientCausal) {
 const listRows = computed(() => filtered.value.map((x) => ({ ...x, id: Number(x.id) })));
 const listSource = useClientSideListSource(listRows, { loading, initialPerPage: 25 });
 const headers = computed<DataTableHeader[]>(() => [
-  { key: 'c0', title: '<tr>\n                <th style="width:80px">{{ t(\'vat_causals.ordine\') }}', sortable: false },
+  { key: 'c0', title: t('vat_causals.ordine'), width: 80, sortable: false },
   { key: 'c1', title: t('vat_causals.tipo'), width: 90, sortable: false },
   { key: 'c2', title: t('vat_causals.descr'), sortable: false },
   { key: 'c3', title: t('vat_causals.descr_en'), sortable: false },
