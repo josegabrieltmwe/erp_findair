@@ -49,6 +49,7 @@ final class ResponseAdapter
         'AI_VOICE_USER_QUOTA' => 'Has agotado tus minutos de voz de hoy.',
         'AI_VOICE_DAILY_QUOTA' => 'Se han agotado los minutos de voz de hoy.',
         'AI_VOICE_MONTHLY_QUOTA' => 'Se han agotado los minutos de voz del mes.',
+        'AI_VOICE_PARTNER_QUOTA' => 'Se han agotado los minutos de voz de hoy de tu empresa.',
         'AI_VOICE_SESSION_LIMIT' => 'La conversación de voz terminó o alcanzó su límite.',
     ];
 

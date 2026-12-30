@@ -22,6 +22,15 @@
             data-testid="voice-enabled"
             @update:model-value="(v: boolean | null) => save('copilot_realtime_enabled', v ? '1' : '0')"
           />
+          <v-switch
+            :model-value="data.partners_enabled"
+            :label="t('ai_admin.voice.partners_enabled')"
+            :disabled="saving !== null"
+            color="primary"
+            hide-details
+            data-testid="voice-partners-enabled"
+            @update:model-value="(v: boolean | null) => save('copilot_realtime_partners_enabled', v ? '1' : '0')"
+          />
           <v-select
             :model-value="data.model"
             :items="data.models"
@@ -36,6 +45,10 @@
           <div>
             <div class="text-caption">{{ t('ai_admin.voice.today') }}</div>
             <div class="text-h6">{{ voiceMinutes(data.usage.today_seconds) }} / {{ data.limits.copilot_realtime_global_daily_minutes }}</div>
+          </div>
+          <div>
+            <div class="text-caption">{{ t('ai_admin.voice.partners_today') }}</div>
+            <div class="text-h6">{{ voiceMinutes(data.usage.partners_today_seconds) }} / {{ data.limits.copilot_realtime_partners_daily_minutes }}</div>
           </div>
           <div>
             <div class="text-caption">{{ t('ai_admin.voice.month') }}</div>

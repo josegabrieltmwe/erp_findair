@@ -2626,8 +2626,12 @@
       "request_id": "Verzoek-ID"
     },
     "voice": {
+      "partners_enabled": "Spraak voor partners",
+      "partners_today": "Partners vandaag",
+      "partner_daily_minutes": "Minuten per partner per dag",
+      "partners_daily_minutes": "Minuten van alle partners per dag",
       "title": "Spraak van de copilot",
-      "subtitle": "Aan/uit, limieten en verbruik van de spraakassistent (alleen TMWE).",
+      "subtitle": "Aan/uit, limieten en verbruik van de spraakassistent. Alleen TMWE beheert deze pagina.",
       "enabled": "Spraak ingeschakeld",
       "model": "Model",
       "save": "Opslaan",

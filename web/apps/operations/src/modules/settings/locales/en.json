@@ -2626,8 +2626,12 @@
       "request_id": "Request ID"
     },
     "voice": {
+      "partners_enabled": "Voice for partners",
+      "partners_today": "Partners today",
+      "partner_daily_minutes": "Minutes per partner per day",
+      "partners_daily_minutes": "Minutes for all partners per day",
       "title": "Copilot voice",
-      "subtitle": "Switch, limits and consumption of the voice assistant (TMWE only).",
+      "subtitle": "Switch, limits and consumption of the voice assistant. Only TMWE manages this page.",
       "enabled": "Voice enabled",
       "model": "Model",
       "save": "Save",

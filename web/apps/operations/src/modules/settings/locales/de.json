@@ -2626,8 +2626,12 @@
       "request_id": "Anfrage-ID"
     },
     "voice": {
+      "partners_enabled": "Sprache für Partner",
+      "partners_today": "Partner heute",
+      "partner_daily_minutes": "Minuten pro Partner und Tag",
+      "partners_daily_minutes": "Minuten aller Partner pro Tag",
       "title": "Sprachassistent des Copiloten",
-      "subtitle": "Schalter, Limits und Verbrauch des Sprachassistenten (nur TMWE).",
+      "subtitle": "Schalter, Limits und Verbrauch des Sprachassistenten. Nur TMWE verwaltet diese Seite.",
       "enabled": "Sprache aktiviert",
       "model": "Modell",
       "save": "Speichern",
