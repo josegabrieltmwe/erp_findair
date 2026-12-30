@@ -32,30 +32,22 @@
 
       <template #default>
         <v-card variant="outlined">
-          <v-table density="comfortable" class="cm-table-zebra">
-            <thead>
-              <tr>
-                <th style="width:130px">{{ t('site_notices.state') }}</th>
-                <th style="width:170px">{{ t('site_notices.start') }}</th>
-                <th style="width:170px">{{ t('site_notices.end') }}</th>
-                <th>{{ t('site_notices.text') }}</th>
-                <th class="text-center" style="width:140px">{{ t('common.actions') }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="row in rows" :key="row.id">
-                <td>
-                  <v-chip size="small" :color="stateColor(row)" variant="tonal">
-                    {{ t(`site_notices.state_${noticeState(row)}`) }}
-                  </v-chip>
-                </td>
-                <td>{{ fmt(row.data_start) }}</td>
-                <td>{{ fmt(row.data_stop) }}</td>
-                <td class="sn-text">{{ excerpt(row.testo) }}</td>
-                <td class="text-center"><CmRowActions :actions="rowActions(row)" /></td>
-              </tr>
-            </tbody>
-          </v-table>
+          <ListingDataView
+            :source="listSource"
+            :headers="headers"
+            :selected="[]"
+            :sort-key-map="{}"
+            mode="paginated"
+            :selectable="false"
+          >
+            <template #[`cell.c0`]="{ item }"><v-chip size="small" :color="stateColor(r(item))" variant="tonal">
+                    {{ t(`site_notices.state_${noticeState(r(item))}`) }}
+                  </v-chip></template>
+            <template #[`cell.c1`]="{ item }">{{ fmt(r(item).data_start) }}</template>
+            <template #[`cell.c2`]="{ item }">{{ fmt(r(item).data_stop) }}</template>
+            <template #[`cell.c3`]="{ item }">{{ excerpt(r(item).testo) }}</template>
+            <template #[`cell.c4`]="{ item }"><CmRowActions :actions="rowActions(r(item))" /></template>
+          </ListingDataView>
         </v-card>
       </template>
     </CmAsyncSection>
@@ -136,6 +128,9 @@
 import { ref, reactive, computed, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { mdiPlus, mdiPencil, mdiDelete, mdiEye, mdiBullhornOutline, mdiClose, mdiContentSave } from '@mdi/js';
+import ListingDataView from '../../listing/ListingDataView.vue';
+import { useClientSideListSource } from '../../listing/useClientSideListSource';
+import type { DataTableHeader } from '../../listing/types';
 import CmSectionHeader from '../../anagrafiche/components/CmSectionHeader.vue';
 import CmRowActions, { type RowAction } from '../../anagrafiche/components/CmRowActions.vue';
 import CmAsyncSection from '../../anagrafiche/components/CmAsyncSection.vue';
@@ -215,6 +210,19 @@ const previewHtml = ref('');
 function openPreview(row: SiteNotice) {
   previewHtml.value = sanitizeNoticeHtml(row.testo ?? '');
   previewOpen.value = true;
+}
+
+const listRows = computed(() => rows.value.map((x) => ({ ...x, id: Number(x.id) })));
+const listSource = useClientSideListSource(listRows, { loading, initialPerPage: 25 });
+const headers = computed<DataTableHeader[]>(() => [
+  { key: 'c0', title: t('site_notices.state'), width: 130, sortable: false },
+  { key: 'c1', title: t('site_notices.start'), width: 170, sortable: false },
+  { key: 'c2', title: t('site_notices.end'), width: 170, sortable: false },
+  { key: 'c3', title: t('site_notices.text'), sortable: false },
+  { key: 'c4', title: t('common.actions'), width: 140, align: 'center', sortable: false },
+]);
+function r(item: unknown): SiteNotice {
+  return item as SiteNotice;
 }
 
 function rowActions(row: SiteNotice): RowAction[] {

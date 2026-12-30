@@ -44,34 +44,22 @@
 
       <template #default>
         <v-card variant="outlined">
-          <v-table density="compact" class="ca-table cm-table-zebra">
-            <thead>
-              <tr>
-                <th>{{ t('customs_agencies.nome') }}</th>
-                <th style="width:140px">{{ t('customs_agencies.partner') }}</th>
-                <th class="text-center" style="width:90px">{{ t('customs_agencies.blocca') }}</th>
-                <th class="text-center" style="width:90px">{{ t('customs_agencies.okpartners') }}</th>
-                <th class="text-center" style="width:110px">{{ t('common.actions') }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="row in filtered" :key="row.id">
-                <td><b>{{ row.nome }}</b></td>
-                <td>{{ row.id_anagr_titolare }}</td>
-                <td class="text-center">
-                  <v-chip v-if="row.blocca === 'S'" size="x-small" color="error" variant="tonal">
+          <ListingDataView
+            :source="listSource"
+            :headers="headers"
+            :selected="[]"
+            :sort-key-map="{}"
+            mode="paginated"
+            :selectable="false"
+          >
+            <template #[`cell.c0`]="{ item }"><b>{{ r(item).nome }}</b></template>
+            <template #[`cell.c1`]="{ item }">{{ r(item).id_anagr_titolare }}</template>
+            <template #[`cell.c2`]="{ item }"><v-chip v-if="r(item).blocca === 'S'" size="x-small" color="error" variant="tonal">
                     {{ t('customs_agencies.blocked') }}
-                  </v-chip>
-                </td>
-                <td class="text-center">
-                  <v-icon v-if="row.okpartners === 'S'" :icon="mdiCheck" size="16" color="success" />
-                </td>
-                <td class="text-center">
-                  <CmRowActions :actions="rowActions(row)" />
-                </td>
-              </tr>
-            </tbody>
-          </v-table>
+                  </v-chip></template>
+            <template #[`cell.c3`]="{ item }"><v-icon v-if="r(item).okpartners === 'S'" :icon="mdiCheck" size="16" color="success" /></template>
+            <template #[`cell.c4`]="{ item }"><CmRowActions :actions="rowActions(r(item))" /></template>
+          </ListingDataView>
           <div class="d-flex align-center justify-end pa-2">
             <span class="text-caption">{{ t('customs_agencies.total', { n: filtered.length }) }}</span>
           </div>
@@ -205,6 +193,9 @@ import {
   mdiPlus, mdiPencil, mdiMagnify, mdiDelete, mdiOfficeBuildingOutline, mdiClose,
   mdiContentSave, mdiCheck,
 } from '@mdi/js';
+import ListingDataView from '../../listing/ListingDataView.vue';
+import { useClientSideListSource } from '../../listing/useClientSideListSource';
+import type { DataTableHeader } from '../../listing/types';
 import CmSectionHeader from '../../anagrafiche/components/CmSectionHeader.vue';
 import CmRowActions, { type RowAction } from '../../anagrafiche/components/CmRowActions.vue';
 import CmAsyncSection from '../../anagrafiche/components/CmAsyncSection.vue';
@@ -302,6 +293,19 @@ function openEdit(row: CustomsAgency) {
     blocca: row.blocca,
   });
   dialogOpen.value = true;
+}
+
+const listRows = computed(() => filtered.value.map((x) => ({ ...x, id: Number(x.id) })));
+const listSource = useClientSideListSource(listRows, { loading, initialPerPage: 25 });
+const headers = computed<DataTableHeader[]>(() => [
+  { key: 'c0', title: t('customs_agencies.nome'), sortable: false },
+  { key: 'c1', title: t('customs_agencies.partner'), width: 140, sortable: false },
+  { key: 'c2', title: t('customs_agencies.blocca'), width: 90, align: 'center', sortable: false },
+  { key: 'c3', title: t('customs_agencies.okpartners'), width: 90, align: 'center', sortable: false },
+  { key: 'c4', title: t('common.actions'), width: 110, align: 'center', sortable: false },
+]);
+function r(item: unknown): CustomsAgency {
+  return item as CustomsAgency;
 }
 
 function rowActions(row: CustomsAgency): RowAction[] {

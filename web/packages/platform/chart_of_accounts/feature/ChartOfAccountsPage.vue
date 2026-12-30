@@ -34,34 +34,23 @@
 
       <template #default>
         <v-card variant="outlined">
-          <v-table density="compact" class="coa-table cm-table-zebra">
-            <thead>
-              <tr>
-                <th style="width:100px">{{ t('chart_of_accounts.codice') }}</th>
-                <th>{{ t('chart_of_accounts.descr') }}</th>
-                <th class="text-right" style="width:120px" :title="t('chart_of_accounts.detraibilita_hint')">{{ t('chart_of_accounts.detraibilita') }}</th>
-                <th class="text-right" style="width:140px" :title="t('chart_of_accounts.detraibilita_iva_hint')">{{ t('chart_of_accounts.detraibilita_iva') }}</th>
-                <th class="text-center" style="width:100px">{{ t('chart_of_accounts.stato') }}</th>
-                <th class="text-center" style="width:110px">{{ t('common.actions') }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="row in filtered" :key="row.id">
-                <td><b>{{ row.codice }}</b></td>
-                <td>{{ row.descr }}</td>
-                <td class="text-right">{{ formatPct(row.detraibilita) }}</td>
-                <td class="text-right">{{ formatPct(row.detraibilitaIVA) }}</td>
-                <td class="text-center">
-                  <v-chip size="x-small" :color="row.stato === 'A' ? 'success' : 'default'" variant="tonal">
-                    {{ row.stato === 'A' ? t('chart_of_accounts.stato_a') : t('chart_of_accounts.stato_o') }}
-                  </v-chip>
-                </td>
-                <td class="text-center">
-                  <CmRowActions :actions="rowActions(row)" />
-                </td>
-              </tr>
-            </tbody>
-          </v-table>
+          <ListingDataView
+            :source="listSource"
+            :headers="headers"
+            :selected="[]"
+            :sort-key-map="{}"
+            mode="paginated"
+            :selectable="false"
+          >
+            <template #[`cell.c0`]="{ item }"><b>{{ r(item).codice }}</b></template>
+            <template #[`cell.c1`]="{ item }">{{ r(item).descr }}</template>
+            <template #[`cell.c2`]="{ item }">{{ formatPct(r(item).detraibilita) }}</template>
+            <template #[`cell.c3`]="{ item }">{{ formatPct(r(item).detraibilitaIVA) }}</template>
+            <template #[`cell.c4`]="{ item }"><v-chip size="x-small" :color="r(item).stato === 'A' ? 'success' : 'default'" variant="tonal">
+                    {{ r(item).stato === 'A' ? t('chart_of_accounts.stato_a') : t('chart_of_accounts.stato_o') }}
+                  </v-chip></template>
+            <template #[`cell.c5`]="{ item }"><CmRowActions :actions="rowActions(r(item))" /></template>
+          </ListingDataView>
           <div class="d-flex align-center justify-end pa-2">
             <span class="text-caption">{{ t('chart_of_accounts.total', { n: filtered.length }) }}</span>
           </div>
@@ -139,6 +128,9 @@
 import { ref, reactive, computed, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { mdiPlus, mdiPencil, mdiMagnify, mdiDelete, mdiFinance, mdiClose, mdiContentSave } from '@mdi/js';
+import ListingDataView from '../../listing/ListingDataView.vue';
+import { useClientSideListSource } from '../../listing/useClientSideListSource';
+import type { DataTableHeader } from '../../listing/types';
 import CmSectionHeader from '../../anagrafiche/components/CmSectionHeader.vue';
 import CmRowActions, { type RowAction } from '../../anagrafiche/components/CmRowActions.vue';
 import CmAsyncSection from '../../anagrafiche/components/CmAsyncSection.vue';
@@ -204,6 +196,20 @@ function openEdit(row: ChartAccount) {
     detraibilitaIVA: row.detraibilitaIVA,
   });
   dialogOpen.value = true;
+}
+
+const listRows = computed(() => filtered.value.map((x) => ({ ...x, id: Number(x.id) })));
+const listSource = useClientSideListSource(listRows, { loading, initialPerPage: 25 });
+const headers = computed<DataTableHeader[]>(() => [
+  { key: 'c0', title: t('chart_of_accounts.codice'), width: 100, sortable: false },
+  { key: 'c1', title: t('chart_of_accounts.descr'), sortable: false },
+  { key: 'c2', title: t('chart_of_accounts.detraibilita'), width: 120, align: 'end', sortable: false },
+  { key: 'c3', title: t('chart_of_accounts.detraibilita_iva'), width: 140, align: 'end', sortable: false },
+  { key: 'c4', title: t('chart_of_accounts.stato'), width: 100, align: 'center', sortable: false },
+  { key: 'c5', title: t('common.actions'), width: 110, align: 'center', sortable: false },
+]);
+function r(item: unknown): ChartAccount {
+  return item as ChartAccount;
 }
 
 function rowActions(row: ChartAccount): RowAction[] {

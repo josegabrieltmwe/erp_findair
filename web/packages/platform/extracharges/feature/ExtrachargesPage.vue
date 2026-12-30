@@ -34,43 +34,30 @@
 
       <template #default>
         <v-card variant="outlined">
-          <v-table density="compact" class="ec-table cm-table-zebra">
-            <thead>
-              <tr>
-                <th style="width:60px">{{ t('extracharges.gruppo') }}</th>
-                <th>{{ t('extracharges.nome') }}</th>
-                <th class="text-center" style="width:80px">{{ t('extracharges.courier') }}</th>
-                <th class="text-center" style="width:80px">{{ t('extracharges.cargo') }}</th>
-                <th class="text-center" style="width:70px">{{ t('extracharges.import') }}</th>
-                <th class="text-center" style="width:70px">{{ t('extracharges.export') }}</th>
-                <th class="text-center" style="width:90px">{{ t('extracharges.blocca') }}</th>
-                <th class="text-center" style="width:110px">{{ t('common.actions') }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="row in filtered" :key="row.id">
-                <td class="text-center">{{ row.gruppo }}</td>
-                <td>
-                  <div class="d-flex align-center" style="gap:6px">
-                    <v-tooltip v-if="row.auto_applied" :text="t('extracharges.auto_applied_hint')">
+          <ListingDataView
+            :source="listSource"
+            :headers="headers"
+            :selected="[]"
+            :sort-key-map="{}"
+            mode="paginated"
+            :selectable="false"
+          >
+            <template #[`cell.c0`]="{ item }">{{ r(item).gruppo }}</template>
+            <template #[`cell.c1`]="{ item }"><div class="d-flex align-center" style="gap:6px">
+                    <v-tooltip v-if="r(item).auto_applied" :text="t('extracharges.auto_applied_hint')">
                       <template #activator="{ props }">
                         <v-icon v-bind="props" :icon="mdiAlertCircleOutline" color="warning" size="18" />
                       </template>
                     </v-tooltip>
-                    <b>{{ row.nome }}</b>
-                  </div>
-                </td>
-                <td class="text-center"><FlagIcon :value="row.courier" /></td>
-                <td class="text-center"><FlagIcon :value="row.cargo" /></td>
-                <td class="text-center"><FlagIcon :value="row.import" /></td>
-                <td class="text-center"><FlagIcon :value="row.export" /></td>
-                <td class="text-center"><FlagIcon :value="row.blocca" warn /></td>
-                <td class="text-center">
-                  <CmRowActions :actions="rowActions(row)" />
-                </td>
-              </tr>
-            </tbody>
-          </v-table>
+                    <b>{{ r(item).nome }}</b>
+                  </div></template>
+            <template #[`cell.c2`]="{ item }"><FlagIcon :value="r(item).courier" /></template>
+            <template #[`cell.c3`]="{ item }"><FlagIcon :value="r(item).cargo" /></template>
+            <template #[`cell.c4`]="{ item }"><FlagIcon :value="r(item).import" /></template>
+            <template #[`cell.c5`]="{ item }"><FlagIcon :value="r(item).export" /></template>
+            <template #[`cell.c6`]="{ item }"><FlagIcon :value="r(item).blocca" warn /></template>
+            <template #[`cell.c7`]="{ item }"><CmRowActions :actions="rowActions(r(item))" /></template>
+          </ListingDataView>
           <div class="d-flex align-center justify-end pa-2">
             <span class="text-caption">{{ t('extracharges.total', { n: filtered.length }) }}</span>
           </div>
@@ -172,6 +159,9 @@ import {
   mdiPlus, mdiPencil, mdiMagnify, mdiDelete, mdiPlusBoxMultiple, mdiAlertCircleOutline,
   mdiClose, mdiContentSave, mdiCheckCircle, mdiCircleOutline, mdiAlertCircle,
 } from '@mdi/js';
+import ListingDataView from '../../listing/ListingDataView.vue';
+import { useClientSideListSource } from '../../listing/useClientSideListSource';
+import type { DataTableHeader } from '../../listing/types';
 import CmSectionHeader from '../../anagrafiche/components/CmSectionHeader.vue';
 import CmRowActions, { type RowAction } from '../../anagrafiche/components/CmRowActions.vue';
 import CmAsyncSection from '../../anagrafiche/components/CmAsyncSection.vue';
@@ -263,6 +253,22 @@ function openEdit(row: Extracharge) {
     export: row.export, blocca: row.blocca,
   });
   dialogOpen.value = true;
+}
+
+const listRows = computed(() => filtered.value.map((x) => ({ ...x, id: Number(x.id) })));
+const listSource = useClientSideListSource(listRows, { loading, initialPerPage: 25 });
+const headers = computed<DataTableHeader[]>(() => [
+  { key: 'c0', title: t('extracharges.gruppo'), width: 60, sortable: false },
+  { key: 'c1', title: t('extracharges.nome'), sortable: false },
+  { key: 'c2', title: t('extracharges.courier'), width: 80, align: 'center', sortable: false },
+  { key: 'c3', title: t('extracharges.cargo'), width: 80, align: 'center', sortable: false },
+  { key: 'c4', title: t('extracharges.import'), width: 70, align: 'center', sortable: false },
+  { key: 'c5', title: t('extracharges.export'), width: 70, align: 'center', sortable: false },
+  { key: 'c6', title: t('extracharges.blocca'), width: 90, align: 'center', sortable: false },
+  { key: 'c7', title: t('common.actions'), width: 110, align: 'center', sortable: false },
+]);
+function r(item: unknown): Extracharge {
+  return item as Extracharge;
 }
 
 function rowActions(row: Extracharge): RowAction[] {

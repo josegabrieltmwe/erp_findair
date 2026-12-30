@@ -38,48 +38,30 @@
 
       <template #default>
         <v-card variant="outlined">
-          <v-table density="compact" class="ic-table cm-table-zebra">
-            <thead>
-              <tr>
-                <th style="width:70px">{{ t('invoice_causals.ordine') }}</th>
-                <th style="width:80px">{{ t('invoice_causals.tipo') }}</th>
-                <th style="width:80px">{{ t('invoice_causals.art') }}</th>
-                <th>{{ t('invoice_causals.descr') }}</th>
-                <th style="width:90px">{{ t('invoice_causals.aliquota') }}</th>
-                <th style="width:110px">{{ t('invoice_causals.xml_natura') }}</th>
-                <th style="width:120px">{{ t('invoice_causals.route') }}</th>
-                <th class="text-center" style="width:100px">{{ t('invoice_causals.stato') }}</th>
-                <th class="text-center" style="width:110px">{{ t('common.actions') }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="row in filtered" :key="row.id">
-                <td class="text-center">
-                  {{ row.ordine }}
-                  <v-icon v-if="isSystemFixedRow(row)" :icon="mdiLock" size="14" class="ml-1 text-medium-emphasis" />
-                </td>
-                <td><b>{{ row.tipo }}</b></td>
-                <td>{{ row.art || '—' }}</td>
-                <td>{{ row.descr }}</td>
-                <td>{{ row.aliquota ?? '—' }}</td>
-                <td>{{ row.xml_natura || '—' }}</td>
-                <td class="text-caption">
-                  <span v-if="isRouteRuleEditable(row) && (row.iso_from || row.iso_to)">
-                    {{ row.iso_from || '' }} <span v-if="row.iso_from && row.iso_to">/</span> {{ row.iso_to || '' }}
+          <ListingDataView
+            :source="listSource"
+            :headers="headers"
+            :selected="[]"
+            :sort-key-map="{}"
+            mode="paginated"
+            :selectable="false"
+          >
+            <template #[`cell.c0`]="{ item }">{{ r(item).ordine }}
+                  <v-icon v-if="isSystemFixedRow(r(item))" :icon="mdiLock" size="14" class="ml-1 text-medium-emphasis" /></template>
+            <template #[`cell.c1`]="{ item }"><b>{{ r(item).tipo }}</b></template>
+            <template #[`cell.c2`]="{ item }">{{ r(item).art || '—' }}</template>
+            <template #[`cell.c3`]="{ item }">{{ r(item).descr }}</template>
+            <template #[`cell.c4`]="{ item }">{{ r(item).aliquota ?? '—' }}</template>
+            <template #[`cell.c5`]="{ item }">{{ r(item).xml_natura || '—' }}</template>
+            <template #[`cell.c6`]="{ item }"><span v-if="isRouteRuleEditable(r(item)) && (r(item).iso_from || r(item).iso_to)">
+                    {{ r(item).iso_from || '' }} <span v-if="r(item).iso_from && r(item).iso_to">/</span> {{ r(item).iso_to || '' }}
                   </span>
-                  <span v-else class="text-medium-emphasis">—</span>
-                </td>
-                <td class="text-center">
-                  <v-chip size="x-small" :color="row.stato === 'A' ? 'success' : 'default'" variant="tonal">
-                    {{ row.stato === 'A' ? t('invoice_causals.stato_a') : t('invoice_causals.stato_o') }}
-                  </v-chip>
-                </td>
-                <td class="text-center">
-                  <CmRowActions :actions="rowActions(row)" />
-                </td>
-              </tr>
-            </tbody>
-          </v-table>
+                  <span v-else class="text-medium-emphasis">—</span></template>
+            <template #[`cell.c7`]="{ item }"><v-chip size="x-small" :color="r(item).stato === 'A' ? 'success' : 'default'" variant="tonal">
+                    {{ r(item).stato === 'A' ? t('invoice_causals.stato_a') : t('invoice_causals.stato_o') }}
+                  </v-chip></template>
+            <template #[`cell.c8`]="{ item }"><CmRowActions :actions="rowActions(r(item))" /></template>
+          </ListingDataView>
           <div class="d-flex align-center justify-end pa-2">
             <span class="text-caption">{{ t('invoice_causals.total', { n: filtered.length }) }}</span>
           </div>
@@ -262,6 +244,9 @@
 import { ref, reactive, computed, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { mdiPlus, mdiPencil, mdiMagnify, mdiDelete, mdiGavel, mdiClose, mdiContentSave, mdiLock } from '@mdi/js';
+import ListingDataView from '../../listing/ListingDataView.vue';
+import { useClientSideListSource } from '../../listing/useClientSideListSource';
+import type { DataTableHeader } from '../../listing/types';
 import CmSectionHeader from '../../anagrafiche/components/CmSectionHeader.vue';
 import CmRowActions, { type RowAction } from '../../anagrafiche/components/CmRowActions.vue';
 import CmAsyncSection from '../../anagrafiche/components/CmAsyncSection.vue';
@@ -424,6 +409,23 @@ function openEdit(row: InvoiceCausal) {
   isoFromTokens.value = parseTokens(row.iso_from);
   isoToTokens.value = parseTokens(row.iso_to);
   dialogOpen.value = true;
+}
+
+const listRows = computed(() => filtered.value.map((x) => ({ ...x, id: Number(x.id) })));
+const listSource = useClientSideListSource(listRows, { loading, initialPerPage: 25 });
+const headers = computed<DataTableHeader[]>(() => [
+  { key: 'c0', title: t('invoice_causals.ordine'), width: 70, sortable: false },
+  { key: 'c1', title: t('invoice_causals.tipo'), width: 80, sortable: false },
+  { key: 'c2', title: t('invoice_causals.art'), width: 80, sortable: false },
+  { key: 'c3', title: t('invoice_causals.descr'), sortable: false },
+  { key: 'c4', title: t('invoice_causals.aliquota'), width: 90, sortable: false },
+  { key: 'c5', title: t('invoice_causals.xml_natura'), width: 110, sortable: false },
+  { key: 'c6', title: t('invoice_causals.route'), width: 120, sortable: false },
+  { key: 'c7', title: t('invoice_causals.stato'), width: 100, align: 'center', sortable: false },
+  { key: 'c8', title: t('common.actions'), width: 110, align: 'center', sortable: false },
+]);
+function r(item: unknown): InvoiceCausal {
+  return item as InvoiceCausal;
 }
 
 function rowActions(row: InvoiceCausal): RowAction[] {
