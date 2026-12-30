@@ -337,6 +337,14 @@
                 "presefornS": {
                     "label": "AWB to send",
                     "desc": "AWB ready, sender to be told"
+                },
+                "presefornF": {
+                    "label": "Pickups with problems",
+                    "desc": "The supplier booking failed"
+                },
+                "presefornX": {
+                    "label": "Failed pickups",
+                    "desc": "Confirmed but not collected"
                 }
             },
             "subtitle": "Only what is waiting for us to act. Each card opens its queue already filtered.",
@@ -345,6 +353,16 @@
         "header": {
             "title": "Home",
             "today": "Today"
+        },
+        "queue": {
+            "open_full": "Open full list",
+            "close": "Close queue",
+            "route": "Route",
+            "service": "Service",
+            "incomplete": "Incomplete",
+            "shipment": "Shipment",
+            "opened": "Opened",
+            "days": "Days"
         }
     },
     "kpi": {

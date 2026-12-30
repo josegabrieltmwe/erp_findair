@@ -373,6 +373,7 @@ import { useToastStore } from "@shared/anagrafiche/stores/toast.store";
 import { useConfirmStore } from "@shared/anagrafiche/stores/confirm.store";
 import { useGiacenzeStore } from "../stores/giacenze.store";
 import { giacenzeService } from "../services/giacenze.service";
+import { closeMany } from "../services/closeMany";
 import GiacenzaEditDialog from "../components/GiacenzaEditDialog.vue";
 import GiacenzaCreateDialog from "../components/GiacenzaCreateDialog.vue";
 import {
@@ -848,14 +849,7 @@ async function bulkClose(): Promise<void> {
   });
   if (!ok) return;
   bulkBusy.value = true;
-  const failed: number[] = [];
-  for (const id of ids) {
-    try {
-      await giacenzeService.close(id);
-    } catch {
-      failed.push(id);
-    }
-  }
+  const failed = await closeMany(ids);
   bulkBusy.value = false;
   selected.value = failed;
   refresh();

@@ -337,6 +337,14 @@
                 "presefornS": {
                     "label": "AWB te versturen",
                     "desc": "AWB klaar, afzender informeren"
+                },
+                "presefornF": {
+                    "label": "Ophalingen met problemen",
+                    "desc": "De boeking bij de leverancier is mislukt"
+                },
+                "presefornX": {
+                    "label": "Mislukte ophalingen",
+                    "desc": "Bevestigd maar niet opgehaald"
                 }
             },
             "subtitle": "Alleen wat op onze actie wacht. Elke kaart opent de al gefilterde lijst.",
@@ -345,6 +353,16 @@
         "header": {
             "title": "Start",
             "today": "Vandaag"
+        },
+        "queue": {
+            "open_full": "Volledige lijst openen",
+            "close": "Wachtrij sluiten",
+            "route": "Traject",
+            "service": "Dienst",
+            "incomplete": "Onvolledig",
+            "shipment": "Zending",
+            "opened": "Geopend",
+            "days": "Dagen"
         }
     },
     "kpi": {

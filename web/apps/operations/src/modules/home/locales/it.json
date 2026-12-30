@@ -337,6 +337,14 @@
                 "presefornS": {
                     "label": "AWB da inviare",
                     "desc": "AWB pronto, mittente da informare"
+                },
+                "presefornF": {
+                    "label": "Ritiri con problemi",
+                    "desc": "La prenotazione al fornitore è fallita"
+                },
+                "presefornX": {
+                    "label": "Ritiri falliti",
+                    "desc": "Confermati ma non ritirati"
                 }
             },
             "subtitle": "Solo quello che aspetta una nostra azione. Ogni scheda apre la sua coda già filtrata.",
@@ -345,6 +353,16 @@
         "header": {
             "title": "Home",
             "today": "Oggi"
+        },
+        "queue": {
+            "open_full": "Apri l’elenco completo",
+            "close": "Chiudi la coda",
+            "route": "Tratta",
+            "service": "Servizio",
+            "incomplete": "Incompleta",
+            "shipment": "Spedizione",
+            "opened": "Aperta",
+            "days": "Giorni"
         }
     },
     "kpi": {

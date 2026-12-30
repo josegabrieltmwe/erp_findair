@@ -337,6 +337,14 @@
                 "presefornS": {
                     "label": "AWB por enviar",
                     "desc": "AWB listo, remitente por avisar"
+                },
+                "presefornF": {
+                    "label": "Recogidas con problemas",
+                    "desc": "La reserva al proveedor falló"
+                },
+                "presefornX": {
+                    "label": "Recogidas fallidas",
+                    "desc": "Confirmadas pero no retiradas"
                 }
             },
             "subtitle": "Solo lo que espera una acción nuestra. Cada tarjeta abre su cola ya filtrada.",
@@ -345,6 +353,16 @@
         "header": {
             "title": "Inicio",
             "today": "Hoy"
+        },
+        "queue": {
+            "open_full": "Abrir listado completo",
+            "close": "Cerrar la cola",
+            "route": "Trayecto",
+            "service": "Servicio",
+            "incomplete": "Incompleto",
+            "shipment": "Envío",
+            "opened": "Abierta",
+            "days": "Días"
         }
     },
     "kpi": {
