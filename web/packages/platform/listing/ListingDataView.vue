@@ -93,6 +93,15 @@
       <table class="sdv-table">
         <thead>
           <tr>
+            <th v-if="selectable" class="sdv-check">
+              <v-checkbox-btn
+                :model-value="allLoadedSelected"
+                :indeterminate="!allLoadedSelected && selected.length > 0"
+                :disabled="selectableRows.length === 0"
+                :aria-label="t('platform.select_all_loaded')"
+                @update:model-value="toggleAllLoaded"
+              />
+            </th>
             <th v-for="header in normalizedHeaders" :key="header.key" :style="headerStyle(header)">
               <span
                 v-if="header.sortable !== false"
@@ -126,6 +135,15 @@
             @click="onRowClick(undefined as unknown as Event, { item: row })"
             @keydown="onRowKeydown($event, row)"
           >
+            <td v-if="selectable" class="sdv-check" @click.stop>
+              <v-checkbox-btn
+                :model-value="isSelected(row)"
+                :disabled="!canSelect(row)"
+                :aria-label="t('platform.select_row')"
+                @click.stop
+                @update:model-value="toggleRow(row)"
+              />
+            </td>
             <td
               v-for="header in normalizedHeaders"
               :key="header.key"
@@ -189,7 +207,7 @@ const props = withDefaults(
      */
     selectable?: boolean;
     /**
-     * Qué filas se pueden marcar (solo modo paginado). OPCIONAL: sin ella todas.
+     * Qué filas se pueden marcar. OPCIONAL: sin ella todas.
      * P. ej. pagos: las cuotas ya cobradas no entran en un cobro masivo.
      */
     itemSelectable?: (row: Record<string, unknown>) => boolean;
@@ -294,6 +312,33 @@ const modeProxy = computed<ListViewMode>({
 });
 
 const selectedIds = computed<number[]>(() => props.selected.map((r) => r.id));
+
+/* Selección en modo infinito (el paginado la resuelve v-data-table-server). */
+function canSelect(row: IdentifiedRow): boolean {
+  return props.itemSelectable?.(row as unknown as Record<string, unknown>) ?? true;
+}
+function isSelected(row: IdentifiedRow): boolean {
+  return props.selected.some((r) => r.id === row.id);
+}
+const selectableRows = computed(() => props.source.rows.filter(canSelect));
+const allLoadedSelected = computed(
+  () => selectableRows.value.length > 0 && selectableRows.value.every(isSelected),
+);
+function toggleRow(row: IdentifiedRow): void {
+  if (!canSelect(row)) return;
+  emit(
+    'update:selected',
+    isSelected(row) ? props.selected.filter((r) => r.id !== row.id) : [...props.selected, row],
+  );
+}
+function toggleAllLoaded(): void {
+  emit(
+    'update:selected',
+    allLoadedSelected.value
+      ? []
+      : [...props.selected, ...selectableRows.value.filter((r) => !isSelected(r))],
+  );
+}
 
 /**
  * Comparador de selección por `id` (no por referencia). Con `return-object`
@@ -903,6 +948,11 @@ span.sdv-cell-filterable {
     rgba(var(--v-theme-surface-variant), 0.55) 100%
   );
   box-shadow: 0 3px 6px -2px rgba(15, 23, 42, 0.14);
+}
+
+.sdv-table .sdv-check {
+  width: 56px;
+  padding-right: 0;
 }
 
 .sdv-th-sortable {

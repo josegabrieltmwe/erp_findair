@@ -173,6 +173,8 @@
     "loading": "Laden…",
     "end_of_list": "Einde van de lijst",
     "selected": "{count} geselecteerd | {count} geselecteerd",
+    "select_all_loaded": "Alle geladen rijen selecteren",
+    "select_row": "Rij selecteren",
     "clear_selection": "Selectie opheffen",
     "view": {
       "aria": "Weergavemodus",

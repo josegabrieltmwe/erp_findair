@@ -292,6 +292,8 @@ export interface ShipmentListRow {
    *  por el nombre vía `search`, que hace LIKE sobre 3 tablas. */
   id_cliente: number | null;
   servizio: string;
+  /** `sp.id_servizio`; 0 = sin servicio asignado. Filtra el clic en el nombre. */
+  service_id?: number;
   origin: {
     name: string;
     city: string;

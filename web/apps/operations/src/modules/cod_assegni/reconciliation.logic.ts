@@ -20,6 +20,12 @@ export const COLLECT_STATES: CodState[] = ["C", "B", "AB1", "AB2"];
 
 export const DEFAULT_COLLECT_STATE: CodState = "C";
 
+/** Color del chip en listados: cobrado, anulado por el cliente (CLC) o pendiente. */
+export function codChipColor(state: string): "success" | "warning" | "default" {
+  if (state === "CLC") return "default";
+  return (COLLECT_STATES as string[]).includes(state) ? "success" : "warning";
+}
+
 /** Clave i18n del estado; los desconocidos caen en "unknown". */
 export function stateLabelKey(state: string | null | undefined): string {
   const s = String(state ?? "").trim();

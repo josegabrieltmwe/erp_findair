@@ -173,6 +173,8 @@
     "loading": "Cargando…",
     "end_of_list": "Fin de la lista",
     "selected": "{count} seleccionada | {count} seleccionadas",
+    "select_all_loaded": "Seleccionar todas las filas cargadas",
+    "select_row": "Seleccionar fila",
     "clear_selection": "Quitar selección",
     "view": {
       "aria": "Modo de vista",

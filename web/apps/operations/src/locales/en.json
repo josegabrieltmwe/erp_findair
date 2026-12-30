@@ -173,6 +173,8 @@
     "loading": "Loading…",
     "end_of_list": "End of list",
     "selected": "{count} selected | {count} selected",
+    "select_all_loaded": "Select all loaded rows",
+    "select_row": "Select row",
     "clear_selection": "Clear selection",
     "view": {
       "aria": "View mode",
