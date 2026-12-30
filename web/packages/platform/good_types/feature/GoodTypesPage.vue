@@ -37,37 +37,27 @@
 
       <template #default>
         <v-card variant="outlined">
-          <v-table density="compact" class="gt-table cm-table-zebra">
-            <thead>
-              <tr>
-                <th style="width:90px">{{ t('good_types.sigla') }}</th>
-                <th style="width:90px">{{ t('good_types.sigla2') }}</th>
-                <th>{{ t('good_types.label') }}</th>
-                <th class="text-center" style="width:110px">{{ t('good_types.lista_base') }}</th>
-                <th class="text-center" style="width:90px" :title="t('good_types.dang_hint')">{{ t('good_types.dang') }}</th>
-                <th class="text-center" style="width:90px" :title="t('good_types.dryice_hint')">{{ t('good_types.dryice') }}</th>
-                <th class="text-center" style="width:110px">{{ t('common.actions') }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="row in filtered" :key="row.sigla">
-                <td class="text-center"><b>{{ row.sigla }}</b></td>
-                <td class="text-center">{{ row.sigla2 || '—' }}</td>
-                <td>
-                  <span class="d-flex align-center" style="gap:8px">
-                    <img v-if="row.icon" :src="row.icon" alt="" style="width:20px;height:20px;object-fit:contain" />
-                    <span>{{ row.label }}</span>
-                  </span>
-                </td>
-                <td class="text-center"><FlagIcon :value="row.lista_base" /></td>
-                <td class="text-center"><FlagIcon :value="row.dangerous_goods_supplement" warn /></td>
-                <td class="text-center"><FlagIcon :value="row.dry_ice_goods_supplement" warn /></td>
-                <td class="text-center">
-                  <CmRowActions :actions="rowActions(row)" />
-                </td>
-              </tr>
-            </tbody>
-          </v-table>
+          <ListingDataView
+            :source="listSource"
+            :headers="headers"
+            :selected="[]"
+            :sort-key-map="{}"
+            mode="paginated"
+            :selectable="false"
+          >
+            <template #[`cell.sigla`]="{ item }"><b>{{ gt(item).sigla }}</b></template>
+            <template #[`cell.sigla2`]="{ item }">{{ gt(item).sigla2 || '—' }}</template>
+            <template #[`cell.label`]="{ item }">
+              <span class="d-flex align-center" style="gap:8px">
+                <img v-if="gt(item).icon" :src="gt(item).icon ?? undefined" alt="" style="width:20px;height:20px;object-fit:contain" />
+                <span>{{ gt(item).label }}</span>
+              </span>
+            </template>
+            <template #[`cell.lista_base`]="{ item }"><FlagIcon :value="gt(item).lista_base" /></template>
+            <template #[`cell.dang`]="{ item }"><FlagIcon :value="gt(item).dangerous_goods_supplement" warn /></template>
+            <template #[`cell.dryice`]="{ item }"><FlagIcon :value="gt(item).dry_ice_goods_supplement" warn /></template>
+            <template #[`cell.actions`]="{ item }"><CmRowActions :actions="rowActions(gt(item))" /></template>
+          </ListingDataView>
           <div class="d-flex align-center justify-end pa-2">
             <span class="text-caption">{{ t('good_types.total', { n: filtered.length }) }}</span>
           </div>
@@ -156,6 +146,9 @@ import {
   mdiPlus, mdiPencil, mdiMagnify, mdiDelete, mdiPackageVariant,
   mdiClose, mdiContentSave, mdiTagOutline, mdiCheckCircle, mdiCircleOutline, mdiAlertCircle,
 } from '@mdi/js';
+import ListingDataView from '../../listing/ListingDataView.vue';
+import { useClientSideListSource } from '../../listing/useClientSideListSource';
+import type { DataTableHeader } from '../../listing/types';
 import CmSectionHeader from '../../anagrafiche/components/CmSectionHeader.vue';
 import CmRowActions, { type RowAction } from '../../anagrafiche/components/CmRowActions.vue';
 import CmAsyncSection from '../../anagrafiche/components/CmAsyncSection.vue';
@@ -244,6 +237,22 @@ function openCreate() {
   dialogOpen.value = true;
 }
 /** Acciones de fila: editar (visible) + eliminar en kebab. */
+// El catálogo se identifica por `sigla` (texto): el listado común necesita un id numérico, se añade el posicional.
+const indexed = computed(() => filtered.value.map((r, i) => ({ ...r, id: i + 1 })));
+const listSource = useClientSideListSource(indexed, { loading, initialPerPage: 25 });
+const headers = computed<DataTableHeader[]>(() => [
+  { key: 'sigla', title: t('good_types.sigla'), width: 90, sortable: false },
+  { key: 'sigla2', title: t('good_types.sigla2'), width: 90, sortable: false },
+  { key: 'label', title: t('good_types.label'), sortable: false },
+  { key: 'lista_base', title: t('good_types.lista_base'), width: 110, sortable: false },
+  { key: 'dang', title: t('good_types.dang'), width: 90, sortable: false },
+  { key: 'dryice', title: t('good_types.dryice'), width: 90, sortable: false },
+  { key: 'actions', title: t('common.actions'), width: 110, sortable: false },
+]);
+function gt(item: unknown): GoodType {
+  return item as GoodType;
+}
+
 function rowActions(row: GoodType): RowAction[] {
   return [
     { key: 'edit', title: t('common.edit'), icon: mdiPencil, onClick: () => openEdit(row) },
