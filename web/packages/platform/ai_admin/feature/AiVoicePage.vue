@@ -83,7 +83,7 @@
           <tr v-for="s in data.active" :key="s.id">
             <td>{{ s.user_id }}</td>
             <td>{{ s.model }}</td>
-            <td>{{ s.started_at }}</td>
+            <td>{{ new Date(s.started_at).toLocaleString(locale) }}</td>
             <td class="text-right">
               <v-btn size="small" color="error" variant="tonal" @click="hangup(s.id)">{{ t('ai_admin.voice.hangup') }}</v-btn>
             </td>
@@ -124,7 +124,7 @@ import { useToastStore } from '../../anagrafiche/stores/toast.store';
 import { aiVoiceService, voiceMinutes, type AiVoiceOverview } from '../services/aiVoice.service';
 import { errorMessage } from '../format';
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const toast = useToastStore();
 
 const data = ref<AiVoiceOverview | null>(null);
