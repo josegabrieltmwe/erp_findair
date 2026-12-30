@@ -188,7 +188,7 @@
         "AB1": "Eingezogen - Bank (1)",
         "B": "Eingezogen - Bank",
         "AB2": "Eingezogen - Bank (2)",
-        "AC": "Annulliert",
+        "AC": "Eingezogen - bankbestätigter Scheck",
         "CLC": "Storniert",
         "unknown": "Unbekannt"
       },

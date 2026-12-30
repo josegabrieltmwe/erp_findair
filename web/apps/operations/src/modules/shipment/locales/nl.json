@@ -696,7 +696,7 @@
           "opt_AB1": "Bankbijschrijving 1",
           "opt_B": "Overschrijving",
           "opt_AB2": "Bankbijschrijving 2",
-          "opt_AC": "Cheque",
+          "opt_AC": "Gegarandeerde bankcheque",
           "opt_CLC": "Inning klant"
         }
       },
@@ -1711,7 +1711,7 @@
         "opt_AB1": "Op TM uitgeschreven cheque geïnd",
         "opt_B": "Overschrijving geïnd",
         "opt_AB2": "Op de afzender uitgeschreven bankcheque geïnd",
-        "opt_AC": "Op de afzender uitgeschreven bankcheque",
+        "opt_AC": "Op de afzender uitgeschreven gegarandeerde bankcheque geïnd",
         "opt_CLC": "Rembours geannuleerd door de klant"
       }
     },

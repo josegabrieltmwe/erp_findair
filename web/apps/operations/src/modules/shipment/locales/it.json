@@ -696,7 +696,7 @@
           "opt_AB1": "Accredito bancario 1",
           "opt_B": "Bonifico",
           "opt_AB2": "Accredito bancario 2",
-          "opt_AC": "Assegno",
+          "opt_AC": "Assegno circolare",
           "opt_CLC": "Incasso cliente"
         }
       },
@@ -1751,8 +1751,8 @@
         "opt_C": "Incassato in contanti",
         "opt_AB1": "Assegno intestato a TM incassato",
         "opt_B": "Bonifico incassato",
-        "opt_AB2": "Assegno circolare intestato al mittente incassato",
-        "opt_AC": "Assegno circolare intestato al mittente",
+        "opt_AB2": "Assegno bancario intestato al mittente incassato",
+        "opt_AC": "Assegno circolare intestato al mittente incassato",
         "opt_CLC": "Contrassegno annullato dal cliente"
       }
     },

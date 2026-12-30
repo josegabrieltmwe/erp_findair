@@ -188,7 +188,7 @@
         "AB1": "Incassato - banca (1)",
         "B": "Incassato - banca",
         "AB2": "Incassato - banca (2)",
-        "AC": "Annullato",
+        "AC": "Incassato - assegno circolare",
         "CLC": "Cancellato",
         "unknown": "Sconosciuto"
       },

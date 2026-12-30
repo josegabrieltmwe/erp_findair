@@ -188,7 +188,7 @@
         "AB1": "Collected - bank (1)",
         "B": "Collected - bank",
         "AB2": "Collected - bank (2)",
-        "AC": "Annulled",
+        "AC": "Collected - cashier's check",
         "CLC": "Cancelled",
         "unknown": "Unknown"
       },

@@ -86,8 +86,8 @@ describe("meetsMinAmount", () => {
 describe("codChipColor", () => {
   it("cobrado en verde, anulado sin color y el resto pendiente", () => {
     for (const s of COLLECT_STATES) expect(codChipColor(s)).toBe("success");
+    expect(codChipColor("AC")).toBe("success");
     expect(codChipColor("CLC")).toBe("default");
-    for (const s of ["", "0", "N", "AC"])
-      expect(codChipColor(s)).toBe("warning");
+    for (const s of ["", "0", "N"]) expect(codChipColor(s)).toBe("warning");
   });
 });

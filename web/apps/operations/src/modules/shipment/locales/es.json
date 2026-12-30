@@ -696,7 +696,7 @@
           "opt_AB1": "Abono bancario 1",
           "opt_B": "Transferencia",
           "opt_AB2": "Abono bancario 2",
-          "opt_AC": "Cheque",
+          "opt_AC": "Cheque circular",
           "opt_CLC": "Cobro cliente"
         }
       },
@@ -1711,7 +1711,7 @@
         "opt_AB1": "Cheque a nombre de TM cobrado",
         "opt_B": "Transferencia cobrada",
         "opt_AB2": "Cheque bancario a nombre del remitente cobrado",
-        "opt_AC": "Cheque bancario a nombre del remitente",
+        "opt_AC": "Cheque circular (de caja) a nombre del remitente cobrado",
         "opt_CLC": "Contra reembolso cancelado por el cliente"
       }
     },

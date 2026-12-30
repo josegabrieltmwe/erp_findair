@@ -188,7 +188,7 @@
         "AB1": "Cobrado - banco (1)",
         "B": "Cobrado - banco",
         "AB2": "Cobrado - banco (2)",
-        "AC": "Anulado",
+        "AC": "Cobrado - cheque circular",
         "CLC": "Cancelado",
         "unknown": "Desconocido"
       },
