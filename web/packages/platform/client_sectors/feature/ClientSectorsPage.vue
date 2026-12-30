@@ -180,7 +180,7 @@ function openEdit(row: ClientSector) {
 const listRows = computed(() => filtered.value.map((x) => ({ ...x, id: Number(x.id) })));
 const listSource = useClientSideListSource(listRows, { loading, initialPerPage: 25 });
 const headers = computed<DataTableHeader[]>(() => [
-  { key: 'c0', title: "<tr>\n                <th>{{ t('client_sectors.descr') }}", sortable: false },
+  { key: 'c0', title: t('client_sectors.descr'), sortable: false },
   { key: 'c1', title: t('client_sectors.studi_settore'), sortable: false },
   { key: 'c2', title: t('common.actions'), width: 110, align: 'center', sortable: false },
 ]);
