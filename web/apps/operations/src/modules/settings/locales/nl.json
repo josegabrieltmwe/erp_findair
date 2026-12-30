@@ -2623,7 +2623,8 @@
       "ts": "Datum",
       "user": "Gebruiker",
       "tools": "Tools",
-      "request_id": "Verzoek-ID"
+      "request_id": "Verzoek-ID",
+      "acting": "uitgevoerd door {name}"
     },
     "voice": {
       "transcripts_enabled": "Transcripties bewaren",

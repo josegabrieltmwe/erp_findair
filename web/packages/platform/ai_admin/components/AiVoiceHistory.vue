@@ -72,7 +72,7 @@
       <tbody>
         <tr v-for="c in items" :key="c.id">
           <td>{{ when(c.started_at) }}</td>
-          <td>{{ c.user_name || c.user_id }}</td>
+          <td>{{ c.user_name || c.user_id }}<div v-if="c.actor_name" class="text-caption text-warning">{{ t('ai_admin.audit.acting', { name: c.actor_name }) }}</div></td>
           <td>
             {{
               c.partner_id === null ? "TMWE" : c.partner_name || c.partner_id

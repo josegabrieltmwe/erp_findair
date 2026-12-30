@@ -236,6 +236,16 @@
       "awb_mawb": "MAWB de la expedición cargo {id}",
       "awb_hawb": "HAWB de la expedición cargo {id}",
       "invoice_pdf": "Factura en PDF"
+    },
+    "privacy": {
+      "link": "Cómo se registra el uso de la IA",
+      "title": "Uso de la IA y protección de datos",
+      "close": "Cerrar",
+      "who": "Cada vez que usas la IA queda registrado quién eres, tu empresa, la fecha, la función, las herramientas consultadas, el resultado y el consumo. Si un administrador actúa en tu nombre, también queda registrado. Este registro no incluye el texto de tus preguntas ni de las respuestas y se conserva 12 meses.",
+      "why": "Sirve para la seguridad, el control de costes, la asistencia técnica y la gestión de reclamaciones.",
+      "content": "Lo que escribes, dices o adjuntas se envía a un proveedor externo de IA para poder responderte. Lo que pidas guardar en la memoria del asistente se conserva hasta que se borre. No incluyas datos personales que no sean necesarios.",
+      "voice": "Las conversaciones de voz no se graban en audio. Se guarda su transcripción durante 90 días; solo la puede consultar personal autorizado de TMWE y cada consulta queda registrada.",
+      "rights": "Puedes pedir acceder a tus datos, corregirlos o borrarlos, u oponerte a su tratamiento, a través del responsable de tu empresa o de TMWE, y reclamar ante la autoridad de protección de datos."
     }
   }
 }

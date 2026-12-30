@@ -10,6 +10,7 @@
           <v-col cols="12" sm="6" md="2"><v-select v-model="filters.feature" :items="featureItems" clearable :label="t('ai_admin.usage.feature')" density="comfortable" variant="outlined" hide-details /></v-col>
           <v-col cols="12" sm="6" md="2"><v-text-field v-model="filters.event" :label="t('ai_admin.audit.event')" density="comfortable" variant="outlined" hide-details /></v-col>
           <v-col cols="12" sm="6" md="2"><v-text-field v-model="filters.status" :label="t('ai_admin.audit.status')" density="comfortable" variant="outlined" hide-details /></v-col>
+          <v-col cols="12" sm="6" md="3"><v-autocomplete v-model="filters.user_id" :items="users" item-title="name" item-value="id" clearable :label="t('ai_admin.audit.user')" density="comfortable" variant="outlined" hide-details data-testid="audit-user" /></v-col>
           <v-col cols="12" sm="6" md="2"><v-text-field v-model="filters.partner_id" type="number" min="1" :label="t('ai_admin.usage.partner_id')" density="comfortable" variant="outlined" hide-details /></v-col>
         </v-row>
         <v-btn color="primary" variant="flat" class="mt-3" :loading="loading" @click="load">{{ t('ai_admin.usage.apply') }}</v-btn>
@@ -45,7 +46,10 @@
             <tr v-for="e in items" :key="e.id">
               <td class="text-no-wrap">{{ formatDateTime(e.ts) }}</td>
               <td>{{ e.partner_id ?? '—' }}</td>
-              <td>{{ e.user_id ?? '—' }}</td>
+              <td>
+                {{ e.user_name || e.user_id || '—' }}
+                <div v-if="e.actor_name" class="text-caption text-warning">{{ t('ai_admin.audit.acting', { name: e.actor_name }) }}</div>
+              </td>
               <td>{{ e.feature }}</td>
               <td>{{ e.event }}</td>
               <td>{{ e.tool_names || '—' }}</td>
@@ -92,7 +96,9 @@ const filters = reactive({
   event: '',
   status: '',
   partner_id: '',
+  user_id: null as number | null,
 });
+const users = ref<{ id: number; name: string }[]>([]);
 
 const featureItems = computed(() => AI_FEATURES.map((f) => ({ title: t('ai_admin.feature.' + f), value: f })));
 
@@ -106,6 +112,7 @@ function query(cursor?: number | null) {
     partner_id: filters.partner_id ? Number(filters.partner_id) : undefined,
     limit: 50,
     cursor,
+    user_id: filters.user_id ?? undefined,
   };
 }
 
@@ -115,6 +122,7 @@ async function load() {
   try {
     const page = await aiAdminService.listAudit(query());
     items.value = page.items;
+    users.value = page.users;
     nextCursor.value = page.next_cursor;
   } catch (e) {
     items.value = [];

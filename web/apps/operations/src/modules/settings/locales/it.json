@@ -2623,7 +2623,8 @@
       "ts": "Data",
       "user": "Utente",
       "tools": "Tool",
-      "request_id": "ID richiesta"
+      "request_id": "ID richiesta",
+      "acting": "eseguito da {name}"
     },
     "voice": {
       "transcripts_enabled": "Salva le trascrizioni",

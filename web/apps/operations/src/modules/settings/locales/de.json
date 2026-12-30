@@ -2623,7 +2623,8 @@
       "ts": "Datum",
       "user": "Benutzer",
       "tools": "Tools",
-      "request_id": "Anfrage-ID"
+      "request_id": "Anfrage-ID",
+      "acting": "ausgeführt von {name}"
     },
     "voice": {
       "transcripts_enabled": "Transkripte speichern",

@@ -103,10 +103,14 @@ export interface AiAuditEntry {
   tool_names: string | null;
   status: string;
   error_code: string | null;
+  user_name?: string;
+  /** Solo TMWE: administrador que lo hizo suplantando al usuario. */
+  actor_name?: string;
 }
 
 export interface AiAuditFilters {
   partner_id?: number | null;
+  user_id?: number | null;
   feature?: string;
   event?: string;
   status?: string;
@@ -223,9 +227,9 @@ export const aiAdminService = {
     return { totals: data.totals, series: Array.isArray(data.series) ? data.series : [] };
   },
 
-  async listAudit(filters: AiAuditFilters = {}): Promise<Page<AiAuditEntry>> {
-    const data = await call<Page<AiAuditEntry>>(AUDIT, { query: cleanQuery(filters) });
-    return { items: Array.isArray(data.items) ? data.items : [], next_cursor: data.next_cursor ?? null };
+  async listAudit(filters: AiAuditFilters = {}): Promise<Page<AiAuditEntry> & { users: { id: number; name: string }[] }> {
+    const data = await call<Page<AiAuditEntry> & { users?: { id: number; name: string }[] }>(AUDIT, { query: cleanQuery(filters) });
+    return { items: Array.isArray(data.items) ? data.items : [], next_cursor: data.next_cursor ?? null, users: data.users ?? [] };
   },
 
   async listVoiceMemory(cursor?: number | null): Promise<Page<VoiceMemoryItem>> {
