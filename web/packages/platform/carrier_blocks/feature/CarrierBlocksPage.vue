@@ -26,34 +26,23 @@
 
       <template #default>
         <v-card variant="outlined">
-          <v-table density="compact" class="cb-table cm-table-zebra">
-            <thead>
-              <tr>
-                <th>{{ t('carrier_blocks.carrier') }}</th>
-                <th class="text-center" style="width:110px">{{ t('carrier_blocks.tmwe_all') }}</th>
-                <th style="width:180px">{{ t('carrier_blocks.solo_paesi') }}</th>
-                <th style="width:110px">{{ t('carrier_blocks.solo_dal') }}</th>
-                <th style="width:110px">{{ t('carrier_blocks.solo_al') }}</th>
-                <th class="text-center" style="width:110px">{{ t('common.actions') }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="row in rows" :key="row.id">
-                <td>{{ carrierNames[row.id_corriere] ?? `#${row.id_corriere}` }}</td>
-                <td class="text-center">
-                  <v-chip size="x-small" :color="row.tmwe_all === 'S' ? 'error' : 'default'" variant="tonal">
-                    {{ row.tmwe_all === 'S' ? t('common.yes') : t('common.no') }}
-                  </v-chip>
-                </td>
-                <td>{{ (row.solo_paesi || '').trim() || '—' }}</td>
-                <td>{{ formatDate(row.solo_dal) }}</td>
-                <td>{{ formatDate(row.solo_al) }}</td>
-                <td class="text-center">
-                  <CmRowActions :actions="rowActions(row)" />
-                </td>
-              </tr>
-            </tbody>
-          </v-table>
+          <ListingDataView
+            :source="listSource"
+            :headers="headers"
+            :selected="[]"
+            :sort-key-map="{}"
+            mode="paginated"
+            :selectable="false"
+          >
+            <template #[`cell.c0`]="{ item }">{{ carrierNames[r(item).id_corriere] ?? `#${r(item).id_corriere}` }}</template>
+            <template #[`cell.c1`]="{ item }"><v-chip size="x-small" :color="r(item).tmwe_all === 'S' ? 'error' : 'default'" variant="tonal">
+                    {{ r(item).tmwe_all === 'S' ? t('common.yes') : t('common.no') }}
+                  </v-chip></template>
+            <template #[`cell.c2`]="{ item }">{{ (r(item).solo_paesi || '').trim() || '—' }}</template>
+            <template #[`cell.c3`]="{ item }">{{ formatDate(r(item).solo_dal) }}</template>
+            <template #[`cell.c4`]="{ item }">{{ formatDate(r(item).solo_al) }}</template>
+            <template #[`cell.c5`]="{ item }"><CmRowActions :actions="rowActions(r(item))" /></template>
+          </ListingDataView>
           <div class="d-flex align-center justify-end pa-2">
             <span class="text-caption">{{ t('carrier_blocks.total', { n: rows.length }) }}</span>
           </div>
@@ -136,9 +125,12 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted } from 'vue';
+import { ref, reactive, computed, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { mdiPlus, mdiPencil, mdiDelete, mdiCancel, mdiClose, mdiContentSave } from '@mdi/js';
+import ListingDataView from '../../listing/ListingDataView.vue';
+import { useClientSideListSource } from '../../listing/useClientSideListSource';
+import type { DataTableHeader } from '../../listing/types';
 import CmSectionHeader from '../../anagrafiche/components/CmSectionHeader.vue';
 import CmRowActions, { type RowAction } from '../../anagrafiche/components/CmRowActions.vue';
 import CmAsyncSection from '../../anagrafiche/components/CmAsyncSection.vue';
@@ -223,6 +215,20 @@ function openEdit(row: CarrierBlock) {
     solo_al: row.solo_al && row.solo_al !== '0000-00-00' ? row.solo_al : '',
   });
   dialogOpen.value = true;
+}
+
+const listRows = computed(() => rows.value.map((x) => ({ ...x, id: Number(x.id) })));
+const listSource = useClientSideListSource(listRows, { loading, initialPerPage: 25 });
+const headers = computed<DataTableHeader[]>(() => [
+  { key: 'c0', title: t('carrier_blocks.carrier'), sortable: false },
+  { key: 'c1', title: t('carrier_blocks.tmwe_all'), width: 110, align: 'center', sortable: false },
+  { key: 'c2', title: t('carrier_blocks.solo_paesi'), width: 180, sortable: false },
+  { key: 'c3', title: t('carrier_blocks.solo_dal'), width: 110, sortable: false },
+  { key: 'c4', title: t('carrier_blocks.solo_al'), width: 110, sortable: false },
+  { key: 'c5', title: t('common.actions'), width: 110, align: 'center', sortable: false },
+]);
+function r(item: unknown): CarrierBlock {
+  return item as CarrierBlock;
 }
 
 function rowActions(row: CarrierBlock): RowAction[] {

@@ -42,30 +42,21 @@
 
       <template #default>
         <v-card variant="outlined">
-          <v-table density="compact" class="cc-table cm-table-zebra">
-            <thead>
-              <tr>
-                <th style="width:90px">{{ t('cargo_carriers.sigla') }}</th>
-                <th>{{ t('cargo_carriers.nome_orig') }}</th>
-                <th style="width:80px">{{ t('cargo_carriers.tipo') }}</th>
-                <th class="text-center" style="width:80px">{{ t('cargo_carriers.ignora') }}</th>
-                <th class="text-center" style="width:90px">{{ t('cargo_carriers.vista') }}</th>
-                <th class="text-center" style="width:110px">{{ t('common.actions') }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="row in filtered" :key="row.id">
-                <td><b>{{ row.sigla }}</b></td>
-                <td>{{ row.nome_orig }}</td>
-                <td>{{ row.tipo === 'A' ? t('cargo_carriers.tipo_a') : t('cargo_carriers.tipo_s') }}</td>
-                <td class="text-center"><FlagIcon :value="row.ignora" warn /></td>
-                <td class="text-center"><FlagIcon :value="row.vista" /></td>
-                <td class="text-center">
-                  <CmRowActions :actions="rowActions(row)" />
-                </td>
-              </tr>
-            </tbody>
-          </v-table>
+          <ListingDataView
+            :source="listSource"
+            :headers="headers"
+            :selected="[]"
+            :sort-key-map="{}"
+            mode="paginated"
+            :selectable="false"
+          >
+            <template #[`cell.c0`]="{ item }"><b>{{ r(item).sigla }}</b></template>
+            <template #[`cell.c1`]="{ item }">{{ r(item).nome_orig }}</template>
+            <template #[`cell.c2`]="{ item }">{{ r(item).tipo === 'A' ? t('cargo_carriers.tipo_a') : t('cargo_carriers.tipo_s') }}</template>
+            <template #[`cell.c3`]="{ item }"><FlagIcon :value="r(item).ignora" warn /></template>
+            <template #[`cell.c4`]="{ item }"><FlagIcon :value="r(item).vista" /></template>
+            <template #[`cell.c5`]="{ item }"><CmRowActions :actions="rowActions(r(item))" /></template>
+          </ListingDataView>
           <div class="d-flex align-center justify-end pa-2">
             <span class="text-caption">{{ t('cargo_carriers.total', { n: filtered.length }) }}</span>
           </div>
@@ -163,6 +154,9 @@ import {
   mdiPlus, mdiPencil, mdiMagnify, mdiDelete, mdiAirplane, mdiClose, mdiContentSave,
   mdiCheckCircle, mdiCircleOutline, mdiAlertCircle,
 } from '@mdi/js';
+import ListingDataView from '../../listing/ListingDataView.vue';
+import { useClientSideListSource } from '../../listing/useClientSideListSource';
+import type { DataTableHeader } from '../../listing/types';
 import CmSectionHeader from '../../anagrafiche/components/CmSectionHeader.vue';
 import CmRowActions, { type RowAction } from '../../anagrafiche/components/CmRowActions.vue';
 import CmAsyncSection from '../../anagrafiche/components/CmAsyncSection.vue';
@@ -259,6 +253,20 @@ function openEdit(row: CargoCarrier) {
     ignora: row.ignora, ignora_b2b: row.ignora_b2b,
   });
   dialogOpen.value = true;
+}
+
+const listRows = computed(() => filtered.value.map((x) => ({ ...x, id: Number(x.id) })));
+const listSource = useClientSideListSource(listRows, { loading, initialPerPage: 25 });
+const headers = computed<DataTableHeader[]>(() => [
+  { key: 'c0', title: t('cargo_carriers.sigla'), width: 90, sortable: false },
+  { key: 'c1', title: t('cargo_carriers.nome_orig'), sortable: false },
+  { key: 'c2', title: t('cargo_carriers.tipo'), width: 80, sortable: false },
+  { key: 'c3', title: t('cargo_carriers.ignora'), width: 80, align: 'center', sortable: false },
+  { key: 'c4', title: t('cargo_carriers.vista'), width: 90, align: 'center', sortable: false },
+  { key: 'c5', title: t('common.actions'), width: 110, align: 'center', sortable: false },
+]);
+function r(item: unknown): CargoCarrier {
+  return item as CargoCarrier;
 }
 
 function rowActions(row: CargoCarrier): RowAction[] {

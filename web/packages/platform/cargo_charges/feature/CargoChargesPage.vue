@@ -46,36 +46,23 @@
 
       <template #default>
         <v-card variant="outlined">
-          <v-table density="compact" class="cc-table cm-table-zebra">
-            <thead>
-              <tr>
-                <th style="width:100px">{{ t('cargo_charges.sigla') }}</th>
-                <th>{{ t('cargo_charges.label_ita') }}</th>
-                <th style="width:80px">{{ t('cargo_charges.tipo') }}</th>
-                <th class="text-center" style="width:110px">{{ t('cargo_charges.scelta') }}</th>
-                <th class="text-center" style="width:90px">{{ t('cargo_charges.vista') }}</th>
-                <th class="text-center" style="width:110px">{{ t('common.actions') }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="row in filtered" :key="row.id">
-                <td><b class="cc-mono">{{ row.sigla }}</b></td>
-                <td>{{ row.label_ITA || row.label_orig || '—' }}</td>
-                <td>{{ row.tipo === 'A' ? t('cargo_charges.tipo_a') : t('cargo_charges.tipo_s') }}</td>
-                <td class="text-center">
-                  <v-chip size="x-small" variant="tonal" :color="row.scelta === 'S' ? 'success' : 'default'">
-                    {{ scelta_label(row.scelta) }}
-                  </v-chip>
-                </td>
-                <td class="text-center">
-                  <v-icon v-if="row.vista === 'S'" :icon="mdiEyeOutline" size="16" />
-                </td>
-                <td class="text-center">
-                  <CmRowActions :actions="rowActions(row)" />
-                </td>
-              </tr>
-            </tbody>
-          </v-table>
+          <ListingDataView
+            :source="listSource"
+            :headers="headers"
+            :selected="[]"
+            :sort-key-map="{}"
+            mode="paginated"
+            :selectable="false"
+          >
+            <template #[`cell.c0`]="{ item }"><b class="cc-mono">{{ r(item).sigla }}</b></template>
+            <template #[`cell.c1`]="{ item }">{{ r(item).label_ITA || r(item).label_orig || '—' }}</template>
+            <template #[`cell.c2`]="{ item }">{{ r(item).tipo === 'A' ? t('cargo_charges.tipo_a') : t('cargo_charges.tipo_s') }}</template>
+            <template #[`cell.c3`]="{ item }"><v-chip size="x-small" variant="tonal" :color="r(item).scelta === 'S' ? 'success' : 'default'">
+                    {{ scelta_label(r(item).scelta) }}
+                  </v-chip></template>
+            <template #[`cell.c4`]="{ item }"><v-icon v-if="r(item).vista === 'S'" :icon="mdiEyeOutline" size="16" /></template>
+            <template #[`cell.c5`]="{ item }"><CmRowActions :actions="rowActions(r(item))" /></template>
+          </ListingDataView>
           <div class="d-flex align-center justify-end pa-2">
             <span class="text-caption">{{ t('cargo_charges.total', { n: filtered.length }) }}</span>
           </div>
@@ -162,6 +149,9 @@
 import { ref, reactive, computed, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { mdiPlus, mdiPencil, mdiMagnify, mdiDelete, mdiCashPlus, mdiClose, mdiContentSave, mdiEyeOutline } from '@mdi/js';
+import ListingDataView from '../../listing/ListingDataView.vue';
+import { useClientSideListSource } from '../../listing/useClientSideListSource';
+import type { DataTableHeader } from '../../listing/types';
 import CmSectionHeader from '../../anagrafiche/components/CmSectionHeader.vue';
 import CmRowActions, { type RowAction } from '../../anagrafiche/components/CmRowActions.vue';
 import CmAsyncSection from '../../anagrafiche/components/CmAsyncSection.vue';
@@ -255,6 +245,20 @@ function openEdit(row: CargoCharge) {
     scelta: row.scelta || 'S', note: row.note ?? '', vista: row.vista,
   });
   dialogOpen.value = true;
+}
+
+const listRows = computed(() => filtered.value.map((x) => ({ ...x, id: Number(x.id) })));
+const listSource = useClientSideListSource(listRows, { loading, initialPerPage: 25 });
+const headers = computed<DataTableHeader[]>(() => [
+  { key: 'c0', title: t('cargo_charges.sigla'), width: 100, sortable: false },
+  { key: 'c1', title: t('cargo_charges.label_ita'), sortable: false },
+  { key: 'c2', title: t('cargo_charges.tipo'), width: 80, sortable: false },
+  { key: 'c3', title: t('cargo_charges.scelta'), width: 110, align: 'center', sortable: false },
+  { key: 'c4', title: t('cargo_charges.vista'), width: 90, align: 'center', sortable: false },
+  { key: 'c5', title: t('common.actions'), width: 110, align: 'center', sortable: false },
+]);
+function r(item: unknown): CargoCharge {
+  return item as CargoCharge;
 }
 
 function rowActions(row: CargoCharge): RowAction[] {
