@@ -32,8 +32,9 @@
       </v-btn>
     </template>
     <template #[`cell.id`]="{ item }">#{{ row(item).id }}<div class="text-caption">{{ row(item).awb }}</div></template>
+    <template #[`cell.cliente`]="{ item }">{{ row(item).cliente || "—" }}</template>
     <template #[`cell.route`]="{ item }">
-      {{ row(item).origin.city }} ({{ row(item).origin.country }}) → {{ row(item).destination.city }} ({{ row(item).destination.country }})
+      {{ place(row(item).origin) }} → {{ place(row(item).destination) }}
       <div class="text-caption text-medium-emphasis">{{ row(item).destination.name }}</div>
     </template>
     <template #[`cell.servizio`]="{ item }">
@@ -108,6 +109,7 @@ const headers = computed<DataTableHeader[]>(() => [
 ]);
 
 const row = (x: unknown) => x as ShipmentListRow;
+const place = (p: { city: string; country: string }) => [p.city, p.country && `(${p.country})`].filter(Boolean).join(" ") || "—";
 const date = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString(locale.value) : "—");
 const money = (n: number) => new Intl.NumberFormat(locale.value, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
 

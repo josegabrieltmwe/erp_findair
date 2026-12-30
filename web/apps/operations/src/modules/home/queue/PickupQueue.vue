@@ -27,6 +27,8 @@
         {{ t("pickup.list.bulk_assign") }}
       </v-btn>
     </template>
+    <template #[`cell.id`]="{ item }">{{ row(item).id }}</template>
+    <template #[`cell.data`]="{ item }">{{ row(item).data }}</template>
     <template #[`cell.sede`]="{ item }">{{ row(item).sede?.label || row(item).id_sede }}</template>
     <template #[`cell.address`]="{ item }">{{ pickupAddress(row(item))?.line ?? "—" }}</template>
     <template #[`cell.n_colli`]="{ item }">{{ row(item).n_colli ?? "—" }}</template>
