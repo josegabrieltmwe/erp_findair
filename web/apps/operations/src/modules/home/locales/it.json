@@ -362,7 +362,11 @@
             "incomplete": "Incompleta",
             "shipment": "Spedizione",
             "opened": "Aperta",
-            "days": "Giorni"
+            "days": "Giorni",
+            "airline": "Compagnia aerea",
+            "invoice": "Fattura",
+            "due": "Scadenza",
+            "amount": "Importo"
         }
     },
     "kpi": {

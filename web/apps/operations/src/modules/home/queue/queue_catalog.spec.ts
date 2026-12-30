@@ -4,7 +4,10 @@ import { HOME_QUEUES, homeQueuesEnabled, queueActions, queueTile, tileQuery } fr
 
 describe("colas de «Hoy»", () => {
   it("cada cola es una tarjeta y lleva a la misma pantalla que la trabaja", () => {
-    const pages = { shipment: "shipment-list", pickup: "pickup-list", giacenze: "giacenze" };
+    const pages = {
+      shipment: "shipment-list", cargo: "cargo-list", pickup: "pickup-list",
+      giacenze: "giacenze", crm: "crm-list", payments: "payments",
+    };
     for (const [key, def] of Object.entries(HOME_QUEUES)) {
       expect(queueTile(key)?.link.page, key).toBe(pages[def.kind]);
     }

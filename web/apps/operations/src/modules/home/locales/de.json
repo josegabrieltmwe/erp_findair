@@ -362,7 +362,11 @@
             "incomplete": "Unvollständig",
             "shipment": "Sendung",
             "opened": "Eröffnet",
-            "days": "Tage"
+            "days": "Tage",
+            "airline": "Fluggesellschaft",
+            "invoice": "Rechnung",
+            "due": "Fällig am",
+            "amount": "Betrag"
         }
     },
     "kpi": {
