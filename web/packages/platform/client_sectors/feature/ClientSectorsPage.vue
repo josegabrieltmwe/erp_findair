@@ -34,24 +34,18 @@
 
       <template #default>
         <v-card variant="outlined">
-          <v-table density="compact" class="cs-table cm-table-zebra">
-            <thead>
-              <tr>
-                <th>{{ t('client_sectors.descr') }}</th>
-                <th>{{ t('client_sectors.studi_settore') }}</th>
-                <th class="text-center" style="width:110px">{{ t('common.actions') }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="row in filtered" :key="row.id">
-                <td><b>{{ row.descr }}</b></td>
-                <td>{{ settoreLabel(row.id_studi_settore) }}</td>
-                <td class="text-center">
-                  <CmRowActions :actions="rowActions(row)" />
-                </td>
-              </tr>
-            </tbody>
-          </v-table>
+          <ListingDataView
+            :source="listSource"
+            :headers="headers"
+            :selected="[]"
+            :sort-key-map="{}"
+            mode="paginated"
+            :selectable="false"
+          >
+            <template #[`cell.c0`]="{ item }"><b>{{ r(item).descr }}</b></template>
+            <template #[`cell.c1`]="{ item }">{{ settoreLabel(r(item).id_studi_settore) }}</template>
+            <template #[`cell.c2`]="{ item }"><CmRowActions :actions="rowActions(r(item))" /></template>
+          </ListingDataView>
           <div class="d-flex align-center justify-end pa-2">
             <span class="text-caption">{{ t('client_sectors.total', { n: filtered.length }) }}</span>
           </div>
@@ -111,6 +105,9 @@
 import { ref, reactive, computed, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { mdiPlus, mdiPencil, mdiMagnify, mdiDelete, mdiBriefcaseOutline, mdiClose, mdiContentSave } from '@mdi/js';
+import ListingDataView from '../../listing/ListingDataView.vue';
+import { useClientSideListSource } from '../../listing/useClientSideListSource';
+import type { DataTableHeader } from '../../listing/types';
 import CmSectionHeader from '../../anagrafiche/components/CmSectionHeader.vue';
 import CmRowActions, { type RowAction } from '../../anagrafiche/components/CmRowActions.vue';
 import CmAsyncSection from '../../anagrafiche/components/CmAsyncSection.vue';
@@ -178,6 +175,17 @@ function openEdit(row: ClientSector) {
   editId.value = row.id;
   Object.assign(form, { descr: row.descr, id_studi_settore: row.id_studi_settore });
   dialogOpen.value = true;
+}
+
+const listRows = computed(() => filtered.value.map((x) => ({ ...x, id: Number(x.id) })));
+const listSource = useClientSideListSource(listRows, { loading, initialPerPage: 25 });
+const headers = computed<DataTableHeader[]>(() => [
+  { key: 'c0', title: "<tr>\n                <th>{{ t('client_sectors.descr') }}", sortable: false },
+  { key: 'c1', title: t('client_sectors.studi_settore'), sortable: false },
+  { key: 'c2', title: t('common.actions'), width: 110, align: 'center', sortable: false },
+]);
+function r(item: unknown): ClientSector {
+  return item as ClientSector;
 }
 
 function rowActions(row: ClientSector): RowAction[] {

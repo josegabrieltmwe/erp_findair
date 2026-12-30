@@ -34,34 +34,23 @@
 
       <template #default>
         <v-card variant="outlined">
-          <v-table density="compact" class="vc-table cm-table-zebra">
-            <thead>
-              <tr>
-                <th style="width:80px">{{ t('vat_causals.ordine') }}</th>
-                <th style="width:90px">{{ t('vat_causals.tipo') }}</th>
-                <th>{{ t('vat_causals.descr') }}</th>
-                <th>{{ t('vat_causals.descr_en') }}</th>
-                <th class="text-center" style="width:100px">{{ t('vat_causals.stato') }}</th>
-                <th class="text-center" style="width:110px">{{ t('common.actions') }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="row in filtered" :key="row.id">
-                <td class="text-center">{{ row.ordine }}</td>
-                <td><b>{{ row.tipo }}</b></td>
-                <td>{{ row.descr }}</td>
-                <td class="text-medium-emphasis">{{ row.descrEN || '—' }}</td>
-                <td class="text-center">
-                  <v-chip size="x-small" :color="row.stato === 'A' ? 'success' : 'default'" variant="tonal">
-                    {{ row.stato === 'A' ? t('vat_causals.stato_a') : t('vat_causals.stato_o') }}
-                  </v-chip>
-                </td>
-                <td class="text-center">
-                  <CmRowActions :actions="rowActions(row)" />
-                </td>
-              </tr>
-            </tbody>
-          </v-table>
+          <ListingDataView
+            :source="listSource"
+            :headers="headers"
+            :selected="[]"
+            :sort-key-map="{}"
+            mode="paginated"
+            :selectable="false"
+          >
+            <template #[`cell.c0`]="{ item }">{{ r(item).ordine }}</template>
+            <template #[`cell.c1`]="{ item }"><b>{{ r(item).tipo }}</b></template>
+            <template #[`cell.c2`]="{ item }">{{ r(item).descr }}</template>
+            <template #[`cell.c3`]="{ item }">{{ r(item).descrEN || '—' }}</template>
+            <template #[`cell.c4`]="{ item }"><v-chip size="x-small" :color="r(item).stato === 'A' ? 'success' : 'default'" variant="tonal">
+                    {{ r(item).stato === 'A' ? t('vat_causals.stato_a') : t('vat_causals.stato_o') }}
+                  </v-chip></template>
+            <template #[`cell.c5`]="{ item }"><CmRowActions :actions="rowActions(r(item))" /></template>
+          </ListingDataView>
           <div class="d-flex align-center justify-end pa-2">
             <span class="text-caption">{{ t('vat_causals.total', { n: filtered.length }) }}</span>
           </div>
@@ -141,6 +130,9 @@
 import { ref, reactive, computed, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { mdiPlus, mdiPencil, mdiMagnify, mdiDelete, mdiReceiptTextOutline, mdiClose, mdiContentSave } from '@mdi/js';
+import ListingDataView from '../../listing/ListingDataView.vue';
+import { useClientSideListSource } from '../../listing/useClientSideListSource';
+import type { DataTableHeader } from '../../listing/types';
 import CmSectionHeader from '../../anagrafiche/components/CmSectionHeader.vue';
 import CmRowActions, { type RowAction } from '../../anagrafiche/components/CmRowActions.vue';
 import CmAsyncSection from '../../anagrafiche/components/CmAsyncSection.vue';
@@ -217,6 +209,20 @@ function openEdit(row: ClientCausal) {
     nota_uso: row.nota_uso ?? '',
   });
   dialogOpen.value = true;
+}
+
+const listRows = computed(() => filtered.value.map((x) => ({ ...x, id: Number(x.id) })));
+const listSource = useClientSideListSource(listRows, { loading, initialPerPage: 25 });
+const headers = computed<DataTableHeader[]>(() => [
+  { key: 'c0', title: '<tr>\n                <th style="width:80px">{{ t(\'vat_causals.ordine\') }}', sortable: false },
+  { key: 'c1', title: t('vat_causals.tipo'), width: 90, sortable: false },
+  { key: 'c2', title: t('vat_causals.descr'), sortable: false },
+  { key: 'c3', title: t('vat_causals.descr_en'), sortable: false },
+  { key: 'c4', title: t('vat_causals.stato'), width: 100, align: 'center', sortable: false },
+  { key: 'c5', title: t('common.actions'), width: 110, align: 'center', sortable: false },
+]);
+function r(item: unknown): ClientCausal {
+  return item as ClientCausal;
 }
 
 function rowActions(row: ClientCausal): RowAction[] {

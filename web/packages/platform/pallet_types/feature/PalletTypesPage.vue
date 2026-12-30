@@ -41,36 +41,24 @@
 
       <template #default>
         <v-card variant="outlined">
-          <v-table density="compact" class="pt-table cm-table-zebra">
-            <thead>
-              <tr>
-                <th style="width:60px">{{ t('pallet_types.liv') }}</th>
-                <th>{{ t('pallet_types.nome') }}</th>
-                <th style="width:90px">{{ t('pallet_types.code_type') }}</th>
-                <th style="width:80px">{{ t('pallet_types.internaz') }}</th>
-                <th class="text-right" style="width:70px">{{ t('pallet_types.b1') }}</th>
-                <th class="text-right" style="width:70px">{{ t('pallet_types.b2') }}</th>
-                <th class="text-right" style="width:70px">{{ t('pallet_types.h') }}</th>
-                <th class="text-right" style="width:90px">{{ t('pallet_types.p') }}</th>
-                <th class="text-center" style="width:110px">{{ t('common.actions') }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="row in rows" :key="row.id">
-                <td class="text-center">{{ row.liv }}</td>
-                <td><b>{{ row.nome }}</b></td>
-                <td>{{ row.code_type }}</td>
-                <td>{{ internazLabel(row.internaz) }}</td>
-                <td class="text-right">{{ row.b1 }}</td>
-                <td class="text-right">{{ row.b2 }}</td>
-                <td class="text-right">{{ row.h }}</td>
-                <td class="text-right">{{ row.p }} kg</td>
-                <td class="text-center">
-                  <CmRowActions :actions="rowActions(row)" />
-                </td>
-              </tr>
-            </tbody>
-          </v-table>
+          <ListingDataView
+            :source="listSource"
+            :headers="headers"
+            :selected="[]"
+            :sort-key-map="{}"
+            mode="paginated"
+            :selectable="false"
+          >
+            <template #[`cell.c0`]="{ item }">{{ r(item).liv }}</template>
+            <template #[`cell.c1`]="{ item }"><b>{{ r(item).nome }}</b></template>
+            <template #[`cell.c2`]="{ item }">{{ r(item).code_type }}</template>
+            <template #[`cell.c3`]="{ item }">{{ internazLabel(r(item).internaz) }}</template>
+            <template #[`cell.c4`]="{ item }">{{ r(item).b1 }}</template>
+            <template #[`cell.c5`]="{ item }">{{ r(item).b2 }}</template>
+            <template #[`cell.c6`]="{ item }">{{ r(item).h }}</template>
+            <template #[`cell.c7`]="{ item }">{{ r(item).p }} kg</template>
+            <template #[`cell.c8`]="{ item }"><CmRowActions :actions="rowActions(r(item))" /></template>
+          </ListingDataView>
           <div class="d-flex align-center justify-end pa-2">
             <span class="text-caption">{{ t('pallet_types.total', { n: rows.length }) }}</span>
           </div>
@@ -153,9 +141,12 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, watch, onMounted } from 'vue';
+import { ref, reactive, watch, computed, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { mdiPlus, mdiPencil, mdiDelete, mdiShippingPallet, mdiClose, mdiContentSave } from '@mdi/js';
+import ListingDataView from '../../listing/ListingDataView.vue';
+import { useClientSideListSource } from '../../listing/useClientSideListSource';
+import type { DataTableHeader } from '../../listing/types';
 import CmSectionHeader from '../../anagrafiche/components/CmSectionHeader.vue';
 import CmRowActions, { type RowAction } from '../../anagrafiche/components/CmRowActions.vue';
 import CmAsyncSection from '../../anagrafiche/components/CmAsyncSection.vue';
@@ -228,6 +219,23 @@ function openEdit(row: PalletType) {
     b1: row.b1, b2: row.b2, h: row.h, p: row.p,
   });
   dialogOpen.value = true;
+}
+
+const listRows = computed(() => rows.value.map((x) => ({ ...x, id: Number(x.id) })));
+const listSource = useClientSideListSource(listRows, { loading, initialPerPage: 25 });
+const headers = computed<DataTableHeader[]>(() => [
+  { key: 'c0', title: '<tr>\n                <th style="width:60px">{{ t(\'pallet_types.liv\') }}', sortable: false },
+  { key: 'c1', title: t('pallet_types.nome'), sortable: false },
+  { key: 'c2', title: t('pallet_types.code_type'), width: 90, sortable: false },
+  { key: 'c3', title: t('pallet_types.internaz'), width: 80, sortable: false },
+  { key: 'c4', title: t('pallet_types.b1'), width: 70, align: 'end', sortable: false },
+  { key: 'c5', title: t('pallet_types.b2'), width: 70, align: 'end', sortable: false },
+  { key: 'c6', title: t('pallet_types.h'), width: 70, align: 'end', sortable: false },
+  { key: 'c7', title: t('pallet_types.p'), width: 90, align: 'end', sortable: false },
+  { key: 'c8', title: t('common.actions'), width: 110, align: 'center', sortable: false },
+]);
+function r(item: unknown): PalletType {
+  return item as PalletType;
 }
 
 function rowActions(row: PalletType): RowAction[] {
