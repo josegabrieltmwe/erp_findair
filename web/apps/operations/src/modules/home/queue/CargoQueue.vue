@@ -17,7 +17,10 @@
     @row-click="(r) => (viewId = (r as CargoListRow).id)"
   >
     <template #[`cell.id`]="{ item }">#{{ row(item).id }}<div class="text-caption">{{ row(item).awb }}</div></template>
-    <template #[`cell.cliente`]="{ item }">{{ row(item).cliente || "—" }}<div class="text-caption">{{ row(item).rif_cliente }}</div></template>
+    <template #[`cell.cliente`]="{ item }">
+      {{ row(item).cliente || "—" }}<div class="text-caption">{{ row(item).rif_cliente }}</div>
+      <div><OverdueBadge :amounts="overdue[String(row(item).id_cliente)]" /></div>
+    </template>
     <template #[`cell.route`]="{ item }">{{ place(row(item).origin) }} → {{ place(row(item).destination) }}</template>
     <template #[`cell.airline`]="{ item }">{{ row(item).airline?.name || "—" }}</template>
     <template #[`cell.created`]="{ item }">{{ date(row(item).dates.created) }}</template>
@@ -37,6 +40,8 @@ import { buildCargoListQuery, parseCargoListQuery } from "@cargo/stores/cargo_li
 import CargoDetailOverlay from "@cargo/components/cargo/CargoDetailOverlay.vue";
 import { tileQuery } from "./queue_catalog";
 import { useQueueSource } from "./useQueueSource";
+import { useOverdueBalances } from "./useOverdueBalances";
+import OverdueBadge from "./OverdueBadge.vue";
 
 const props = defineProps<{ tile: TodayTile }>();
 const emit = defineEmits<{ changed: [] }>();
@@ -48,6 +53,7 @@ const source = useQueueSource<CargoListRow>(async (page, perPage) => {
   if ((res as { error?: boolean }).error) throw new Error((res as { message?: string }).message ?? t("errors.load"));
   return { rows: res.data, total: res.pagination.total };
 });
+const overdue = useOverdueBalances(() => (source.rows as CargoListRow[]).map((r) => r.id_cliente));
 
 const viewId = ref<number | null>(null);
 const row = (x: unknown) => x as CargoListRow;

@@ -366,7 +366,9 @@
             "airline": "Airline",
             "invoice": "Invoice",
             "due": "Due date",
-            "amount": "Amount"
+            "amount": "Amount",
+            "overdue_note": "The card counts customers; this list shows each overdue instalment.",
+            "overdue_balance": "Overdue {amount}"
         }
     },
     "kpi": {

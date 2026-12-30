@@ -366,7 +366,9 @@
             "airline": "Compagnia aerea",
             "invoice": "Fattura",
             "due": "Scadenza",
-            "amount": "Importo"
+            "amount": "Importo",
+            "overdue_note": "La scheda conta i clienti; qui si vede ogni rata scaduta.",
+            "overdue_balance": "Scaduto {amount}"
         }
     },
     "kpi": {

@@ -32,7 +32,10 @@
       </v-btn>
     </template>
     <template #[`cell.id`]="{ item }">#{{ row(item).id }}<div class="text-caption">{{ row(item).awb }}</div></template>
-    <template #[`cell.cliente`]="{ item }">{{ row(item).cliente || "—" }}</template>
+    <template #[`cell.cliente`]="{ item }">
+      {{ row(item).cliente || "—" }}
+      <div><OverdueBadge :amounts="overdue[String(row(item).id_cliente)]" /></div>
+    </template>
     <template #[`cell.route`]="{ item }">
       {{ place(row(item).origin) }} → {{ place(row(item).destination) }}
       <div class="text-caption text-medium-emphasis">{{ row(item).destination.name }}</div>
@@ -76,6 +79,8 @@ import SendLdvMittenteDialog from "@shipment/components/shipment/listing/SendLdv
 import CreatePreseDialog from "@shipment/components/shipment/listing/CreatePreseDialog.vue";
 import { queueActions, tileQuery } from "./queue_catalog";
 import { useQueueSource } from "./useQueueSource";
+import { useOverdueBalances } from "./useOverdueBalances";
+import OverdueBadge from "./OverdueBadge.vue";
 
 const props = defineProps<{ tile: TodayTile }>();
 const emit = defineEmits<{ changed: [] }>();
@@ -90,6 +95,7 @@ const source = useQueueSource<ShipmentListRow>(async (page, perPage) => {
   if (res.error) throw new Error(res.message ?? t("errors.load"));
   return { rows: res.data, total: res.pagination.total };
 });
+const overdue = useOverdueBalances(() => (source.rows as ShipmentListRow[]).map((r) => r.id_cliente));
 
 const selected = ref<ShipmentListRow[]>([]);
 const viewId = ref<number | null>(null);
