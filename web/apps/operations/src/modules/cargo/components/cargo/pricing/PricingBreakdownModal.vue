@@ -232,7 +232,7 @@
 import EmptyState from "@shared/ui/EmptyState.vue";
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import { formatAmount } from "@shared/utils/format";
+import { formatAmount, formatAmountDisplay } from "@shared/utils/format";
 import { storeToRefs } from "pinia";
 import { useUiStore } from "@cargo/stores/ui.store";
 import { useCargoStore } from "@cargo/stores/cargo.store";
@@ -286,7 +286,7 @@ watch(
 );
 
 function fmt(v: number): string {
-  return formatAmount(v, "EUR", locale.value);
+  return formatAmountDisplay(v, "EUR", locale.value);
 }
 
 function fmtPlain(v: number): string {

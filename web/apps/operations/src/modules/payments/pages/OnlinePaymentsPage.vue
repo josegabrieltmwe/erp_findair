@@ -122,6 +122,7 @@
 import { computed, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { formatAmount } from "@shared/utils/format";
+import { minorToMajor } from "@shared/utils/displayCurrencyCore";
 import {
   PAY_PAYMENT_PURPOSES,
   payPayments,
@@ -178,7 +179,7 @@ function money(
   currency: string | null | undefined,
 ): string {
   return formatAmount(
-    Number(minor ?? 0) / 100,
+    minorToMajor(Number(minor ?? 0), currency),
     currency || "EUR",
     locale.value,
   );

@@ -40,7 +40,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
-import { formatAmount } from "@shared/utils/format";
+import { formatAmountDisplay } from "@shared/utils/format";
 import { useMargin } from "@shipment/composables/useMargin";
 
 const { t, locale } = useI18n();
@@ -54,7 +54,7 @@ const signClass = computed(() => {
 });
 
 function fmt(v: number): string {
-  return formatAmount(v, "EUR", locale.value);
+  return formatAmountDisplay(v, "EUR", locale.value);
 }
 </script>
 

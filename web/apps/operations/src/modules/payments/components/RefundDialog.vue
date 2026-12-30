@@ -108,6 +108,7 @@
 import { computed, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { formatAmount } from "@shared/utils/format";
+import { minorToMajor } from "@shared/utils/displayCurrencyCore";
 import { useAccess } from "@shared/composables/useAccess";
 import {
   PAY_REFUND_REASONS,
@@ -157,7 +158,7 @@ const reasons = computed(() =>
 
 function money(minor: number): string {
   return formatAmount(
-    minor / 100,
+    minorToMajor(minor, props.payment.currency),
     props.payment.currency || "EUR",
     locale.value,
   );

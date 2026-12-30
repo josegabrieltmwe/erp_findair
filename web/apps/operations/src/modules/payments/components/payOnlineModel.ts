@@ -3,6 +3,7 @@
  * idempotencia, clasificación de errores de `api_pay_payments` y reglas del sondeo de estado. Sin Vue ni red para
  * poder probarla aislada (ver payOnlineModel.spec.ts). El diálogo es `PayOnlineDialog.vue`.
  */
+import { minorToMajor } from "@shared/utils/displayCurrencyCore";
 import { ApiError } from "@shared/anagrafiche/services/api.types";
 import { hasScope, type AccessSnapshot } from "@shared/composables/useAccess";
 import type { PayPaymentStatus } from "@shared/payment_gateways/services/paymentGateways.service";
@@ -228,7 +229,7 @@ export function formatMinorAmount(
   locale: string,
 ): string | null {
   if (typeof minor !== "number" || !Number.isFinite(minor)) return null;
-  const value = minor / 100;
+  const value = minorToMajor(minor, currency);
   try {
     return currency
       ? new Intl.NumberFormat(locale, { style: "currency", currency }).format(
