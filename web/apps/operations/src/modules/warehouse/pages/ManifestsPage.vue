@@ -6,6 +6,9 @@ import { isManifestSent, parseIdList, todayIso } from "../logic";
 import { errMsg } from "../print";
 import { warehouseApi } from "../services/warehouse.service";
 import { useToastStore } from "../stores/toast.store";
+import ListingDataView from "@shared/listing/ListingDataView.vue";
+import { usePagedListSource } from "@shared/listing/usePagedListSource";
+import type { DataTableHeader } from "@shared/listing/types";
 import type { ManifestHistoryItem } from "../types";
 
 const { t } = useI18n();
@@ -15,10 +18,38 @@ const canWrite = can.write();
 const date = ref(todayIso());
 const carrier = ref("");
 const page = ref(1);
-const perPage = 20;
+const perPage = ref(20);
 const items = ref<ManifestHistoryItem[]>([]);
 const total = ref(0);
 const busy = ref(false);
+
+// Historial con el listado común (ListingDataView); el id llega a veces como texto, se normaliza a número.
+const rows = computed(() => items.value.map((m) => ({ ...m, id: Number(m.id) })));
+const pageModel = computed({
+  get: () => page.value,
+  set: (n: number) => {
+    page.value = n;
+    void load();
+  },
+});
+const listSource = usePagedListSource<ManifestHistoryItem>({
+  rows,
+  total,
+  page: pageModel,
+  perPage,
+  loading: busy,
+  reload: load,
+});
+const headers = computed<DataTableHeader[]>(() => [
+  { title: "#", key: "id", sortable: false },
+  { title: t("warehouse.manifests.created"), key: "insert_datetime", sortable: false },
+  { title: t("warehouse.manifests.carrier"), key: "fornitore_nome", sortable: false },
+  { title: t("warehouse.manifests.shipments"), key: "num_spedizioni", sortable: false },
+  { title: t("warehouse.manifests.sent"), key: "invio_ftp", sortable: false },
+]);
+function m(item: { id: number }): ManifestHistoryItem {
+  return listSource.rowOf(item.id) as ManifestHistoryItem;
+}
 
 const idsText = ref("");
 const confirmOpen = ref(false);
@@ -32,7 +63,7 @@ async function load(): Promise<void> {
       date: date.value,
       carrier: carrier.value,
       page: page.value,
-      perPage,
+      perPage: perPage.value,
     });
     items.value = r.items;
     total.value = r.pagination?.total ?? r.items.length;
@@ -129,41 +160,26 @@ onMounted(load);
       />
       <v-btn variant="tonal" @click="page = 1; load()">{{ t("warehouse.common.search") }}</v-btn>
     </div>
-    <v-progress-linear v-if="busy" indeterminate />
-    <div v-if="!busy && !items.length" class="text-medium-emphasis">
-      {{ t("warehouse.manifests.empty") }}
-    </div>
-    <v-table v-else density="compact">
-      <thead>
-        <tr>
-          <th>#</th>
-          <th>{{ t("warehouse.manifests.created") }}</th>
-          <th>{{ t("warehouse.manifests.carrier") }}</th>
-          <th>{{ t("warehouse.manifests.shipments") }}</th>
-          <th>{{ t("warehouse.manifests.sent") }}</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="m in items" :key="m.id">
-          <td>{{ m.id }}</td>
-          <td>{{ m.insert_datetime }}</td>
-          <td>{{ m.fornitore_nome }}</td>
-          <td>{{ m.num_spedizioni }}</td>
-          <td>
-            <v-chip size="x-small" :color="isManifestSent(m.invio_ftp) ? 'success' : 'warning'">{{
-              isManifestSent(m.invio_ftp) ? m.invio_ftp : t("warehouse.manifests.not_sent")
-            }}</v-chip>
-          </td>
-        </tr>
-      </tbody>
-    </v-table>
-    <v-pagination
-      v-if="total > perPage"
-      v-model="page"
-      :length="Math.ceil(total / perPage)"
-      density="compact"
-      @update:model-value="load"
-    />
+    <ListingDataView
+      class="wh-list"
+      :source="listSource"
+      :headers="headers"
+      mode="paginated"
+      :selected="[]"
+      :selectable="false"
+      :sort-key-map="{}"
+      :no-data-text="t('warehouse.manifests.empty')"
+    >
+      <template #[`cell.id`]="{ item }">{{ m(item).id }}</template>
+      <template #[`cell.insert_datetime`]="{ item }">{{ m(item).insert_datetime }}</template>
+      <template #[`cell.fornitore_nome`]="{ item }">{{ m(item).fornitore_nome }}</template>
+      <template #[`cell.num_spedizioni`]="{ item }">{{ m(item).num_spedizioni }}</template>
+      <template #[`cell.invio_ftp`]="{ item }">
+        <v-chip size="x-small" :color="isManifestSent(m(item).invio_ftp) ? 'success' : 'warning'">{{
+          isManifestSent(m(item).invio_ftp) ? m(item).invio_ftp : t("warehouse.manifests.not_sent")
+        }}</v-chip>
+      </template>
+    </ListingDataView>
 
     <v-dialog v-model="confirmOpen" max-width="460">
       <v-card :title="t('warehouse.manifests.confirm_title')">
@@ -184,5 +200,8 @@ onMounted(load);
 .wh-page {
   padding: 24px;
   max-width: 900px;
+}
+.wh-list {
+  height: clamp(320px, 50vh, 560px);
 }
 </style>
