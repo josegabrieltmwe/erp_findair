@@ -1,0 +1,37 @@
+{
+  "sections": {
+    "message_history": "Verzonden berichten"
+  },
+  "message_history": {
+    "subtitle": "Overzicht van berichten die per e-mail, sms, fax, brief of push naar klanten zijn gestuurd.",
+    "filter_tipo": "Type",
+    "filter_channel": "Kanaal",
+    "filter_outcome": "Resultaat",
+    "filter_customer": "Klantnr.",
+    "all": "Alle",
+    "search": "Zoeken",
+    "col_date": "Verzonden",
+    "col_customer": "Klant",
+    "col_type": "Type",
+    "col_channel": "Kanaal",
+    "col_recipient": "Ontvanger",
+    "col_description": "Omschrijving",
+    "col_outcome": "Resultaat",
+    "col_file": "Bestand",
+    "empty": "Geen berichten.",
+    "load_failed": "De berichten konden niet worden geladen.",
+    "resend": "Opnieuw verzenden",
+    "resend_title": "Bericht opnieuw verzenden",
+    "resend_confirm": "Hetzelfde bericht wordt opnieuw via zijn kanaal naar {dest} gestuurd. Doorgaan?",
+    "resend_done": "Bericht opnieuw verzonden.",
+    "resend_failed": "Het bericht kon niet opnieuw worden verzonden.",
+    "ch_M": "E-mail",
+    "ch_S": "SMS",
+    "ch_F": "Fax",
+    "ch_C": "Brief",
+    "ch_P": "Push",
+    "outcome_WRK": "Bezig",
+    "outcome_OK": "Verzonden",
+    "outcome_KO": "Fout"
+  }
+}

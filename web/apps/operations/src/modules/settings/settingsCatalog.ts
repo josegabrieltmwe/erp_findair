@@ -646,6 +646,15 @@ export const SETTINGS_CATALOG: SettingsGroupDef[] = [
         subgroup: 'b2b_templates',
         aliases: ['Modelli email'],
       },
+      // Histórico de mensajes enviados (docsstory): el API ya existía, faltaba la pantalla.
+      {
+        key: 'message_history',
+        i18nKey: 'message_history',
+        icon: 'mdi-email-fast-outline',
+        routeName: 'message_history',
+        subgroup: 'b2b_templates',
+        aliases: ['Storico messaggi inviati', 'Mensajes enviados'],
+      },
       // Cuentas SMTP por partner: el administrador del partner gestiona las suyas y TMWE las de cualquiera.
       // Backend: api_partner_smtp / api_admin_partner_smtp (Partner_Smtp_Service).
       {

@@ -1272,6 +1272,14 @@ const routes: RouteRecordRaw[] = [
     meta: { title: "Email templates", icon: "mdi-email-multiple-outline" },
   },
 
+  {
+    path: "/messages/history",
+    name: "message_history",
+    component: () =>
+      import("@/modules/message_history/pages/MessageHistoryPage.vue"),
+    meta: { title: "Sent messages", icon: "mdi-email-fast-outline" },
+  },
+
   // ── Clientes (100% @shared/anagrafiche) ───────────────────
   // Los NOMBRES de ruta son parte del contrato de @shared/anagrafiche: las
   // páginas compartidas navegan con router.push({ name: 'anagrafica-*' }).
