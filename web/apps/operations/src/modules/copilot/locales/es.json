@@ -115,6 +115,8 @@
       "getTrackingEvents": "eventos de seguimiento",
       "getShipmentDocuments": "documentos del envío",
       "navigateTo": "navegación",
+      "openQueue": "cola de trabajo",
+      "selectQueueRows": "selección de filas",
       "proposeCreateShipment": "propuesta de nuevo envío",
       "proposeEditCargoShipment": "propuesta de edición de cargo",
       "proposeCancelCargoShipment": "propuesta de cancelación de cargo",

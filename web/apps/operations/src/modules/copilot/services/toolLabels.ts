@@ -9,6 +9,8 @@ const KNOWN_TOOLS = [
   "getTrackingEvents",
   "getShipmentDocuments",
   "navigateTo",
+  "openQueue",
+  "selectQueueRows",
   "proposeCreateShipment",
   "proposeEditCargoShipment",
   "proposeCancelCargoShipment",

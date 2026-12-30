@@ -117,6 +117,7 @@
 </template>
 
 <script setup lang="ts">
+import { HOME_QUEUES, homeQueuesEnabled } from "@/modules/home/queue/queue_catalog";
 import { computed, nextTick, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
@@ -228,13 +229,14 @@ const suggestions = computed(() => [
   t("copilot.suggestions.contact"),
 ]);
 
-/** Context for the backend: UI language and current SPA route (path only, no query). */
+/** Context for the backend: UI language, current SPA route (of the query, only the open queue) and queues. */
 function chatContext() {
   if (!props.sendContext) return { locale: locale.value, router };
   const selection = copilotSelection.value;
   return {
     locale: locale.value,
-    currentRoute: route.path,
+    currentRoute: typeof route.query.cola === "string" ? `${route.path}?cola=${route.query.cola}` : route.path,
+    queues: homeQueuesEnabled() ? Object.keys(HOME_QUEUES) : [],
     selectedIds: selection.route === route.name ? selection.ids : [],
     router,
   };

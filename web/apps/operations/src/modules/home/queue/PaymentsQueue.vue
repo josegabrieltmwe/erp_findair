@@ -50,6 +50,7 @@ import { capabilities } from "../../payments/env";
 import type { PaymentRow, PaymentStatop } from "../../payments/types";
 import type { TodayTile } from "@shared/dashboard/today_catalog";
 import { useQueueSource } from "./useQueueSource";
+import { useQueueCopilot } from "./useQueueCopilot";
 
 const props = defineProps<{ tile: TodayTile }>();
 const emit = defineEmits<{ changed: [] }>();
@@ -64,6 +65,7 @@ const source = useQueueSource<PaymentRow>(async (page, perPage) => {
 });
 
 const selected = ref<PaymentRow[]>([]);
+useQueueCopilot(source, selected);
 const collectOpen = ref(false);
 const row = (x: unknown) => x as PaymentRow;
 const money = (r: PaymentRow) =>
