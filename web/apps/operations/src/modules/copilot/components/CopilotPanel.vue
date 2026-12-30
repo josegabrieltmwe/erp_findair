@@ -48,6 +48,15 @@
         />
       </div>
 
+      <!-- Aviso de transcripción, visible antes de empezar a hablar -->
+      <p
+        v-if="realtimeOn && recorded"
+        class="text-caption text-medium-emphasis px-3 mb-0"
+        data-testid="voice-recorded-notice"
+      >
+        {{ t("copilot.voice_agent.recorded_notice") }}
+      </p>
+
       <!-- Toolbar row: voice agent toggle + provider chip + clear -->
       <div class="copilot-meta">
         <v-btn
@@ -114,7 +123,7 @@ import { copilotSelection } from "@shared/platform/copilotDock";
 import { useChatStore } from "../stores/chat.store";
 import { useVoice } from "../composables/useVoice";
 import {
-  isRealtimeVoiceEnabled,
+  realtimeVoiceAccess,
   useCopilotRealtimeVoice,
   type RealtimeVoiceHandlers,
 } from "../composables/useCopilotRealtimeVoice";
@@ -135,7 +144,11 @@ const voice = useVoice(locale.value);
 // Voz del botón: OpenAI Realtime, solo si el servidor la ofrece a esta persona (si no, no hay botón).
 const voiceAgent = useCopilotRealtimeVoice();
 const realtimeOn = ref(false);
-void isRealtimeVoiceEnabled().then((on) => (realtimeOn.value = on));
+const recorded = ref(false);
+void realtimeVoiceAccess().then((access) => {
+  realtimeOn.value = access.enabled;
+  recorded.value = access.transcribed;
+});
 
 let voiceBubbleId = 2_000_000_000 + (Date.now() % 1_000_000_000);
 const realtimeHandlers: RealtimeVoiceHandlers = {

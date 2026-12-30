@@ -75,6 +75,7 @@
       }
     },
     "voice_agent": {
+      "recorded_notice": "Dit gesprek wordt uitgeschreven en de tekst wordt 90 dagen bewaard. Het geluid wordt niet opgenomen.",
       "idle": "Spraakassistent",
       "requesting_permission": "Microfoon aanvragen…",
       "connecting": "Verbinden…",

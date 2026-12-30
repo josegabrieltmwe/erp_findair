@@ -74,15 +74,21 @@ export function voiceErrorKey(e: unknown): string {
   return "failed";
 }
 
-export async function isRealtimeVoiceEnabled(): Promise<boolean> {
+export async function realtimeVoiceAccess(): Promise<{
+  enabled: boolean;
+  transcribed: boolean;
+}> {
   try {
-    const res = await http<{ enabled?: boolean }>("/copilot_voice_session", {
-      method: "POST",
-      body: { check: true },
-    });
-    return res.enabled === true;
+    const res = await http<{ enabled?: boolean; transcribed?: boolean }>(
+      "/copilot_voice_session",
+      { method: "POST", body: { check: true } },
+    );
+    return {
+      enabled: res.enabled === true,
+      transcribed: res.transcribed === true,
+    };
   } catch {
-    return false;
+    return { enabled: false, transcribed: false };
   }
 }
 

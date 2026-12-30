@@ -75,6 +75,7 @@
       }
     },
     "voice_agent": {
+      "recorded_notice": "Questa conversazione viene trascritta e il testo è conservato 90 giorni. L’audio non viene registrato.",
       "idle": "Assistente vocale",
       "requesting_permission": "Richiesta microfono…",
       "connecting": "Connessione…",

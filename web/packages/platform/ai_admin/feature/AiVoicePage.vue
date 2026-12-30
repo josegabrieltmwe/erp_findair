@@ -11,6 +11,15 @@
     <template v-if="data">
       <v-alert v-if="!data.available" type="warning" variant="tonal" class="mb-4">{{ t('ai_admin.voice.unavailable') }}</v-alert>
 
+      <v-alert
+        v-if="data.transcripts_enabled && !data.listener_running"
+        type="warning"
+        variant="tonal"
+        class="mb-4"
+      >
+        {{ t('ai_admin.voice.listener_down') }}
+      </v-alert>
+
       <v-card variant="outlined" class="pa-4 mb-4">
         <div class="d-flex flex-wrap align-center ga-6">
           <v-switch
@@ -30,6 +39,15 @@
             hide-details
             data-testid="voice-partners-enabled"
             @update:model-value="(v: boolean | null) => save('copilot_realtime_partners_enabled', v ? '1' : '0')"
+          />
+          <v-switch
+            :model-value="data.transcripts_enabled"
+            :label="t('ai_admin.voice.transcripts_enabled')"
+            :disabled="saving !== null"
+            color="primary"
+            hide-details
+            data-testid="voice-transcripts-enabled"
+            @update:model-value="(v: boolean | null) => save('copilot_realtime_transcripts_enabled', v ? '1' : '0')"
           />
           <v-select
             :model-value="data.model"
@@ -104,6 +122,8 @@
         </tbody>
       </v-table>
 
+      <AiVoiceHistory class="mb-4" />
+
       <template v-if="data.users.length">
         <h3 class="text-subtitle-1 mb-2">{{ t('ai_admin.voice.users') }}</h3>
         <v-table density="compact">
@@ -135,6 +155,7 @@ import { useI18n } from 'vue-i18n';
 import CmSectionHeader from '../../anagrafiche/components/CmSectionHeader.vue';
 import { useToastStore } from '../../anagrafiche/stores/toast.store';
 import { aiVoiceService, voiceMinutes, type AiVoiceOverview } from '../services/aiVoice.service';
+import AiVoiceHistory from '../components/AiVoiceHistory.vue';
 import { errorMessage } from '../format';
 
 const { t, locale } = useI18n();

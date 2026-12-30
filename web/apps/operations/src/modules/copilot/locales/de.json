@@ -75,6 +75,7 @@
       }
     },
     "voice_agent": {
+      "recorded_notice": "Dieses Gespräch wird transkribiert und der Text 90 Tage aufbewahrt. Der Ton wird nicht aufgezeichnet.",
       "idle": "Sprachassistent",
       "requesting_permission": "Mikrofon wird angefordert…",
       "connecting": "Verbindung wird hergestellt…",
