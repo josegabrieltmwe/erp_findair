@@ -348,7 +348,8 @@
                 }
             },
             "subtitle": "Nur was auf unsere Aktion wartet. Jede Karte öffnet die bereits gefilterte Liste.",
-            "cached_at": "Stand {time}"
+            "cached_at": "Stand {time}",
+            "backlog": "+{count} Rückstand"
         },
         "header": {
             "title": "Start",

@@ -348,7 +348,8 @@
                 }
             },
             "subtitle": "Solo lo que espera una acción nuestra. Cada tarjeta abre su cola ya filtrada.",
-            "cached_at": "dato de las {time}"
+            "cached_at": "dato de las {time}",
+            "backlog": "+{count} atrasados"
         },
         "header": {
             "title": "Inicio",

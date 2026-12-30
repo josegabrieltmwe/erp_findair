@@ -348,7 +348,8 @@
                 }
             },
             "subtitle": "Alleen wat op onze actie wacht. Elke kaart opent de al gefilterde lijst.",
-            "cached_at": "stand van {time}"
+            "cached_at": "stand van {time}",
+            "backlog": "+{count} achterstand"
         },
         "header": {
             "title": "Start",
