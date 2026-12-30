@@ -92,6 +92,17 @@
             >
               {{ t("ai_admin.voice.view") }}
             </v-btn>
+            <v-btn
+              v-if="c.messages && c.transcript !== 'listening'"
+              size="small"
+              variant="text"
+              color="error"
+              class="ml-1"
+              :data-testid="'voice-erase-' + c.id"
+              @click="pending = c.id"
+            >
+              {{ t("ai_admin.voice.erase") }}
+            </v-btn>
           </td>
         </tr>
       </tbody>
@@ -100,6 +111,31 @@
     <v-btn v-if="more" variant="tonal" :loading="loading" @click="load(true)">{{
       t("ai_admin.voice.more")
     }}</v-btn>
+
+    <v-dialog
+      :model-value="pending !== null"
+      max-width="460"
+      @update:model-value="pending = null"
+    >
+      <v-card>
+        <v-card-text>{{ t("ai_admin.voice.erase_confirm") }}</v-card-text>
+        <v-card-actions>
+          <v-spacer />
+          <v-btn variant="text" @click="pending = null">{{
+            t("ai_admin.voice.close")
+          }}</v-btn>
+          <v-btn
+            color="error"
+            variant="flat"
+            :loading="erasing"
+            data-testid="voice-erase-confirm"
+            @click="erase"
+          >
+            {{ t("ai_admin.voice.erase") }}
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
 
     <v-dialog v-model="dialog" max-width="720" scrollable>
       <v-card>
@@ -190,6 +226,23 @@ async function load(append = false) {
     if (mine === latest) error.value = errorMessage(e);
   } finally {
     if (mine === latest) loading.value = false;
+  }
+}
+
+const pending = ref<number | null>(null);
+const erasing = ref(false);
+
+async function erase() {
+  if (pending.value === null) return;
+  erasing.value = true;
+  try {
+    await aiVoiceService.erase(pending.value);
+    pending.value = null;
+    await load();
+  } catch (e) {
+    toast.error(errorMessage(e));
+  } finally {
+    erasing.value = false;
   }
 }
 

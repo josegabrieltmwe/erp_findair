@@ -627,6 +627,13 @@ routes:
       action: api_admin_ai_voice
     limits: { body: 16k, timeout: 30 }
 
+  - id: ai_admin.voice.delete
+    method: DELETE
+    path: /api_admin_ai_voice
+    upstream:
+      action: api_admin_ai_voice
+      forward_query: [session]
+
   - id: copilot.voice.session
     method: POST
     path: /copilot_voice_session
