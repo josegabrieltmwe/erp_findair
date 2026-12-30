@@ -13,6 +13,8 @@ export const copilotMode = ref<CopilotDockMode>('closed');
 export const copilotPending = ref(0);
 /** Filas seleccionadas en la pantalla `route` (solo ids). */
 export const copilotSelection = ref<{ route: string; ids: number[] }>({ route: '', ids: [] });
+/** Filas que el copiloto pide marcar en la cola abierta; las consume esa cola. */
+export const copilotSelectRequest = ref<number[] | null>(null);
 /** Sube cada vez que una acción confirmada cambia datos. */
 export const copilotDataVersion = ref(0);
 

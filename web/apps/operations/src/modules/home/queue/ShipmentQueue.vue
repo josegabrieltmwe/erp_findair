@@ -79,6 +79,7 @@ import SendLdvMittenteDialog from "@shipment/components/shipment/listing/SendLdv
 import CreatePreseDialog from "@shipment/components/shipment/listing/CreatePreseDialog.vue";
 import { queueActions, tileQuery } from "./queue_catalog";
 import { useQueueSource } from "./useQueueSource";
+import { useQueueCopilot } from "./useQueueCopilot";
 import { useOverdueBalances } from "./useOverdueBalances";
 import OverdueBadge from "./OverdueBadge.vue";
 
@@ -98,6 +99,7 @@ const source = useQueueSource<ShipmentListRow>(async (page, perPage) => {
 const overdue = useOverdueBalances(() => (source.rows as ShipmentListRow[]).map((r) => r.id_cliente));
 
 const selected = ref<ShipmentListRow[]>([]);
+useQueueCopilot(source, selected);
 const viewId = ref<number | null>(null);
 const actions = computed(() => queueActions(props.tile));
 

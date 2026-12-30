@@ -12,6 +12,7 @@ import type { CopilotAction } from "../types";
 import {
   copilotDialog,
   copilotMode,
+  copilotSelectRequest,
   type CopilotDialogRequest,
 } from "@shared/platform/copilotDock";
 
@@ -141,6 +142,13 @@ export function resolveAction(
   }
   if (action.type !== "navigate") return null;
   const name = action.route;
+  // Cola de «Hoy»: solo el parámetro `cola`, con forma de identificador.
+  if (name === "home") {
+    const cola = record(action.query).cola;
+    return typeof cola === "string" && /^[A-Za-z0-9_]{1,40}$/.test(cola)
+      ? { name, query: { cola } }
+      : null;
+  }
   if (
     typeof name !== "string" ||
     !Object.prototype.hasOwnProperty.call(ROUTES, name)
@@ -193,6 +201,12 @@ export function runActions(
   router: ActionRouter,
   options: RunActionsOptions = {},
 ): RouteLocationRaw | null {
+  // Marcar filas no navega: se deja pedido para la cola abierta (o la que se abra en este mismo turno).
+  for (const action of actions) {
+    if (action.type !== "select" || !Array.isArray(action.ids)) continue;
+    const ids = action.ids.map(positiveInt).filter((id): id is number => id !== null);
+    if (ids.length) copilotSelectRequest.value = ids.slice(0, 50);
+  }
   for (const action of actions) {
     const to = resolveAction(action, options.now);
     if (to === null) continue;

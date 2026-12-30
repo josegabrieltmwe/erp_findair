@@ -58,6 +58,7 @@ import GiacenzaEditDialog from "../../giacenze/components/GiacenzaEditDialog.vue
 import { queueFilters, queueFromIndicator } from "../../giacenze/queues";
 import { emptyFilters, type Giacenza } from "../../giacenze/types";
 import { useQueueSource } from "./useQueueSource";
+import { useQueueCopilot } from "./useQueueCopilot";
 
 const props = defineProps<{ tile: TodayTile }>();
 const emit = defineEmits<{ changed: [] }>();
@@ -73,6 +74,7 @@ const source = useQueueSource<Giacenza>(async (page, perPage) => {
 });
 
 const selected = ref<Giacenza[]>([]);
+useQueueCopilot(source, selected);
 const editing = ref<Giacenza | null>(null);
 const closing = ref(false);
 const row = (x: unknown) => x as Giacenza;

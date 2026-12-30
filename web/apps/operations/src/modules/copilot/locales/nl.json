@@ -115,6 +115,8 @@
       "getTrackingEvents": "trackinggebeurtenissen",
       "getShipmentDocuments": "zendingdocumenten",
       "navigateTo": "navigatie",
+      "openQueue": "werkwachtrij",
+      "selectQueueRows": "rijselectie",
       "proposeCreateShipment": "voorstel nieuwe zending",
       "proposeEditCargoShipment": "voorstel cargo-wijziging",
       "proposeCancelCargoShipment": "voorstel cargo-annulering",

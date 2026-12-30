@@ -79,6 +79,8 @@ export interface SendContext {
   currentRoute?: string;
   /** Ids de las filas seleccionadas en la pantalla. */
   selectedIds?: number[];
+  /** Colas de «Hoy» que esta sesión puede abrir. */
+  queues?: string[];
   /** Router used to materialize `actions[]` by route name. */
   router?: ActionRouter;
 }
@@ -264,6 +266,7 @@ export const useChatStore = defineStore("copilotChat", () => {
     if (locale) context.locale = locale;
     if (ctx.currentRoute) context.current_route = ctx.currentRoute;
     if (ctx.selectedIds?.length) context.selected_ids = ctx.selectedIds;
+    if (ctx.queues?.length) context.queues = ctx.queues;
 
     try {
       const first = await http<CopilotChatResponse | CopilotChatQueued>(

@@ -50,6 +50,7 @@ import DriverAssignDialog from "../../pickup/components/DriverAssignDialog.vue";
 import { pickupAddress, queueFilters } from "../../pickup/logic";
 import type { Pickup } from "../../pickup/types";
 import { useQueueSource } from "./useQueueSource";
+import { useQueueCopilot } from "./useQueueCopilot";
 
 const emit = defineEmits<{ changed: [] }>();
 const { t } = useI18n();
@@ -61,6 +62,7 @@ const source = useQueueSource<Pickup>(async (page, perPage) => {
 });
 
 const selected = ref<Pickup[]>([]);
+useQueueCopilot(source, selected);
 const editing = ref<Pickup | null>(null);
 const assignOpen = ref(false);
 const row = (x: unknown) => x as Pickup;
