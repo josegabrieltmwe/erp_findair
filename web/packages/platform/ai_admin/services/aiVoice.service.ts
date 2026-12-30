@@ -27,12 +27,15 @@ export interface AiVoiceConversation {
   seconds: number | null;
   tool_calls: number;
   messages: number;
+  preserved: boolean;
   transcript: 'none' | 'listening' | 'complete' | 'partial' | 'deleted';
 }
 
 export interface AiVoiceHistory {
   items: AiVoiceConversation[];
   more: boolean;
+  /** Puede preservar y borrar: solo el administrador máximo. */
+  can_manage: boolean;
   users: Array<{ id: number; name: string | null }>;
   partners: Array<{ id: number; name: string | null }>;
 }
@@ -42,6 +45,7 @@ export interface AiVoiceHistoryFilters {
   to?: string;
   user_id?: number | null;
   partner_id?: number | null;
+  preserved?: boolean;
 }
 
 export interface AiVoiceMessage {
@@ -68,10 +72,11 @@ export const aiVoiceService = {
   hangup: (id: number) => call<{ ended: boolean }>('POST', { end: id }),
   history: (filters: AiVoiceHistoryFilters, offset = 0) => {
     const query = new URLSearchParams({ history: '1', offset: String(offset) });
-    for (const [key, value] of Object.entries(filters)) if (value) query.set(key, String(value));
+    for (const [key, value] of Object.entries(filters)) if (value) query.set(key, value === true ? '1' : String(value));
     return call<AiVoiceHistory>('GET', undefined, `?${query}`);
   },
   conversation: (id: number) => call<{ messages: AiVoiceMessage[] }>('GET', undefined, `?session=${id}`),
+  preserve: (id: number, keep: boolean) => call<{ preserved: boolean }>('POST', { preserve: id, keep: keep ? 1 : 0 }),
   erase: (id: number) => call<{ deleted: boolean }>('DELETE', undefined, `?session=${id}`),
 };
 

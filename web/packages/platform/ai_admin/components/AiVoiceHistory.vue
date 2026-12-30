@@ -51,6 +51,13 @@
       </v-col>
     </v-row>
 
+    <v-checkbox
+      v-model="filters.preserved"
+      :label="t('ai_admin.voice.preserved_only')"
+      density="compact"
+      hide-details
+    />
+
     <v-alert v-if="error" type="error" variant="tonal" class="my-2">{{
       error
     }}</v-alert>
@@ -81,7 +88,12 @@
           <td class="text-right">
             {{ c.seconds === null ? "—" : voiceMinutes(c.seconds) }}
           </td>
-          <td>{{ t("ai_admin.voice.transcript_" + c.transcript) }}</td>
+          <td>
+            {{ t("ai_admin.voice.transcript_" + c.transcript) }}
+            <v-chip v-if="c.preserved" size="x-small" color="info" class="ml-1">
+              {{ t("ai_admin.voice.preserved") }}
+            </v-chip>
+          </td>
           <td class="text-right">
             <v-btn
               v-if="c.messages"
@@ -93,7 +105,18 @@
               {{ t("ai_admin.voice.view") }}
             </v-btn>
             <v-btn
-              v-if="c.messages && c.transcript !== 'listening'"
+              v-if="canManage && c.transcript !== 'none' && c.transcript !== 'deleted'"
+              size="small"
+              variant="text"
+              class="ml-1"
+              :loading="marking === c.id"
+              :data-testid="'voice-preserve-' + c.id"
+              @click="c.preserved ? (releasing = c.id) : keep(c.id, true)"
+            >
+              {{ t(c.preserved ? "ai_admin.voice.release" : "ai_admin.voice.preserve") }}
+            </v-btn>
+            <v-btn
+              v-if="canManage && !c.preserved && c.messages && c.transcript !== 'listening'"
               size="small"
               variant="text"
               color="error"
@@ -132,6 +155,30 @@
             @click="erase"
           >
             {{ t("ai_admin.voice.erase") }}
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
+
+    <v-dialog
+      :model-value="releasing !== null"
+      max-width="460"
+      @update:model-value="releasing = null"
+    >
+      <v-card>
+        <v-card-text>{{ t("ai_admin.voice.release_confirm") }}</v-card-text>
+        <v-card-actions>
+          <v-spacer />
+          <v-btn variant="text" @click="releasing = null">{{
+            t("ai_admin.voice.close")
+          }}</v-btn>
+          <v-btn
+            color="error"
+            variant="flat"
+            data-testid="voice-release-confirm"
+            @click="keep(releasing!, false)"
+          >
+            {{ t("ai_admin.voice.release") }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -192,7 +239,11 @@ const filters = reactive<AiVoiceHistoryFilters>({
   to: "",
   user_id: null,
   partner_id: null,
+  preserved: false,
 });
+const canManage = ref(false);
+const releasing = ref<number | null>(null);
+const marking = ref<number | null>(null);
 const items = ref<AiVoiceConversation[]>([]);
 const people = ref<Pick<AiVoiceHistory, "users" | "partners">>({
   users: [],
@@ -222,6 +273,7 @@ async function load(append = false) {
     items.value = append ? [...items.value, ...page.items] : page.items;
     people.value = { users: page.users, partners: page.partners };
     more.value = page.more;
+    canManage.value = page.can_manage;
   } catch (e) {
     if (mine === latest) error.value = errorMessage(e);
   } finally {
@@ -243,6 +295,19 @@ async function erase() {
     toast.error(errorMessage(e));
   } finally {
     erasing.value = false;
+  }
+}
+
+async function keep(id: number, value: boolean) {
+  releasing.value = null;
+  marking.value = id;
+  try {
+    await aiVoiceService.preserve(id, value);
+    await load();
+  } catch (e) {
+    toast.error(errorMessage(e));
+  } finally {
+    marking.value = null;
   }
 }
 

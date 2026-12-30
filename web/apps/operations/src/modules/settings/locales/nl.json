@@ -2629,7 +2629,7 @@
     "voice": {
       "transcripts_enabled": "Transcripties bewaren",
       "listener_down": "Het transcriptieproces staat stil: nieuwe gesprekken worden niet opgeslagen.",
-      "history": "Geschiedenis (90 dagen)",
+      "history": "Geschiedenis (90 dagen en bewaarde)",
       "to": "Tot",
       "partner": "Partner",
       "transcript": "Transcriptie",
@@ -2677,7 +2677,12 @@
       "range": "Tussen {min} en {max}",
       "erase": "Verwijderen",
       "erase_confirm": "De tekst van dit gesprek verwijderen? Dit kan niet ongedaan worden gemaakt. Er wordt vastgelegd wie het verwijderde.",
-      "transcript_deleted": "Verwijderd"
+      "transcript_deleted": "Verwijderd",
+      "preserve": "Bewaren",
+      "release": "Bewaren opheffen",
+      "preserved": "Bewaard",
+      "preserved_only": "Alleen bewaarde",
+      "release_confirm": "Bewaren opheffen? Het opschonen geldt dan weer: is het gesprek ouder dan 90 dagen, dan wordt het binnen een minuut verwijderd en kan het niet worden hersteld."
     }
   },
   "partner_smtp": {
