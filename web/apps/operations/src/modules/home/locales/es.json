@@ -366,7 +366,9 @@
             "airline": "Aerolínea",
             "invoice": "Factura",
             "due": "Vencimiento",
-            "amount": "Importe"
+            "amount": "Importe",
+            "overdue_note": "La tarjeta cuenta clientes; aquí se ve cada cuota vencida de esos clientes.",
+            "overdue_balance": "Saldo vencido {amount}"
         }
     },
     "kpi": {

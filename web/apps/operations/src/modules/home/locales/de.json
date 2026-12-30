@@ -366,7 +366,9 @@
             "airline": "Fluggesellschaft",
             "invoice": "Rechnung",
             "due": "Fällig am",
-            "amount": "Betrag"
+            "amount": "Betrag",
+            "overdue_note": "Die Kachel zählt Kunden; hier steht jede überfällige Rate.",
+            "overdue_balance": "Überfällig {amount}"
         }
     },
     "kpi": {

@@ -366,7 +366,9 @@
             "airline": "Luchtvaartmaatschappij",
             "invoice": "Factuur",
             "due": "Vervaldatum",
-            "amount": "Bedrag"
+            "amount": "Bedrag",
+            "overdue_note": "De kaart telt klanten; hier staat elke vervallen termijn.",
+            "overdue_balance": "Achterstallig {amount}"
         }
     },
     "kpi": {

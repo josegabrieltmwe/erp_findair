@@ -5255,6 +5255,13 @@ routes:
       action: api_payment_aging
       forward_query: '*'
   -
+    id: get.api_payment_overdue_balance
+    method: GET
+    path: /api_payment_overdue_balance
+    upstream:
+      action: api_payment_overdue_balance
+      forward_query: '*'
+  -
     id: post.api_payment_generate_schedule
     method: POST
     path: /api_payment_generate_schedule

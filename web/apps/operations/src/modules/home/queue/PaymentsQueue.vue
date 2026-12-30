@@ -6,6 +6,8 @@
     </template>
   </v-alert>
 
+  <p class="text-caption text-medium-emphasis mb-2">{{ t("home.queue.overdue_note") }}</p>
+
   <ListingDataView
     :source="source"
     :headers="headers"
