@@ -9,7 +9,14 @@ import { http } from "@shared/anagrafiche/services/http";
 import { backendCode } from "../services/proposal";
 import { parseViews } from "../services/views";
 import type { CopilotTableView } from "../types";
-import type { VoiceAgentState } from "./useCopilotVoiceAgent";
+
+export type VoiceAgentState =
+  | "idle"
+  | "requesting_permission"
+  | "connecting"
+  | "connected"
+  | "disconnecting"
+  | "error";
 
 export interface RealtimeVoiceHandlers {
   /** Contexto de pantalla (idioma, ruta, filas seleccionadas), como en el chat de texto. */
@@ -57,7 +64,11 @@ export interface RealtimeEvent {
 export function voiceErrorKey(e: unknown): string {
   const code = backendCode(e);
   if (code === "ai_voice_user_quota") return "user_quota";
-  if (code === "ai_voice_daily_quota" || code === "ai_voice_monthly_quota")
+  if (
+    code === "ai_voice_daily_quota" ||
+    code === "ai_voice_monthly_quota" ||
+    code === "ai_voice_partner_quota"
+  )
     return "quota";
   if (code === "ai_voice_rate_limit") return "rate_limit";
   return "failed";

@@ -4,11 +4,12 @@ import { http } from '../../anagrafiche/services/http';
 export interface AiVoiceOverview {
   available: boolean;
   enabled: boolean;
+  partners_enabled: boolean;
   model: string;
   models: string[];
   limits: Record<string, number>;
   ranges: Record<string, { default: number; min: number; max: number }>;
-  usage: { today_seconds: number; month_seconds: number };
+  usage: { today_seconds: number; month_seconds: number; partners_today_seconds: number };
   users: Array<{ user_id: number; sessions: number; tool_calls: number; seconds: number }>;
   active: Array<{ id: number; user_id: number; model: string; started_at: string; max_seconds: number }>;
 }

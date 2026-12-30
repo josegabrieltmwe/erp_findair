@@ -51,6 +51,7 @@
       <!-- Toolbar row: voice agent toggle + provider chip + clear -->
       <div class="copilot-meta">
         <v-btn
+          v-if="realtimeOn"
           :color="voiceAgentColor"
           :variant="voiceAgent.state.value === 'connected' ? 'flat' : 'tonal'"
           size="small"
@@ -59,7 +60,7 @@
             voiceAgent.state.value === 'requesting_permission' ||
             voiceAgent.state.value === 'connecting'
           "
-          @click="voiceAgent.toggle()"
+          @click="voiceAgent.toggle(realtimeHandlers)"
         >
           {{ voiceAgentLabel }}
         </v-btn>
@@ -112,7 +113,6 @@ import { useRoute, useRouter } from "vue-router";
 import { copilotSelection } from "@shared/platform/copilotDock";
 import { useChatStore } from "../stores/chat.store";
 import { useVoice } from "../composables/useVoice";
-import { useCopilotVoiceAgent } from "../composables/useCopilotVoiceAgent";
 import {
   isRealtimeVoiceEnabled,
   useCopilotRealtimeVoice,
@@ -132,18 +132,25 @@ const router = useRouter();
 const route = useRoute();
 const scrollEl = ref<HTMLElement | null>(null);
 const voice = useVoice(locale.value);
-// Voz del botón: OpenAI Realtime si el servidor la ofrece a esta persona; si no, el agente ElevenLabs.
-const elevenLabsAgent = useCopilotVoiceAgent();
-const realtimeAgent = useCopilotRealtimeVoice();
+// Voz del botón: OpenAI Realtime, solo si el servidor la ofrece a esta persona (si no, no hay botón).
+const voiceAgent = useCopilotRealtimeVoice();
 const realtimeOn = ref(false);
 void isRealtimeVoiceEnabled().then((on) => (realtimeOn.value = on));
-const activeAgent = () => (realtimeOn.value ? realtimeAgent : elevenLabsAgent);
 
 let voiceBubbleId = 2_000_000_000 + (Date.now() % 1_000_000_000);
 const realtimeHandlers: RealtimeVoiceHandlers = {
   context: () => {
-    const { router: _router, locale: lang, currentRoute, selectedIds } = chatContext();
-    return { locale: lang.slice(0, 2), current_route: currentRoute, selected_ids: selectedIds };
+    const {
+      router: _router,
+      locale: lang,
+      currentRoute,
+      selectedIds,
+    } = chatContext();
+    return {
+      locale: lang.slice(0, 2),
+      current_route: currentRoute,
+      selected_ids: selectedIds,
+    };
   },
   add: (role, text, views) => {
     const id = voiceBubbleId++;
@@ -156,20 +163,10 @@ const realtimeHandlers: RealtimeVoiceHandlers = {
   },
 };
 
-const voiceAgent = {
-  state: computed(() => activeAgent().state.value),
-  mode: computed(() => activeAgent().mode.value),
-  errorMessage: computed(() => activeAgent().errorMessage.value),
-  transcript: elevenLabsAgent.transcript,
-  toggle: () =>
-    realtimeOn.value ? realtimeAgent.toggle(realtimeHandlers) : elevenLabsAgent.toggle(),
-};
-
 const voiceTurn = ref(false);
 
-// "ERP Assistant" (ElevenLabs, conversacion de voz en vivo con webhook
-// tools del servidor) -- distinto del boton de microfono del composer, que
-// solo dicta una frase para enviarla como mensaje de texto.
+// Conversación de voz en vivo -- distinto del boton de microfono del composer,
+// que solo dicta una frase para enviarla como mensaje de texto.
 const voiceAgentLabel = computed(() => {
   switch (voiceAgent.state.value) {
     case "connected":
@@ -188,7 +185,8 @@ const voiceAgentLabel = computed(() => {
 });
 const voiceAgentError = computed(() => {
   const error = voiceAgent.errorMessage.value;
-  if (error === "unsupported_browser") return t("copilot.voice_agent.unsupported");
+  if (error === "unsupported_browser")
+    return t("copilot.voice_agent.unsupported");
   if (error === "mic_denied") return t("copilot.voice_agent.mic_denied");
   if (error && ["failed", "user_quota", "quota", "rate_limit"].includes(error))
     return t(`copilot.voice_agent.${error}`);
@@ -207,29 +205,6 @@ const voiceAgentColor = computed(() => {
       return undefined;
   }
 });
-
-let voiceAgentTranscriptCursor = 0;
-watch(
-  () => voiceAgent.transcript.value.length,
-  (len) => {
-    for (; voiceAgentTranscriptCursor < len; voiceAgentTranscriptCursor++) {
-      const entry = voiceAgent.transcript.value[voiceAgentTranscriptCursor];
-      store.bubbles.push({
-        // Rango reservado alto para no colisionar con los ids numéricos
-        // correlativos del store (mensajes de texto, 1..N).
-        id: 1_000_000_000 + voiceAgentTranscriptCursor,
-        role: entry.role === "agent" ? "assistant" : "user",
-        text: entry.text,
-      });
-    }
-  },
-);
-watch(
-  () => voiceAgent.state.value,
-  (now) => {
-    if (now === "idle") voiceAgentTranscriptCursor = 0;
-  },
-);
 
 const suggestions = computed(() => [
   t("copilot.suggestions.today"),

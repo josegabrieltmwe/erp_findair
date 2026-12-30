@@ -2626,8 +2626,12 @@
       "request_id": "ID richiesta"
     },
     "voice": {
+      "partners_enabled": "Voce per i partner",
+      "partners_today": "Partner oggi",
+      "partner_daily_minutes": "Minuti per partner al giorno",
+      "partners_daily_minutes": "Minuti di tutti i partner al giorno",
       "title": "Voce del copilota",
-      "subtitle": "Attivazione, limiti e consumo dell’assistente vocale (solo TMWE).",
+      "subtitle": "Attivazione, limiti e consumo dell’assistente vocale. Solo TMWE gestisce questa pagina.",
       "enabled": "Voce attiva",
       "model": "Modello",
       "save": "Salva",
