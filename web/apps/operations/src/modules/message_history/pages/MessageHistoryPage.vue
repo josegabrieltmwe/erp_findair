@@ -103,12 +103,12 @@ import type { DataTableHeader } from "@shared/listing/types";
 import CmSectionHeader from "@shared/anagrafiche/components/CmSectionHeader.vue";
 import { useToastStore } from "@shared/anagrafiche/stores/toast.store";
 import { useConfirm } from "@shared/anagrafiche/composables/useConfirm";
-import type {
-  DocsstoryEsito,
-  DocsstoryMetodo,
-  DocsstoryRecord,
-} from "@shared/services/docsstory.service";
-import { messageHistoryService } from "../services/messageHistory.service";
+import {
+  messageHistoryService,
+  type DocsstoryEsito,
+  type DocsstoryMetodo,
+  type DocsstoryRecord,
+} from "../services/messageHistory.service";
 
 const { t } = useI18n();
 const toast = useToastStore();
@@ -198,7 +198,7 @@ async function load(): Promise<void> {
       limit: perPage.value,
     });
     items.value = r.data ?? [];
-    total.value = r.total ?? items.value.length;
+    total.value = r.pagination?.total ?? items.value.length;
   } catch (e) {
     toast.error(e instanceof Error ? e.message : t("message_history.load_failed"));
   } finally {
