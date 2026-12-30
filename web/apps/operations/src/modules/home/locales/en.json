@@ -348,7 +348,8 @@
                 }
             },
             "subtitle": "Only what is waiting for us to act. Each card opens its queue already filtered.",
-            "cached_at": "as of {time}"
+            "cached_at": "as of {time}",
+            "backlog": "+{count} backlog"
         },
         "header": {
             "title": "Home",

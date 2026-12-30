@@ -16,6 +16,7 @@
     <div class="homekpi-group-head">
       <h3 class="homekpi-group-title">{{ title }}</h3>
       <span v-if="!loading && total != null" class="homekpi-group-count">{{ total }}</span>
+      <span v-if="!loading && aside" class="homekpi-group-aside">{{ aside }}</span>
     </div>
 
     <div class="homekpi-group-body">
@@ -29,6 +30,8 @@ defineProps<{
   title: string;
   /** Sum of counts across the group — shown as a small chip in the header. */
   total?: number;
+  /** Nota junto al total (p. ej. lo atrasado, que no se suma). */
+  aside?: string;
   loading?: boolean;
 }>();
 </script>
@@ -78,6 +81,8 @@ defineProps<{
   font-feature-settings: 'tnum';
   font-variant-numeric: tabular-nums;
 }
+
+.homekpi-group-aside { font-size: 11px; color: rgb(var(--v-theme-on-surface-variant)); opacity: 0.7; }
 
 /* ─── tile grid ─────────────────────────────────────────────────── */
 .homekpi-group-body {

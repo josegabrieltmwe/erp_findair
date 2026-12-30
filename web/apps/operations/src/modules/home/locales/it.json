@@ -348,7 +348,8 @@
                 }
             },
             "subtitle": "Solo quello che aspetta una nostra azione. Ogni scheda apre la sua coda già filtrata.",
-            "cached_at": "dato delle {time}"
+            "cached_at": "dato delle {time}",
+            "backlog": "+{count} arretrati"
         },
         "header": {
             "title": "Home",

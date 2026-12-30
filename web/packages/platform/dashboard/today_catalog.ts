@@ -46,6 +46,8 @@ export interface TodayTile {
   link: { page: TodayRoute; query: Record<string, string> };
   /** Scopes del token que dan acceso a la pantalla destino; sin ninguno de ellos la tarjeta no se muestra. */
   scopes?: readonly string[];
+  /** Arrastra historial: su número no se suma al trabajo del grupo, se muestra aparte. */
+  backlog?: boolean;
 }
 
 export const TODAY_GROUPS: readonly TodayGroupId[] = [
@@ -85,6 +87,7 @@ export const TODAY_TILES: readonly TodayTile[] = [
   },
   {
     key: "contrnopart",
+    backlog: true,
     group: "express",
     icon: "mdi-clipboard-check-outline",
     variant: "default",
@@ -199,6 +202,7 @@ export const TODAY_TILES: readonly TodayTile[] = [
   },
   {
     key: "open_cases",
+    backlog: true,
     group: "assistance",
     icon: "mdi-lifebuoy",
     variant: "default",
@@ -233,6 +237,7 @@ export const TODAY_TILES: readonly TodayTile[] = [
   // — Administración —
   {
     key: "payments_overdue_customers",
+    backlog: true,
     group: "admin",
     icon: "mdi-cash-clock",
     variant: "error",
@@ -394,4 +399,18 @@ export function countRequests(
       query: { stato_pratica: "L", per_page: "1", limit: "1" },
     },
   };
+}
+
+/** Total de un grupo; con `split`, lo atrasado va aparte y no infla el trabajo pendiente. */
+export function groupTotals(
+  rows: ReadonlyArray<{ tile: Pick<TodayTile, "backlog">; value: number | null }>,
+  split: boolean,
+): { total: number; backlog: number } {
+  let total = 0;
+  let backlog = 0;
+  for (const r of rows) {
+    if (split && r.tile.backlog) backlog += r.value ?? 0;
+    else total += r.value ?? 0;
+  }
+  return { total, backlog };
 }

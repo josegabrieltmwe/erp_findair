@@ -46,6 +46,7 @@
         >
           {{ t(`home.today.group.${g.id}`) }}
           <span v-if="!g.loading" class="today__rail-total">{{ g.total }}</span>
+          <span v-if="!g.loading && g.backlog" class="today__rail-backlog">+{{ g.backlog }}</span>
         </v-tab>
       </v-tabs>
 
@@ -55,6 +56,7 @@
           :key="g.id"
           :title="t(`home.today.group.${g.id}`)"
           :total="g.total"
+          :aside="g.backlog ? t('home.today.backlog', { count: g.backlog }) : undefined"
           :loading="g.loading"
         >
           <div v-for="row in g.rows" :key="row.tile.key" class="today__cell">
@@ -122,13 +124,14 @@ import {
   type TileResolution,
   type TodayGroupId,
   type TodayTile,
+  groupTotals,
 } from "./today_catalog";
 
 /** Tarjetas que la app abre como cola en la propia home en vez de navegar. */
 const props = withDefaults(defineProps<{ queueKeys?: readonly string[] }>(), {
   queueKeys: () => [],
 });
-const emit = defineEmits<{ queue: [key: string] }>();
+const emit = defineEmits<{ queue: [key: string]; group: [id: string | null] }>();
 
 const { t, locale } = useI18n();
 const router = useRouter();
@@ -152,6 +155,7 @@ interface GroupView {
   id: TodayGroupId;
   rows: Row[];
   total: number;
+  backlog: number;
   loading: boolean;
 }
 
@@ -177,7 +181,10 @@ const groups = computed<GroupView[]>(() =>
     return {
       id,
       rows,
-      total: rows.reduce((sum, r) => sum + (r.res.value ?? 0), 0),
+      ...groupTotals(
+        rows.map((r) => ({ tile: r.tile, value: r.res.value })),
+        props.queueKeys.length > 0,
+      ),
       loading: rows.some(
         (r) => r.res.state === "loading" && r.res.value === null,
       ),
@@ -193,6 +200,8 @@ watch(groups, (list) => {
   )
     activeGroup.value = ALL;
 });
+// Al cambiar de grupo la home cierra la cola abierta, para que no parezca del grupo nuevo.
+watch(activeGroup, (id) => emit("group", id === ALL ? null : id));
 const shownGroups = computed(() =>
   activeGroup.value === ALL
     ? groups.value
@@ -327,6 +336,11 @@ defineExpose({ reload, refreshTile, statusText });
   margin: 0;
   font-size: 0.875rem;
   opacity: 0.75;
+}
+.today__rail-backlog {
+  margin-left: 4px;
+  font-size: 11px;
+  opacity: 0.6;
 }
 .today__rail-total {
   margin-left: auto;
