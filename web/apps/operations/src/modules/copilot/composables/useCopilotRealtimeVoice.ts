@@ -265,6 +265,10 @@ export function useCopilotRealtimeVoice() {
         state.value = "connected";
         mode.value = "listening";
       };
+      // Si cuelga el servidor (tope de tiempo, corte desde el panel) el botón no debe seguir "escuchando".
+      channel.onclose = () => {
+        if (mine === generation) stop();
+      };
       // En serie: una herramienta lenta no debe desordenar las burbujas.
       let chain = Promise.resolve();
       channel.onmessage = (e) => {
