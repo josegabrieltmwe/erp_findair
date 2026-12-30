@@ -858,7 +858,7 @@ routes:
     path: /api_admin_ai_audit
     upstream:
       action: api_admin_ai_audit
-      forward_query: [partner_id, feature, event, status, from, to, limit, cursor]
+      forward_query: [partner_id, user_id, feature, event, status, from, to, limit, cursor]
     limits: { timeout: 30 }
 
   - id: ai_admin.copilot_memory.get

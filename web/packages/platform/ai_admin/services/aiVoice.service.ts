@@ -20,6 +20,7 @@ export interface AiVoiceConversation {
   id: number;
   user_id: number;
   user_name: string;
+  actor_name?: string;
   partner_id: number | null;
   partner_name: string;
   started_at: string;

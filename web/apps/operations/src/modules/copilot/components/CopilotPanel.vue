@@ -56,6 +56,7 @@
       >
         {{ t("copilot.voice_agent.recorded_notice") }}
       </p>
+      <AiPrivacyNotice :transcribed="recorded" />
 
       <!-- Toolbar row: voice agent toggle + provider chip + clear -->
       <div class="copilot-meta">
@@ -130,6 +131,7 @@ import {
 import { useFileDrop } from "../composables/useFileDrop";
 import ChatBubble from "./ChatBubble.vue";
 import ChatComposer from "./ChatComposer.vue";
+import AiPrivacyNotice from "./AiPrivacyNotice.vue";
 
 /** false cuando el usuario quitó la etiqueta de contexto del panel. */
 const props = withDefaults(defineProps<{ sendContext?: boolean }>(), {

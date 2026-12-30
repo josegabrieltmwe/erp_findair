@@ -2623,7 +2623,8 @@
       "ts": "Date",
       "user": "User",
       "tools": "Tools",
-      "request_id": "Request ID"
+      "request_id": "Request ID",
+      "acting": "done by {name}"
     },
     "voice": {
       "transcripts_enabled": "Keep transcripts",

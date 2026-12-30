@@ -236,6 +236,16 @@
       "awb_mawb": "MAWB of cargo {id}",
       "awb_hawb": "HAWB of cargo {id}",
       "invoice_pdf": "Invoice PDF"
+    },
+    "privacy": {
+      "link": "How AI use is recorded",
+      "title": "AI use and data protection",
+      "close": "Close",
+      "who": "Each time you use the AI we record who you are, your company, the date, the feature, the tools consulted, the outcome and the usage. If an administrator acts on your behalf, that is recorded too. This record does not include the text of your questions or of the answers and is kept for 12 months.",
+      "why": "It is used for security, cost control, technical support and handling complaints.",
+      "content": "What you type, say or attach is sent to an external AI provider so that it can answer you. Anything you ask the assistant to remember is kept until it is deleted. Do not include personal data that is not needed.",
+      "voice": "Voice conversations are not recorded as audio. Their transcript is kept for 90 days; only authorised TMWE staff can read it and every access is logged.",
+      "rights": "You can ask to access, correct or erase your data, or object to its processing, through your company contact or TMWE, and you can complain to the data protection authority."
     }
   }
 }

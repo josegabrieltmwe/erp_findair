@@ -236,6 +236,16 @@
       "awb_mawb": "MAWB van cargo {id}",
       "awb_hawb": "HAWB van cargo {id}",
       "invoice_pdf": "Factuur als PDF"
+    },
+    "privacy": {
+      "link": "Hoe het AI-gebruik wordt geregistreerd",
+      "title": "AI-gebruik en gegevensbescherming",
+      "close": "Sluiten",
+      "who": "Elke keer dat je de AI gebruikt, wordt geregistreerd wie je bent, je bedrijf, de datum, de functie, de geraadpleegde hulpmiddelen, het resultaat en het verbruik. Als een beheerder namens jou handelt, wordt dat ook geregistreerd. Dit register bevat niet de tekst van je vragen of van de antwoorden en wordt 12 maanden bewaard.",
+      "why": "Het dient voor beveiliging, kostenbeheersing, technische ondersteuning en klachtafhandeling.",
+      "content": "Wat je typt, zegt of bijvoegt, wordt naar een externe AI-leverancier gestuurd zodat die kan antwoorden. Wat je de assistent laat onthouden, blijft bewaard tot het wordt verwijderd. Vermeld geen persoonsgegevens die niet nodig zijn.",
+      "voice": "Van spraakgesprekken wordt geen geluid opgenomen. De uitgeschreven tekst wordt 90 dagen bewaard; alleen bevoegde TMWE-medewerkers kunnen die lezen en elke inzage wordt geregistreerd.",
+      "rights": "Je kunt via de contactpersoon van je bedrijf of via TMWE vragen om inzage, verbetering of verwijdering van je gegevens, of bezwaar maken tegen de verwerking, en een klacht indienen bij de toezichthouder."
     }
   }
 }
