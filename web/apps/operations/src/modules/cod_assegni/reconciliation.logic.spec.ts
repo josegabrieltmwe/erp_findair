@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   COLLECT_STATES,
+  codChipColor,
   isValidReportId,
   meetsMinAmount,
   rememberAmounts,
@@ -79,5 +80,14 @@ describe("meetsMinAmount", () => {
   it("sin mínimo todo pasa", () => {
     expect(meetsMinAmount(0, null)).toBe(true);
     expect(meetsMinAmount(null, 0.01)).toBe(false);
+  });
+});
+
+describe("codChipColor", () => {
+  it("cobrado en verde, anulado sin color y el resto pendiente", () => {
+    for (const s of COLLECT_STATES) expect(codChipColor(s)).toBe("success");
+    expect(codChipColor("CLC")).toBe("default");
+    for (const s of ["", "0", "N", "AC"])
+      expect(codChipColor(s)).toBe("warning");
   });
 });

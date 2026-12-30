@@ -203,6 +203,8 @@
     "loading": "Wird geladen…",
     "end_of_list": "Ende der Liste",
     "selected": "{count} ausgewählt | {count} ausgewählt",
+    "select_all_loaded": "Alle geladenen Zeilen auswählen",
+    "select_row": "Zeile auswählen",
     "clear_selection": "Auswahl aufheben",
     "view": {
       "aria": "Ansichtsmodus",

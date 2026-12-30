@@ -267,20 +267,22 @@
               <span v-else class="text-medium-emphasis">—</span>
             </div>
             <button
-              v-if="(item as ShipmentListRow).servizio"
+              v-if="
+                (item as ShipmentListRow).servizio &&
+                (item as ShipmentListRow).service_id
+              "
               type="button"
               class="filterable text-caption text-medium-emphasis"
               :title="t('filters.shipment.click.by_service')"
-              @click.stop="
-                setFilter(
-                  'search',
-                  (item as ShipmentListRow).servizio,
-                  'Service',
-                )
-              "
+              @click.stop="filterByService(item as ShipmentListRow)"
             >
               {{ (item as ShipmentListRow).servizio }}
             </button>
+            <span
+              v-else-if="(item as ShipmentListRow).servizio"
+              class="d-block text-caption text-medium-emphasis"
+              >{{ (item as ShipmentListRow).servizio }}</span
+            >
           </div>
         </template>
         <template #cell.awb="{ item }">
@@ -533,6 +535,7 @@ import {
   type ShipmentListRow,
   type ShipmentListQuery,
 } from "@shipment/services/shipment.service";
+import { codChipColor } from "../../cod_assegni/reconciliation.logic";
 import { createKpiCounter } from "@shared/listing/kpiCounter";
 import { useListEntry } from "@shared/listing/useListEntry";
 import { filterOptionLabel } from "@shared/listing/filterOptions";
@@ -954,9 +957,9 @@ const activeHomeKpi = computed(() =>
  * to a store field; `setFilter` writes it and reloads page 1. The active set
  * is surfaced as removable chips (ActiveFilterChips) above the table.
  *
- * Only fields the row actually carries are wired: client + service filter via
- * free-text `search` (the backend LIKEs it over rag_soc/service name), and
- * destination filters via `country_iso`.
+ * Only fields the row actually carries are wired: client and service filter by
+ * id (`id_cliente`, `id_servizio`), and destination filters via `country_iso`.
+ * The free-text `search` does not look at the service name.
  */
 // `country_iso` is handled separately (it pairs with location_type to show
 // origin/dest), so it's not in the generic column-filter loop.
@@ -1004,6 +1007,16 @@ function filterByClient(row: ShipmentListRow): void {
     return;
   }
   setFilter("search", row.cliente, "Client");
+}
+
+/** Nombre del servicio por id, para el chip del filtro. */
+const serviceNameHints = ref<Record<string, string>>({});
+
+function filterByService(row: ShipmentListRow): void {
+  const id = String(row.service_id);
+  serviceNameHints.value[id] = row.servizio;
+  store.applyState({ id_servizio: id, page: 1 });
+  void store.fetchPage();
 }
 
 /**
@@ -1154,7 +1167,8 @@ const activeFilters = computed<ActiveFilter[]>(() => {
       // Texto de la opción del panel («Sí», «En curso»…), no el valor crudo.
       value: def.yesNo
         ? t("common.yes")
-        : filterOptionLabel(SHIPMENT_FILTER_OPTIONS[def.field], value, t),
+        : (def.field === "id_servizio" && serviceNameHints.value[value]) ||
+          filterOptionLabel(SHIPMENT_FILTER_OPTIONS[def.field], value, t),
     });
   }
   return out;
@@ -1214,6 +1228,7 @@ function clearAllFilters(): void {
   store.applyState(shipmentResetFilters(state.value));
   flagHints.value = {};
   clientNameHints.value = {};
+  serviceNameHints.value = {};
   void store.fetchPage();
 }
 
@@ -1855,7 +1870,7 @@ function statusBadges(
       label: t("enums.cod_amount", {
         amount: formatAmount(item.cod.amount, undefined, locale.value),
       }),
-      color: item.cod.collected === "CLC" ? "success" : "warning",
+      color: codChipColor(item.cod.collected),
     });
   }
   return out;

@@ -203,6 +203,8 @@
     "loading": "Caricamento…",
     "end_of_list": "Fine elenco",
     "selected": "{count} selezionata | {count} selezionate",
+    "select_all_loaded": "Seleziona tutte le righe caricate",
+    "select_row": "Seleziona riga",
     "clear_selection": "Deseleziona",
     "view": {
       "aria": "Modalità vista",
