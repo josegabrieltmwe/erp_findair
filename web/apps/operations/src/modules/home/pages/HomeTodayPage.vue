@@ -3,7 +3,7 @@
   <div class="home-page" data-testid="home-today-page">
     <HomeHeader active="today" :status="board?.statusText" @refresh="board?.reload()" />
     <TodayBoard ref="board" :queue-keys="queueKeys" @queue="openQueue" />
-    <QueuePanel v-if="tile" :tile="tile" @close="openQueue(null)" @changed="board?.reload()" />
+    <QueuePanel v-if="tile" :tile="tile" @close="openQueue(null)" @changed="board?.refreshTile(tile.key)" />
   </div>
 </template>
 

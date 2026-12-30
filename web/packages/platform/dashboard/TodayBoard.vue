@@ -308,7 +308,13 @@ watch(
   () => load(),
 );
 
-defineExpose({ reload, statusText });
+/** Tras trabajar una cola: rehace solo el contador de esa tarjeta, no toda la franja. */
+function refreshTile(key: string): void {
+  const tile = tiles.value.find((tl) => tl.key === key);
+  if (tile) retry(tile);
+}
+
+defineExpose({ reload, refreshTile, statusText });
 </script>
 
 <style scoped lang="scss">
