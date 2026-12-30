@@ -27,7 +27,7 @@ export interface AiVoiceConversation {
   seconds: number | null;
   tool_calls: number;
   messages: number;
-  transcript: 'none' | 'listening' | 'complete' | 'partial';
+  transcript: 'none' | 'listening' | 'complete' | 'partial' | 'deleted';
 }
 
 export interface AiVoiceHistory {
@@ -56,7 +56,7 @@ interface Envelope<T> {
   error?: string;
 }
 
-async function call<T>(method: 'GET' | 'PUT' | 'POST', body?: Record<string, unknown>, query = ''): Promise<T> {
+async function call<T>(method: 'GET' | 'PUT' | 'POST' | 'DELETE', body?: Record<string, unknown>, query = ''): Promise<T> {
   const res = await http<Envelope<T>>(`/api_admin_ai_voice${query}`, method === 'GET' ? {} : { method, body });
   if (!res.success) throw new Error(res.error ?? 'error');
   return res.data;
@@ -72,6 +72,7 @@ export const aiVoiceService = {
     return call<AiVoiceHistory>('GET', undefined, `?${query}`);
   },
   conversation: (id: number) => call<{ messages: AiVoiceMessage[] }>('GET', undefined, `?session=${id}`),
+  erase: (id: number) => call<{ deleted: boolean }>('DELETE', undefined, `?session=${id}`),
 };
 
 export function voiceMinutes(seconds: number): number {

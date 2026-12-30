@@ -2674,7 +2674,10 @@
       "monthly_minutes": "Minutes per month, all users",
       "sessions_per_hour": "Conversations per user per hour",
       "tool_calls": "Queries per conversation",
-      "range": "Between {min} and {max}"
+      "range": "Between {min} and {max}",
+      "erase": "Delete",
+      "erase_confirm": "Delete the text of this conversation? It cannot be recovered. Who deleted it is recorded.",
+      "transcript_deleted": "Deleted"
     }
   },
   "partner_smtp": {

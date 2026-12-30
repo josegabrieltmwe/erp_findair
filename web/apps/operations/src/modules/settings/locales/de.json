@@ -2674,7 +2674,10 @@
       "monthly_minutes": "Minuten pro Monat, alle zusammen",
       "sessions_per_hour": "Gespräche pro Person und Stunde",
       "tool_calls": "Abfragen pro Gespräch",
-      "range": "Zwischen {min} und {max}"
+      "range": "Zwischen {min} und {max}",
+      "erase": "Löschen",
+      "erase_confirm": "Den Text dieses Gesprächs löschen? Er kann nicht wiederhergestellt werden. Es wird festgehalten, wer ihn gelöscht hat.",
+      "transcript_deleted": "Gelöscht"
     }
   },
   "partner_smtp": {

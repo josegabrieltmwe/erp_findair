@@ -2674,7 +2674,10 @@
       "monthly_minutes": "Minutos al mes, entre todos",
       "sessions_per_hour": "Conversaciones por persona y hora",
       "tool_calls": "Consultas por conversación",
-      "range": "Entre {min} y {max}"
+      "range": "Entre {min} y {max}",
+      "erase": "Borrar",
+      "erase_confirm": "¿Borrar el texto de esta conversación? No se puede recuperar. Quedará constancia de quién la borró.",
+      "transcript_deleted": "Borrada"
     }
   },
   "partner_smtp": {

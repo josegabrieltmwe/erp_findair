@@ -2674,7 +2674,10 @@
       "monthly_minutes": "Minuti al mese, tutti gli utenti",
       "sessions_per_hour": "Conversazioni per utente all’ora",
       "tool_calls": "Consultazioni per conversazione",
-      "range": "Tra {min} e {max}"
+      "range": "Tra {min} e {max}",
+      "erase": "Elimina",
+      "erase_confirm": "Eliminare il testo di questa conversazione? Non si può recuperare. Resta traccia di chi l’ha eliminata.",
+      "transcript_deleted": "Eliminata"
     }
   },
   "partner_smtp": {

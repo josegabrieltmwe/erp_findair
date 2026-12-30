@@ -2674,7 +2674,10 @@
       "monthly_minutes": "Minuten per maand, samen",
       "sessions_per_hour": "Gesprekken per persoon per uur",
       "tool_calls": "Opvragingen per gesprek",
-      "range": "Tussen {min} en {max}"
+      "range": "Tussen {min} en {max}",
+      "erase": "Verwijderen",
+      "erase_confirm": "De tekst van dit gesprek verwijderen? Dit kan niet ongedaan worden gemaakt. Er wordt vastgelegd wie het verwijderde.",
+      "transcript_deleted": "Verwijderd"
     }
   },
   "partner_smtp": {
