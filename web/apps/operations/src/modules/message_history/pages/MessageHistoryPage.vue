@@ -103,12 +103,12 @@ import type { DataTableHeader } from "@shared/listing/types";
 import CmSectionHeader from "@shared/anagrafiche/components/CmSectionHeader.vue";
 import { useToastStore } from "@shared/anagrafiche/stores/toast.store";
 import { useConfirm } from "@shared/anagrafiche/composables/useConfirm";
-import {
-  docsstoryService,
-  type DocsstoryEsito,
-  type DocsstoryMetodo,
-  type DocsstoryRecord,
+import type {
+  DocsstoryEsito,
+  DocsstoryMetodo,
+  DocsstoryRecord,
 } from "@shared/services/docsstory.service";
+import { messageHistoryService } from "../services/messageHistory.service";
 
 const { t } = useI18n();
 const toast = useToastStore();
@@ -189,7 +189,7 @@ async function load(): Promise<void> {
   loading.value = true;
   try {
     const idAnagr = Number(customer.value);
-    const r = await docsstoryService.list({
+    const r = await messageHistoryService.list({
       tipo: tipo.value || undefined,
       metodo: metodo.value ?? undefined,
       esito: esito.value ?? undefined,
@@ -214,7 +214,7 @@ async function askResend(row: DocsstoryRecord): Promise<void> {
   });
   if (!ok) return;
   try {
-    await docsstoryService.resend(Number(row.id));
+    await messageHistoryService.resend(Number(row.id));
     toast.success(t("message_history.resend_done"));
     await load();
   } catch (e) {
