@@ -150,6 +150,22 @@ export const TODAY_TILES: readonly TodayTile[] = [
     source: "catalog",
     link: { page: "shipment-list", query: { type: "presefornS" } },
   },
+  {
+    key: "presefornF",
+    group: "pickups",
+    icon: "mdi-truck-alert-outline",
+    variant: "warning",
+    source: "catalog",
+    link: { page: "shipment-list", query: { type: "presefornF" } },
+  },
+  {
+    key: "presefornX",
+    group: "pickups",
+    icon: "mdi-alert-octagon-outline",
+    variant: "error",
+    source: "catalog",
+    link: { page: "shipment-list", query: { type: "presefornX" } },
+  },
   // — Asistencia —
   {
     key: "giac_to_notify_client",

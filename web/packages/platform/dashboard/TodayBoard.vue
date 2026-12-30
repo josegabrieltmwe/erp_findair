@@ -124,6 +124,12 @@ import {
   type TodayTile,
 } from "./today_catalog";
 
+/** Tarjetas que la app abre como cola en la propia home en vez de navegar. */
+const props = withDefaults(defineProps<{ queueKeys?: readonly string[] }>(), {
+  queueKeys: () => [],
+});
+const emit = defineEmits<{ queue: [key: string] }>();
+
 const { t, locale } = useI18n();
 const router = useRouter();
 const BASE_PATH = "/bff/v1";
@@ -242,6 +248,10 @@ function describe(tile: TodayTile): string {
 }
 
 function open(tile: TodayTile): void {
+  if (props.queueKeys.includes(tile.key)) {
+    emit("queue", tile.key);
+    return;
+  }
   // Las tarjetas contadas abren la lista con el mismo ámbito que contaron (el chat se cuenta aparte).
   const counted = tile.source === "catalog" || tile.key === "resi";
   const query = counted

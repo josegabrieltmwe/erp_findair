@@ -62,6 +62,7 @@ describe("catálogo «Da fare oggi»", () => {
       "assist",
       "cargo_lifecycle",
       "courier_ops_in",
+      "courier_ops_out",
     ]);
   });
 

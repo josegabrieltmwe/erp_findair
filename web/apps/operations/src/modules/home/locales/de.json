@@ -337,6 +337,14 @@
                 "presefornS": {
                     "label": "AWB zu senden",
                     "desc": "AWB fertig, Absender informieren"
+                },
+                "presefornF": {
+                    "label": "Abholungen mit Problemen",
+                    "desc": "Die Buchung beim Dienstleister ist fehlgeschlagen"
+                },
+                "presefornX": {
+                    "label": "Fehlgeschlagene Abholungen",
+                    "desc": "Bestätigt, aber nicht abgeholt"
                 }
             },
             "subtitle": "Nur was auf unsere Aktion wartet. Jede Karte öffnet die bereits gefilterte Liste.",
@@ -345,6 +353,16 @@
         "header": {
             "title": "Start",
             "today": "Heute"
+        },
+        "queue": {
+            "open_full": "Vollständige Liste öffnen",
+            "close": "Warteschlange schließen",
+            "route": "Strecke",
+            "service": "Service",
+            "incomplete": "Unvollständig",
+            "shipment": "Sendung",
+            "opened": "Eröffnet",
+            "days": "Tage"
         }
     },
     "kpi": {

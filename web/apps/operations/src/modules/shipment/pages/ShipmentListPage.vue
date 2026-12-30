@@ -550,6 +550,7 @@ import {
 } from "@shipment/stores/shipment_list.store";
 import { anagraficaService } from "@shipment/services/anagrafica.service";
 import { useToastStore } from "@shipment/stores/toast.store";
+import { bulkReasonLabel, bulkRunner } from "@shipment/services/bulkRunner";
 import { useUiStore } from "@shipment/stores/ui.store";
 import ShipmentFilterPanel from "@shipment/components/shipment/ShipmentFilterPanel.vue";
 import ShipmentExportMenu from "@shipment/components/shipment/ShipmentExportMenu.vue";
@@ -566,8 +567,6 @@ import ListingDataView from "@shared/listing/ListingDataView.vue";
 import IncompleteShipmentAlert from "@shared/listing/IncompleteShipmentAlert.vue";
 import SelfRegisteredBadge from "@shared/listing/SelfRegisteredBadge.vue";
 import {
-  incompleteSkipText,
-  INCOMPLETE_SKIP_REASON,
   isIncompleteRow,
   missingDetail,
 } from "@shared/listing/incompleteShipment";
@@ -1293,14 +1292,10 @@ const bulkRun = useBulkRun<ShipmentListRow>({
   describe: (r) => `#${r.id} · ${r.cliente ?? ""}`.trim(),
   // Códigos cortos (TRANSITION_NOT_ALLOWED, NOT_SUPPLIER_PICKUP) se traducen;
   // el resto (borrado, etc.) ya llega como frase legible del backend.
-  reasonLabel: (reason, skipped) => {
-    // Al marcar como controladas: las incompletas se omiten y se dice qué les falta.
-    if (reason === INCOMPLETE_SKIP_REASON) {
-      return incompleteSkipText(skipped, (k, p) => t(k, p ?? {}) as string);
-    }
-    const key = `listing.bulk.skip_reason.${reason}`;
-    return te(key) ? (t(key) as string) : reason;
-  },
+  reasonLabel: bulkReasonLabel(
+    (k, p) => t(k, p ?? {}) as string,
+    te,
+  ),
   afterApplied: afterBulk,
 });
 
@@ -1369,44 +1364,6 @@ const availableBulkActions = computed<readonly ShipmentBulkActionId[]>(() => {
     a === "delete" ? [a, "delete_force" as const] : [a],
   );
 });
-
-/** Cada acción llama a UN endpoint con el set completo; el API autoriza todo o nada (403 si un id no es del usuario). */
-function bulkRunner(
-  action: ShipmentBulkActionId,
-): ((ids: number[]) => ReturnType<typeof shipmentService.bulkControl>) | null {
-  switch (action) {
-    case "control":
-      return (ids) => shipmentService.bulkControl(ids);
-    case "archive":
-      return (ids) => shipmentService.bulkArchive(ids);
-    case "depart":
-      return (ids) => shipmentService.bulkDelivery(ids, "2");
-    case "transit":
-      return (ids) => shipmentService.bulkDelivery(ids, "3");
-    case "deliver":
-      return (ids) => shipmentService.bulkDelivery(ids, "7");
-    case "pickup_send":
-      return (ids) => shipmentService.bulkPickup(ids, "W");
-    case "pickup_confirm":
-      return (ids) => shipmentService.bulkPickup(ids, "C");
-    case "pickup_picked":
-      return (ids) => shipmentService.bulkPickup(ids, "E");
-    case "pickup_failed":
-      return (ids) => shipmentService.bulkPickup(ids, "F");
-    case "pickup_reset":
-      return (ids) => shipmentService.bulkPickup(ids, "N");
-    case "cod_collected":
-      return (ids) => shipmentService.bulkCod(ids, "C");
-    case "cod_bank":
-      return (ids) => shipmentService.bulkCod(ids, "B");
-    case "cod_annul":
-      return (ids) => shipmentService.bulkCod(ids, "CLC");
-    case "delete":
-      return (ids) => shipmentService.bulkDelete(ids);
-    default:
-      return null;
-  }
-}
 
 /** ¿La acción en curso saca el registro de la cola? (para quitar la fila al instante). */
 let currentActionLeaves = false;
