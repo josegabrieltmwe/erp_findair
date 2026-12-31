@@ -563,7 +563,18 @@
       "hawb": "HAWB",
       "handler": "Handler",
       "consolidation": "Konsolidierung",
-      "notes": "Notizen"
+      "notes": "Notizen",
+      "cargo_step": {
+        "send_offer": "Angebot senden",
+        "mark_accepted": "Als angenommen markieren",
+        "mark_rejected": "Als abgelehnt markieren",
+        "assign_awb": "MAWB zuweisen",
+        "history": "Statusverlauf anzeigen",
+        "tab_pickup": "Abholung",
+        "tab_cargo": "Cargo",
+        "tab_delivery": "Zustellung",
+        "tab_back": "Zurück zum Cargo"
+      }
     },
     "legs": {
       "label": "Erstellte Teilstrecken",

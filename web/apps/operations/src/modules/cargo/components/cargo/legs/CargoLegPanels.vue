@@ -1,54 +1,76 @@
 <template>
   <!--
-    Paneles laterales de los tramos del cargo (recogida a la izquierda, entrega a la derecha). Se abren bajo
-    solicitud (botones de la barra superior o el bloque de envíos vinculados) y se ocultan con la x.
-    El contenido es el detalle de expedición del listado courier (ShipmentDetailDrawer); se carga solo al abrir.
+    Tramo del cargo (recogida o entrega) como pestaña: la ficha de su expedición (ShipmentFicha, modo panel) dentro de
+    la propia ficha del cargo. Sustituye a las ventanas apiladas. Comparte el shipment.store: solo hay un tramo abierto.
+    La pestaña se elige en la cabecera (leg_panels.store); «Cargo» es openRole = null y entonces no se pinta nada aquí.
   -->
-  <component
-    :is="ShipmentDetailDrawer"
-    v-for="role in roles"
-    :key="role"
-    :model-value="panels.openRole === role"
-    :shipment-id="legId(role)"
-    :location="LEG_SIDE[role]"
-    :title="t(`cargo.legs.title_${role}`)"
-    :icon="role === 'pickup' ? 'mdi-arrow-up-right' : 'mdi-arrow-down-right'"
-    @update:model-value="
-      (v: boolean) => (v ? panels.open(role) : panels.close())
-    "
-  />
+  <div
+    v-if="panels.openRole"
+    class="leg-tab"
+    :data-testid="`cargo-leg-tab-${panels.openRole}`"
+  >
+    <ShipmentFicha
+      mode="panel"
+      :view-id="legId(panels.openRole)"
+      @close="panels.close()"
+      @retry="loadLeg"
+    />
+  </div>
 </template>
 
 <script setup lang="ts">
 import { computed, defineAsyncComponent, provide, watch } from "vue";
-import { useI18n } from "vue-i18n";
 import { useCargoStore } from "@cargo/stores/cargo.store";
 import { useUiStore } from "@cargo/stores/ui.store";
 import {
   useLegPanelsStore,
-  LEG_SIDE,
   type CargoLegRole,
 } from "@cargo/stores/leg_panels.store";
 import { legShipmentId } from "@cargo/composables/cargoLegs";
+import { useShipmentStore } from "@shipment/stores/shipment.store";
 import { HOST_CARGO_ID } from "@shipment/components/shipment/relations/cargoParent";
 
 // El detalle de expedición pesa: no entra en el bundle de la ficha hasta que se abre un tramo.
-const ShipmentDetailDrawer = defineAsyncComponent(
-  () => import("@shipment/components/shipment/ShipmentDetailDrawer.vue"),
+const ShipmentFicha = defineAsyncComponent(
+  () => import("@shipment/components/shipment/ficha/ShipmentFicha.vue"),
 );
 
-const { t } = useI18n();
 const cargo = useCargoStore();
 const panels = useLegPanelsStore();
 const ui = useUiStore();
-const roles: CargoLegRole[] = ["pickup", "delivery"];
+const shipmentStore = useShipmentStore();
 
 // Dentro de estos paneles la expedición no necesita enlazar con el cargo que ya se está viendo.
-provide(HOST_CARGO_ID, computed(() => Number(cargo.id) || 0));
+provide(
+  HOST_CARGO_ID,
+  computed(() => Number(cargo.id) || 0),
+);
 
 function legId(role: CargoLegRole): number | null {
   return legShipmentId(cargo.cargo, role);
 }
+
+/** Carga la expedición del tramo en el store compartido (si no es ya la que hay). */
+async function loadLeg(): Promise<void> {
+  const role = panels.openRole;
+  const id = role ? legId(role) : null;
+  if (id == null) return;
+  if (
+    shipmentStore.id &&
+    Number(shipmentStore.id) === id &&
+    shipmentStore.shipment
+  )
+    return;
+  await shipmentStore.load(id);
+}
+watch(
+  () =>
+    [panels.openRole, panels.openRole ? legId(panels.openRole) : null] as const,
+  ([role]) => {
+    if (role) void loadLeg();
+  },
+  { immediate: true },
+);
 
 // Al ocultar un panel se relee la cabecera del cargo (los importes pueden haber cambiado al operar el tramo).
 watch(
@@ -76,3 +98,14 @@ watch(
   () => panels.close(),
 );
 </script>
+
+<style scoped>
+/* La ficha del tramo va dentro del cuerpo del cargo: un solo scroll, el del cargo. */
+.leg-tab :deep(.ficha) {
+  height: auto;
+}
+.leg-tab :deep(.ficha-body) {
+  overflow: visible;
+  padding-inline: 0;
+}
+</style>

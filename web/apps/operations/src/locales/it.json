@@ -563,7 +563,18 @@
       "hawb": "HAWB",
       "handler": "Handler",
       "consolidation": "Consolidamento",
-      "notes": "Note"
+      "notes": "Note",
+      "cargo_step": {
+        "send_offer": "Invia offerta",
+        "mark_accepted": "Segna accettata",
+        "mark_rejected": "Segna rifiutata",
+        "assign_awb": "Assegna MAWB",
+        "history": "Vedi storico stati",
+        "tab_pickup": "Ritiro",
+        "tab_cargo": "Cargo",
+        "tab_delivery": "Consegna",
+        "tab_back": "Torna al cargo"
+      }
     },
     "legs": {
       "label": "Tratte create",

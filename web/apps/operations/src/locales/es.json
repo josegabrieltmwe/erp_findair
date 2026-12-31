@@ -563,7 +563,18 @@
       "hawb": "HAWB",
       "handler": "Handler",
       "consolidation": "Consolidación",
-      "notes": "Notas"
+      "notes": "Notas",
+      "cargo_step": {
+        "send_offer": "Enviar oferta",
+        "mark_accepted": "Marcar aceptada",
+        "mark_rejected": "Marcar rechazada",
+        "assign_awb": "Asignar MAWB",
+        "history": "Ver historial de estados",
+        "tab_pickup": "Recogida",
+        "tab_cargo": "Cargo",
+        "tab_delivery": "Entrega",
+        "tab_back": "Volver al cargo"
+      }
     },
     "legs": {
       "label": "Tramos creados",

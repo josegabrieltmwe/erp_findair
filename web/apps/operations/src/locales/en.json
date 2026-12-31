@@ -563,7 +563,18 @@
       "hawb": "HAWB",
       "handler": "Handler",
       "consolidation": "Consolidation",
-      "notes": "Notes"
+      "notes": "Notes",
+      "cargo_step": {
+        "send_offer": "Send offer",
+        "mark_accepted": "Mark accepted",
+        "mark_rejected": "Mark rejected",
+        "assign_awb": "Assign MAWB",
+        "history": "View status history",
+        "tab_pickup": "Pickup",
+        "tab_cargo": "Cargo",
+        "tab_delivery": "Delivery",
+        "tab_back": "Back to cargo"
+      }
     },
     "legs": {
       "label": "Legs created",
