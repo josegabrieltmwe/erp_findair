@@ -121,7 +121,7 @@ import { HOME_QUEUES, homeQueuesEnabled } from "@/modules/home/queue/queue_catal
 import { computed, nextTick, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
-import { copilotSelection } from "@shared/platform/copilotDock";
+import { copilotQueueRows, copilotSelection } from "@shared/platform/copilotDock";
 import { useChatStore } from "../stores/chat.store";
 import { useVoice } from "../composables/useVoice";
 import {
@@ -237,6 +237,7 @@ function chatContext() {
     locale: locale.value,
     currentRoute: typeof route.query.cola === "string" ? `${route.path}?cola=${route.query.cola}` : route.path,
     queues: homeQueuesEnabled() ? Object.keys(HOME_QUEUES) : [],
+    queueRows: typeof route.query.cola === "string" ? copilotQueueRows.value : [],
     selectedIds: selection.route === route.name ? selection.ids : [],
     router,
   };

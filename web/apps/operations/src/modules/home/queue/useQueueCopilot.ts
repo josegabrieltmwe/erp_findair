@@ -1,6 +1,6 @@
 import { onBeforeUnmount, watch, type Ref } from "vue";
 import { useRoute } from "vue-router";
-import { copilotSelectRequest, setCopilotSelection } from "@shared/platform/copilotDock";
+import { copilotQueueRows, copilotSelectRequest, setCopilotSelection } from "@shared/platform/copilotDock";
 import type { ListSource } from "@shared/listing/types";
 
 /**
@@ -10,6 +10,11 @@ import type { ListSource } from "@shared/listing/types";
 export function useQueueCopilot<TRow extends { id: number }>(source: ListSource<TRow>, selected: Ref<TRow[]>): void {
   const screen = String(useRoute().name ?? "");
   watch(selected, (rows) => setCopilotSelection(screen, rows.map((r) => r.id)));
+  watch(
+    () => source.rows,
+    (rows) => (copilotQueueRows.value = rows.map((r) => Number(r.id)).slice(0, 50)),
+    { immediate: true },
+  );
   watch(
     [copilotSelectRequest, () => source.rows],
     ([ids, rows]) => {
@@ -22,6 +27,7 @@ export function useQueueCopilot<TRow extends { id: number }>(source: ListSource<
   );
   onBeforeUnmount(() => {
     copilotSelectRequest.value = null;
+    copilotQueueRows.value = [];
     setCopilotSelection(screen, []);
   });
 }
