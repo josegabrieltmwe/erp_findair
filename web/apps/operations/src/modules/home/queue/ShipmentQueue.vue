@@ -18,7 +18,7 @@
   >
     <template #bulk-actions="{ selectedIds }">
       <v-btn
-        v-for="a in actions"
+        v-for="a in offered"
         :key="a"
         size="small"
         variant="tonal"
@@ -83,7 +83,8 @@ import { useQueueCopilot } from "./useQueueCopilot";
 import { useOverdueBalances } from "./useOverdueBalances";
 import OverdueBadge from "./OverdueBadge.vue";
 
-const props = defineProps<{ tile: TodayTile }>();
+/** `actions`: el cockpit ofrece acciones en colas que «Hoy» no tiene. */
+const props = defineProps<{ tile: TodayTile; actions?: readonly ShipmentBulkActionId[] }>();
 const emit = defineEmits<{ changed: [] }>();
 const { t, te, locale } = useI18n();
 const tr = (key: string, params?: Record<string, unknown>) => t(key, params ?? {}) as string;
@@ -101,7 +102,7 @@ const overdue = useOverdueBalances(() => (source.rows as ShipmentListRow[]).map(
 const selected = ref<ShipmentListRow[]>([]);
 useQueueCopilot(source, selected);
 const viewId = ref<number | null>(null);
-const actions = computed(() => queueActions(props.tile));
+const offered = computed(() => queueActions(props.tile, props.actions));
 
 const headers = computed<DataTableHeader[]>(() => [
   { title: t("listing.headers.id"), key: "id", sortable: false, width: 140 },

@@ -67,11 +67,11 @@ export function tileQuery(tile: TodayTile): Record<string, string> {
 }
 
 /** Acciones de la cola: las del listado para ese tipo, limitadas a las que la home admite. */
-export function queueActions(tile: TodayTile): ShipmentBulkActionId[] {
+export function queueActions(tile: TodayTile, allowed?: readonly ShipmentBulkActionId[]): ShipmentBulkActionId[] {
   const def = HOME_QUEUES[tile.key];
-  if (def?.kind !== "shipment") return [];
+  const offered = allowed ?? (def?.kind === "shipment" ? def.actions : []);
   return shipmentBulkActionsFor(tile.link.query.type ?? "all").filter((a) =>
-    def.actions.includes(a),
+    offered.includes(a),
   );
 }
 

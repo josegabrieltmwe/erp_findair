@@ -5,6 +5,7 @@
  */
 import { TODAY_TILES, type TodayRoute, type TodayTile } from "@shared/dashboard/today_catalog";
 import type { QueueKind } from "@/modules/home/queue/queue_catalog";
+import type { ShipmentBulkActionId } from "@shipment/listing/shipment-work-views";
 
 export type CockpitAreaId = "pickup" | "shipments" | "cargo" | "tracking" | "holds" | "assistance" | "admin";
 
@@ -25,9 +26,12 @@ export interface CockpitQueue {
   counter: CounterSource;
   /** Historial o repetida: se ve su número, no se suma al total del grupo ni del área. */
   noSum: boolean;
+  /** Acciones por lote de las colas de envíos que «Hoy» no tiene; las demás usan las suyas. */
+  actions?: readonly ShipmentBulkActionId[];
 }
 
 interface Opts {
+  actions?: readonly ShipmentBulkActionId[];
   noSum?: boolean;
   counter?: CounterSource;
   scopes?: readonly string[];
@@ -54,7 +58,7 @@ function queue(
     link: { page, query },
   };
   const counter = opts.counter !== undefined ? opts.counter : ({ from: "courier", id: key } as const);
-  return { key, area, group, kind, tile, counter, noSum: opts.noSum ?? false };
+  return { key, area, group, kind, tile, counter, noSum: opts.noSum ?? false, actions: opts.actions };
 }
 
 const ship = (area: CockpitAreaId, group: string, key: string, query: Record<string, string> = { type: key }, opts?: Opts) =>
@@ -84,7 +88,7 @@ export const COCKPIT_QUEUES: readonly CockpitQueue[] = [
   ship("shipments", "control", "offert", undefined, { noSum: true }),
   ship("shipments", "control", "badaddr"),
   ship("shipments", "departures", "contrnopart"),
-  ship("shipments", "departures", "spedoggi", undefined, { noSum: true }),
+  ship("shipments", "departures", "spedoggi", undefined, { noSum: true, actions: ["depart"] }),
   ship("shipments", "cod", "codcliprnt"),
   ship("shipments", "cod", "codopn1", undefined, LIST),
   ship("shipments", "cod", "codopn2", undefined, LIST),
@@ -101,8 +105,8 @@ export const COCKPIT_QUEUES: readonly CockpitQueue[] = [
   cargo("travel", "vgvol", { noSum: true }),
   cargo("travel", "vgrem"),
 
-  ship("tracking", "moving", "intransit", { type: "in_transit" }, { noSum: true }),
-  ship("tracking", "moving", "intransit2", undefined, { noSum: true }),
+  ship("tracking", "moving", "intransit", { type: "in_transit" }, { noSum: true, actions: ["deliver"] }),
+  ship("tracking", "moving", "intransit2", undefined, { noSum: true, actions: ["deliver"] }),
   ship("tracking", "problems", "indelay"),
   ship("tracking", "problems", "nogiacprobl"),
   ship("tracking", "problems", "absent", { consegna_stato: "9" }, LIST),

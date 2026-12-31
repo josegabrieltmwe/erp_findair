@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { queueActions } from "@/modules/home/queue/queue_catalog";
 import { parseShipmentListQuery } from "@shipment/stores/shipment_list.store";
 import { queueFromIndicator } from "@/modules/giacenze/queues";
 import es from "./locales/es.json";
@@ -28,6 +29,11 @@ describe("catálogo del cockpit", () => {
     const quotes = COCKPIT_QUEUES.filter((q) => q.group === "quotes");
     expect(sumCounts(quotes, { toqt: 4, inqt: 1, clwt: 7000, qtko: 3000 })).toBe(5);
     expect(sumCounts(quotes, { toqt: null })).toBeNull();
+  });
+
+  it("las acciones por lote del cockpit existen en el listado de su cola", () => {
+    for (const q of COCKPIT_QUEUES.filter((x) => x.actions))
+      expect(queueActions(q.tile, q.actions), q.key).toEqual(q.actions);
   });
 
   it("solo se enciende con el interruptor, para personal TMWE sin suplantar", () => {
