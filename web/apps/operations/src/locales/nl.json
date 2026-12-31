@@ -538,7 +538,24 @@
       "chat": "Partnerchat",
       "requests": "Aanvragen aan koeriers",
       "requests_pending": "{n} onbeantwoord",
-      "visibility": "Zichtbaarheid voor partners"
+      "visibility": "Zichtbaarheid voor partners",
+      "quotes": "Offertes en meldingen"
+    },
+    "ops": {
+      "menu": "Meer handelingen",
+      "client": "Klant",
+      "open_client": "Klant openen",
+      "client_shipments": "Zendingen van de klant",
+      "client_invoices": "Facturen van de klant",
+      "documents": "Documenten",
+      "courier": "Bij de koerier",
+      "verify": "Controleren en factureren",
+      "fix": "Corrigeren",
+      "needs_awb": "Vereist een aangemaakte AWB",
+      "already_generated": "AWB al aangemaakt",
+      "notes_chip": "Notities {n}/3",
+      "extras": "Extra's",
+      "note_placeholder": "Schrijf de notitie…"
     }
   },
   "sections": {

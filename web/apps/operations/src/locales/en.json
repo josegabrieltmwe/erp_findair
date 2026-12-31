@@ -538,7 +538,24 @@
       "chat": "Partner chat",
       "requests": "Courier requests",
       "requests_pending": "{n} unanswered",
-      "visibility": "Partner visibility"
+      "visibility": "Partner visibility",
+      "quotes": "Quotes and notices"
+    },
+    "ops": {
+      "menu": "More operations",
+      "client": "Customer",
+      "open_client": "Open customer",
+      "client_shipments": "Customer's shipments",
+      "client_invoices": "Customer's invoices",
+      "documents": "Documents",
+      "courier": "With the courier",
+      "verify": "Verify and invoice",
+      "fix": "Correct",
+      "needs_awb": "Requires a generated AWB",
+      "already_generated": "AWB already generated",
+      "notes_chip": "Notes {n}/3",
+      "extras": "Extras",
+      "note_placeholder": "Write the note…"
     }
   },
   "price_lists": {

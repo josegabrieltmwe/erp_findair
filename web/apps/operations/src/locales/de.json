@@ -538,7 +538,24 @@
       "chat": "Partner-Chat",
       "requests": "Anfragen an Kurierdienste",
       "requests_pending": "{n} unbeantwortet",
-      "visibility": "Sichtbarkeit für Partner"
+      "visibility": "Sichtbarkeit für Partner",
+      "quotes": "Angebote und Hinweise"
+    },
+    "ops": {
+      "menu": "Weitere Vorgänge",
+      "client": "Kunde",
+      "open_client": "Kunde öffnen",
+      "client_shipments": "Sendungen des Kunden",
+      "client_invoices": "Rechnungen des Kunden",
+      "documents": "Dokumente",
+      "courier": "Beim Kurier",
+      "verify": "Prüfen und abrechnen",
+      "fix": "Korrigieren",
+      "needs_awb": "Erfordert erzeugte AWB",
+      "already_generated": "AWB bereits erzeugt",
+      "notes_chip": "Notizen {n}/3",
+      "extras": "Extras",
+      "note_placeholder": "Notiz schreiben…"
     }
   },
   "sections": {

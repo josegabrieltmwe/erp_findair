@@ -192,173 +192,23 @@
         {{ t("shipment.awb.print") }}
       </v-btn>
 
-      <!-- Single LDV / AWB hub — every documento-di-vettura and courier-label
-           action lives here (the topbar HVB/AWB buttons were removed). The
-           ajax endpoints render labels off-FPM via the image worker. -->
-      <v-menu offset="4">
-        <template #activator="{ props: menuProps }">
-          <!-- When an AWB exists, print is the inline button above, so this menu
-               becomes a compact "more documents/options" affordance. Without an
-               AWB it keeps the full label (it's the entry point to generate). -->
-          <v-btn
-            v-bind="menuProps"
-            variant="tonal"
-            color="primary"
-            size="small"
-            rounded="lg"
-            :prepend-icon="
-              awb ? 'mdi-file-document-multiple-outline' : 'mdi-printer'
-            "
-            append-icon="mdi-chevron-down"
-            class="srv-row__print"
-            data-testid="awb-docs-btn"
-            :title="t('shipment.awb.menu_button')"
-          >
-            {{
-              awb
-                ? t("shipment.awb.menu_button_docs")
-                : t("shipment.awb.menu_button")
-            }}
-          </v-btn>
-        </template>
-        <v-list density="compact" class="ldv-menu">
-          <v-list-subheader>{{
-            t("shipment.awb.ldv_internal")
-          }}</v-list-subheader>
-          <!-- Primary internal-LDV action: print in one click (parity with the
-               courier print). View/PDF/mail stay as secondary entries below. -->
-          <v-list-item
-            class="ldv-menu__primary"
-            :prepend-icon="
-              tmwe.printing.value ? 'mdi-loading mdi-spin' : 'mdi-printer'
-            "
-            :title="t('shipment.awb.ldv_print')"
-            :subtitle="
-              tmwe.printing.value
-                ? t('shipment.awb.printing')
-                : t('shipment.awb.ldv_print_sub')
-            "
-            :disabled="tmwe.printing.value"
-            @click="tmwe.printDirect"
-          />
-          <v-list-item
-            prepend-icon="mdi-image-outline"
-            :title="t('shipment.awb.ldv_view_image')"
-            :subtitle="t('shipment.awb.ldv_view_image_sub')"
-            @click="tmwe.openLabel('image')"
-          />
-          <v-list-item
-            :prepend-icon="
-              tmwe.pdfLoading.value
-                ? 'mdi-loading mdi-spin'
-                : 'mdi-file-pdf-box'
-            "
-            :title="t('shipment.awb.ldv_download_pdf')"
-            :subtitle="
-              tmwe.pdfLoading.value
-                ? t('shipment.awb.generating_ldv')
-                : t('shipment.awb.ldv_download_pdf_sub')
-            "
-            :disabled="tmwe.pdfLoading.value"
-            @click="tmwe.openLabel('pdf')"
-          />
-          <v-list-item
-            :prepend-icon="
-              sendingLdvMail ? 'mdi-loading mdi-spin' : 'mdi-email-fast-outline'
-            "
-            :title="t('shipment.awb.ldv_send_mail')"
-            :subtitle="
-              sendingLdvMail
-                ? t('shipment.awb.sending_mail')
-                : t('shipment.awb.ldv_send_mail_sub')
-            "
-            :disabled="sendingLdvMail"
-            @click="sendLdvMail"
-          />
-          <v-divider class="my-1" />
-          <v-list-subheader>{{
-            t("shipment.awb.courier_labels")
-          }}</v-list-subheader>
-          <!-- Primary, most-used action: print the courier label in one click. -->
-          <v-list-item
-            v-if="awb"
-            class="ldv-menu__primary"
-            :prepend-icon="
-              labels.printing.value ? 'mdi-loading mdi-spin' : 'mdi-printer'
-            "
-            :title="t('shipment.awb.print_courier_label')"
-            :subtitle="
-              labels.printing.value
-                ? t('shipment.awb.printing')
-                : t('shipment.awb.print_courier_label_sub')
-            "
-            :disabled="labels.printing.value"
-            @click="labels.print"
-          />
-          <v-list-item
-            v-if="awb"
-            prepend-icon="mdi-truck-fast-outline"
-            :title="t('shipment.awb.view_courier_labels')"
-            :subtitle="t('shipment.awb.view_courier_labels_sub', { awb })"
-            @click="labels.openDialog"
-          />
-          <!-- Download every courier label as one combined PDF (parity with the
-               internal-LDV 'Download PDF' entry). -->
-          <v-list-item
-            v-if="awb"
-            prepend-icon="mdi-file-pdf-box"
-            :title="t('shipment.awb.download_courier_pdf')"
-            :subtitle="t('shipment.awb.download_courier_pdf_sub')"
-            @click="labels.downloadAll"
-          />
-          <v-list-item
-            v-if="awb"
-            prepend-icon="mdi-email-arrow-right-outline"
-            :title="t('shipment.label_share.menu_title')"
-            :subtitle="t('shipment.label_share.menu_sub')"
-            @click="shareLabelOpen = true"
-          />
-          <v-list-item
-            v-else
-            prepend-icon="mdi-truck-plus-outline"
-            :title="t('shipment.awb.generate_awb')"
-            :subtitle="
-              courierLabel
-                ? t('shipment.awb.generate_awb_sub_booking', {
-                    courier: courierLabel,
-                  })
-                : t('shipment.awb.generate_awb_sub_assign')
-            "
-            :disabled="!courierLabel || awbGen.generating.value"
-            @click="awbGen.confirm(Boolean(courierLabel))"
-          />
-          <v-list-item
-            v-if="awb"
-            prepend-icon="mdi-cancel"
-            :title="t('shipment.awb.cancel_courier')"
-            :subtitle="t('shipment.awb.cancel_courier_sub', { awb })"
-            base-color="error"
-            :disabled="cancelling"
-            @click="cancelAtCourier"
-          />
-          <v-list-item
-            v-if="awb"
-            prepend-icon="mdi-restart"
-            :title="t('shipment.awb.reset_awb')"
-            :subtitle="t('shipment.awb.reset_awb_sub')"
-            base-color="error"
-            @click="confirmResetAwb"
-          />
-          <v-divider class="my-1" />
-          <v-list-item
-            prepend-icon="mdi-delete-outline"
-            :title="t('shipment.awb.delete_shipment')"
-            :subtitle="t('shipment.awb.delete_shipment_sub')"
-            base-color="error"
-            @click="deleteDialogOpen = true"
-          />
-        </v-list>
-      </v-menu>
+      <!-- Sin AWB: generar es la acción de esta tarjeta. El resto de operaciones (LDV, etiquetas, anular,
+           resetear, eliminar) viven en el menú «Más operaciones» de la cabecera de la ficha. -->
+      <v-btn
+        v-if="!awb"
+        variant="tonal"
+        color="primary"
+        size="small"
+        rounded="lg"
+        prepend-icon="mdi-truck-plus-outline"
+        class="srv-row__print"
+        data-testid="awb-generate-btn"
+        :loading="awbGen.generating.value"
+        :disabled="!courierLabel"
+        @click="awbGen.confirm(Boolean(courierLabel))"
+      >
+        {{ t("shipment.awb.generate_awb") }}
+      </v-btn>
 
       <!-- Reset AWB confirmation dialog -->
       <AwbResetDialog
@@ -470,27 +320,6 @@
 
     <SupplierConfirmationRow />
 
-    <!-- Comunicacion: un UNICO menu para los dos canales (couriers y
-         partners). Antes eran dos desplegables casi identicos, cada uno con
-         "enviar" + "ver respuestas" + badge: el mismo patron repetido dos
-         veces, ocupando el doble de espacio. Las respuestas se unifican en una
-         entrada por canal, asi el dropdown queda corto. -->
-    <div class="d-flex flex-wrap ga-2 mt-3" data-quote-menu>
-      <ShipmentQuoteMenu
-        :disabled="!id"
-        :rfq-total="rfqStore.offers.length"
-        :rfq-replied="rfqReplyCount"
-        :partner-total="partnerStore.offers.length"
-        :partner-replied="partnerReplyCount"
-        :has-courier="Number(get('id_fornitore') || 0) > 0"
-        @send-rfq="rfqModalOpen = true"
-        @send-notice="noticeModalOpen = true"
-        @send-partner="partnerModalOpen = true"
-        @view-rfq="rfqRepliesOpen = true"
-        @view-partner="partnerRepliesOpen = true"
-      />
-    </div>
-
     <!-- Sub-modals mounted here — no intermediate ServizioModal needed -->
     <ShipmentServiceClienteModal v-model:open="clienteModalOpen" />
     <ShipmentServiceFornitoreModal v-model:open="fornitoreModalOpen" />
@@ -536,13 +365,14 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
+import { computed, onBeforeUnmount, ref, watch, watchEffect } from "vue";
 import { useI18n } from "vue-i18n";
 import { storeToRefs } from "pinia";
 import { useShipmentStore } from "@shipment/stores/shipment.store";
 import { useShipmentState } from "@shipment/composables/useShipmentState";
 import { useToastStore } from "@shipment/stores/toast.store";
 import { useUiStore } from "@shipment/stores/ui.store";
+import { useShipmentCommandsStore } from "@shipment/stores/shipment_commands.store";
 import CardHeader from "@shipment/components/shell/CardHeader.vue";
 import SupplierConfirmationRow from "@shipment/components/shipment/overview/SupplierConfirmationRow.vue";
 import CourierLogo from "@shipment/components/shipment/CourierLogo.vue";
@@ -550,7 +380,6 @@ import ShipmentServiceClienteModal from "@shipment/components/shipment/service/S
 import ShipmentServiceFornitoreModal from "@shipment/components/shipment/service/ShipmentServiceFornitoreModal.vue";
 import ExpressRfqModal from "@shipment/components/shipment/ExpressRfqModal.vue";
 import CourierNoticeModal from "@shipment/components/shipment/CourierNoticeModal.vue";
-import ShipmentQuoteMenu from "@shipment/components/shipment/overview/ShipmentQuoteMenu.vue";
 import ExpressAwardModal from "@shipment/components/shipment/ExpressAwardModal.vue";
 import PartnerOfferModal from "@shipment/components/shipment/PartnerOfferModal.vue";
 import OfferRepliesModal, {
@@ -1022,6 +851,60 @@ async function onAwbEditSave(newValue: string): Promise<void> {
     savingAwbEdit.value = false;
   }
 }
+
+// ─── Operaciones que lanza la cabecera de la ficha (menú «Más operaciones» y botón de siguiente paso) ───
+const commands = useShipmentCommandsStore();
+const unregisterCommands = commands.register({
+  ldv_print: () => tmwe.printDirect(),
+  ldv_image: () => tmwe.openLabel("image"),
+  ldv_pdf: () => tmwe.openLabel("pdf"),
+  ldv_mail: () => sendLdvMail(),
+  label_print: () => labels.print(),
+  labels_view: () => labels.openDialog(),
+  labels_pdf: () => labels.downloadAll(),
+  labels_share: () => {
+    shareLabelOpen.value = true;
+  },
+  awb_generate: () => awbGen.confirm(Boolean(courierLabel.value)),
+  awb_cancel: () => cancelAtCourier(),
+  awb_reset: () => confirmResetAwb(),
+  shipment_delete: () => {
+    deleteDialogOpen.value = true;
+  },
+  rfq_send: () => {
+    rfqModalOpen.value = true;
+  },
+  rfq_view: () => {
+    rfqRepliesOpen.value = true;
+  },
+  notice_send: () => {
+    noticeModalOpen.value = true;
+  },
+  partner_send: () => {
+    partnerModalOpen.value = true;
+  },
+  partner_view: () => {
+    partnerRepliesOpen.value = true;
+  },
+});
+onBeforeUnmount(unregisterCommands);
+watchEffect(() => {
+  commands.state.awb = awb.value;
+  commands.state.hasCourier = Boolean(courierLabel.value);
+  commands.state.hasFornitore = Number(get("id_fornitore") || 0) > 0;
+  commands.state.rfqTotal = rfqStore.offers.length;
+  commands.state.rfqReplied = rfqReplyCount.value;
+  commands.state.partnerTotal = partnerStore.offers.length;
+  commands.state.partnerReplied = partnerReplyCount.value;
+  commands.state.busy = {
+    ldv_print: tmwe.printing.value,
+    ldv_pdf: tmwe.pdfLoading.value,
+    ldv_mail: sendingLdvMail.value,
+    label_print: labels.printing.value,
+    awb_generate: awbGen.generating.value,
+    awb_cancel: cancelling.value,
+  };
+});
 </script>
 
 <style scoped>

@@ -538,7 +538,24 @@
       "chat": "Chat con partners",
       "requests": "Solicitudes a couriers",
       "requests_pending": "{n} sin respuesta",
-      "visibility": "Visibilidad de partners"
+      "visibility": "Visibilidad de partners",
+      "quotes": "Cotización y avisos"
+    },
+    "ops": {
+      "menu": "Más operaciones",
+      "client": "Cliente",
+      "open_client": "Abrir cliente",
+      "client_shipments": "Expediciones del cliente",
+      "client_invoices": "Facturas del cliente",
+      "documents": "Documentos",
+      "courier": "Con el courier",
+      "verify": "Verificar y facturar",
+      "fix": "Corregir",
+      "needs_awb": "Requiere AWB generado",
+      "already_generated": "AWB ya generado",
+      "notes_chip": "Notas {n}/3",
+      "extras": "Extras",
+      "note_placeholder": "Escribe la nota…"
     }
   },
   "price_lists": {
