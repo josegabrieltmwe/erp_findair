@@ -6,6 +6,7 @@
   <div class="fpage">
     <ShipmentFicha
       mode="page"
+      :navigator="navigator"
       :view-id="routeId"
       @back="goBack"
       @retry="load"
@@ -23,6 +24,9 @@ import { useToastStore } from "@shipment/stores/toast.store";
 import { useUiStore, type ModalName } from "@shipment/stores/ui.store";
 import ShipmentFicha from "@shipment/components/shipment/ficha/ShipmentFicha.vue";
 
+import { useRecordNavigator } from "@shipment/composables/useRecordNavigator";
+import { useRecordShortcuts } from "@shared/detail/useRecordShortcuts";
+
 const route = useRoute();
 const router = useRouter();
 const theme = useTheme();
@@ -34,6 +38,12 @@ const routeId = computed<number | null>(() => {
   const id = Number(route.params.id);
   return Number.isFinite(id) && id > 0 ? id : null;
 });
+
+// Paginador del grupo filtrado (el mismo del modal) y sus atajos de teclado.
+const navigator = useRecordNavigator(
+  computed<number | null>(() => routeId.value),
+);
+useRecordShortcuts(navigator, () => goBackToList());
 
 async function load(): Promise<void> {
   if (routeId.value === null) {
@@ -48,6 +58,14 @@ async function load(): Promise<void> {
   }
 }
 
+/** Esc: al listado con los filtros del grupo, aunque se haya llegado saltando entre registros. */
+function goBackToList(): void {
+  void router.push({
+    name: "shipment-list",
+    query: { ...route.query, restore: "1" },
+  });
+}
+
 /** Vuelve a donde se estaba (listado filtrado incluido); sin historial, al listado. */
 function goBack(): void {
   if (window.history.length > 1) router.back();
@@ -59,6 +77,7 @@ function goBack(): void {
 }
 
 onMounted(() => {
+  void navigator.ensureLoaded(route.query, routeId.value);
   // Paleta de la ficha con el modo que eligió el usuario: entrar en la ficha no cambia claro/oscuro.
   applyThemeMode(theme, "shipmentV2");
   void load();
