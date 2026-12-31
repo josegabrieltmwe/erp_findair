@@ -1,80 +1,14 @@
 <template>
   <section class="card-tmwe">
     <CardHeader
-      icon="mdi-lightning-bolt-outline"
-      :title="t('cargo.azioni.title')"
-    >
-      <!--
-        Acciones avanzadas/peligrosas tras un menú de overflow (⋮): no existen
-        en el legacy y no deben estar a un clic. Hoy: cancelar (soft-delete) el
-        cargo.
-      -->
-      <template #actions>
-        <v-menu location="bottom end">
-          <template #activator="{ props: menuProps }">
-            <button
-              type="button"
-              class="cardh-edit"
-              :title="t('cargo.azioni.more_actions')"
-              v-bind="menuProps"
-            >
-              <v-icon icon="mdi-dots-vertical" size="16" />
-            </button>
-          </template>
-          <v-list density="compact" min-width="220">
-            <v-list-item
-              :title="t('cargo.azioni.cancel_cargo')"
-              :subtitle="t('cargo.azioni.soft_delete')"
-              @click="ui.openModal('cancel_cargo')"
-            >
-              <template #prepend>
-                <v-icon icon="mdi-cancel" size="18" color="error" />
-              </template>
-            </v-list-item>
-          </v-list>
-        </v-menu>
-      </template>
-    </CardHeader>
-
-    <!-- ── Section: operational workflow shortcuts ─────────────────── -->
-    <div class="cardh-sub">
-      <v-icon icon="mdi-progress-check" size="14" />
-      <span>{{ t("cargo.azioni.sec_operational") }}</span>
-    </div>
-    <InfoRow
-      icon="mdi-package-down"
-      :title="t('cargo.azioni.delivery')"
-      :subtitle="deliverySubtitle"
-      :value="deliveryValue"
-      clickable
-      @click="ui.openModal('delivery')"
+      icon="mdi-transit-connection-variant"
+      :title="t('cargo.azioni.sec_eawb')"
     />
-    <InfoRow
-      icon="mdi-tag-multiple"
-      :title="t('cargo.azioni.offers_quote')"
-      :subtitle="offerteSubtitle"
-      :value="offerteValue"
-      clickable
-      @click="ui.openCotizacionModal('client')"
-    />
-    <!-- Visibilidad de partners: movida a la topbar (icono junto al chat,
-         con punto si ya hay partners compartidos), más visible que aquí
-         dentro de la tarjeta "Acciones". -->
-    <!-- "Envíos express vinculados" se promovió a card propia del overview
-         (CargoLinkedExpressBox), con creación in-SPA — ya no es una fila aquí. -->
-
-    <!-- Documents (AWB PDFs + INVIA/SHARE) were consolidated into the single
-         AwbDocsBar inside the MAWB modal ("Docs y HAWB" tab) to remove the
-         duplicated list that also lived here. -->
 
     <!-- ── Section: e-AWB transmission + agency notifications ──────────
       FWB sends the Cargo-XML to the aggregator via the RabbitMQ worker and
       shows the latest FMA state (sandbox by default). The customs-agency
       notify is a non-AWB email workflow grouped here as "transmissions". -->
-    <div class="cardh-sub cardh-sub--spaced">
-      <v-icon icon="mdi-transit-connection-variant" size="14" />
-      <span>{{ t("cargo.azioni.sec_eawb") }}</span>
-    </div>
     <InfoRow
       icon="mdi-send-lock-outline"
       :title="t('cargo.azioni.ewb_send')"
@@ -90,31 +24,13 @@
     </InfoRow>
     <!-- "Notificar agencias de aduanas" retirado: duplicaba el tab "Notificar
          agencias" del modal de Aduanas, accesible desde la card Accesorios. -->
-
-    <!-- ── Section: verification + close-out (destructive) ─────────── -->
-    <div class="cardh-sub cardh-sub--spaced">
-      <v-icon icon="mdi-flag-checkered" size="14" />
-      <span>{{ t("cargo.azioni.sec_closeout") }}</span>
-    </div>
-    <InfoRow
-      icon="mdi-check-decagram-outline"
-      :title="t('cargo.azioni.validate_before_ldv')"
-      :subtitle="t('cargo.azioni.preprint_check')"
-      clickable
-      @click="ui.openModal('validate_ldv')"
-    />
-    <!-- "Cancelar cargo" se movió al menú de overflow (⋮) de la cabecera:
-         no está en el legacy y es destructiva, así que no debe estar a un clic. -->
   </section>
 </template>
 
 <script setup lang="ts">
-import { hasDate } from "@cargo/composables/cargoDates";
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import { storeToRefs } from "pinia";
 import { useCargoStore } from "@cargo/stores/cargo.store";
-import { useUiStore } from "@cargo/stores/ui.store";
 import {
   cargoActionsService,
   type EwbStatus,
@@ -125,8 +41,6 @@ import InfoRow from "@cargo/components/shell/InfoRow.vue";
 
 const { t } = useI18n();
 const store = useCargoStore();
-const { cargo } = storeToRefs(store);
-const ui = useUiStore();
 const toasts = useToastStore();
 
 const cargoId = computed<number | null>(() => {
@@ -223,65 +137,9 @@ async function sendEwb(): Promise<void> {
     await loadEwbStatus();
   }
 }
-
-const deliveryValue = computed<string>(() =>
-  hasDate(cargo.value?.consegna_data) ? "✓" : "—",
-);
-const deliverySubtitle = computed<string>(() => {
-  const s = cargo.value?.consegna_data as string | undefined;
-  if (!hasDate(s)) return t("cargo.azioni.not_delivered");
-  return String(s).slice(0, 16);
-});
-
-const offerteValue = computed<string>(() => {
-  const o = cargo.value?.offerta as string | undefined;
-  switch (o) {
-    case "N":
-      return t("enums.offerta_state.new");
-    case "V":
-      return t("enums.offerta_state.visited");
-    case "A":
-      return t("enums.offerta_state.accepted");
-    case "R":
-      return t("enums.offerta_state.rejected");
-    default:
-      return "—";
-  }
-});
-const offerteSubtitle = computed<string>(() => {
-  const g = cargo.value?.gestione as string | undefined;
-  if (g === "F") return t("cargo.azioni.mgmt_confirmed");
-  if (g === "O") return t("cargo.azioni.mgmt_offline");
-  return t("cargo.azioni.mgmt_new");
-});
 </script>
 
 <style scoped lang="scss">
-/* Sub-header used to label the "Documenti" section inside the card.
-   Tighter and lower-emphasis than the main CardHeader so the section
-   reads as a grouping inside Azioni, not a separate card. */
-.cardh-sub {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 14px 4px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: rgba(var(--v-theme-on-surface), 0.62);
-}
-
-/* Section labels after the first one get a hairline + extra top gap so the
-   groups read as distinct blocks without the noisy full-width dividers that
-   previously separated every single row. */
-.cardh-sub--spaced {
-  margin-top: 6px;
-  padding-top: 12px;
-  border-top: 1px solid
-    rgba(var(--v-border-color), calc(var(--v-border-opacity) * 0.6));
-}
-
 /* Sin línea separadora entre filas individuales (anula el separador global
    .inforow + .inforow de mockup2). Los separadores de SECCIÓN (.cardh-sub--spaced)
    se conservan a propósito: agrupan bloques, no filas. */

@@ -14,29 +14,48 @@
   -->
   <v-menu location="bottom end">
     <template #activator="{ props: menuProps }">
-      <button
-        type="button"
-        class="topbar-iconbtn"
-        :title="t('cargo.cotizacion.title')"
+      <v-btn
         v-bind="menuProps"
+        variant="tonal"
+        size="small"
+        append-icon="mdi-chevron-down"
+        prepend-icon="mdi-message-text-outline"
+        class="position-relative"
+        data-testid="cargo-comm-menu"
       >
-        <v-icon icon="mdi-tag-multiple-outline" size="18" />
-        <!-- Punto de aviso cuando hay RFQ enviadas sin respuesta: el operador
-             ve desde la barra que hay algo pendiente sin abrir nada. -->
-        <!-- Rojo: hay respuestas de aerolínea sin revisar. Verde: solo hay solicitudes sin contestar. -->
+        {{ t("platform.comm.menu") }}
+        <!-- Rojo: respuestas de aerolínea sin revisar o mensajes nuevos. Verde: solo hay solicitudes sin contestar. -->
         <span
-          v-if="toReviewCount || hasPending"
+          v-if="toReviewCount || hasPending || chat.hasUnread"
           class="topbar-iconbtn-dot"
           :style="
-            toReviewCount
+            toReviewCount || chat.hasUnread
               ? { background: 'rgb(var(--v-theme-error))' }
               : undefined
           "
         />
-      </button>
+      </v-btn>
     </template>
 
     <v-list density="compact" min-width="300" class="quote-menu">
+      <v-list-subheader>{{ t("platform.comm.conversation") }}</v-list-subheader>
+      <v-list-item
+        prepend-icon="mdi-chat-outline"
+        :title="t('cargo.header.chat')"
+        data-testid="comm-chat"
+        @click="ui.openChat()"
+      >
+        <template v-if="chat.hasUnread" #append>
+          <v-badge :content="chat.counter?.total ?? 1" color="error" inline />
+        </template>
+      </v-list-item>
+      <v-list-item
+        prepend-icon="mdi-account-multiple-outline"
+        :title="t('cargo.azioni.partner_visibility')"
+        @click="ui.openModal('partners')"
+      />
+
+      <v-divider class="my-1" />
       <v-list-subheader>{{ t("cargo.cotizacion.title") }}</v-list-subheader>
 
       <!-- ── Lado vettori: lo que nos CUESTA ───────────────────────── -->
@@ -117,6 +136,7 @@ import { storeToRefs } from "pinia";
 import { useRoute } from "vue-router";
 import { useUiStore } from "@cargo/stores/ui.store";
 import { useCargoStore } from "@cargo/stores/cargo.store";
+import { useChatStore } from "@cargo/stores/chat.store";
 import { useCargoOffersStore } from "@cargo/stores/cargo_offers.store";
 import {
   offerNeedsReview,
@@ -127,6 +147,7 @@ const { t, locale } = useI18n();
 const ui = useUiStore();
 const store = useCargoOffersStore();
 const cargoStore = useCargoStore();
+const chat = useChatStore();
 const { cargo } = storeToRefs(cargoStore);
 const route = useRoute();
 

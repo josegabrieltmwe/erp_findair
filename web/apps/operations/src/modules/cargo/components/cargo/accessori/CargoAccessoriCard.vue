@@ -1,6 +1,10 @@
 <template>
-  <section class="card-tmwe">
+  <component
+    :is="embedded ? 'div' : 'section'"
+    :class="{ 'card-tmwe': !embedded }"
+  >
     <CardHeader
+      v-if="!embedded"
       icon="mdi-toggle-switch-outline"
       :title="t('cargo.acccompliance.title')"
     >
@@ -55,7 +59,7 @@
         {{ t("shipment.dgr.banner") }}
       </span>
     </div>
-  </section>
+  </component>
 </template>
 
 <script setup lang="ts">
@@ -68,6 +72,11 @@ import { dgrService } from "@cargo/services/dgr.service";
 import type { Cargo } from "@cargo/services/cargo.types";
 
 type AccFlag = "acc_dryice" | "acc_danggoods" | "acc_bancale";
+
+defineProps<{
+  /** Dentro de otra tarjeta (Extras): sin marco ni cabecera propios. */
+  embedded?: boolean;
+}>();
 
 const { t } = useI18n();
 const cargo = useCargoStore();
