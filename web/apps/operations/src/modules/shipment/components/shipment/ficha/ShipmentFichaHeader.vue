@@ -42,6 +42,20 @@
       </v-btn>
 
       <div class="fh-num">#{{ shipment?.id ?? viewId ?? "—" }}</div>
+      <img
+        v-if="shipment?.partner_mark?.logo"
+        class="fh-logo"
+        :src="shipment.partner_mark.logo"
+        :alt="shipment.partner_mark.name"
+        :title="shipment.partner_mark.name"
+        data-testid="ficha-partner-logo"
+      />
+      <span
+        v-else-if="shipment?.partner_mark?.name"
+        class="fh-chip"
+        data-testid="ficha-partner-name"
+        >{{ shipment.partner_mark.name }}</span
+      >
 
       <button class="fh-client" type="button" @click="ui.openModal('cliente')">
         <SelfRegisteredBadge :mark="shipment?.self_registration" />
@@ -449,5 +463,10 @@ const fullPageHref = computed(() => {
 .fh--panel .fh-client {
   flex: 1 1 140px;
   min-width: 0;
+}
+.fh-logo {
+  height: 22px;
+  max-width: 96px;
+  object-fit: contain;
 }
 </style>

@@ -1,21 +1,24 @@
 <template>
-  <div class="cols" :style="{ '--p': String(ui.splitterPct) }">
-    <div class="col">
-      <IndirizziCard />
-      <!-- Medidas y Notas comparten fila con la misma altura; debajo, una sola fila de Extras. -->
-      <div class="pair-row">
-        <MetricsCard />
-        <NoteCard />
+  <div>
+    <ShipmentServiceStrip />
+    <div class="cols" :style="{ '--p': String(ui.splitterPct) }">
+      <div class="col">
+        <IndirizziCard />
+        <!-- Medidas y Notas comparten fila con la misma altura; debajo, una sola fila de Extras. -->
+        <div class="pair-row">
+          <MetricsCard />
+          <NoteCard />
+        </div>
+        <ExtrasCard />
+        <MetadatiCard />
       </div>
-      <ExtrasCard />
-      <MetadatiCard />
-    </div>
-    <Splitter />
-    <div class="col">
-      <ServizioCard />
-      <CostiCard />
-      <ShipmentRelationsCard />
-      <VerificheCard />
+      <Splitter />
+      <div class="col">
+        <ServizioCard />
+        <CostiCard />
+        <ShipmentRelationsCard />
+        <VerificheCard />
+      </div>
     </div>
   </div>
 </template>
@@ -23,6 +26,7 @@
 <script setup lang="ts">
 import { useUiStore } from "@shipment/stores/ui.store";
 import Splitter from "@shipment/components/shell/Splitter.vue";
+import ShipmentServiceStrip from "./ShipmentServiceStrip.vue";
 import IndirizziCard from "./IndirizziCard.vue";
 import MetricsCard from "./MetricsCard.vue";
 import ExtrasCard from "./ExtrasCard.vue";

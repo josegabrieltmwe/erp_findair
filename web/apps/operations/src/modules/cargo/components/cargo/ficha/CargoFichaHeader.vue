@@ -46,6 +46,20 @@
           cargo?.id ?? viewId ?? "—"
         }}
       </div>
+      <img
+        v-if="cargo?.partner_mark?.logo"
+        class="fh-logo"
+        :src="cargo.partner_mark.logo"
+        :alt="cargo.partner_mark.name"
+        :title="cargo.partner_mark.name"
+        data-testid="ficha-partner-logo"
+      />
+      <span
+        v-else-if="cargo?.partner_mark?.name"
+        class="fh-chip"
+        data-testid="ficha-partner-name"
+        >{{ cargo.partner_mark.name }}</span
+      >
 
       <button class="fh-client" type="button" @click="ui.openModal('cliente')">
         <SelfRegisteredBadge :mark="cargo?.self_registration" />
@@ -424,5 +438,18 @@ const fullPageHref = computed(() => {
 }
 .fh-tab-ok {
   color: rgb(var(--v-theme-success));
+}
+.fh-logo {
+  height: 22px;
+  max-width: 96px;
+  object-fit: contain;
+}
+.fh-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 9px;
+  border-radius: 12px;
+  font-size: 12px;
+  background: rgba(var(--v-theme-on-surface), 0.06);
 }
 </style>
