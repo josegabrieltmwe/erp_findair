@@ -555,7 +555,14 @@
       "already_generated": "AWB already generated",
       "notes_chip": "Notes {n}/3",
       "extras": "Extras",
-      "note_placeholder": "Write the note…"
+      "note_placeholder": "Write the note…",
+      "flight": "Flight",
+      "client_cargos": "Customer's cargos",
+      "flights": "Flights and legs",
+      "mawb": "MAWB",
+      "hawb": "HAWB",
+      "handler": "Handler",
+      "consolidation": "Consolidation"
     }
   },
   "price_lists": {
