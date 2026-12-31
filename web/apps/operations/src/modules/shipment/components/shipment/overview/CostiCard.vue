@@ -148,6 +148,7 @@
 </template>
 
 <script setup lang="ts">
+import { shipmentBillUrl } from "@shipment/utils/billUrl";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { storeToRefs } from "pinia";
@@ -185,21 +186,12 @@ const canBill = computed<boolean>(() => {
   const a2 = Number(get<string | number>("id_fattura_a2") ?? 0);
   return a1 === 0 || a2 === 0;
 });
-const billUrl = computed<string>(() => {
-  // Ruta de la SPA (router en "/"), no del BFF: `window.__TMWE_SHIPMENT__.basePath`
-  // es el prefijo de las llamadas JSON (/bff/v1) y nunca el de esta app montada
-  // en la raíz, así que reusarlo aquí abría `/bff/v1/invoicing` (404 del BFF,
-  // que no tiene esa ruta) en vez de `/invoicing` (la página real).
-  const client = Number(get<string | number>("id_cliente") ?? 0);
-  const shipId = Number(get<string | number>("id") ?? 0);
-  const qs = new URLSearchParams({ new: "1" });
-  if (client > 0) qs.set("client", String(client));
-  if (shipId > 0) {
-    qs.set("shipment", String(shipId));
-    qs.set("tipo", "express");
-  }
-  return `/invoicing?${qs.toString()}`;
-});
+const billUrl = computed<string>(() =>
+  shipmentBillUrl(
+    Number(get<string | number>("id_cliente") ?? 0),
+    Number(get<string | number>("id") ?? 0),
+  ),
+);
 
 async function toggleLock(
   field: "carico_lk" | "costo_previsto_lk",

@@ -523,6 +523,14 @@
       "call": "Anrufen",
       "recipient": "Empfänger",
       "sender": "Absender"
+    },
+    "next_step": {
+      "check": "Als geprüft markieren",
+      "generate_awb": "AWB erstellen",
+      "print_label": "Etikett drucken",
+      "track": "Sendung verfolgen",
+      "invoice": "Abrechnen",
+      "checked": "Sendung als geprüft markiert"
     }
   },
   "sections": {

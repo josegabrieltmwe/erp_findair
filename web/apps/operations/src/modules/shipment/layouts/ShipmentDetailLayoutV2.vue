@@ -32,7 +32,9 @@
           </span>
           <SelfRegisteredBadge :mark="shipment?.self_registration" />
           <span class="hclient-txt">
-            <span class="hclient-name" :title="clientName">{{ clientName }}</span>
+            <span class="hclient-name" :title="clientName">{{
+              clientName
+            }}</span>
             <span class="hclient-sub">{{ clientSubtitle }}</span>
           </span>
           <v-icon icon="mdi-pencil-outline" class="hclient-edit" />
@@ -60,6 +62,9 @@
              sola (navigator.total === 0) cuando no se llegó desde una
              lista filtrada. -->
         <RecordNavigator />
+
+        <!-- Siguiente paso según el estado de la ficha (controlar, AWB, etiqueta, tracking, facturar). -->
+        <ShipmentNextStep />
 
         <!-- Comunicación agrupada: una fila por persona con WhatsApp, e-mail y llamada
              (los datos salen de las direcciones de la ficha). El chat con partners
@@ -180,6 +185,7 @@ import { useExpressOffersStore } from "@shipment/stores/express_offers.store";
 import { usePartnerOffersStore } from "@shipment/stores/partner_offers.store";
 import { useRecordNavigator } from "@shipment/composables/useRecordNavigator";
 import SelfRegisteredBadge from "@shared/listing/SelfRegisteredBadge.vue";
+import ShipmentNextStep from "@shipment/components/shell/ShipmentNextStep.vue";
 import MiniStatusBar from "@shipment/components/shell/MiniStatusBar.vue";
 import CargoParentChip from "@shipment/components/shipment/relations/CargoParentChip.vue";
 import RecordNavigator from "@shipment/components/shell/RecordNavigator.vue";
@@ -278,7 +284,9 @@ const chatButtonTitle = computed<string>(() => {
 });
 
 const clientName = computed<string>(
-  () => (shipment.value?.cliente as string | undefined) || `${t("shipment.client_header.client")} —`,
+  () =>
+    (shipment.value?.cliente as string | undefined) ||
+    `${t("shipment.client_header.client")} —`,
 );
 
 const clientSubtitle = computed<string>(() => {

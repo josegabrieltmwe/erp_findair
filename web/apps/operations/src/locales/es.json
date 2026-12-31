@@ -523,6 +523,14 @@
       "call": "Llamar",
       "recipient": "Destinatario",
       "sender": "Remitente"
+    },
+    "next_step": {
+      "check": "Marcar controlada",
+      "generate_awb": "Generar AWB",
+      "print_label": "Imprimir etiqueta",
+      "track": "Seguir el tracking",
+      "invoice": "Facturar",
+      "checked": "Expedición marcada como controlada"
     }
   },
   "price_lists": {

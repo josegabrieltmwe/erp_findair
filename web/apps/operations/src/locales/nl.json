@@ -523,6 +523,14 @@
       "call": "Bellen",
       "recipient": "Ontvanger",
       "sender": "Afzender"
+    },
+    "next_step": {
+      "check": "Markeren als gecontroleerd",
+      "generate_awb": "AWB aanmaken",
+      "print_label": "Label printen",
+      "track": "Tracking volgen",
+      "invoice": "Factureren",
+      "checked": "Zending gemarkeerd als gecontroleerd"
     }
   },
   "sections": {

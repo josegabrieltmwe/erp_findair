@@ -523,6 +523,14 @@
       "call": "Chiama",
       "recipient": "Destinatario",
       "sender": "Mittente"
+    },
+    "next_step": {
+      "check": "Segna controllata",
+      "generate_awb": "Genera AWB",
+      "print_label": "Stampa etichetta",
+      "track": "Segui il tracking",
+      "invoice": "Fattura",
+      "checked": "Spedizione segnata come controllata"
     }
   },
   "price_lists": {
