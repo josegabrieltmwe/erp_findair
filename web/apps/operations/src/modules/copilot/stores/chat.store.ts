@@ -81,6 +81,8 @@ export interface SendContext {
   selectedIds?: number[];
   /** Colas de «Hoy» que esta sesión puede abrir. */
   queues?: string[];
+  /** Ids de las filas visibles en la cola abierta. */
+  queueRows?: number[];
   /** Router used to materialize `actions[]` by route name. */
   router?: ActionRouter;
 }
@@ -267,6 +269,7 @@ export const useChatStore = defineStore("copilotChat", () => {
     if (ctx.currentRoute) context.current_route = ctx.currentRoute;
     if (ctx.selectedIds?.length) context.selected_ids = ctx.selectedIds;
     if (ctx.queues?.length) context.queues = ctx.queues;
+    if (ctx.queueRows?.length) context.queue_rows = ctx.queueRows;
 
     try {
       const first = await http<CopilotChatResponse | CopilotChatQueued>(

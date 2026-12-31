@@ -15,6 +15,8 @@ export const copilotPending = ref(0);
 export const copilotSelection = ref<{ route: string; ids: number[] }>({ route: '', ids: [] });
 /** Filas que el copiloto pide marcar en la cola abierta; las consume esa cola. */
 export const copilotSelectRequest = ref<number[] | null>(null);
+/** Filas visibles en la cola abierta, en su orden (solo ids); las publica la cola que permite marcar. */
+export const copilotQueueRows = ref<number[]>([]);
 /** Sube cada vez que una acción confirmada cambia datos. */
 export const copilotDataVersion = ref(0);
 
