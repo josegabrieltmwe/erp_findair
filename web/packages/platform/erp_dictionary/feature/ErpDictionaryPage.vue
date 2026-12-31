@@ -205,7 +205,7 @@ const page = ref(1);
 
 const rows = ref<ErpDictionaryEntry[]>([]);
 const total = ref(0);
-const perPage = ref(30);
+const perPage = ref(25);
 const loading = ref(false);
 const error = ref<string | null>(null);
 const saving = ref(false);
