@@ -460,11 +460,10 @@
         v-if="awb && !isReadonly"
         variant="text"
         size="x-small"
-        :icon="resettingInline ? undefined : 'mdi-close-circle-outline'"
-        :loading="resettingInline"
+        icon="mdi-close-circle-outline"
         class="srv-row__action"
         :title="t('shipment.awb.reset_awb')"
-        @click.stop="onResetAwb"
+        @click.stop="confirmResetAwb"
       />
     </div>
 
@@ -846,19 +845,6 @@ async function copyText(value: string | null): Promise<void> {
 
 function copyAwb(): void {
   void copyText(awb.value);
-}
-
-const resettingInline = ref(false);
-
-async function onResetAwb(): Promise<void> {
-  if (resettingInline.value) return;
-  resettingInline.value = true;
-  try {
-    await store.update({ AWB_forn: "" });
-    toasts.push("success", t("shipment.awb.toast_awb_reset"));
-  } finally {
-    resettingInline.value = false;
-  }
 }
 
 // ─── TMWE internal LDV (ajax_tmwe_label) ────────────────────────

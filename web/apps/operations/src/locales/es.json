@@ -513,6 +513,16 @@
       "info": "Información del tipo de cambio",
       "note": "Importes aproximados: 1 EUR = {rate} {code} (tasa del {date}). Las facturas y los pagos siguen en la moneda original.",
       "error": "Esta moneda no está disponible ahora."
+    },
+    "contact": {
+      "menu": "Contactar",
+      "hint": "Elige a quién y por qué canal",
+      "missing": "falta el dato",
+      "whatsapp": "WhatsApp",
+      "email": "E-mail",
+      "call": "Llamar",
+      "recipient": "Destinatario",
+      "sender": "Remitente"
     }
   },
   "price_lists": {

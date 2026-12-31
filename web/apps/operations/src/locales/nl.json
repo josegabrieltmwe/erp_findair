@@ -513,6 +513,16 @@
       "info": "Informatie over de wisselkoers",
       "note": "Indicatieve bedragen: 1 EUR = {rate} {code} (koers van {date}). Facturen en betalingen blijven in de oorspronkelijke valuta.",
       "error": "Deze valuta is op dit moment niet beschikbaar."
+    },
+    "contact": {
+      "menu": "Contact",
+      "hint": "Kies wie en via welk kanaal",
+      "missing": "gegeven ontbreekt",
+      "whatsapp": "WhatsApp",
+      "email": "E-mail",
+      "call": "Bellen",
+      "recipient": "Ontvanger",
+      "sender": "Afzender"
     }
   },
   "sections": {
