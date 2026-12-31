@@ -49,6 +49,8 @@ interface ApiListResponse {
 }
 
 const PAGE_SIZE = 50;
+/** Páginas extra que se piden como máximo para localizar el registro abierto. */
+const MAX_EXTRA_PAGES = 20;
 
 const cache = ref<CargoListItem[]>([]);
 const totalAvailable = ref<number>(0);
@@ -164,9 +166,13 @@ async function prefetchNextPage(): Promise<void> {
 
 /** Mirror of the shipment navigator's `ensureRecordLoaded` — see its comment. */
 async function ensureRecordLoaded(id: number | string): Promise<void> {
+  // Tope: un registro lejano del primer bloque no debe disparar cientos de peticiones; pasado el tope el
+  // paginador queda apagado para ese registro.
+  let extraPages = 0;
   while (
     !cache.value.some((r) => String(r.id) === String(id)) &&
-    cache.value.length < totalAvailable.value
+    cache.value.length < totalAvailable.value &&
+    extraPages++ < MAX_EXTRA_PAGES
   ) {
     const before = cache.value.length;
     await prefetchNextPage();

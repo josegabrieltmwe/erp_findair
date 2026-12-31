@@ -6,7 +6,17 @@
   >
     <!-- Línea 1: identidad. Anterior / siguiente (modal) o volver (página), número, cliente, operaciones y cerrar. -->
     <div class="fh-l1">
-      <div v-if="mode === 'modal' && navigator" class="fh-nav">
+      <v-btn
+        v-if="mode === 'page'"
+        size="small"
+        variant="text"
+        prepend-icon="mdi-chevron-left"
+        data-testid="ficha-back"
+        @click="$emit('back')"
+      >
+        {{ t("platform.records.back_to_list") }}
+      </v-btn>
+      <div v-if="mode !== 'panel' && navigator" class="fh-nav">
         <v-btn
           icon="mdi-chevron-left"
           size="small"
@@ -30,16 +40,6 @@
           @click="navigator.goNext()"
         />
       </div>
-      <v-btn
-        v-else-if="mode === 'page'"
-        size="small"
-        variant="text"
-        prepend-icon="mdi-chevron-left"
-        data-testid="ficha-back"
-        @click="$emit('back')"
-      >
-        {{ t("platform.records.back_to_list") }}
-      </v-btn>
 
       <div class="fh-num">#{{ shipment?.id ?? viewId ?? "—" }}</div>
       <img

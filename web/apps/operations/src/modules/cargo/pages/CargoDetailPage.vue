@@ -4,7 +4,13 @@
     (CargoFicha). «Volver al listado» regresa a donde se estaba.
   -->
   <div class="fpage">
-    <CargoFicha mode="page" :view-id="routeId" @back="goBack" @retry="load" />
+    <CargoFicha
+      mode="page"
+      :navigator="navigator"
+      :view-id="routeId"
+      @back="goBack"
+      @retry="load"
+    />
   </div>
 </template>
 
@@ -16,6 +22,9 @@ import { applyThemeMode } from "@shared/platform/themeMode";
 import { useCargoStore } from "@cargo/stores/cargo.store";
 import CargoFicha from "@cargo/components/cargo/ficha/CargoFicha.vue";
 
+import { useRecordNavigator } from "@cargo/composables/useRecordNavigator";
+import { useRecordShortcuts } from "@shared/detail/useRecordShortcuts";
+
 const route = useRoute();
 const router = useRouter();
 const theme = useTheme();
@@ -26,10 +35,24 @@ const routeId = computed<number | null>(() => {
   return Number.isFinite(id) && id > 0 ? id : null;
 });
 
+// Paginador del grupo filtrado (el mismo del modal) y sus atajos de teclado.
+const navigator = useRecordNavigator(
+  computed<number | null>(() => routeId.value),
+);
+useRecordShortcuts(navigator, () => goBackToList());
+
 async function load(): Promise<void> {
   if (routeId.value === null) return;
   store.error = null;
   await store.load(routeId.value);
+}
+
+/** Esc: al listado con los filtros del grupo, aunque se haya llegado saltando entre registros. */
+function goBackToList(): void {
+  void router.push({
+    name: "cargo-list",
+    query: { ...route.query, restore: "1" },
+  });
 }
 
 /** Vuelve a donde se estaba (listado filtrado incluido); sin historial, al listado. */
@@ -43,6 +66,7 @@ function goBack(): void {
 }
 
 onMounted(() => {
+  void navigator.ensureLoaded(route.query, routeId.value);
   // Paleta de la ficha con el modo que eligió el usuario: entrar en la ficha no cambia claro/oscuro.
   applyThemeMode(theme, "shipmentV2");
   void load();
