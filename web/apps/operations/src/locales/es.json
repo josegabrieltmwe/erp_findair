@@ -564,6 +564,14 @@
       "handler": "Handler",
       "consolidation": "Consolidación",
       "notes": "Notas"
+    },
+    "legs": {
+      "label": "Tramos creados",
+      "any": "Con recogida o entrega",
+      "pickup": "Con recogida",
+      "delivery": "Con entrega",
+      "both": "Con recogida y entrega",
+      "none": "Sin tramos"
     }
   },
   "price_lists": {

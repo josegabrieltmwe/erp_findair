@@ -182,6 +182,16 @@
         variant="outlined"
       />
       <v-select
+        v-model="local.legs"
+        :items="legsOptions"
+        :label="t('platform.legs.label')"
+        density="comfortable"
+        hide-details
+        clearable
+        variant="outlined"
+        data-testid="filter-legs"
+      />
+      <v-select
         v-model="local.archiviata"
         :items="archivedOptions"
         :label="t('filters.fields.archived')"
@@ -315,6 +325,7 @@ import {
   ARCHIVIATA_OPTIONS,
   INCOMPLETE_OPTIONS,
   CONSEGNA_FIRMA_OPTIONS,
+  LEGS_OPTIONS,
   CONTROLLATA_OPTIONS,
   GESTIONE_OPTIONS,
   LOCATION_SCOPE_OPTIONS,
@@ -360,6 +371,7 @@ interface LocalState {
   archiviata: string;
   incomplete: string;
   consegna_firma: string;
+  legs: string;
   peso_da: string;
   peso_a: string;
   pesor: string;
@@ -395,6 +407,7 @@ function snapshotLocal(): LocalState {
     archiviata: state.value.archiviata,
     incomplete: state.value.incomplete,
     consegna_firma: state.value.consegna_firma,
+    legs: state.value.legs,
     peso_da: state.value.peso_da,
     peso_a: state.value.peso_a,
     pesor: state.value.pesor,
@@ -436,6 +449,7 @@ const GROUP_FIELDS: Record<string, Array<keyof LocalState>> = {
     "archiviata",
     "incomplete",
     "consegna_firma",
+    "legs",
   ],
   cargo: ["tipo_merce", "vettore_tipo", "cargo_dazi"],
   weight: ["peso_da", "peso_a", "pesor"],
@@ -577,6 +591,7 @@ const controllataOptions = computed(() =>
 const consegnaFirmaOptions = computed(() =>
   toSelectItems(CONSEGNA_FIRMA_OPTIONS, t),
 );
+const legsOptions = computed(() => toSelectItems(LEGS_OPTIONS, t));
 const archivedOptions = computed(() => toSelectItems(ARCHIVIATA_OPTIONS, t));
 const incompleteOptions = computed(() => toSelectItems(INCOMPLETE_OPTIONS, t));
 const tipoMerceOptions = computed(() => toSelectItems(TIPO_MERCE_OPTIONS, t));
@@ -626,6 +641,7 @@ function localAsState(): Record<string, unknown> {
     archiviata: local.value.archiviata || "",
     incomplete: local.value.incomplete || "",
     consegna_firma: local.value.consegna_firma || "",
+    legs: local.value.legs || "",
     peso_da: local.value.peso_da || "",
     peso_a: local.value.peso_a || "",
     pesor: local.value.pesor || "",

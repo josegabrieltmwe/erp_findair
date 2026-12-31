@@ -543,6 +543,8 @@ export interface CargoListQuery {
   /** S = solo incompletos (faltan datos para facturar); N = solo completos. Sin valor no filtra. */
   incomplete?: "S" | "N";
   consegna_firma?: "S" | "N";
+  /** Tramos creados (recogida / entrega enlazadas). */
+  legs?: "any" | "pickup" | "delivery" | "both" | "none";
   peso_da?: number | string;
   peso_a?: number | string;
   /** Cargo chargeable-weight column — `pesor` (NOT `peso_tassato`). */

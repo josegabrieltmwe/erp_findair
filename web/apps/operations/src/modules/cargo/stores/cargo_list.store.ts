@@ -85,6 +85,8 @@ export interface CargoListUrlState {
   /** Completitud: 'S' = solo incompletos, 'N' = solo completos, '' = todos. Backend: `incomplete`. */
   incomplete: string;
   consegna_firma: string;
+  /** Tramos creados: any | pickup | delivery | both | none, '' = todos. Backend: `legs`. */
+  legs: string;
   peso_da: string;
   peso_a: string;
   pesor: string; // chargeable weight column on cargo (NOT peso_tassato)
@@ -136,6 +138,7 @@ export const CARGO_LIST_DEFAULTS: CargoListUrlState = {
   archiviata: "",
   incomplete: "",
   consegna_firma: "",
+  legs: "",
   peso_da: "",
   peso_a: "",
   pesor: "",
@@ -173,6 +176,7 @@ export const CARGO_FILTER_KEYS: ReadonlyArray<keyof CargoListUrlState> = [
   "archiviata",
   "incomplete",
   "consegna_firma",
+  "legs",
   "peso_da",
   "peso_a",
   "pesor",
@@ -284,6 +288,7 @@ export function parseCargoListQuery(
     incomplete:
       q.incomplete === "S" || q.incomplete === "N" ? q.incomplete : "",
     consegna_firma: asString(q.consegna_firma),
+    legs: asString(q.legs),
     peso_da: asString(q.peso_da),
     peso_a: asString(q.peso_a),
     pesor: asString(q.pesor),
@@ -380,6 +385,7 @@ export function buildCargoListQuery(s: CargoListUrlState): CargoListQuery {
     incomplete: (s.incomplete || undefined) as CargoListQuery["incomplete"],
     consegna_firma: (s.consegna_firma ||
       undefined) as CargoListQuery["consegna_firma"],
+    legs: (s.legs || undefined) as CargoListQuery["legs"],
     peso_da: s.peso_da || undefined,
     peso_a: s.peso_a || undefined,
     pesor: s.pesor || undefined,

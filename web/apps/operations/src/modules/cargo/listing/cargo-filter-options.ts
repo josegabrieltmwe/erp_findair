@@ -35,6 +35,15 @@ export const CONSEGNA_FIRMA_OPTIONS: readonly FilterOptionDef[] = [
   { value: "N", key: "enums.delivered.no" },
 ];
 
+/** Tramos terrestres ya creados: expedición de recogida y/o de entrega enlazadas al cargo. */
+export const LEGS_OPTIONS: readonly FilterOptionDef[] = [
+  { value: "any", key: "platform.legs.any" },
+  { value: "pickup", key: "platform.legs.pickup" },
+  { value: "delivery", key: "platform.legs.delivery" },
+  { value: "both", key: "platform.legs.both" },
+  { value: "none", key: "platform.legs.none" },
+];
+
 export const ARCHIVIATA_OPTIONS: readonly FilterOptionDef[] = [
   { value: "S", key: "enums.archived.yes" },
   { value: "N", key: "enums.archived.no" },
@@ -68,6 +77,7 @@ export const CARGO_FILTER_OPTIONS: Readonly<
   offerta: OFFERTA_OPTIONS,
   controllata: CONTROLLATA_OPTIONS,
   consegna_firma: CONSEGNA_FIRMA_OPTIONS,
+  legs: LEGS_OPTIONS,
   archiviata: ARCHIVIATA_OPTIONS,
   incomplete: INCOMPLETE_OPTIONS,
   tipo_merce: TIPO_MERCE_OPTIONS,
