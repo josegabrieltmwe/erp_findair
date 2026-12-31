@@ -573,8 +573,13 @@
         "tab_pickup": "Ophaling",
         "tab_cargo": "Cargo",
         "tab_delivery": "Levering",
-        "tab_back": "Terug naar cargo"
-      }
+        "tab_back": "Terug naar cargo",
+        "strip_flight": "Vlucht"
+      },
+      "intervene": "Ingrijpen",
+      "intervene_chat": "Chat",
+      "intervene_client_offer": "Klantofferte",
+      "intervene_carriers": "Tarieven opvragen"
     },
     "legs": {
       "label": "Aangemaakte trajecten",

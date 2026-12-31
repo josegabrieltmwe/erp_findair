@@ -573,8 +573,13 @@
         "tab_pickup": "Recogida",
         "tab_cargo": "Cargo",
         "tab_delivery": "Entrega",
-        "tab_back": "Volver al cargo"
-      }
+        "tab_back": "Volver al cargo",
+        "strip_flight": "Vuelo"
+      },
+      "intervene": "Intervenir",
+      "intervene_chat": "Chat",
+      "intervene_client_offer": "Oferta al cliente",
+      "intervene_carriers": "Pedir tarifas"
     },
     "legs": {
       "label": "Tramos creados",

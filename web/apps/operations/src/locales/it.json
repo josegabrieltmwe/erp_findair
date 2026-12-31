@@ -573,8 +573,13 @@
         "tab_pickup": "Ritiro",
         "tab_cargo": "Cargo",
         "tab_delivery": "Consegna",
-        "tab_back": "Torna al cargo"
-      }
+        "tab_back": "Torna al cargo",
+        "strip_flight": "Volo"
+      },
+      "intervene": "Intervieni",
+      "intervene_chat": "Chat",
+      "intervene_client_offer": "Offerta al cliente",
+      "intervene_carriers": "Richiedi tariffe"
     },
     "legs": {
       "label": "Tratte create",
