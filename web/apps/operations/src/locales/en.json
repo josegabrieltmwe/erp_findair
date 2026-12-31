@@ -523,6 +523,14 @@
       "call": "Call",
       "recipient": "Recipient",
       "sender": "Sender"
+    },
+    "next_step": {
+      "check": "Mark as checked",
+      "generate_awb": "Generate AWB",
+      "print_label": "Print label",
+      "track": "Follow tracking",
+      "invoice": "Invoice",
+      "checked": "Shipment marked as checked"
     }
   },
   "price_lists": {

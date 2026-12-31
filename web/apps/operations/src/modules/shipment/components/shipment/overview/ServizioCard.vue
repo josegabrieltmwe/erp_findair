@@ -211,6 +211,7 @@
             "
             append-icon="mdi-chevron-down"
             class="srv-row__print"
+            data-testid="awb-docs-btn"
             :title="t('shipment.awb.menu_button')"
           >
             {{
