@@ -48,7 +48,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import {
   useCopilotDialog,
@@ -74,12 +74,26 @@ import ShipmentModals from "@shipment/components/shipment/modals/ShipmentModals.
 import ShipmentLdvDialog from "@shipment/components/shipment/ShipmentLdvDialog.vue";
 
 const props = defineProps<{
-  mode: "modal" | "page";
+  /** modal: sobre el listado · page: página en blanco · panel: columna lateral (cockpit), sin paginador propio. */
+  mode: "modal" | "page" | "panel";
   /** Id que se quiere ver: mientras el store aún tiene el registro anterior no se pinta su contenido. */
   viewId: number | null;
   navigator?: ReturnType<typeof useRecordNavigator>;
 }>();
-defineEmits<{ (e: "close"): void; (e: "back"): void; (e: "retry"): void }>();
+const emit = defineEmits<{
+  (e: "close"): void;
+  (e: "back"): void;
+  (e: "retry"): void;
+  /** El registro se recargó tras un cambio (guardado, estado…): quien tenga una cola o un listado debe releerlo. */
+  (e: "changed"): void;
+}>();
+
+watch(
+  () => store.shipment,
+  (next, prev) => {
+    if (next && prev && Number(next.id) === Number(prev.id)) emit("changed");
+  },
+);
 
 const { t } = useI18n();
 const store = useShipmentStore();

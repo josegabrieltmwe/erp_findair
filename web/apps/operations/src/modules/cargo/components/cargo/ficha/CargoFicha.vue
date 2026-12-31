@@ -47,7 +47,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useCopilotRefresh } from "@shared/platform/copilotDock";
 import DetailLoadState from "@shared/detail/DetailLoadState.vue";
@@ -69,11 +69,25 @@ import CargoModals from "@cargo/components/cargo/modals/CargoModals.vue";
 import PdfLoadingOverlay from "@cargo/components/cargo/PdfLoadingOverlay.vue";
 
 const props = defineProps<{
-  mode: "modal" | "page";
+  /** modal: sobre el listado · page: página en blanco · panel: columna lateral (cockpit), sin paginador propio. */
+  mode: "modal" | "page" | "panel";
   viewId: number | null;
   navigator?: ReturnType<typeof useRecordNavigator>;
 }>();
-defineEmits<{ (e: "close"): void; (e: "back"): void; (e: "retry"): void }>();
+const emit = defineEmits<{
+  (e: "close"): void;
+  (e: "back"): void;
+  (e: "retry"): void;
+  /** El registro se recargó tras un cambio (guardado, estado…): quien tenga una cola o un listado debe releerlo. */
+  (e: "changed"): void;
+}>();
+
+watch(
+  () => store.cargo,
+  (next, prev) => {
+    if (next && prev && Number(next.id) === Number(prev.id)) emit("changed");
+  },
+);
 
 const { t } = useI18n();
 const store = useCargoStore();

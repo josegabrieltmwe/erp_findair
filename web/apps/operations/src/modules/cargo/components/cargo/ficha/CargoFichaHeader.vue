@@ -1,5 +1,9 @@
 <template>
-  <div class="fh" data-testid="cargo-ficha-header">
+  <div
+    class="fh"
+    :class="{ 'fh--panel': mode === 'panel' }"
+    data-testid="cargo-ficha-header"
+  >
     <!-- Línea 1: identidad. -->
     <div class="fh-l1">
       <div v-if="mode === 'modal' && navigator" class="fh-nav">
@@ -50,9 +54,15 @@
         <v-icon icon="mdi-pencil-outline" size="14" class="fh-client-edit" />
       </button>
 
+      <FichaRouteStrip
+        :from="routeFrom"
+        :to="routeTo"
+        :progress="routeProgress"
+      />
+
       <v-spacer />
       <CargoOperationsMenu />
-      <template v-if="mode === 'modal'">
+      <template v-if="mode !== 'page'">
         <v-btn
           :href="fullPageHref"
           target="_blank"
@@ -80,9 +90,6 @@
         <button type="button" class="fh-sub" @click="ui.openModal('flights')">
           {{ subtitle || t("shipment.header.set_dates") }}
         </button>
-        <span v-if="routeLabel" class="fh-route"
-          ><v-icon icon="mdi-map-marker-path" size="14" />{{ routeLabel }}</span
-        >
         <BookingStatusBadge />
         <RatePendingBadge />
         <CargoOwnerChip v-if="sameRecord" />
@@ -103,7 +110,10 @@ import { useI18n } from "vue-i18n";
 import { storeToRefs } from "pinia";
 import { useRoute, useRouter } from "vue-router";
 import SelfRegisteredBadge from "@shared/listing/SelfRegisteredBadge.vue";
+import FichaRouteStrip from "@shared/detail/FichaRouteStrip.vue";
 import { cleanAirport } from "@cargo/utils/airport";
+import { countryFlagEmoji, iataFlagEmoji } from "@cargo/utils/country";
+import { useCargoLifecycle } from "@cargo/composables/useCargoLifecycle";
 import { cargoDateLabel } from "@cargo/composables/cargoDates";
 import { useCargoStore } from "@cargo/stores/cargo.store";
 import { useUiStore } from "@cargo/stores/ui.store";
@@ -118,7 +128,7 @@ import BookingStatusBadge from "@cargo/components/cargo/booking/BookingStatusBad
 import RatePendingBadge from "@cargo/components/cargo/booking/RatePendingBadge.vue";
 
 const props = defineProps<{
-  mode: "modal" | "page";
+  mode: "modal" | "page" | "panel";
   viewId: number | null;
   navigator?: ReturnType<typeof useRecordNavigator>;
 }>();
@@ -160,14 +170,32 @@ const subtitle = computed<string>(() => {
   return label ? t("cargo.header.date_of", { date: label }) : "";
 });
 /** Ruta aérea «MXP → MAD» con los aeropuertos del cargo, si vienen en el registro. */
-const routeLabel = computed<string>(() => {
-  const o =
+/** Extremo de la ruta: «🇮🇹 MXP» (aeropuerto, con la bandera del aeropuerto o, si no, la de la dirección). */
+function routeEnd(code: string, iso: string | null | undefined): string {
+  if (!code) return "";
+  const flag = iataFlagEmoji(code) || countryFlagEmoji(iso);
+  return flag ? `${flag} ${code}` : code;
+}
+const routeFrom = computed<string>(() =>
+  routeEnd(
     cleanAirport(cargo.value?.terminal_part) ||
-    cleanAirport(pickup.value?.dhl_airport);
-  const d =
+      cleanAirport(pickup.value?.dhl_airport),
+    pickup.value?.id_paese_iso,
+  ),
+);
+const routeTo = computed<string>(() =>
+  routeEnd(
     cleanAirport(cargo.value?.terminal_dest) ||
-    cleanAirport(destination.value?.dhl_airport);
-  return o || d ? `${o || "—"} → ${d || "—"}` : "";
+      cleanAirport(destination.value?.dhl_airport),
+    destination.value?.id_paese_iso,
+  ),
+);
+/** Avance del ciclo de vida: pasos hechos sobre los que hay. */
+const { segments } = useCargoLifecycle();
+const routeProgress = computed<number>(() => {
+  const n = segments.value.length;
+  if (n < 2) return 0;
+  return segments.value.filter((x) => x === "done").length / (n - 1);
 });
 const fullPageHref = computed(() => {
   if (!props.viewId) return undefined;
@@ -283,11 +311,15 @@ const fullPageHref = computed(() => {
 .fh-sub:hover {
   color: rgb(var(--v-theme-primary));
 }
-.fh-route {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 12.5px;
-  color: rgb(var(--v-theme-on-surface-variant));
+/* Panel lateral (~480 px): las dos líneas se parten en filas en vez de desbordar. */
+.fh--panel .fh-l1,
+.fh--panel .fh-l2,
+.fh--panel .fh-ctx,
+.fh--panel .fh-actions {
+  flex-wrap: wrap;
+}
+.fh--panel .fh-client {
+  flex: 1 1 140px;
+  min-width: 0;
 }
 </style>
