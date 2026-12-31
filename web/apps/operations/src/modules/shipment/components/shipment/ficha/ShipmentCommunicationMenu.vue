@@ -8,6 +8,7 @@
     :recipients="recipients"
     :label="t('platform.comm.menu')"
     :badge="unread"
+    :dot="rfqPending + partnerPending > 0"
     data-testid="comm-menu"
   >
     <template #extra="{ close }">
@@ -25,9 +26,16 @@
       <v-list-item
         prepend-icon="mdi-account-multiple-outline"
         :title="t('platform.comm.visibility')"
+        :subtitle="
+          sharedPartners ? t('platform.comm.shared_partners') : undefined
+        "
         data-testid="comm-visibility"
         @click="run(close, () => ui.openModal('partners'))"
-      />
+      >
+        <template v-if="sharedPartners" #append>
+          <v-badge dot color="success" inline />
+        </template>
+      </v-list-item>
 
       <v-divider class="my-1" />
       <v-list-subheader>{{ t("platform.comm.quotes") }}</v-list-subheader>
@@ -41,8 +49,11 @@
         prepend-icon="mdi-inbox-arrow-down-outline"
         :title="t('shipment.rfq.view_replies')"
         :subtitle="
-          rfqPending
-            ? t('platform.comm.requests_pending', { n: rfqPending })
+          state.rfqTotal
+            ? t('platform.comm.requests_summary', {
+                r: state.rfqReplied,
+                n: state.rfqTotal,
+              })
             : undefined
         "
         :disabled="state.rfqTotal === 0"
@@ -63,8 +74,11 @@
         prepend-icon="mdi-inbox-arrow-down-outline"
         :title="t('shipment.partner_offer.view_replies')"
         :subtitle="
-          partnerPending
-            ? t('platform.comm.requests_pending', { n: partnerPending })
+          state.partnerTotal
+            ? t('platform.comm.requests_summary', {
+                r: state.partnerReplied,
+                n: state.partnerTotal,
+              })
             : undefined
         "
         :disabled="state.partnerTotal === 0"
@@ -75,8 +89,7 @@
       <v-list-item
         prepend-icon="mdi-email-arrow-right-outline"
         :title="t('shipment.awb.ldv_send_mail')"
-        :subtitle="state.awb ? undefined : t('platform.ops.needs_awb')"
-        :disabled="!state.awb || state.busy.ldv_mail === true"
+        :disabled="state.busy.ldv_mail === true"
         @click="cmd(close, 'ldv_mail')"
       />
     </template>
@@ -91,6 +104,7 @@ import ContactMenu, {
 } from "@shared/detail/ContactMenu.vue";
 import { useUiStore } from "@shipment/stores/ui.store";
 import { useChatStore } from "@shipment/stores/chat.store";
+import { useShipmentStore } from "@shipment/stores/shipment.store";
 import {
   useShipmentCommandsStore,
   type ShipmentCommand,
@@ -107,6 +121,14 @@ const state = commands.state;
 const unread = computed<number>(() =>
   chat.hasUnread ? Number(chat.counter?.total ?? 1) || 1 : 0,
 );
+const shipmentStore = useShipmentStore();
+/** Hay partners con visibilidad sobre la expedición (id_partner_show1/2 informados). */
+const sharedPartners = computed<boolean>(() => {
+  const s = shipmentStore.shipment as unknown as Record<string, unknown> | null;
+  return [s?.id_partner_show1, s?.id_partner_show2].some(
+    (x) => x && String(x) !== "0",
+  );
+});
 const rfqPending = computed<number>(() =>
   Math.max(0, state.rfqTotal - state.rfqReplied),
 );

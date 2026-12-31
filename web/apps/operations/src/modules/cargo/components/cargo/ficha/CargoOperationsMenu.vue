@@ -71,6 +71,7 @@
       <v-list-item
         prepend-icon="mdi-package-down"
         :title="t('cargo.azioni.delivery')"
+        :subtitle="deliverySubtitle"
         @click="ui.openModal('delivery')"
       />
 
@@ -112,6 +113,13 @@ const { t } = useI18n();
 const router = useRouter();
 const ui = useUiStore();
 const { cargo } = storeToRefs(useCargoStore());
+
+/** «✓ fecha» si el cargo ya se entregó, «No entregado» si no. */
+const deliverySubtitle = computed<string>(() => {
+  const d = String(cargo.value?.consegna_data ?? "");
+  if (!d || d.startsWith("0000-00-00")) return t("cargo.azioni.not_delivered");
+  return `✓ ${d.slice(0, 16)}`;
+});
 
 const clientId = computed<number>(() =>
   Number(

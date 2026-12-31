@@ -539,7 +539,9 @@
       "requests": "Solicitudes a couriers",
       "requests_pending": "{n} sin respuesta",
       "visibility": "Visibilidad de partners",
-      "quotes": "Cotización y avisos"
+      "quotes": "Cotización y avisos",
+      "shared_partners": "Compartida con partners",
+      "requests_summary": "{r} de {n} respondidas"
     },
     "ops": {
       "menu": "Más operaciones",
@@ -575,7 +577,8 @@
         "tab_delivery": "Entrega",
         "tab_back": "Volver al cargo",
         "strip_flight": "Vuelo",
-        "strip_courier": "Courier"
+        "strip_courier": "Courier",
+        "management": "Gestión"
       },
       "intervene": "Intervenir",
       "intervene_chat": "Chat",

@@ -63,6 +63,15 @@ export const useShipmentCommandsStore = defineStore("shipmentCommands", () => {
     Object.assign(handlers, map);
     return () => {
       for (const k of Object.keys(map) as ShipmentCommand[]) delete handlers[k];
+      // Sin tarjeta Servicio montada (cambio de registro) no queda el estado del registro anterior.
+      state.awb = "";
+      state.hasCourier = false;
+      state.hasFornitore = false;
+      state.rfqTotal = 0;
+      state.rfqReplied = 0;
+      state.partnerTotal = 0;
+      state.partnerReplied = 0;
+      state.busy = {};
     };
   }
 

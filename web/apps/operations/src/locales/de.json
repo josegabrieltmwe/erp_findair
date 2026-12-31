@@ -539,7 +539,9 @@
       "requests": "Anfragen an Kurierdienste",
       "requests_pending": "{n} unbeantwortet",
       "visibility": "Sichtbarkeit für Partner",
-      "quotes": "Angebote und Hinweise"
+      "quotes": "Angebote und Hinweise",
+      "shared_partners": "Mit Partnern geteilt",
+      "requests_summary": "{r} von {n} beantwortet"
     },
     "ops": {
       "menu": "Weitere Vorgänge",
@@ -575,7 +577,8 @@
         "tab_delivery": "Zustellung",
         "tab_back": "Zurück zum Cargo",
         "strip_flight": "Flug",
-        "strip_courier": "Kurier"
+        "strip_courier": "Kurier",
+        "management": "Bearbeitung"
       },
       "intervene": "Eingreifen",
       "intervene_chat": "Chat",

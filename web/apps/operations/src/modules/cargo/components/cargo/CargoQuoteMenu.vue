@@ -41,7 +41,15 @@
       <v-list-subheader>{{ t("platform.comm.conversation") }}</v-list-subheader>
       <v-list-item
         prepend-icon="mdi-chat-outline"
-        :title="t('cargo.header.chat')"
+        :title="
+          chat.hasUnread
+            ? t(
+                'cargo.header.chat_new',
+                { n: chat.counter?.total ?? 1 },
+                chat.counter?.total ?? 1,
+              )
+            : t('cargo.header.chat')
+        "
         data-testid="comm-chat"
         @click="ui.openChat()"
       >
@@ -52,8 +60,15 @@
       <v-list-item
         prepend-icon="mdi-account-multiple-outline"
         :title="t('cargo.azioni.partner_visibility')"
+        :subtitle="
+          sharedPartners ? t('platform.comm.shared_partners') : undefined
+        "
         @click="ui.openModal('partners')"
-      />
+      >
+        <template v-if="sharedPartners" #append>
+          <v-badge dot color="success" inline />
+        </template>
+      </v-list-item>
 
       <v-divider class="my-1" />
       <v-list-subheader>{{ t("cargo.cotizacion.title") }}</v-list-subheader>
@@ -149,6 +164,12 @@ const store = useCargoOffersStore();
 const cargoStore = useCargoStore();
 const chat = useChatStore();
 const { cargo } = storeToRefs(cargoStore);
+/** Hay partners con visibilidad sobre el cargo (id_partner_show1/2 informados). */
+const sharedPartners = computed<boolean>(() =>
+  [cargo.value?.id_partner_show1, cargo.value?.id_partner_show2].some(
+    (x) => x && String(x) !== "0",
+  ),
+);
 const route = useRoute();
 
 const id = computed(() =>

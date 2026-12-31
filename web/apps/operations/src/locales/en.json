@@ -539,7 +539,9 @@
       "requests": "Courier requests",
       "requests_pending": "{n} unanswered",
       "visibility": "Partner visibility",
-      "quotes": "Quotes and notices"
+      "quotes": "Quotes and notices",
+      "shared_partners": "Shared with partners",
+      "requests_summary": "{r} of {n} replied"
     },
     "ops": {
       "menu": "More operations",
@@ -575,7 +577,8 @@
         "tab_delivery": "Delivery",
         "tab_back": "Back to cargo",
         "strip_flight": "Flight",
-        "strip_courier": "Courier"
+        "strip_courier": "Courier",
+        "management": "Handling"
       },
       "intervene": "Act",
       "intervene_chat": "Chat",
