@@ -156,3 +156,18 @@ const errorMessage = computed(() =>
   padding: 10px 14px 16px;
 }
 </style>
+
+<style>
+/* Marco de la ficha en ventana. Sin scoped: el contenido del v-dialog se teleporta fuera del componente, y se
+   usa desde el listado courier, el cargo y los paneles de tramos. */
+.sdo-theme {
+  height: 94vh;
+  display: flex;
+  flex-direction: column;
+}
+.sdo-dialog {
+  max-height: 94vh;
+  border-radius: 12px;
+  overflow: hidden;
+}
+</style>

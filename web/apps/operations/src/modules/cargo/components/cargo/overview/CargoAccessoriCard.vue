@@ -2,7 +2,7 @@
   <section class="card-tmwe">
     <CardHeader
       icon="mdi-tag-multiple-outline"
-      :title="t('cargo.accessori.title')"
+      :title="t('platform.ops.extras')"
     />
 
     <!-- Grilla 2 columnas para aprovechar el ancho (antes las 3 filas se
@@ -20,7 +20,6 @@
            MISMO modal customs). El modal ya contiene los bloques EXPORT/IMPORT
            y el detalle export/import va en el subtítulo. -->
       <InfoRow
-        class="accessori-grid__full"
         icon="mdi-file-document-outline"
         :title="t('cargo.accessori.customs')"
         :subtitle="customsSubtitle"
