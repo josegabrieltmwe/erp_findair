@@ -1,178 +1,223 @@
 <template>
-  <section class="card-tmwe">
-    <CardHeader
-      icon="mdi-link-variant"
-      :title="t('shipment.cards.relations.title')"
-    />
-    <div class="rel-body">
-      <!-- Cargo | CRM side by side: both are single short links/states that
-           wasted a full row each before. -->
-      <div class="rel-grid">
-        <!-- Linked cargo (legacy spedy_form.php `spedcrg` button → pp=spedyc). -->
-        <div v-if="cargoId > 0" class="rel-block">
-          <div class="rel-block__label">
-            <v-icon icon="mdi-cube-send" size="14" />
-            {{ t("shipment.cards.relations.cargo_linked") }}
-          </div>
-          <div class="rel-block__value">
-            <a :href="cargoUrl" target="_blank" rel="noopener">{{
-              t("shipment.cards.relations.cargo_link", { id: cargoId })
-            }}</a>
-          </div>
-        </div>
-
-        <div v-if="data" class="rel-block">
-          <div class="rel-block__label">
-            <v-icon icon="mdi-account-cog-outline" size="14" />
+  <!-- Plegada por defecto: CRM, almacenaje y facturas se resumen en la cabecera
+       y la tarjeta se abre sola cuando algo requiere atención (expediente o
+       almacenaje abiertos). Mismo patrón que «Verificaciones». -->
+  <div class="card-collap">
+    <details :open="expanded" @toggle="onToggle">
+      <summary>
+        <v-icon icon="mdi-link-variant" size="14" />
+        <span class="cardh-title-collap">{{
+          t("shipment.cards.relations.title")
+        }}</span>
+        <span v-if="data" class="vmini rel-mini" data-testid="rel-summary">
+          <span
+            v-if="cargoId > 0"
+            class="rel-chip"
+            :title="t('shipment.cards.relations.cargo_linked')"
+          >
+            <v-icon icon="mdi-cube-send" size="12" />#{{ cargoId }}
+          </span>
+          <span
+            v-if="data.crm_allowed !== false"
+            class="rel-chip"
+            :title="`${t('shipment.cards.relations.crm')}: ${crmStatusTitle}`"
+          >
+            <span class="rel-dot" :class="crmStatusClass" />
             {{ t("shipment.cards.relations.crm") }}
-          </div>
-          <div
-            v-if="data.crm && data.crm_allowed !== false"
-            class="rel-block__value d-flex align-center ga-2"
+          </span>
+          <span
+            class="rel-chip"
+            :title="t('shipment.cards.relations.giacenze')"
+            :class="{ 'rel-chip--off': !data.giacenze.length }"
           >
-            <span
-              class="rel-dot"
-              :class="crmStatusClass"
-              :title="crmStatusTitle"
-            />
-            <button
-              type="button"
-              class="rel-link"
-              data-testid="crm-open"
-              @click="openCrm(data.crm.id)"
-            >
-              {{ crmStatusLabel }}
-              <span v-if="crmItems.length > 1" class="rel-count">{{
-                crmItems.length
-              }}</span>
-            </button>
-          </div>
-          <!-- Sin pratica: botón crear (find-or-create, paridad legacy
-               spedy_form.php botón crm → pp=crm&ti=new). -->
-          <button
-            v-else-if="data.crm_allowed !== false"
-            type="button"
-            class="rel-create"
-            data-testid="crm-create"
-            :disabled="crmBusy"
-            @click="createCrm"
+            <v-icon icon="mdi-warehouse" size="12" />{{ data.giacenze.length }}
+          </span>
+          <span
+            class="rel-chip"
+            :title="t('shipment.cards.relations.fatture')"
+            :class="{ 'rel-chip--off': !data.fatture.length }"
           >
-            <v-icon
-              :icon="crmBusy ? 'mdi-loading' : 'mdi-plus-circle-outline'"
-              :class="{ 'rel-spin': crmBusy }"
-              size="14"
-            />
-            {{ t("shipment.cards.relations.crm_create") }}
-          </button>
-          <div v-else class="rel-unavailable" data-testid="crm-unavailable">
-            <v-icon icon="mdi-information-outline" size="14" />
-            {{ t("crm.context.unavailable_shipment") }}
+            <v-icon icon="mdi-file-document-outline" size="12" />{{
+              data.fatture.length
+            }}
+          </span>
+        </span>
+        <v-icon icon="mdi-chevron-right" size="14" class="chev" />
+      </summary>
+      <div class="rel-body vbody">
+        <!-- Cargo | CRM side by side: both are single short links/states that
+           wasted a full row each before. -->
+        <div class="rel-grid">
+          <!-- Linked cargo (legacy spedy_form.php `spedcrg` button → pp=spedyc). -->
+          <div v-if="cargoId > 0" class="rel-block">
+            <div class="rel-block__label">
+              <v-icon icon="mdi-cube-send" size="14" />
+              {{ t("shipment.cards.relations.cargo_linked") }}
+            </div>
+            <div class="rel-block__value">
+              <a :href="cargoUrl" target="_blank" rel="noopener">{{
+                t("shipment.cards.relations.cargo_link", { id: cargoId })
+              }}</a>
+            </div>
           </div>
-        </div>
-      </div>
 
-      <v-skeleton-loader v-if="loading" type="list-item-three-line" />
-      <!-- Giacenze | Fatture lists side by side. -->
-      <div v-else-if="data" class="rel-grid rel-grid--lists">
-        <div class="rel-block">
-          <div class="rel-block__label">
-            <v-icon icon="mdi-warehouse" size="14" />
-            {{ t("shipment.cards.relations.giacenze") }}
-            <span v-if="data.giacenze.length" class="rel-count">{{
-              data.giacenze.length
-            }}</span>
-          </div>
-          <div v-if="data.giacenze.length" class="rel-items">
-            <a
-              v-for="g in data.giacenze"
-              :key="g.id"
-              :href="g.legacy_url"
-              class="rel-item"
-              @click.prevent="openGiacenza(g.id)"
+          <div v-if="data" class="rel-block">
+            <div class="rel-block__label">
+              <v-icon icon="mdi-account-cog-outline" size="14" />
+              {{ t("shipment.cards.relations.crm") }}
+            </div>
+            <div
+              v-if="data.crm && data.crm_allowed !== false"
+              class="rel-block__value d-flex align-center ga-2"
             >
               <span
-                class="rel-dot rel-item__dot"
-                :class="
-                  g.is_open === false ? 'rel-dot--closed' : 'rel-dot--open'
-                "
-                :title="
-                  g.is_open === false
-                    ? t('shipment.cards.relations.giac_closed')
-                    : t('shipment.cards.relations.giac_open')
-                "
+                class="rel-dot"
+                :class="crmStatusClass"
+                :title="crmStatusTitle"
               />
-              <span class="rel-item__text">
-                <span class="rel-item__title">{{
-                  g.code ||
-                  t("shipment.cards.relations.giac_item", { id: g.id })
-                }}</span>
-              </span>
-              <span v-if="g.quantity > 0" class="rel-item__qty"
-                >×{{ g.quantity }}</span
+              <button
+                type="button"
+                class="rel-link"
+                data-testid="crm-open"
+                @click="openCrm(data.crm.id)"
               >
-              <v-icon
-                icon="mdi-chevron-right"
-                size="12"
-                class="rel-item__ext"
-              />
-            </a>
-          </div>
-          <!-- Sin giacenza: botón crear (find-or-create + notificación GIAc,
-               paridad legacy spedy_form.php botón giac → pp=giacenze&ti=new). -->
-          <button
-            v-else
-            type="button"
-            class="rel-create"
-            :disabled="giacBusy"
-            :title="t('shipment.cards.relations.giac_create_hint')"
-            @click="createGiacenza"
-          >
-            <v-icon
-              :icon="giacBusy ? 'mdi-loading' : 'mdi-plus-circle-outline'"
-              :class="{ 'rel-spin': giacBusy }"
-              size="14"
-            />
-            {{ t("shipment.cards.relations.giac_create") }}
-          </button>
-        </div>
-
-        <div class="rel-block">
-          <div class="rel-block__label">
-            <v-icon icon="mdi-file-document-outline" size="14" />
-            {{ t("shipment.cards.relations.fatture") }}
-            <span v-if="data.fatture.length" class="rel-count">{{
-              data.fatture.length
-            }}</span>
-          </div>
-          <div v-if="data.fatture.length" class="rel-items">
-            <a
-              v-for="f in data.fatture"
-              :key="`${f.kind}-${f.id}`"
-              :href="f.legacy_url"
-              target="_blank"
-              rel="noopener"
-              class="rel-item"
-              :class="`rel-item--${fatturaTone(f.kind)}`"
+                {{ crmStatusLabel }}
+                <span v-if="crmItems.length > 1" class="rel-count">{{
+                  crmItems.length
+                }}</span>
+              </button>
+            </div>
+            <!-- Sin pratica: botón crear (find-or-create, paridad legacy
+               spedy_form.php botón crm → pp=crm&ti=new). -->
+            <button
+              v-else-if="data.crm_allowed !== false"
+              type="button"
+              class="rel-create"
+              data-testid="crm-create"
+              :disabled="crmBusy"
+              @click="createCrm"
             >
               <v-icon
-                :icon="fatturaIcon(f.kind)"
-                size="15"
-                class="rel-item__icon"
+                :icon="crmBusy ? 'mdi-loading' : 'mdi-plus-circle-outline'"
+                :class="{ 'rel-spin': crmBusy }"
+                size="14"
               />
-              <span class="rel-item__text">
-                <span class="rel-item__title">{{ fatturaTitle(f) }}</span>
-                <span v-if="f.amount != null" class="rel-item__amount">{{
-                  formatAmount(f.amount)
-                }}</span>
-              </span>
-              <v-icon icon="mdi-open-in-new" size="12" class="rel-item__ext" />
-            </a>
+              {{ t("shipment.cards.relations.crm_create") }}
+            </button>
+            <div v-else class="rel-unavailable" data-testid="crm-unavailable">
+              <v-icon icon="mdi-information-outline" size="14" />
+              {{ t("crm.context.unavailable_shipment") }}
+            </div>
           </div>
-          <div v-else class="rel-empty">—</div>
+        </div>
+
+        <v-skeleton-loader v-if="loading" type="list-item-three-line" />
+        <!-- Giacenze | Fatture lists side by side. -->
+        <div v-else-if="data" class="rel-grid rel-grid--lists">
+          <div class="rel-block">
+            <div class="rel-block__label">
+              <v-icon icon="mdi-warehouse" size="14" />
+              {{ t("shipment.cards.relations.giacenze") }}
+              <span v-if="data.giacenze.length" class="rel-count">{{
+                data.giacenze.length
+              }}</span>
+            </div>
+            <div v-if="data.giacenze.length" class="rel-items">
+              <a
+                v-for="g in data.giacenze"
+                :key="g.id"
+                :href="g.legacy_url"
+                class="rel-item"
+                @click.prevent="openGiacenza(g.id)"
+              >
+                <span
+                  class="rel-dot rel-item__dot"
+                  :class="
+                    g.is_open === false ? 'rel-dot--closed' : 'rel-dot--open'
+                  "
+                  :title="
+                    g.is_open === false
+                      ? t('shipment.cards.relations.giac_closed')
+                      : t('shipment.cards.relations.giac_open')
+                  "
+                />
+                <span class="rel-item__text">
+                  <span class="rel-item__title">{{
+                    g.code ||
+                    t("shipment.cards.relations.giac_item", { id: g.id })
+                  }}</span>
+                </span>
+                <span v-if="g.quantity > 0" class="rel-item__qty"
+                  >×{{ g.quantity }}</span
+                >
+                <v-icon
+                  icon="mdi-chevron-right"
+                  size="12"
+                  class="rel-item__ext"
+                />
+              </a>
+            </div>
+            <!-- Sin giacenza: botón crear (find-or-create + notificación GIAc,
+               paridad legacy spedy_form.php botón giac → pp=giacenze&ti=new). -->
+            <button
+              v-else
+              type="button"
+              class="rel-create"
+              :disabled="giacBusy"
+              :title="t('shipment.cards.relations.giac_create_hint')"
+              @click="createGiacenza"
+            >
+              <v-icon
+                :icon="giacBusy ? 'mdi-loading' : 'mdi-plus-circle-outline'"
+                :class="{ 'rel-spin': giacBusy }"
+                size="14"
+              />
+              {{ t("shipment.cards.relations.giac_create") }}
+            </button>
+          </div>
+
+          <div class="rel-block">
+            <div class="rel-block__label">
+              <v-icon icon="mdi-file-document-outline" size="14" />
+              {{ t("shipment.cards.relations.fatture") }}
+              <span v-if="data.fatture.length" class="rel-count">{{
+                data.fatture.length
+              }}</span>
+            </div>
+            <div v-if="data.fatture.length" class="rel-items">
+              <a
+                v-for="f in data.fatture"
+                :key="`${f.kind}-${f.id}`"
+                :href="f.legacy_url"
+                target="_blank"
+                rel="noopener"
+                class="rel-item"
+                :class="`rel-item--${fatturaTone(f.kind)}`"
+              >
+                <v-icon
+                  :icon="fatturaIcon(f.kind)"
+                  size="15"
+                  class="rel-item__icon"
+                />
+                <span class="rel-item__text">
+                  <span class="rel-item__title">{{ fatturaTitle(f) }}</span>
+                  <span v-if="f.amount != null" class="rel-item__amount">{{
+                    formatAmount(f.amount)
+                  }}</span>
+                </span>
+                <v-icon
+                  icon="mdi-open-in-new"
+                  size="12"
+                  class="rel-item__ext"
+                />
+              </a>
+            </div>
+            <div v-else class="rel-empty">—</div>
+          </div>
         </div>
       </div>
-    </div>
-  </section>
+    </details>
+  </div>
   <CrmContextDialog
     v-if="data"
     ref="crmDialog"
@@ -193,7 +238,6 @@ import { useRouter } from "vue-router";
 import { storeToRefs } from "pinia";
 import { useShipmentStore } from "@shipment/stores/shipment.store";
 import { useToastStore } from "@shipment/stores/toast.store";
-import CardHeader from "@shipment/components/shell/CardHeader.vue";
 import {
   shipmentRelationsService,
   type ShipmentRelations,
@@ -389,24 +433,63 @@ async function createGiacenza(): Promise<void> {
   }
 }
 
+/**
+ * Abierta cuando algo requiere atención (expediente o almacenaje abiertos). Si la
+ * persona la abre o la cierra a mano, se respeta mientras siga en la misma ficha.
+ */
+const expanded = ref(false);
+const touched = ref(false);
+function onToggle(e: Event): void {
+  const open = (e.target as HTMLDetailsElement).open;
+  if (open !== expanded.value) {
+    touched.value = true;
+    expanded.value = open;
+  }
+}
+function needsAttention(d: ShipmentRelations): boolean {
+  const crmOpen = d.crm_allowed !== false && d.crm?.stato_pratica === "A";
+  return crmOpen || d.giacenze.some((g) => g.is_open !== false);
+}
+
 async function load(): Promise<void> {
   if (!id.value) return;
   loading.value = true;
   try {
     data.value = await shipmentRelationsService.get(Number(id.value));
+    if (!touched.value) expanded.value = needsAttention(data.value);
   } finally {
     loading.value = false;
   }
 }
 onMounted(load);
-watch(id, load);
+watch(id, () => {
+  touched.value = false;
+  void load();
+});
 </script>
 
 <style scoped>
 /* Now wrapped in .card-tmwe + CardHeader like every other overview card, for a
    consistent frame (padding / radius / header). */
-.card-tmwe {
+.vbody {
   container-type: inline-size;
+}
+/* Chips de la cabecera plegada. */
+.rel-mini {
+  align-items: center;
+}
+.rel-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: rgb(var(--v-theme-surface));
+}
+.rel-chip--off {
+  opacity: 0.45;
 }
 /* Two relation blocks side by side (cargo|crm, giacenze|fatture) — they were
    single short links/short lists wasting a full row each. */
