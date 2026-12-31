@@ -1,4 +1,5 @@
 import { h } from "vue";
+import { cockpitEnabled } from "@/modules/cockpit/catalog";
 import {
   createRouter,
   createWebHistory,
@@ -106,6 +107,14 @@ const routes: RouteRecordRaw[] = [
     name: "home",
     component: () => import("@/modules/home/pages/HomeTodayPage.vue"),
     meta: { title: "Inicio", icon: "mdi-home-outline" },
+  },
+  // Cockpit: todas las colas de trabajo en una página. Apagado salvo VITE_COCKPIT=1.
+  {
+    path: "/cockpit",
+    name: "cockpit",
+    component: () => import("@/modules/cockpit/pages/CockpitPage.vue"),
+    meta: { title: "Cockpit", icon: "mdi-view-dashboard-variant-outline" },
+    beforeEnter: () => (cockpitEnabled() ? true : { name: "home" }),
   },
   // Segunda pestaña de Inicio: el cuadro de mando completo.
   {

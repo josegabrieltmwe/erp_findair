@@ -15,26 +15,19 @@
 </template>
 
 <script setup lang="ts">
-import { computed, defineAsyncComponent, onMounted, ref, watch } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 import type { TodayTile } from "@shared/dashboard/today_catalog";
 import { HOME_QUEUES, tileQuery } from "./queue_catalog";
+import { QUEUE_BODIES } from "./queue_bodies";
 
 const props = defineProps<{ tile: TodayTile }>();
 const emit = defineEmits<{ close: []; changed: [] }>();
 const { t } = useI18n();
 const router = useRouter();
 
-const BODIES = {
-  shipment: defineAsyncComponent(() => import("./ShipmentQueue.vue")),
-  pickup: defineAsyncComponent(() => import("./PickupQueue.vue")),
-  giacenze: defineAsyncComponent(() => import("./GiacenzeQueue.vue")),
-  cargo: defineAsyncComponent(() => import("./CargoQueue.vue")),
-  crm: defineAsyncComponent(() => import("./CrmQueue.vue")),
-  payments: defineAsyncComponent(() => import("./PaymentsQueue.vue")),
-};
-const body = computed(() => BODIES[HOME_QUEUES[props.tile.key].kind]);
+const body = computed(() => QUEUE_BODIES[HOME_QUEUES[props.tile.key].kind]);
 
 function openFull(): void {
   void router.push({ name: props.tile.link.page, query: tileQuery(props.tile) });

@@ -17,6 +17,7 @@
         {{ kpiSectionTitle(t, section) }}
       </router-link>
     </nav>
+    <router-link v-if="cockpit" :to="{ name: 'cockpit' }" class="home-header__tab" data-testid="home-tab-cockpit">{{ t('cockpit.title') }}</router-link>
     <v-spacer />
     <span v-if="status" class="home-header__status" data-testid="home-updated">{{ status }}</span>
     <v-btn variant="tonal" size="small" prepend-icon="mdi-refresh" data-testid="home-refresh" @click="$emit('refresh')">
@@ -29,11 +30,13 @@
 import { useI18n } from 'vue-i18n';
 import { kpiSectionTitle, type HomeSectionId } from '@shared/dashboard/home_kpi_catalog';
 import { HOME_TAB_SECTIONS } from '@/modules/home/sections';
+import { cockpitEnabled } from '@/modules/cockpit/catalog';
 
 type Tab = 'today' | HomeSectionId;
 const props = defineProps<{ active: Tab; status?: string }>();
 defineEmits<{ (e: 'refresh'): void }>();
 const { t } = useI18n();
+const cockpit = cockpitEnabled();
 
 function tabClass(tab: Tab): string[] {
   return ['home-header__tab', props.active === tab ? 'home-header__tab--on' : ''];

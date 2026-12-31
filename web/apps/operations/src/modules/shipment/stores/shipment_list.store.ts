@@ -34,10 +34,13 @@ const HOME_COURIER_KEYS: ReadonlySet<string> = new Set(
  * KPI key the catalog knows about. Anything else falls back to `all`
  * (the deep-link still gets the data, but the type is normalised).
  */
+/** Filtros que el API acepta y que no tienen tarjeta en la home; los usa el cockpit. */
+const EXTRA_COURIER_KEYS: ReadonlySet<string> = new Set(["logistic", "codopn1", "codopn2"]);
+
 function normalisedType(raw: unknown): string {
   if (typeof raw !== "string") return "all";
   if ((LISTING_BASE_TYPES as readonly string[]).includes(raw)) return raw;
-  if (HOME_COURIER_KEYS.has(raw)) return raw;
+  if (HOME_COURIER_KEYS.has(raw) || EXTRA_COURIER_KEYS.has(raw)) return raw;
   return "all";
 }
 
