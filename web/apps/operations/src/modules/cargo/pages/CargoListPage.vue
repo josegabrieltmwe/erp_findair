@@ -1125,6 +1125,7 @@ const CARGO_ADVANCED_CHIPS: Array<{
   { field: "archiviata", label: "filters.fields.archived" },
   { field: "incomplete", label: "filters.fields.incomplete" },
   { field: "consegna_firma", label: "filters.fields.delivered" },
+  { field: "legs", label: "platform.legs.label" },
   { field: "peso_da", label: "filters.fields.weight_from" },
   { field: "peso_a", label: "filters.fields.weight_to" },
   { field: "pesor", label: "filters.cargo.fields.chargeable_weight" },

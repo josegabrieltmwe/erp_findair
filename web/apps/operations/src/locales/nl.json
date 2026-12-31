@@ -564,6 +564,14 @@
       "handler": "Handler",
       "consolidation": "Consolidatie",
       "notes": "Notities"
+    },
+    "legs": {
+      "label": "Aangemaakte trajecten",
+      "any": "Met ophaling of levering",
+      "pickup": "Met ophaling",
+      "delivery": "Met levering",
+      "both": "Met ophaling en levering",
+      "none": "Zonder trajecten"
     }
   },
   "sections": {

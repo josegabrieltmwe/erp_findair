@@ -564,6 +564,14 @@
       "handler": "Handler",
       "consolidation": "Consolidation",
       "notes": "Notes"
+    },
+    "legs": {
+      "label": "Legs created",
+      "any": "With pickup or delivery",
+      "pickup": "With pickup",
+      "delivery": "With delivery",
+      "both": "With pickup and delivery",
+      "none": "No legs"
     }
   },
   "price_lists": {

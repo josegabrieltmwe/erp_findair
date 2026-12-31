@@ -102,6 +102,7 @@ function stateToNavigatorQuery(
   if (s.controllata) q.controllata = s.controllata;
   if (s.archiviata) q.archiviata = s.archiviata;
   if (s.consegna_firma) q.consegna_firma = s.consegna_firma;
+  if (s.legs) q.legs = s.legs;
   if (s.peso_da) q.peso_da = s.peso_da;
   if (s.peso_a) q.peso_a = s.peso_a;
   if (s.pesor) q.pesor = s.pesor;

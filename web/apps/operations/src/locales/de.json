@@ -564,6 +564,14 @@
       "handler": "Handler",
       "consolidation": "Konsolidierung",
       "notes": "Notizen"
+    },
+    "legs": {
+      "label": "Erstellte Teilstrecken",
+      "any": "Mit Abholung oder Zustellung",
+      "pickup": "Mit Abholung",
+      "delivery": "Mit Zustellung",
+      "both": "Mit Abholung und Zustellung",
+      "none": "Ohne Teilstrecken"
     }
   },
   "sections": {

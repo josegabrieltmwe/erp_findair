@@ -564,6 +564,14 @@
       "handler": "Handler",
       "consolidation": "Consolidamento",
       "notes": "Note"
+    },
+    "legs": {
+      "label": "Tratte create",
+      "any": "Con ritiro o consegna",
+      "pickup": "Con ritiro",
+      "delivery": "Con consegna",
+      "both": "Con ritiro e consegna",
+      "none": "Senza tratte"
     }
   },
   "price_lists": {
