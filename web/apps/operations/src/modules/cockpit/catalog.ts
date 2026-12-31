@@ -117,14 +117,14 @@ export const COCKPIT_QUEUES: readonly CockpitQueue[] = [
 
   queue("assistance", "cases", "open_cases", "crm", "crm-list", { indicator: "open_cases" }, { counter: { from: "indicators", id: "open_cases" } }),
   queue("assistance", "cases", "overdue_followups", "crm", "crm-list", { indicator: "overdue_followups" }, {
-    counter: { from: "indicators", id: "overdue_followups" }, noSum: true,
+    // El indicador no cuadra con su lista (55 contra 0 en sandbox): se cuenta la lista.
+    counter: { from: "list" }, noSum: true,
   }),
   queue("assistance", "cases", "pratiche_lav", "crm", "crm-list", { stato_pratica: "L" }, { counter: { from: "today", id: "pratiche_lav" } }),
 
   queue("admin", "billing", "to_invoice", "link", "invoicing-list", {}, { counter: null }),
-  queue("admin", "money", "payments_overdue_customers", "payments", "payments", { statop: "SC" }, {
-    counter: { from: "indicators", id: "payments_overdue_customers" },
-  }),
+  // La cola lista plazos; la tarjeta de «Hoy» cuenta clientes: aquí se cuentan los plazos.
+  queue("admin", "money", "payments_overdue_customers", "payments", "payments", { statop: "SC" }, LIST),
   queue("admin", "money", "supplier_invoices", "link", "invoicing-list", { tipo: "P" }, { counter: null }),
 ];
 

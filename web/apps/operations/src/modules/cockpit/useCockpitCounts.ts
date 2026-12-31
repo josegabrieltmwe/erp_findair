@@ -8,6 +8,9 @@ import { fetchKpiCounts, pollWhileWaiting, type WaitingMeta } from "@shared/dash
 import { countRequests } from "@shared/dashboard/today_catalog";
 import { totalOf } from "@shared/dashboard/today_special.service";
 import { http } from "@shared/anagrafiche/services/http";
+import { crmService, type CrmListFilters } from "@/modules/crm/services/crm.service";
+import { paymentsApi } from "@/modules/payments/services/payments.service";
+import type { PaymentStatop } from "@/modules/payments/types";
 import { shipmentListService } from "@shipment/services/shipment.service";
 import { buildShipmentListQuery, parseShipmentListQuery } from "@shipment/stores/shipment_list.store";
 import { tileQuery } from "@/modules/home/queue/queue_catalog";
@@ -46,11 +49,20 @@ async function fetchIndicators(ids: string[]): Promise<Record<string, number | n
   );
 }
 
+/** El total de la misma consulta que llena la cola: cuadra por construcción. */
 async function listTotal(q: CockpitQueue): Promise<number> {
-  const state = parseShipmentListQuery(tileQuery(q.tile));
-  const res = await shipmentListService.fetch(buildShipmentListQuery({ ...state, page: 1, per_page: 1 }));
-  if (res.error) throw new Error(res.message ?? "list");
-  return totalOf({ pagination: res.pagination });
+  if (q.kind === "shipment") {
+    const state = parseShipmentListQuery(tileQuery(q.tile));
+    const res = await shipmentListService.fetch(buildShipmentListQuery({ ...state, page: 1, per_page: 1 }));
+    if (res.error) throw new Error(res.message ?? "list");
+    return totalOf({ pagination: res.pagination });
+  }
+  if (q.kind === "crm") return (await crmService.list(q.tile.link.query as CrmListFilters, 1, 1)).total;
+  if (q.kind === "payments") {
+    const statop = q.tile.link.query.statop as PaymentStatop;
+    return (await paymentsApi.list({ statop, tipo: "A" }, { page: 1, perPage: 1 })).total;
+  }
+  throw new Error(`sin conteo para ${q.key}`);
 }
 
 async function todayTotal(id: string): Promise<number> {
