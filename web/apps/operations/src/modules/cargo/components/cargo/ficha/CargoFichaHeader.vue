@@ -218,6 +218,22 @@ const fullPageHref = computed(() => {
   border-bottom: 1px solid rgba(var(--v-border-color), 0.12);
 }
 .fh-l1,
+.fh-ctx {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  flex: 1 1 320px;
+  min-width: 0;
+}
+/* Las acciones viajan juntas: si no caben, pasan a la línea siguiente enteras, nunca partidas. */
+.fh-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  margin-left: auto;
+}
 .fh-l2 {
   display: flex;
   align-items: center;
