@@ -21,7 +21,6 @@
       <CargoVoliCard />
       <CargoOfferCard />
       <CargoCostiCard />
-      <CargoProfitCard />
       <!-- CargoOffersSummaryCard eliminada: la cotización (RFQ a vettori +
            oferta al cliente) es COMUNICACIÓN y vive ahora en el menú
            `CargoQuoteMenu` de la barra superior, junto a chat/documentos.
@@ -45,7 +44,6 @@ import CargoOfferCard from "./CargoOfferCard.vue";
 import CargoVoliCard from "./CargoVoliCard.vue";
 import CargoCostiCard from "./CargoCostiCard.vue";
 import CargoVerificheCard from "./CargoVerificheCard.vue";
-import CargoProfitCard from "../profit/CargoProfitCard.vue";
 import CargoRelationsCard from "../relations/CargoRelationsCard.vue";
 
 /**

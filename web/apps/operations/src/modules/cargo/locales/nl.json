@@ -937,6 +937,7 @@
     },
     "costi": {
       "title": "Kosten",
+      "economy_title": "Economie",
       "charge": "Belasting",
       "flight_cost": "Vluchtkosten",
       "margin": "Marge",

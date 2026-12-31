@@ -937,6 +937,7 @@
     },
     "costi": {
       "title": "Kosten",
+      "economy_title": "Wirtschaftlichkeit",
       "charge": "Belastung",
       "flight_cost": "Flugkosten",
       "margin": "Marge",
