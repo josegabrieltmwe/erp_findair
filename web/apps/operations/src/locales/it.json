@@ -574,7 +574,8 @@
         "tab_cargo": "Cargo",
         "tab_delivery": "Consegna",
         "tab_back": "Torna al cargo",
-        "strip_flight": "Volo"
+        "strip_flight": "Volo",
+        "strip_courier": "Corriere"
       },
       "intervene": "Intervieni",
       "intervene_chat": "Chat",

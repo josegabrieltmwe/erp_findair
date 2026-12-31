@@ -58,6 +58,8 @@ export interface CargoFlightLeg {
 export interface Cargo {
   /** Cliente autoregistrado (etiqueta «SR»). Solo personal y partners. */
   self_registration?: import("@shared/listing/selfRegistered").SelfRegistrationMark;
+  /** Partner dueño del cliente (solo personal y partners): nombre y logo como data: URI. */
+  partner_mark?: { id: number; name: string; logo: string };
   id: string | number;
   id_cargo?: string | number;
 
