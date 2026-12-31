@@ -937,6 +937,7 @@
     },
     "costi": {
       "title": "Costi",
+      "economy_title": "Economia",
       "charge": "Addebito",
       "flight_cost": "Costo volo",
       "margin": "Margine",

@@ -937,6 +937,7 @@
     },
     "costi": {
       "title": "Costs",
+      "economy_title": "Economy",
       "charge": "Charge",
       "flight_cost": "Flight cost",
       "margin": "Margin",
