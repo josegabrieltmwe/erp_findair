@@ -190,7 +190,9 @@ function routeEnd(
 ): string {
   const name = String(a?.city ?? city ?? "").trim();
   if (!name) return "";
-  const flag = countryFlagEmoji(String(a?.id_paese_iso ?? iso ?? ""));
+  const flag = countryFlagEmoji(
+    String(a?.id_paese_iso ?? a?.country ?? iso ?? ""),
+  );
   return flag ? `${flag} ${name}` : name;
 }
 const routeFrom = computed<string>(() => {
