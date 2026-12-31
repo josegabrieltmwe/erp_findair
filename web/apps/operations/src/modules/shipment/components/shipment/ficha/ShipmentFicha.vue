@@ -165,6 +165,14 @@ const errorMessage = computed(() =>
   display: flex;
   flex-direction: column;
 }
+/* Vuetify da el foco al contenedor del diálogo (tabindex -1) para atrapar el teclado; es un contenedor, no un
+   control, y la regla global de :focus-visible le pintaba un contorno azul alrededor de toda la ficha. */
+.sdo-dialog:focus,
+.sdo-dialog:focus-visible,
+.cdo-dialog:focus,
+.cdo-dialog:focus-visible {
+  outline: none;
+}
 .sdo-dialog {
   max-height: 94vh;
   border-radius: 12px;

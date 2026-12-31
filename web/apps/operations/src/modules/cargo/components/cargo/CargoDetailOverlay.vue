@@ -105,6 +105,11 @@ onBeforeUnmount(() => document.removeEventListener("keydown", onKey));
   display: flex;
   flex-direction: column;
 }
+/* El contenedor del diálogo recibe el foco (tabindex -1): sin contorno azul alrededor de toda la ficha. */
+.cdo-dialog:focus,
+.cdo-dialog:focus-visible {
+  outline: none;
+}
 .cdo-dialog {
   max-height: 94vh;
   border-radius: 12px;
