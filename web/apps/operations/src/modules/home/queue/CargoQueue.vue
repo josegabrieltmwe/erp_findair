@@ -13,8 +13,8 @@
     mode="paginated"
     :sort-key-map="{}"
     :selectable="false"
-    :active-row-id="viewId"
-    @row-click="(r) => (viewId = (r as CargoListRow).id)"
+    :active-row-id="panel ? openId ?? null : viewId"
+    @row-click="(r) => openRow((r as CargoListRow).id)"
   >
     <template #[`cell.id`]="{ item }">#{{ row(item).id }}<div class="text-caption">{{ row(item).awb }}</div></template>
     <template #[`cell.cliente`]="{ item }">
@@ -27,7 +27,7 @@
     <template #[`cell.status`]="{ item }"><v-chip size="x-small">{{ row(item).status.label }}</v-chip></template>
   </ListingDataView>
 
-  <CargoDetailOverlay :model-value="viewId !== null" :view-id="viewId" @update:model-value="onOverlay" />
+  <CargoDetailOverlay v-if="!panel" :model-value="viewId !== null" :view-id="viewId" @update:model-value="onOverlay" />
 </template>
 
 <script setup lang="ts">
@@ -43,8 +43,9 @@ import { useQueueSource } from "./useQueueSource";
 import { useOverdueBalances } from "./useOverdueBalances";
 import OverdueBadge from "./OverdueBadge.vue";
 
-const props = defineProps<{ tile: TodayTile }>();
-const emit = defineEmits<{ changed: [] }>();
+/** `panel`: quien la aloja enseña la ficha al lado; la cola solo avisa de qué fila se pidió. */
+const props = defineProps<{ tile: TodayTile; panel?: boolean; openId?: number | null }>();
+const emit = defineEmits<{ changed: []; open: [id: number] }>();
 const { t, locale } = useI18n();
 
 const source = useQueueSource<CargoListRow>(async (page, perPage) => {
@@ -56,6 +57,12 @@ const source = useQueueSource<CargoListRow>(async (page, perPage) => {
 const overdue = useOverdueBalances(() => (source.rows as CargoListRow[]).map((r) => r.id_cliente));
 
 const viewId = ref<number | null>(null);
+function openRow(id: number): void {
+  if (props.panel) emit("open", id);
+  else viewId.value = id;
+}
+/** Para releer cuando la ficha del panel cambia el registro. */
+defineExpose({ refresh: () => source.refresh() });
 const row = (x: unknown) => x as CargoListRow;
 const place = (p: { city: string; country: string }) => [p.city, p.country && `(${p.country})`].filter(Boolean).join(" ") || "—";
 const date = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString(locale.value) : "—");

@@ -39,6 +39,7 @@
       </div>
     </div>
 
+    <div class="cockpit__work" :class="{ 'cockpit__work--panel': panelId !== null }">
     <section v-if="current" class="cockpit__queue">
       <header class="cockpit__queue-head">
         <h2 class="text-subtitle-1 font-weight-medium">{{ t(`cockpit.queue.${current.key}`) }}</h2>
@@ -49,14 +50,26 @@
         <v-btn icon="mdi-close" size="small" variant="text" :aria-label="t('home.queue.close')" data-testid="cockpit-close" @click="open(null)" />
       </header>
       <p v-if="current.kind === 'link'" class="text-body-2">{{ t("cockpit.only_screen") }}</p>
-      <component :is="QUEUE_BODIES[current.kind]" v-else :key="current.key" :tile="current.tile" v-bind="current.bodyProps" @changed="load()" />
+      <component
+        :is="QUEUE_BODIES[current.kind]"
+        v-else
+        :key="current.key"
+        ref="body"
+        :tile="current.tile"
+        v-bind="bodyProps"
+        @open="(id: number) => (panelId = id)"
+        @changed="load()"
+      />
     </section>
     <p v-else class="text-medium-emphasis" data-testid="cockpit-empty">{{ t("cockpit.pick") }}</p>
+    <CockpitPanel v-if="panelKind && panelId !== null" :key="panelKind" :kind="panelKind" :id="panelId" @close="panelId = null" @changed="onRecordChanged" />
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, ref, watch } from "vue";
+import { useDisplay } from "vuetify";
 import { useRoute, useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { QUEUE_BODIES } from "@/modules/home/queue/queue_bodies";
@@ -70,6 +83,7 @@ import {
   type CockpitAreaId,
 } from "../catalog";
 import { useCockpitCounts } from "../useCockpitCounts";
+import CockpitPanel from "../CockpitPanel.vue";
 
 const { t, locale } = useI18n();
 const route = useRoute();
@@ -91,6 +105,28 @@ const groups = computed(() =>
 
 const show = (n: number | null | undefined) =>
   typeof n === "number" ? new Intl.NumberFormat(locale.value).format(n) : t("cockpit.na");
+
+// Ficha al lado de la cola solo en pantallas anchas; en las demás, la ventana de siempre.
+const { width } = useDisplay();
+const panelId = ref<number | null>(null);
+const panelKind = computed(() => {
+  const kind = current.value?.kind;
+  return width.value >= 1100 && (kind === "shipment" || kind === "cargo") ? kind : null;
+});
+const bodyProps = computed(() => ({
+  ...current.value?.bodyProps,
+  ...(panelKind.value ? { panel: true, openId: panelId.value } : {}),
+}));
+watch(
+  () => current.value?.key,
+  () => (panelId.value = null),
+);
+
+const body = ref<{ refresh?: () => Promise<void> } | null>(null);
+function onRecordChanged(): void {
+  void body.value?.refresh?.();
+  void load();
+}
 
 /** Cambiar de área cierra la cola: no debe parecer que pertenece a la nueva. */
 function setArea(id: CockpitAreaId): void {
@@ -118,6 +154,8 @@ function openFull(): void {
 .cockpit__groups { display: flex; flex-wrap: wrap; gap: 8px 24px; }
 .cockpit__group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .cockpit__group-name { font-size: 0.8rem; opacity: 0.65; }
-.cockpit__queue { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.cockpit__work { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
+.cockpit__work--panel { grid-template-columns: minmax(0, 1fr) 480px; }
+.cockpit__queue { min-width: 0; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
 .cockpit__queue-head { display: flex; align-items: center; gap: 8px; }
 </style>
