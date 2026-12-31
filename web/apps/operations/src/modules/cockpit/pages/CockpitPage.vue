@@ -111,7 +111,7 @@ const { width } = useDisplay();
 const panelId = ref<number | null>(null);
 const panelKind = computed(() => {
   const kind = current.value?.kind;
-  return width.value >= 1100 && (kind === "shipment" || kind === "cargo") ? kind : null;
+  return width.value >= 1440 && (kind === "shipment" || kind === "cargo") ? kind : null;
 });
 const bodyProps = computed(() => ({
   ...current.value?.bodyProps,
