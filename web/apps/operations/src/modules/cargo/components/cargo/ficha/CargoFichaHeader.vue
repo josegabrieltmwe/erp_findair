@@ -76,40 +76,42 @@
 
     <!-- Línea 2: contexto a la izquierda; comunicación, impresión y consulta a la derecha. -->
     <div class="fh-l2">
-      <button type="button" class="fh-sub" @click="ui.openModal('flights')">
-        {{ subtitle || t("shipment.header.set_dates") }}
-      </button>
-      <span v-if="routeLabel" class="fh-route"
-        ><v-icon icon="mdi-map-marker-path" size="14" />{{ routeLabel }}</span
-      >
-      <BookingStatusBadge />
-      <RatePendingBadge />
-      <CargoOwnerChip v-if="sameRecord" />
-      <CargoMiniStatusBar @click="ui.openModal('stato')" />
-
-      <v-spacer />
-      <CargoPrintMenu />
-      <CargoQuoteMenu />
-      <CargoLegButtons />
-      <button
-        type="button"
-        class="topbar-iconbtn"
-        :title="chatButtonTitle"
-        data-testid="cargo-ficha-chat"
-        @click="ui.openChat()"
-      >
-        <v-icon icon="mdi-chat-outline" size="18" />
-        <span v-if="chat.hasUnread" class="topbar-iconbtn-dot" />
-      </button>
-      <button
-        type="button"
-        class="topbar-iconbtn"
-        :title="t('cargo.azioni.partner_visibility')"
-        @click="ui.openModal('partners')"
-      >
-        <v-icon icon="mdi-account-multiple-outline" size="18" />
-        <span v-if="hasSharedPartners" class="topbar-iconbtn-dot" />
-      </button>
+      <div class="fh-ctx">
+        <button type="button" class="fh-sub" @click="ui.openModal('flights')">
+          {{ subtitle || t("shipment.header.set_dates") }}
+        </button>
+        <span v-if="routeLabel" class="fh-route"
+          ><v-icon icon="mdi-map-marker-path" size="14" />{{ routeLabel }}</span
+        >
+        <BookingStatusBadge />
+        <RatePendingBadge />
+        <CargoOwnerChip v-if="sameRecord" />
+        <CargoMiniStatusBar @click="ui.openModal('stato')" />
+      </div>
+      <div class="fh-actions">
+        <CargoPrintMenu />
+        <CargoQuoteMenu />
+        <CargoLegButtons />
+        <button
+          type="button"
+          class="topbar-iconbtn"
+          :title="chatButtonTitle"
+          data-testid="cargo-ficha-chat"
+          @click="ui.openChat()"
+        >
+          <v-icon icon="mdi-chat-outline" size="18" />
+          <span v-if="chat.hasUnread" class="topbar-iconbtn-dot" />
+        </button>
+        <button
+          type="button"
+          class="topbar-iconbtn"
+          :title="t('cargo.azioni.partner_visibility')"
+          @click="ui.openModal('partners')"
+        >
+          <v-icon icon="mdi-account-multiple-outline" size="18" />
+          <span v-if="hasSharedPartners" class="topbar-iconbtn-dot" />
+        </button>
+      </div>
     </div>
   </div>
 </template>
