@@ -1,5 +1,5 @@
 <template>
-  <v-menu location="bottom end" :close-on-content-click="false">
+  <v-menu v-model="open" location="bottom end" :close-on-content-click="false">
     <template #activator="{ props: menuProps }">
       <v-btn
         v-bind="menuProps"
@@ -10,7 +10,8 @@
         append-icon="mdi-chevron-down"
         data-testid="contact-menu-btn"
       >
-        {{ label }}
+        {{ buttonLabel }}
+        <v-badge v-if="badge" :content="badge" color="error" inline class="ms-2" />
       </v-btn>
     </template>
     <v-list density="compact" min-width="300" data-testid="contact-menu">
@@ -39,7 +40,7 @@
       </v-list-item>
       <template v-if="$slots.extra">
         <v-divider class="my-1" />
-        <slot name="extra" />
+        <slot name="extra" :close="() => (open = false)" />
       </template>
     </v-list>
   </v-menu>
@@ -51,7 +52,7 @@
  * e-mail y llamada— que se desactivan, con el motivo en el título, si falta el dato. Los enlaces salen de
  * los datos de la dirección; nada se envía desde aquí. Compartido por las fichas de cargo y courier.
  */
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { mailtoUrl, telUrl, whatsappUrl } from "./contactLinks";
 
@@ -64,10 +65,17 @@ export interface ContactRecipient {
   email?: string | null;
 }
 
-const props = defineProps<{ recipients: ContactRecipient[] }>();
+const props = defineProps<{
+  recipients: ContactRecipient[];
+  /** Texto del botón; por defecto «Contactar». */
+  label?: string;
+  /** Contador junto al texto (p. ej. mensajes sin leer). */
+  badge?: number;
+}>();
+const open = ref(false);
 const { t } = useI18n();
 
-const label = computed(() => t("platform.contact.menu"));
+const buttonLabel = computed(() => props.label ?? t("platform.contact.menu"));
 const hint = computed(() => t("platform.contact.hint"));
 const missingText = computed(() => t("platform.contact.missing"));
 

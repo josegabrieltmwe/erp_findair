@@ -531,6 +531,14 @@
       "track": "Tracking volgen",
       "invoice": "Factureren",
       "checked": "Zending gemarkeerd als gecontroleerd"
+    },
+    "comm": {
+      "menu": "Communicatie",
+      "conversation": "Gesprek",
+      "chat": "Partnerchat",
+      "requests": "Aanvragen aan koeriers",
+      "requests_pending": "{n} onbeantwoord",
+      "visibility": "Zichtbaarheid voor partners"
     }
   },
   "sections": {

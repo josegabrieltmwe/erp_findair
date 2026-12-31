@@ -531,6 +531,14 @@
       "track": "Follow tracking",
       "invoice": "Invoice",
       "checked": "Shipment marked as checked"
+    },
+    "comm": {
+      "menu": "Communication",
+      "conversation": "Conversation",
+      "chat": "Partner chat",
+      "requests": "Courier requests",
+      "requests_pending": "{n} unanswered",
+      "visibility": "Partner visibility"
     }
   },
   "price_lists": {

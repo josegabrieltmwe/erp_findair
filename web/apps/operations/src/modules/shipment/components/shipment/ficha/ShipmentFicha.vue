@@ -1,0 +1,176 @@
+<template>
+  <!--
+    Ficha de una expedición: UNA sola pantalla que se muestra de dos maneras (modal sobre el listado o página en
+    blanco). Lleva dentro todo lo que antes vivía repartido entre el cajón del listado y la página completa:
+    cabecera con acciones, contexto, tarjetas, cajones de documentos / chat / auditoría / tracking, sub-modales,
+    chat en tiempo real y recálculo de precios.
+  -->
+  <div class="shipment-v2 ficha" :data-theme="ui.v2Theme" :data-mode="mode">
+    <ShipmentFichaHeader
+      :mode="mode"
+      :navigator="navigator"
+      :view-id="viewId"
+      @close="$emit('close')"
+      @back="$emit('back')"
+    />
+
+    <div v-if="store.shipment && sameRecord" class="ficha-ctx">
+      <ShipmentOwnerChip />
+      <ConsolidataProjectChip :shipment-id="store.id" />
+      <CargoParentChip placement="header" />
+    </div>
+
+    <div class="ficha-body">
+      <DetailLoadState
+        v-if="store.error && !store.shipment"
+        :loading="false"
+        :heading="`#${viewId ?? ''}`"
+        :title="errorTitle"
+        :message="errorMessage"
+        :detail="permanent ? '' : String(store.error ?? '')"
+        :permanent="permanent"
+        :retry-label="t('common.retry')"
+        :back-label="t('platform.records.back_to_list')"
+        :back-to="{ name: 'shipment-list' }"
+        @retry="$emit('retry')"
+      />
+      <v-skeleton-loader
+        v-else-if="!store.shipment || !sameRecord"
+        type="card-avatar, list-item-three-line, table-tbody"
+        class="ma-3"
+      />
+      <ShipmentOverviewV2 v-else />
+    </div>
+
+    <template v-if="store.shipment && sameRecord">
+      <DocumentsDrawer />
+      <ChatDrawer ref="chatDrawerRef" />
+      <ShipmentAuditDrawer />
+      <ShipmentTrackingDrawer />
+      <ShipmentModals />
+      <ShipmentLdvDialog v-model="ldvOpen" :shipment-id="store.id" />
+    </template>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { computed, ref } from "vue";
+import { useI18n } from "vue-i18n";
+import {
+  useCopilotDialog,
+  useCopilotRefresh,
+} from "@shared/platform/copilotDock";
+import DetailLoadState from "@shared/detail/DetailLoadState.vue";
+import {
+  classifyDetailLoadError,
+  isPermanentDetailLoadError,
+} from "@shared/detail/detailLoadError";
+import { useShipmentStore } from "@shipment/stores/shipment.store";
+import { useUiStore } from "@shipment/stores/ui.store";
+import type { useRecordNavigator } from "@shipment/composables/useRecordNavigator";
+import { useChatRealtime } from "@shipment/composables/useChatRealtime";
+import { usePricingRecalc } from "@shipment/composables/usePricingRecalc";
+import ShipmentFichaHeader from "./ShipmentFichaHeader.vue";
+import ShipmentOverviewV2 from "@shipment/components/shipment/overview/ShipmentOverviewV2.vue";
+import ShipmentOwnerChip from "@shipment/components/shipment/owner/ShipmentOwnerChip.vue";
+import ConsolidataProjectChip from "@/modules/consolidata/components/ConsolidataProjectChip.vue";
+import CargoParentChip from "@shipment/components/shipment/relations/CargoParentChip.vue";
+import DocumentsDrawer from "@shipment/components/shipment/drawers/DocumentsDrawer.vue";
+import ChatDrawer from "@shipment/components/shipment/drawers/ChatDrawer.vue";
+import ShipmentAuditDrawer from "@shipment/components/shipment/audit/ShipmentAuditDrawer.vue";
+import ShipmentTrackingDrawer from "@shipment/components/shipment/tracking/ShipmentTrackingDrawer.vue";
+import ShipmentModals from "@shipment/components/shipment/modals/ShipmentModals.vue";
+import ShipmentLdvDialog from "@shipment/components/shipment/ShipmentLdvDialog.vue";
+
+const props = defineProps<{
+  mode: "modal" | "page";
+  /** Id que se quiere ver: mientras el store aún tiene el registro anterior no se pinta su contenido. */
+  viewId: number | null;
+  navigator?: ReturnType<typeof useRecordNavigator>;
+}>();
+defineEmits<{ (e: "close"): void; (e: "back"): void; (e: "retry"): void }>();
+
+const { t } = useI18n();
+const store = useShipmentStore();
+const ui = useUiStore();
+
+const sameRecord = computed<boolean>(
+  () => props.viewId == null || Number(store.shipment?.id) === props.viewId,
+);
+
+/** Chat en tiempo real: un solo EventSource mientras la ficha está montada. */
+const chatDrawerRef = ref<{ appendLiveMessage: () => Promise<void> } | null>(
+  null,
+);
+useChatRealtime({
+  currentShipmentId: computed<number | null>(() => store.id),
+  onMessage: () => {
+    void chatDrawerRef.value?.appendLiveMessage();
+  },
+});
+/** Recálculo de precios al cambiar peso, bultos, servicio o ruta (respeta los candados). */
+usePricingRecalc();
+
+// El copiloto refresca la ficha tras una acción confirmada y puede pedir uno de sus diálogos.
+const ldvOpen = ref(false);
+useCopilotRefresh(async () => {
+  if (store.id) await store.load(store.id);
+});
+useCopilotDialog(
+  () => store.id,
+  (request) => {
+    if (request.dialog === "shipment_chat") {
+      ui.chatDraft = request.draft ?? "";
+      ui.openChat();
+    } else if (request.dialog === "shipment_ldv") {
+      ldvOpen.value = true;
+    } else {
+      ui.openModal("proforma");
+    }
+  },
+);
+
+/** Texto del fallo de carga, por código y no por el mensaje del API (que llega en italiano). */
+const kind = computed(() => classifyDetailLoadError(store.errorCode));
+const permanent = computed(() => isPermanentDetailLoadError(kind.value));
+const errorTitle = computed(() =>
+  kind.value === "access_denied"
+    ? t("shipment.detail.access_denied")
+    : kind.value === "not_found"
+      ? t("shipment.detail.not_found")
+      : t("shipment.detail.load_error"),
+);
+const errorMessage = computed(() =>
+  kind.value === "access_denied"
+    ? t("shipment.detail.access_denied_text", { id: props.viewId })
+    : kind.value === "not_found"
+      ? t("shipment.detail.not_found_text", { id: props.viewId })
+      : t("shipment.detail.load_error_text"),
+);
+</script>
+
+<style scoped>
+.ficha {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  background: rgb(var(--v-theme-background));
+  color: rgb(var(--v-theme-on-background));
+}
+.ficha-ctx {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  padding: 6px 14px 0;
+}
+.ficha-ctx:empty {
+  display: none;
+}
+.ficha-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 10px 14px 16px;
+}
+</style>
