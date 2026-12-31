@@ -57,32 +57,20 @@
 
       <template #default>
         <v-card variant="outlined">
-          <v-table density="compact" class="ed-table cm-table-zebra">
-            <thead>
-              <tr>
-                <th style="width:160px">{{ t('erp_dictionary.chiave') }}</th>
-                <th>{{ t('erp_dictionary.label') }}</th>
-                <th style="width:90px">{{ t('erp_dictionary.tipo') }}</th>
-                <th style="width:160px">{{ t('erp_dictionary.gruppo') }}</th>
-                <th class="text-center" style="width:110px">{{ t('common.actions') }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="row in rows" :key="row.id">
-                <td><code>{{ row.chiave }}</code></td>
-                <td>{{ row.label }}</td>
-                <td>{{ row.tipo }}</td>
-                <td>{{ row.gruppo }}</td>
-                <td class="text-center">
-                  <CmRowActions :actions="rowActions(row)" />
-                </td>
-              </tr>
-            </tbody>
-          </v-table>
-          <div class="d-flex align-center justify-space-between pa-2">
-            <span class="text-caption">{{ t('erp_dictionary.total', { n: total }) }}</span>
-            <v-pagination v-if="pages > 1" v-model="page" :length="pages" density="compact" size="small" />
-          </div>
+          <ListingDataView
+            :source="listSource"
+            :headers="headers"
+            :selected="[]"
+            :sort-key-map="{}"
+            mode="paginated"
+            :selectable="false"
+          >
+            <template #[`cell.c0`]="{ item }"><code>{{ r(item).chiave }}</code></template>
+            <template #[`cell.c1`]="{ item }">{{ r(item).label }}</template>
+            <template #[`cell.c2`]="{ item }">{{ r(item).tipo }}</template>
+            <template #[`cell.c3`]="{ item }">{{ r(item).gruppo }}</template>
+            <template #[`cell.c4`]="{ item }"><CmRowActions :actions="rowActions(r(item))" /></template>
+          </ListingDataView>
         </v-card>
       </template>
     </CmAsyncSection>
@@ -176,9 +164,12 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, watch, onMounted } from 'vue';
+import { ref, reactive, watch, onMounted, computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { mdiPlus, mdiPencil, mdiMagnify, mdiDelete, mdiBookAlphabet, mdiClose, mdiContentSave } from '@mdi/js';
+import ListingDataView from '../../listing/ListingDataView.vue';
+import { usePagedListSource } from '../../listing/usePagedListSource';
+import type { DataTableHeader } from '../../listing/types';
 import CmSectionHeader from '../../anagrafiche/components/CmSectionHeader.vue';
 import CmRowActions, { type RowAction } from '../../anagrafiche/components/CmRowActions.vue';
 import CmAsyncSection from '../../anagrafiche/components/CmAsyncSection.vue';
@@ -214,7 +205,7 @@ const page = ref(1);
 
 const rows = ref<ErpDictionaryEntry[]>([]);
 const total = ref(0);
-const pages = ref(1);
+const perPage = ref(30);
 const loading = ref(false);
 const error = ref<string | null>(null);
 const saving = ref(false);
@@ -223,7 +214,6 @@ async function load() {
   if (!gruppo.value && !search.value) {
     rows.value = [];
     total.value = 0;
-    pages.value = 1;
     return;
   }
   loading.value = true;
@@ -233,10 +223,9 @@ async function load() {
       lingua: lingua.value,
       gruppo: gruppo.value ?? undefined,
       search: search.value || undefined,
-    });
+    }, perPage.value);
     rows.value = result.items;
     total.value = result.total;
-    pages.value = result.pages;
   } catch (e) {
     error.value = e instanceof Error ? e.message : String(e);
   } finally {
@@ -249,6 +238,27 @@ watch([lingua, gruppo, search], () => {
   load();
 });
 watch(page, load);
+watch(perPage, () => {
+  page.value = 1;
+  load();
+});
+const pageModel = computed({
+  get: () => page.value,
+  set: (n: number) => {
+    page.value = n;
+  },
+});
+const listSource = usePagedListSource({ rows, total, page: pageModel, perPage, loading, reload: load });
+const headers = computed<DataTableHeader[]>(() => [
+  { key: 'c0', title: t('erp_dictionary.chiave'), width: 160, sortable: false },
+  { key: 'c1', title: t('erp_dictionary.label'), sortable: false },
+  { key: 'c2', title: t('erp_dictionary.tipo'), width: 90, sortable: false },
+  { key: 'c3', title: t('erp_dictionary.gruppo'), width: 160, sortable: false },
+  { key: 'c4', title: t('common.actions'), width: 110, align: 'center', sortable: false },
+]);
+function r(item: unknown): ErpDictionaryEntry {
+  return item as ErpDictionaryEntry;
+}
 
 const dialogOpen = ref(false);
 const formRef = ref<{ validate: () => Promise<{ valid: boolean }> } | null>(null);
