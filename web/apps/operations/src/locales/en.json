@@ -513,6 +513,16 @@
       "info": "Exchange rate information",
       "note": "Approximate amounts: 1 EUR = {rate} {code} (rate of {date}). Invoices and payments stay in the original currency.",
       "error": "This currency is not available right now."
+    },
+    "contact": {
+      "menu": "Contact",
+      "hint": "Choose who and by which channel",
+      "missing": "data missing",
+      "whatsapp": "WhatsApp",
+      "email": "E-mail",
+      "call": "Call",
+      "recipient": "Recipient",
+      "sender": "Sender"
     }
   },
   "price_lists": {

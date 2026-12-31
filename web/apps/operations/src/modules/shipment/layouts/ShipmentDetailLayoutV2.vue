@@ -61,6 +61,11 @@
              lista filtrada. -->
         <RecordNavigator />
 
+        <!-- Comunicación agrupada: una fila por persona con WhatsApp, e-mail y llamada
+             (los datos salen de las direcciones de la ficha). El chat con partners
+             sigue en el icono de al lado. -->
+        <ContactMenu :recipients="contactRecipients" class="mx-1" />
+
         <button
           type="button"
           class="topbar-iconbtn"
@@ -181,6 +186,9 @@ import RecordNavigator from "@shipment/components/shell/RecordNavigator.vue";
 import ShipmentOwnerChip from "@shipment/components/shipment/owner/ShipmentOwnerChip.vue";
 import ConsolidataProjectChip from "@/modules/consolidata/components/ConsolidataProjectChip.vue";
 import DetailShell from "@shared/detail/DetailShell.vue";
+import ContactMenu, {
+  type ContactRecipient,
+} from "@shared/detail/ContactMenu.vue";
 import OperationsNav from "@shared/platform/OperationsNav.vue";
 import RecordsSidebarContent from "@shared/detail/RecordsSidebarContent.vue";
 
@@ -214,7 +222,35 @@ function scrollToQuoteMenu(): void {
 }
 const theme = useTheme();
 const store = useShipmentStore();
-const { shipment, id: currentIdRef } = storeToRefs(store);
+const { shipment, id: currentIdRef, pickup, destination } = storeToRefs(store);
+
+/** Contactos de la ficha: destinatario y remitente, con el teléfono y el e-mail de su dirección. */
+function recipientOf(
+  key: string,
+  label: string,
+  a: Record<string, unknown> | null | undefined,
+): ContactRecipient {
+  const name = String(a?.name ?? a?.nome ?? "");
+  return {
+    key,
+    label,
+    subtitle: name,
+    phone: String(a?.tel || a?.cell || ""),
+    email: String(a?.email ?? a?.mail ?? ""),
+  };
+}
+const contactRecipients = computed<ContactRecipient[]>(() => [
+  recipientOf(
+    "dest",
+    t("platform.contact.recipient"),
+    destination.value as Record<string, unknown> | null,
+  ),
+  recipientOf(
+    "pick",
+    t("platform.contact.sender"),
+    pickup.value as Record<string, unknown> | null,
+  ),
+]);
 
 const activeTab = ref<"overview">("overview");
 

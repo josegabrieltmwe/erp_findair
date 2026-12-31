@@ -513,6 +513,16 @@
       "info": "Informationen zum Wechselkurs",
       "note": "Ungefähre Beträge: 1 EUR = {rate} {code} (Kurs vom {date}). Rechnungen und Zahlungen bleiben in der Originalwährung.",
       "error": "Diese Währung ist derzeit nicht verfügbar."
+    },
+    "contact": {
+      "menu": "Kontakt",
+      "hint": "Wählen Sie Person und Kanal",
+      "missing": "Angabe fehlt",
+      "whatsapp": "WhatsApp",
+      "email": "E-Mail",
+      "call": "Anrufen",
+      "recipient": "Empfänger",
+      "sender": "Absender"
     }
   },
   "sections": {

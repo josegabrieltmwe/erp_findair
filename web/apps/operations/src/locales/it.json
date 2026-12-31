@@ -513,6 +513,16 @@
       "info": "Informazioni sul cambio",
       "note": "Importi indicativi: 1 EUR = {rate} {code} (cambio del {date}). Fatture e pagamenti restano nella valuta originale.",
       "error": "Questa valuta non è disponibile al momento."
+    },
+    "contact": {
+      "menu": "Contatta",
+      "hint": "Scegli chi e su quale canale",
+      "missing": "dato mancante",
+      "whatsapp": "WhatsApp",
+      "email": "E-mail",
+      "call": "Chiama",
+      "recipient": "Destinatario",
+      "sender": "Mittente"
     }
   },
   "price_lists": {
