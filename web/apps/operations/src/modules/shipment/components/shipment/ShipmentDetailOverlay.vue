@@ -1,141 +1,42 @@
 <template>
   <!--
-    Detalle de expedición en modal abierto desde el listado.
+    Ficha de la expedición como VENTANA sobre el listado (modelo josemaster): el listado queda detrás, atenuado, y
+    la ficha se abre encima con anterior / siguiente sobre la cohorte filtrada. El contenido es el mismo que el de
+    la página en blanco (ShipmentFicha); aquí solo se pone el marco.
 
-    REUTILIZA los componentes de contenido del detalle (ShipmentOverviewV2 =
-    las cards editables, y ShipmentModals = los sub-modales de edición) SIN
-    montar la página completa (ShipmentDetailPageV2 / DetailShell / drawers /
-    EventSource de chat), que duplicaría el chrome de la app dentro del modal.
-
-    Barra propia ligera con prev/anterior/siguiente sobre la cohorte del
-    listado (useRecordNavigator en modo overlay → navega con ?view=).
+    z-index 1000: por debajo de los cajones laterales de Vuetify (1004), que se abren dentro de la ficha
+    (auditoría y tracking), y por encima del listado.
   -->
-  <!--
-    NO teleportar a <body>. `v-navigation-drawer` se inscribe en el layout de
-    Vuetify y tiene que quedar DENTRO del `v-app`, que la app monta en
-    #app-wrapper (main.ts). Un `<Teleport to="body">` lo saca fuera del v-app
-    y Vuetify ya no puede posicionarlo.
-  -->
-  <v-navigation-drawer
+  <v-dialog
     :model-value="modelValue"
-    location="right"
-    :width="drawerWidth"
-    temporary
-    class="sdo-drawer"
+    :z-index="1000"
+    width="min(1280px, 96vw)"
+    height="94vh"
+    scrollable
+    content-class="sdo-dialog"
     @update:model-value="(v) => $emit('update:modelValue', v)"
   >
-    <v-card class="sdo-card" height="100%" rounded="0">
-      <!-- Barra superior propia: prev/next + título + acciones -->
-      <div class="sdo-bar">
-        <div class="sdo-nav">
-          <v-btn
-            icon="mdi-chevron-left"
-            size="small"
-            variant="text"
-            :disabled="!navigator.hasPrev.value"
-            :title="t('shipment.overlay.prev')"
-            @click="navigator.goPrev()"
-          />
-          <span class="sdo-pos">
-            <template v-if="navigator.index.value >= 0">
-              {{ navigator.index.value + 1 }} /
-              {{ navigator.total.value || navigator.cached.value }}
-            </template>
-          </span>
-          <v-btn
-            icon="mdi-chevron-right"
-            size="small"
-            variant="text"
-            :disabled="!navigator.hasNext.value"
-            :title="t('shipment.overlay.next')"
-            @click="navigator.goNext()"
-          />
-        </div>
-
-        <span class="sdo-title">
-          <v-icon icon="mdi-package-variant-closed" size="18" class="me-2" />
-          {{ t("shipment.overlay.shipment") }}
-          <code v-if="viewId">#{{ viewId }}</code>
-          <span v-if="store.loading" class="sdo-loading"
-            >· {{ t("shipment.overlay.loading") }}</span
-          >
-        </span>
-
-        <!-- Mientras carga el siguiente registro, el store aún tiene el anterior: no se pinta su cargo. -->
-        <CargoParentChip v-if="Number(store.shipment?.id) === viewId" placement="header" />
-
-        <v-spacer />
-
-        <v-btn
-          variant="text"
-          size="small"
-          icon="mdi-chat-outline"
-          :title="t('shipment.chat.partner_title')"
-          :aria-label="t('shipment.chat.partner_title')"
-          data-testid="sdo-chat-btn"
-          :disabled="!store.shipment || Number(store.shipment?.id) !== viewId"
-          @click="ui.openChat()"
-        />
-        <v-btn
-          :href="fullPageHref"
-          target="_blank"
-          rel="noopener"
-          variant="text"
-          size="small"
-          icon="mdi-open-in-new"
-          :title="t('shipment.overlay.open_full_page')"
-        />
-        <v-btn
-          variant="text"
-          size="small"
-          icon="mdi-close"
-          :title="t('shipment.overlay.close')"
-          @click="close"
-        />
-      </div>
-
-      <!-- Cuerpo: solo el contenido del detalle (cards), no la página -->
-      <div class="sdo-body">
-        <v-alert
-          v-if="store.error"
-          type="error"
-          density="compact"
-          class="ma-3"
-        >
-          {{ store.error }}
-        </v-alert>
-        <v-skeleton-loader
-          v-else-if="store.loading && !store.shipment"
-          type="card-avatar, list-item-three-line, table-tbody"
-          class="ma-3"
-        />
-        <ShipmentOverviewV2 v-else-if="store.shipment" />
-      </div>
-    </v-card>
-
-    <!-- Sub-modales de edición (cliente, costi, dest, supplements…). Leen
-       el mismo shipment.store; se teleportan a body y flotan sobre el modal. -->
-    <ShipmentModals />
-
-    <!-- Chat de la expedición abierta (el mismo cajón que el detalle completo): lee el
-         id del shipment.store, que este panel ya carga, y se dibuja encima del panel. -->
-    <ChatDrawer />
-  </v-navigation-drawer>
+    <!-- La paleta de la ficha (tarjetas, colores) la da su propio tema, sin cambiar el del listado de detrás. -->
+    <v-theme-provider :theme="ui.v2VuetifyThemeName" class="sdo-theme">
+      <ShipmentFicha
+        mode="modal"
+        :view-id="viewId"
+        :navigator="navigator"
+        @close="close"
+        @retry="loadView"
+      />
+    </v-theme-provider>
+  </v-dialog>
 </template>
 
 <script setup lang="ts">
 import { computed, watch, onMounted, onBeforeUnmount } from "vue";
-import { useI18n } from "vue-i18n";
-import { useRouter, useRoute } from "vue-router";
-import { useDisplay } from "vuetify";
+import ShipmentFicha from "@shipment/components/shipment/ficha/ShipmentFicha.vue";
+import { useRoute } from "vue-router";
 import { storeToRefs } from "pinia";
 import { useShipmentStore } from "@shipment/stores/shipment.store";
 import { useUiStore } from "@shipment/stores/ui.store";
 import { useRecordNavigator } from "@shipment/composables/useRecordNavigator";
-import ShipmentOverviewV2 from "@shipment/components/shipment/overview/ShipmentOverviewV2.vue";
-import ShipmentModals from "@shipment/components/shipment/modals/ShipmentModals.vue";
-import ChatDrawer from "@shipment/components/shipment/drawers/ChatDrawer.vue";
-import CargoParentChip from "@shipment/components/shipment/relations/CargoParentChip.vue";
 
 const props = defineProps<{
   modelValue: boolean;
@@ -147,24 +48,7 @@ const emit = defineEmits<{
   (e: "update:modelValue", v: boolean): void;
 }>();
 
-const { t } = useI18n();
-const router = useRouter();
 const route = useRoute();
-const { width: viewportWidth } = useDisplay();
-
-/**
- * Ancho del drawer: 70% del viewport como minimo operativo (peticion de Luca),
- * con tope de 1280px para que en pantallas muy anchas el contenido no quede
- * disperso, y pantalla completa por debajo de 900px.
- *
- * `v-navigation-drawer` espera un numero de pixeles: un valor en `vw` no lo
- * interpreta, por eso se calcula aqui en vez de en CSS.
- */
-const drawerWidth = computed<number>(() => {
-  const vw = viewportWidth.value;
-  if (vw <= 900) return vw;
-  return Math.min(Math.max(Math.round(vw * 0.7), 720), 1280);
-});
 
 const store = useShipmentStore();
 const ui = useUiStore();
@@ -230,74 +114,17 @@ onMounted(() => {
   }
 });
 onBeforeUnmount(() => document.removeEventListener("keydown", onKey));
-
-/** URL de la ficha dedicada, sin el `view` que mantiene abierto el drawer. */
-const fullPageHref = computed(() => {
-  const vid = props.viewId;
-  if (!vid) return undefined;
-  const q = { ...route.query };
-  delete q.view;
-  return router.resolve({
-    name: "shipment-detail",
-    params: { id: String(vid) },
-    query: q,
-  }).href;
-});
 </script>
-
-<style scoped>
-.sdo-card {
+<style>
+/* Sin scoped: el contenido del v-dialog se teleporta fuera del componente. */
+.sdo-theme {
+  height: 94vh;
   display: flex;
   flex-direction: column;
+}
+.sdo-dialog {
+  max-height: 94vh;
+  border-radius: 12px;
   overflow: hidden;
-}
-.sdo-drawer {
-  /* El ancho lo fija `drawerWidth` (70% del viewport, tope 1280px). Aqui solo
-     se garantiza que nunca desborde en pantallas estrechas. */
-  max-width: 100vw;
-}
-.sdo-body {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-}
-.sdo-bar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 10px;
-  border-bottom: 1px solid rgba(var(--v-border-color, 0, 0, 0), 0.08);
-  background: rgb(var(--v-theme-surface));
-  flex: 0 0 auto;
-}
-.sdo-nav {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-}
-.sdo-pos {
-  font-size: 12px;
-  color: rgb(var(--v-theme-on-surface-variant));
-  min-width: 56px;
-  text-align: center;
-  font-feature-settings: "tnum";
-}
-.sdo-title {
-  font-size: 14px;
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-}
-.sdo-loading {
-  font-size: 12px;
-  font-weight: 400;
-  opacity: 0.6;
-  margin-left: 6px;
-}
-.sdo-body {
-  flex: 1 1 auto;
-  overflow: auto;
-  min-height: 0;
-  padding: 8px;
 }
 </style>

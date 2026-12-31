@@ -531,6 +531,14 @@
       "track": "Sendung verfolgen",
       "invoice": "Abrechnen",
       "checked": "Sendung als geprüft markiert"
+    },
+    "comm": {
+      "menu": "Kommunikation",
+      "conversation": "Unterhaltung",
+      "chat": "Partner-Chat",
+      "requests": "Anfragen an Kurierdienste",
+      "requests_pending": "{n} unbeantwortet",
+      "visibility": "Sichtbarkeit für Partner"
     }
   },
   "sections": {

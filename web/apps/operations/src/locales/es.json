@@ -531,6 +531,14 @@
       "track": "Seguir el tracking",
       "invoice": "Facturar",
       "checked": "Expedición marcada como controlada"
+    },
+    "comm": {
+      "menu": "Comunicación",
+      "conversation": "Conversación",
+      "chat": "Chat con partners",
+      "requests": "Solicitudes a couriers",
+      "requests_pending": "{n} sin respuesta",
+      "visibility": "Visibilidad de partners"
     }
   },
   "price_lists": {
