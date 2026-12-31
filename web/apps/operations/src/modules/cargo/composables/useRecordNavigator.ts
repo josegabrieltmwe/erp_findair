@@ -1,10 +1,9 @@
 import { ref, computed, type ComputedRef } from "vue";
-import { listViewMode } from "@shared/platform/tmweSession";
 import { useRouter, type LocationQuery } from "vue-router";
 import { http } from "@cargo/services/http";
 import {
   parseCargoListQuery,
-  cargoListHasActiveFilters,
+  buildCargoListQuery,
   type CargoListUrlState,
 } from "@cargo/stores/cargo_list.store";
 
@@ -70,48 +69,21 @@ function runExclusive<T>(fn: () => Promise<T>): Promise<T> {
   return result;
 }
 
+/**
+ * Misma petición que el listado de fondo (mismo constructor), solo con otro tamaño de bloque:
+ * así el grupo que recorre el paginador es idéntico al que se ve —filtros, ámbito, orden y fechas—
+ * y no deriva cuando se añade un filtro nuevo.
+ */
 function stateToNavigatorQuery(
   s: CargoListUrlState,
 ): Record<string, string | number> {
-  const q: Record<string, string | number> = {
-    per_page: PAGE_SIZE,
-    sort: s.sort,
-    sort_dir: s.sort_dir,
-    type: s.type,
-  };
-  // Mismo alcance que el listado: el personal TMWE ve toda su red.
-  const viewMode = listViewMode();
-  if (viewMode) q.view_mode = viewMode;
-  if (s.search) q.search = s.search;
-  if (s.date_from) q.date_from = s.date_from;
-  if (s.date_to) q.date_to = s.date_to;
-  if (s.airline_code) q.airline_code = s.airline_code;
-  if (s.terminal_part) q.terminal_part = s.terminal_part;
-  if (s.terminal_dest) q.terminal_dest = s.terminal_dest;
-  if (s.id) q.id = s.id;
-  if (s.id_cliente) q.id_cliente = s.id_cliente;
-  if (s.AWB_forn) q.AWB_forn = s.AWB_forn;
-  if (s.RIF_cliente) q.RIF_cliente = s.RIF_cliente;
-  if (s.note) q.note = s.note;
-  if (s.gestione) q.gestione = s.gestione;
-  if (s.offerta) q.offerta = s.offerta;
-  if (s.tipo_merce) q.tipo_merce = s.tipo_merce;
-  if (s.vettore_tipo) q.vettore_tipo = s.vettore_tipo;
-  if (s.flight_num1) q.flight_num1 = s.flight_num1;
-  if (s.cargo_dazi) q.cargo_dazi = s.cargo_dazi;
-  if (s.controllata) q.controllata = s.controllata;
-  if (s.archiviata) q.archiviata = s.archiviata;
-  if (s.consegna_firma) q.consegna_firma = s.consegna_firma;
-  if (s.legs) q.legs = s.legs;
-  if (s.peso_da) q.peso_da = s.peso_da;
-  if (s.peso_a) q.peso_a = s.peso_a;
-  if (s.pesor) q.pesor = s.pesor;
-  if (s.has_assicurazione) q.has_assicurazione = s.has_assicurazione;
-  if (s.acc_dryice) q.acc_dryice = s.acc_dryice;
-  if (s.acc_danggoods) q.acc_danggoods = s.acc_danggoods;
-  if (s.acc_bancale) q.acc_bancale = s.acc_bancale;
-  if (s.chat_unread) q.chat_unread = s.chat_unread;
-  if (s.has_pending_offers) q.has_pending_offers = s.has_pending_offers;
+  const full = buildCargoListQuery(s);
+  const q: Record<string, string | number> = {};
+  for (const [k, v] of Object.entries(full)) {
+    if (k === "page" || v === undefined || v === null || v === "") continue;
+    q[k] = v as string | number;
+  }
+  q.per_page = PAGE_SIZE;
   return q;
 }
 
@@ -151,7 +123,10 @@ async function fetchPage(page: number): Promise<ApiListResponse | null> {
   }
 }
 
-async function loadFirstPage(key: string, query: Record<string, string | number>): Promise<void> {
+async function loadFirstPage(
+  key: string,
+  query: Record<string, string | number>,
+): Promise<void> {
   if (key === cacheKey) return;
   loading.value = true;
   try {
@@ -204,10 +179,6 @@ async function ensureLoaded(
   targetId?: number | string | null,
 ): Promise<void> {
   const state = parseCargoListQuery(routeQuery as Record<string, unknown>);
-  if (!cargoListHasActiveFilters(state)) {
-    clearCache();
-    return;
-  }
   const query = stateToNavigatorQuery(state);
   const key = keyOf(query);
 

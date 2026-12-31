@@ -1,10 +1,9 @@
 import { ref, computed, type ComputedRef } from "vue";
-import { listViewMode } from "@shared/platform/tmweSession";
 import { useRouter, type LocationQuery } from "vue-router";
 import { http } from "@shipment/services/http";
 import {
   parseShipmentListQuery,
-  shipmentListHasActiveFilters,
+  buildShipmentListQuery,
   type ShipmentListUrlState,
 } from "@shipment/stores/shipment_list.store";
 
@@ -99,43 +98,21 @@ let cacheBaseQuery: Record<string, string | number> = {};
  * Keep the URL surface flat so paging stays trivial (just bump
  * `page`).
  */
+/**
+ * Misma petición que el listado de fondo (mismo constructor), solo con otro tamaño de bloque:
+ * así el grupo que recorre el paginador es idéntico al que se ve —filtros, ámbito, orden y fechas—
+ * y no deriva cuando se añade un filtro nuevo.
+ */
 function stateToNavigatorQuery(
   s: ShipmentListUrlState,
 ): Record<string, string | number> {
-  const q: Record<string, string | number> = {
-    per_page: PAGE_SIZE,
-    sort: s.sort,
-    sort_dir: s.sort_dir,
-    type: s.type,
-  };
-  // Mismo alcance que el listado: el personal TMWE ve toda su red.
-  const viewMode = listViewMode();
-  if (viewMode) q.view_mode = viewMode;
-  if (s.search) q.search = s.search;
-  if (s.date_from) q.date_from = s.date_from;
-  if (s.date_to) q.date_to = s.date_to;
-  if (s.date_field) q.date_field = s.date_field;
-  if (s.id_fornitore) q.id_fornitore = s.id_fornitore;
-  if (s.id_servizio) q.id_servizio = s.id_servizio;
-  if (s.country_iso) q.country_iso = s.country_iso;
-  if (s.city) q.city = s.city;
-  if (s.id) q.id = s.id;
-  if (s.id_cliente) q.id_cliente = s.id_cliente;
-  if (s.AWB_forn) q.AWB_forn = s.AWB_forn;
-  if (s.RIF_cliente) q.RIF_cliente = s.RIF_cliente;
-  if (s.note) q.note = s.note;
-  if (s.controllata) q.controllata = s.controllata;
-  if (s.consegna_firma) q.consegna_firma = s.consegna_firma;
-  if (s.presa_stato) q.presa_stato = s.presa_stato;
-  if (s.archiviata) q.archiviata = s.archiviata;
-  if (s.stato_giac) q.stato_giac = s.stato_giac;
-  if (s.has_contrassegno) q.has_contrassegno = s.has_contrassegno;
-  if (s.has_assicurazione) q.has_assicurazione = s.has_assicurazione;
-  if (s.peso_da) q.peso_da = s.peso_da;
-  if (s.peso_a) q.peso_a = s.peso_a;
-  if (s.peso_tassax) q.peso_tassax = s.peso_tassax;
-  if (s.chat_unread) q.chat_unread = s.chat_unread;
-  if (s.cargo_leg) q.cargo_leg = s.cargo_leg;
+  const full = buildShipmentListQuery(s);
+  const q: Record<string, string | number> = {};
+  for (const [k, v] of Object.entries(full)) {
+    if (k === "page" || v === undefined || v === null || v === "") continue;
+    q[k] = v as string | number;
+  }
+  q.per_page = PAGE_SIZE;
   return q;
 }
 
@@ -175,7 +152,10 @@ async function fetchPage(page: number): Promise<ApiListResponse | null> {
   }
 }
 
-async function loadFirstPage(key: string, query: Record<string, string | number>): Promise<void> {
+async function loadFirstPage(
+  key: string,
+  query: Record<string, string | number>,
+): Promise<void> {
   // Re-check dentro del lock: otra llamada encolada puede haber cargado
   // ya este mismo filtro mientras esperábamos nuestro turno.
   if (key === cacheKey) return;
@@ -244,10 +224,6 @@ async function ensureLoaded(
   targetId?: number | string | null,
 ): Promise<void> {
   const state = parseShipmentListQuery(routeQuery as Record<string, unknown>);
-  if (!shipmentListHasActiveFilters(state)) {
-    clearCache();
-    return;
-  }
   const query = stateToNavigatorQuery(state);
   const key = keyOf(query);
 
