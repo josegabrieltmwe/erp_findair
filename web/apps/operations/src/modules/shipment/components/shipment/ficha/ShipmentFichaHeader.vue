@@ -182,18 +182,33 @@ const sameRecord = computed<boolean>(
 );
 
 /** Ruta resumida «Roma → Madrid», con lo que traen las direcciones de la ficha. */
-function routeEnd(a: Record<string, unknown> | null): string {
-  const city = a?.city ? String(a.city) : "";
-  if (!city) return "";
-  const flag = countryFlagEmoji(a?.id_paese_iso as string | undefined);
-  return flag ? `${flag} ${city}` : city;
+/** «🇮🇹 Roma»: ciudad y bandera de la dirección; si el envío no trae `origin_address`/`destination_address`, de los campos planos. */
+function routeEnd(
+  a: Record<string, unknown> | null,
+  city: unknown,
+  iso: unknown,
+): string {
+  const name = String(a?.city ?? city ?? "").trim();
+  if (!name) return "";
+  const flag = countryFlagEmoji(String(a?.id_paese_iso ?? iso ?? ""));
+  return flag ? `${flag} ${name}` : name;
 }
-const routeFrom = computed<string>(() =>
-  routeEnd(pickup.value as Record<string, unknown> | null),
-);
-const routeTo = computed<string>(() =>
-  routeEnd(destination.value as Record<string, unknown> | null),
-);
+const routeFrom = computed<string>(() => {
+  const s = shipment.value as Record<string, unknown> | null;
+  return routeEnd(
+    pickup.value as Record<string, unknown> | null,
+    s?.part_citta,
+    s?.part_id_paese_iso,
+  );
+});
+const routeTo = computed<string>(() => {
+  const s = shipment.value as Record<string, unknown> | null;
+  return routeEnd(
+    destination.value as Record<string, unknown> | null,
+    s?.dest_citta,
+    s?.dest_id_paese_iso,
+  );
+});
 /** Avance del ciclo de vida: pasos hechos sobre los que hay. */
 const { segments } = useShipmentLifecycle();
 const routeProgress = computed<number>(() => {
