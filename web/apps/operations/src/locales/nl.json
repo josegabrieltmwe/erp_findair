@@ -555,7 +555,14 @@
       "already_generated": "AWB al aangemaakt",
       "notes_chip": "Notities {n}/3",
       "extras": "Extra's",
-      "note_placeholder": "Schrijf de notitie…"
+      "note_placeholder": "Schrijf de notitie…",
+      "flight": "Vlucht",
+      "client_cargos": "Cargo van de klant",
+      "flights": "Vluchten en trajecten",
+      "mawb": "MAWB",
+      "hawb": "HAWB",
+      "handler": "Handler",
+      "consolidation": "Consolidatie"
     }
   },
   "sections": {

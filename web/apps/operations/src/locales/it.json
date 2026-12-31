@@ -555,7 +555,14 @@
       "already_generated": "AWB già generato",
       "notes_chip": "Note {n}/3",
       "extras": "Extra",
-      "note_placeholder": "Scrivi la nota…"
+      "note_placeholder": "Scrivi la nota…",
+      "flight": "Volo",
+      "client_cargos": "Cargo del cliente",
+      "flights": "Voli e tratte",
+      "mawb": "MAWB",
+      "hawb": "HAWB",
+      "handler": "Handler",
+      "consolidation": "Consolidamento"
     }
   },
   "price_lists": {

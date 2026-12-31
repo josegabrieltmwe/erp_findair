@@ -555,7 +555,14 @@
       "already_generated": "AWB bereits erzeugt",
       "notes_chip": "Notizen {n}/3",
       "extras": "Extras",
-      "note_placeholder": "Notiz schreiben…"
+      "note_placeholder": "Notiz schreiben…",
+      "flight": "Flug",
+      "client_cargos": "Cargos des Kunden",
+      "flights": "Flüge und Teilstrecken",
+      "mawb": "MAWB",
+      "hawb": "HAWB",
+      "handler": "Handler",
+      "consolidation": "Konsolidierung"
     }
   },
   "sections": {

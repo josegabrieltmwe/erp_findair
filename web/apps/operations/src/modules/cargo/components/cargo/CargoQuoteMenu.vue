@@ -130,7 +130,11 @@ const cargoStore = useCargoStore();
 const { cargo } = storeToRefs(cargoStore);
 const route = useRoute();
 
-const id = computed(() => route.params.id as string | undefined);
+const id = computed(() =>
+  cargoStore.id
+    ? String(cargoStore.id)
+    : (route.params.id as string | undefined),
+);
 
 function hasReply(o: CargoOffer): boolean {
   const s = String(o.data_risp ?? "");
