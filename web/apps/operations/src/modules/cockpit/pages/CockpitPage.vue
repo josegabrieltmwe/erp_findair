@@ -49,7 +49,7 @@
         <v-btn icon="mdi-close" size="small" variant="text" :aria-label="t('home.queue.close')" data-testid="cockpit-close" @click="open(null)" />
       </header>
       <p v-if="current.kind === 'link'" class="text-body-2">{{ t("cockpit.only_screen") }}</p>
-      <component :is="QUEUE_BODIES[current.kind]" v-else :key="current.key" :tile="current.tile" v-bind="current.actions ? { actions: current.actions } : {}" @changed="load()" />
+      <component :is="QUEUE_BODIES[current.kind]" v-else :key="current.key" :tile="current.tile" v-bind="current.bodyProps" @changed="load()" />
     </section>
     <p v-else class="text-medium-emphasis" data-testid="cockpit-empty">{{ t("cockpit.pick") }}</p>
   </div>

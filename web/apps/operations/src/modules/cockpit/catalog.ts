@@ -28,10 +28,13 @@ export interface CockpitQueue {
   noSum: boolean;
   /** Acciones por lote de las colas de envíos que «Hoy» no tiene; las demás usan las suyas. */
   actions?: readonly ShipmentBulkActionId[];
+  /** Ajustes del cuerpo de la cola cuando difiere de «Hoy». */
+  bodyProps?: Readonly<Record<string, unknown>>;
 }
 
 interface Opts {
   actions?: readonly ShipmentBulkActionId[];
+  bodyProps?: Readonly<Record<string, unknown>>;
   noSum?: boolean;
   counter?: CounterSource;
   scopes?: readonly string[];
@@ -58,7 +61,7 @@ function queue(
     link: { page, query },
   };
   const counter = opts.counter !== undefined ? opts.counter : ({ from: "courier", id: key } as const);
-  return { key, area, group, kind, tile, counter, noSum: opts.noSum ?? false, actions: opts.actions };
+  return { key, area, group, kind, tile, counter, noSum: opts.noSum ?? false, actions: opts.actions, bodyProps: opts.actions ? { actions: opts.actions } : opts.bodyProps };
 }
 
 const ship = (area: CockpitAreaId, group: string, key: string, query: Record<string, string> = { type: key }, opts?: Opts) =>
@@ -128,7 +131,7 @@ export const COCKPIT_QUEUES: readonly CockpitQueue[] = [
 
   queue("admin", "billing", "to_invoice", "link", "invoicing-list", {}, { counter: null }),
   // La cola lista plazos; la tarjeta de «Hoy» cuenta clientes: aquí se cuentan los plazos.
-  queue("admin", "money", "payments_overdue_customers", "payments", "payments", { statop: "SC" }, LIST),
+  queue("admin", "money", "payments_overdue_customers", "payments", "payments", { statop: "SC" }, { ...LIST, bodyProps: { countsRows: true } }),
   queue("admin", "money", "supplier_invoices", "link", "invoicing-list", { tipo: "P" }, { counter: null }),
 ];
 

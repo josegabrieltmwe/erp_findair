@@ -6,7 +6,7 @@
     </template>
   </v-alert>
 
-  <p class="text-caption text-medium-emphasis mb-2">{{ t("home.queue.overdue_note") }}</p>
+  <p v-if="!countsRows" class="text-caption text-medium-emphasis mb-2">{{ t("home.queue.overdue_note") }}</p>
 
   <ListingDataView
     :source="source"
@@ -52,7 +52,8 @@ import type { TodayTile } from "@shared/dashboard/today_catalog";
 import { useQueueSource } from "./useQueueSource";
 import { useQueueCopilot } from "./useQueueCopilot";
 
-const props = defineProps<{ tile: TodayTile }>();
+/** `countsRows`: quien la abre cuenta plazos, no clientes, y la nota sobra. */
+const props = defineProps<{ tile: TodayTile; countsRows?: boolean }>();
 const emit = defineEmits<{ changed: [] }>();
 const { t, locale } = useI18n();
 const caps = capabilities();
