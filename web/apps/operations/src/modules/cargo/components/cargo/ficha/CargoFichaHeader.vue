@@ -93,13 +93,39 @@
         <BookingStatusBadge />
         <RatePendingBadge />
         <CargoOwnerChip v-if="sameRecord" />
-        <CargoMiniStatusBar @click="ui.openModal('stato')" />
+        <CargoStatusMenu />
       </div>
       <div class="fh-actions">
+        <CargoNextStep />
         <CargoQuoteMenu />
         <CargoPrintMenu />
-        <CargoLegButtons />
       </div>
+    </div>
+
+    <!-- Pestañas de tramos: la recogida y la entrega son la ficha de su expedición dentro del propio cargo. -->
+    <div class="fh-tabs" role="tablist" data-testid="cargo-leg-tabs">
+      <button
+        v-for="tab in legTabs"
+        :key="tab.role ?? 'cargo'"
+        type="button"
+        role="tab"
+        class="fh-tab"
+        :class="{ 'fh-tab--on': panels.openRole === tab.role }"
+        :aria-selected="panels.openRole === tab.role"
+        :disabled="tab.disabled"
+        :title="tab.title"
+        :data-testid="`cargo-tab-${tab.role ?? 'cargo'}`"
+        @click="tab.role ? panels.open(tab.role) : panels.close()"
+      >
+        <v-icon :icon="tab.icon" size="15" />
+        {{ tab.label }}
+        <v-icon
+          v-if="tab.exists"
+          icon="mdi-check-circle"
+          size="13"
+          class="fh-tab-ok"
+        />
+      </button>
     </div>
   </div>
 </template>
@@ -121,8 +147,13 @@ import type { useRecordNavigator } from "@cargo/composables/useRecordNavigator";
 import CargoOperationsMenu from "./CargoOperationsMenu.vue";
 import CargoPrintMenu from "@cargo/components/cargo/CargoPrintMenu.vue";
 import CargoQuoteMenu from "@cargo/components/cargo/CargoQuoteMenu.vue";
-import CargoLegButtons from "@cargo/components/cargo/legs/CargoLegButtons.vue";
-import CargoMiniStatusBar from "@cargo/components/shell/CargoMiniStatusBar.vue";
+import CargoStatusMenu from "./CargoStatusMenu.vue";
+import CargoNextStep from "./CargoNextStep.vue";
+import {
+  useLegPanelsStore,
+  type CargoLegRole,
+} from "@cargo/stores/leg_panels.store";
+import { legShipmentId } from "@cargo/composables/cargoLegs";
 import CargoOwnerChip from "@cargo/components/cargo/owner/CargoOwnerChip.vue";
 import BookingStatusBadge from "@cargo/components/cargo/booking/BookingStatusBadge.vue";
 import RatePendingBadge from "@cargo/components/cargo/booking/RatePendingBadge.vue";
@@ -144,6 +175,44 @@ const {
   destination,
   clientName: clientNameRef,
 } = storeToRefs(useCargoStore());
+
+const panels = useLegPanelsStore();
+interface LegTab {
+  role: CargoLegRole | null;
+  label: string;
+  icon: string;
+  exists: boolean;
+  disabled: boolean;
+  title: string;
+}
+/** Recogida · Cargo · Entrega. Un tramo sin expedición creada se ve apagado y no se puede abrir. */
+const legTabs = computed<LegTab[]>(() => {
+  const leg = (role: CargoLegRole, icon: string): LegTab => {
+    const exists = !!legShipmentId(cargo.value, role);
+    return {
+      role,
+      label: t(`platform.ops.cargo_step.tab_${role}`),
+      icon,
+      exists,
+      disabled: !exists,
+      title: exists
+        ? t(`cargo.legs.show_${role}`)
+        : t(`cargo.legs.none_${role}`),
+    };
+  };
+  return [
+    leg("pickup", "mdi-arrow-up-right"),
+    {
+      role: null,
+      label: t("platform.ops.cargo_step.tab_cargo"),
+      icon: "mdi-airplane",
+      exists: false,
+      disabled: false,
+      title: "",
+    },
+    leg("delivery", "mdi-arrow-down-right"),
+  ];
+});
 
 const sameRecord = computed<boolean>(
   () => props.viewId == null || Number(cargo.value?.id) === props.viewId,
@@ -321,5 +390,39 @@ const fullPageHref = computed(() => {
 .fh--panel .fh-client {
   flex: 1 1 140px;
   min-width: 0;
+}
+.fh-tabs {
+  display: flex;
+  gap: 2px;
+  padding: 0 14px;
+  border-top: 1px solid rgb(var(--v-border-color), 0.12);
+}
+.fh-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  font: inherit;
+  font-size: 13px;
+  color: rgb(var(--v-theme-on-surface-variant));
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+}
+.fh-tab:hover:not(:disabled) {
+  color: rgb(var(--v-theme-on-surface));
+}
+.fh-tab:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.fh-tab--on {
+  color: rgb(var(--v-theme-primary));
+  border-bottom-color: rgb(var(--v-theme-primary));
+  font-weight: 600;
+}
+.fh-tab-ok {
+  color: rgb(var(--v-theme-success));
 }
 </style>

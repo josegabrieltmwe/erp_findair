@@ -563,7 +563,18 @@
       "hawb": "HAWB",
       "handler": "Handler",
       "consolidation": "Consolidatie",
-      "notes": "Notities"
+      "notes": "Notities",
+      "cargo_step": {
+        "send_offer": "Offerte versturen",
+        "mark_accepted": "Markeer als geaccepteerd",
+        "mark_rejected": "Markeer als afgewezen",
+        "assign_awb": "MAWB toewijzen",
+        "history": "Statushistorie bekijken",
+        "tab_pickup": "Ophaling",
+        "tab_cargo": "Cargo",
+        "tab_delivery": "Levering",
+        "tab_back": "Terug naar cargo"
+      }
     },
     "legs": {
       "label": "Aangemaakte trajecten",

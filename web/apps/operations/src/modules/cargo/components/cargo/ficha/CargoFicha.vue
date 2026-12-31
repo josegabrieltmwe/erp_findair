@@ -33,13 +33,13 @@
       />
       <template v-else>
         <CargoRouteChangeNotice />
-        <CargoOverviewV2 />
+        <CargoOverviewV2 v-show="!legPanels.openRole" />
+        <CargoLegPanels />
       </template>
     </div>
 
     <template v-if="store.cargo && sameRecord">
       <CargoChatDrawer ref="chatDrawerRef" />
-      <CargoLegPanels />
       <CargoModals />
       <PdfLoadingOverlay />
     </template>
@@ -60,6 +60,7 @@ import { useUiStore } from "@cargo/stores/ui.store";
 import type { useRecordNavigator } from "@cargo/composables/useRecordNavigator";
 import { useChatRealtime } from "@cargo/composables/useChatRealtime";
 import { usePricingRecalc } from "@cargo/composables/usePricingRecalc";
+import { useLegPanelsStore } from "@cargo/stores/leg_panels.store";
 import CargoFichaHeader from "./CargoFichaHeader.vue";
 import CargoOverviewV2 from "@cargo/components/cargo/overview/CargoOverviewV2.vue";
 import CargoRouteChangeNotice from "@cargo/components/cargo/CargoRouteChangeNotice.vue";
@@ -91,6 +92,7 @@ watch(
 
 const { t } = useI18n();
 const store = useCargoStore();
+const legPanels = useLegPanelsStore();
 const ui = useUiStore();
 
 const sameRecord = computed<boolean>(
