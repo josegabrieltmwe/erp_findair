@@ -73,61 +73,62 @@
 
     <!-- Línea 2: contexto a la izquierda; siguiente paso y comunicación a la derecha. -->
     <div class="fh-l2">
-      <button
-        type="button"
-        class="fh-sub"
-        :title="
-          subtitle
-            ? t('shipment.header.edit_dates')
-            : t('shipment.header.set_dates_title')
-        "
-        @click="ui.openModal('dates')"
-      >
-        {{ subtitle || t("shipment.header.set_dates") }}
-      </button>
-      <span v-if="routeLabel" class="fh-route" data-testid="ficha-route">
-        <v-icon icon="mdi-map-marker-path" size="14" />{{ routeLabel }}
-      </span>
-      <span v-if="courier" class="fh-chip" data-testid="ficha-courier">{{
-        courier
-      }}</span>
-      <MiniStatusBar @click="ui.openModal('stato')" />
-      <ShipmentOwnerChip v-if="sameRecord" />
-      <ConsolidataProjectChip v-if="sameRecord" :shipment-id="store.id" />
-      <CargoParentChip v-if="sameRecord" placement="header" />
-      <button
-        v-if="notesCount > 0"
-        type="button"
-        class="fh-chip fh-chip--note"
-        data-testid="ficha-notes-chip"
-        :title="t('shipment.cards.note.title')"
-        @click="goToNotes"
-      >
-        <v-icon icon="mdi-note-text-outline" size="13" />{{
-          t("platform.ops.notes_chip", { n: notesCount })
-        }}
-      </button>
-
-      <v-spacer />
-
-      <ShipmentNextStep />
-      <ShipmentCommunicationMenu :recipients="contactRecipients" />
-      <button
-        type="button"
-        class="fh-icon"
-        :title="t('shipment.layout.documents')"
-        @click="ui.openDoc()"
-      >
-        <v-icon icon="mdi-file-document-multiple-outline" size="18" />
-      </button>
-      <button
-        type="button"
-        class="fh-icon"
-        :title="t('shipment.layout.tracking_events')"
-        @click="ui.openTracking()"
-      >
-        <v-icon icon="mdi-truck-fast" size="18" />
-      </button>
+      <div class="fh-ctx">
+        <button
+          type="button"
+          class="fh-sub"
+          :title="
+            subtitle
+              ? t('shipment.header.edit_dates')
+              : t('shipment.header.set_dates_title')
+          "
+          @click="ui.openModal('dates')"
+        >
+          {{ subtitle || t("shipment.header.set_dates") }}
+        </button>
+        <span v-if="routeLabel" class="fh-route" data-testid="ficha-route">
+          <v-icon icon="mdi-map-marker-path" size="14" />{{ routeLabel }}
+        </span>
+        <span v-if="courier" class="fh-chip" data-testid="ficha-courier">{{
+          courier
+        }}</span>
+        <MiniStatusBar @click="ui.openModal('stato')" />
+        <ShipmentOwnerChip v-if="sameRecord" />
+        <ConsolidataProjectChip v-if="sameRecord" :shipment-id="store.id" />
+        <CargoParentChip v-if="sameRecord" placement="header" />
+        <button
+          v-if="notesCount > 0"
+          type="button"
+          class="fh-chip fh-chip--note"
+          data-testid="ficha-notes-chip"
+          :title="t('shipment.cards.note.title')"
+          @click="goToNotes"
+        >
+          <v-icon icon="mdi-note-text-outline" size="13" />{{
+            t("platform.ops.notes_chip", { n: notesCount })
+          }}
+        </button>
+      </div>
+      <div class="fh-actions">
+        <ShipmentNextStep />
+        <ShipmentCommunicationMenu :recipients="contactRecipients" />
+        <button
+          type="button"
+          class="fh-icon"
+          :title="t('shipment.layout.documents')"
+          @click="ui.openDoc()"
+        >
+          <v-icon icon="mdi-file-document-multiple-outline" size="18" />
+        </button>
+        <button
+          type="button"
+          class="fh-icon"
+          :title="t('shipment.layout.tracking_events')"
+          @click="ui.openTracking()"
+        >
+          <v-icon icon="mdi-truck-fast" size="18" />
+        </button>
+      </div>
     </div>
   </div>
 </template>
@@ -278,6 +279,22 @@ const fullPageHref = computed(() => {
   flex-wrap: wrap;
   gap: 6px 10px;
   padding: 8px 14px;
+}
+.fh-ctx {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  flex: 1 1 320px;
+  min-width: 0;
+}
+/* Las acciones viajan juntas: si no caben, pasan a la línea siguiente enteras, nunca partidas. */
+.fh-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  margin-left: auto;
 }
 .fh-l2 {
   padding-top: 0;
