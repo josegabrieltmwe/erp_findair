@@ -38,9 +38,9 @@
           >
             <v-icon :icon="q.icon" size="16" class="lqs__item-icon" />
             <span class="lqs__item-name">{{ queueLabel(q.key, q.label) }}</span>
-            <b v-if="countOf(q) != null" class="lqs__item-count">
+            <span v-if="countOf(q) != null" class="lqs__item-count">
               {{ formatCount(countOf(q) as number) }}
-            </b>
+            </span>
           </button>
         </div>
         <div class="lqs__group">
@@ -142,13 +142,13 @@ function formatCount(n: number): string {
   gap: 10px;
   height: 40px;
   padding: 0 10px 0 16px;
-  border: 2px solid rgb(var(--v-theme-primary));
-  border-radius: 12px;
+  border: 1.5px solid rgb(var(--v-theme-primary));
+  border-radius: 10px;
   background: rgb(var(--v-theme-surface));
   color: rgb(var(--v-theme-on-surface));
   font: inherit;
-  font-size: 1rem;
-  font-weight: 800;
+  font-size: 0.9375rem;
+  font-weight: 600;
   white-space: nowrap;
   max-width: 360px;
   cursor: pointer;
@@ -171,8 +171,8 @@ function formatCount(n: number): string {
   border-radius: 999px;
   background: rgb(var(--v-theme-primary));
   color: rgb(var(--v-theme-on-primary));
-  font-size: 0.8rem;
-  font-weight: 800;
+  font-size: 0.75rem;
+  font-weight: 600;
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
@@ -181,7 +181,7 @@ function formatCount(n: number): string {
   max-width: min(980px, 94vw);
   max-height: min(72vh, 680px);
   overflow: auto;
-  border-radius: 12px;
+  border-radius: 10px;
   background: rgb(var(--v-theme-surface));
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22);
 }
@@ -194,11 +194,11 @@ function formatCount(n: number): string {
 .lqs__group-title {
   margin: 0 0 4px;
   padding: 0 10px;
-  font-size: 0.66rem;
-  font-weight: 800;
-  letter-spacing: 0.05em;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: rgb(var(--v-theme-on-surface));
+  color: rgba(var(--v-theme-on-surface), 0.6);
 }
 .lqs__item {
   display: flex;
@@ -207,12 +207,12 @@ function formatCount(n: number): string {
   width: 100%;
   padding: 7px 10px;
   border: 0;
-  border-radius: 9px;
+  border-radius: 8px;
   background: transparent;
   color: rgb(var(--v-theme-on-surface));
   font: inherit;
   font-size: 0.875rem;
-  font-weight: 600;
+  font-weight: 400;
   text-align: left;
   cursor: pointer;
 }
@@ -225,6 +225,13 @@ function formatCount(n: number): string {
 .lqs__item--on:hover {
   background: rgb(var(--v-theme-primary));
   color: rgb(var(--v-theme-on-primary));
+  font-weight: 600;
+}
+.lqs__item-icon {
+  opacity: 0.7;
+}
+.lqs__item--on .lqs__item-icon {
+  opacity: 1;
 }
 .lqs__item-name {
   flex: 1;
@@ -233,7 +240,13 @@ function formatCount(n: number): string {
 .lqs__item-count {
   min-width: 24px;
   text-align: right;
-  font-size: 0.78rem;
+  font-size: 0.75rem;
+  font-weight: 400;
+  opacity: 0.65;
   font-variant-numeric: tabular-nums;
+}
+.lqs__item--on .lqs__item-count {
+  font-weight: 600;
+  opacity: 1;
 }
 </style>
