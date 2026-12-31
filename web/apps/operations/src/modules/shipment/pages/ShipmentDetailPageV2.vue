@@ -51,7 +51,11 @@ async function load(): Promise<void> {
 /** Vuelve a donde se estaba (listado filtrado incluido); sin historial, al listado. */
 function goBack(): void {
   if (window.history.length > 1) router.back();
-  else void router.push({ name: "shipment-list" });
+  else
+    void router.push({
+      name: "shipment-list",
+      query: { ...route.query, restore: "1" },
+    });
 }
 
 onMounted(() => {

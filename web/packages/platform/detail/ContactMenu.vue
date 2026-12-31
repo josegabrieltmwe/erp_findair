@@ -12,6 +12,7 @@
       >
         {{ buttonLabel }}
         <v-badge v-if="badge" :content="badge" color="error" inline class="ms-2" />
+        <v-badge v-else-if="dot" dot color="warning" inline class="ms-2" data-testid="contact-menu-dot" />
       </v-btn>
     </template>
     <v-list density="compact" min-width="300" data-testid="contact-menu">
@@ -71,6 +72,8 @@ const props = defineProps<{
   label?: string;
   /** Contador junto al texto (p. ej. mensajes sin leer). */
   badge?: number;
+  /** Punto de aviso (sin número) cuando hay algo pendiente que no es un contador, p. ej. solicitudes sin responder. */
+  dot?: boolean;
 }>();
 const open = ref(false);
 const { t } = useI18n();
