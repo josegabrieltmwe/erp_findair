@@ -29,7 +29,17 @@ vi.mock("@shared/platform/tmweSession", () => ({
 
 vi.mock("@shipment/stores/shipment_list.store", () => ({
   parseShipmentListQuery: () => ({ type: "all" }),
-  shipmentListHasActiveFilters: () => true,
+  // Misma petición que el listado de fondo (aquí reducida): page/per_page del listado, un filtro y valores vacíos.
+  buildShipmentListQuery: () => ({
+    page: 3,
+    per_page: 25,
+    type: "all",
+    sort: "id",
+    sort_dir: "desc",
+    id_cliente: 9559,
+    search: undefined,
+    note: "",
+  }),
 }));
 
 type Row = { id: number; cliente?: string };
@@ -72,18 +82,46 @@ describe("useRecordNavigator (shipment)", () => {
     expect(navigator.hasNext.value).toBe(true);
   });
 
+  it("carga el grupo aunque el listado de fondo no tenga filtros y usa la petición del listado", async () => {
+    httpMock.mockResolvedValueOnce(
+      pageResponse([{ id: 7 }, { id: 8 }, { id: 9 }], 3),
+    );
+    const currentId = ref<number | null>(8);
+    const navigator = useRecordNavigator(computed(() => currentId.value));
+
+    await navigator.ensureLoaded({}, 8);
+
+    expect(httpMock).toHaveBeenCalledTimes(1);
+    const query = httpMock.mock.calls[0][1].query;
+    // Mismo orden y filtros que el listado; la página la decide el navegador, no el listado.
+    expect(query).toMatchObject({
+      type: "all",
+      sort: "id",
+      sort_dir: "desc",
+      id_cliente: 9559,
+      per_page: 50,
+      page: 1,
+    });
+    expect(query).not.toHaveProperty("search");
+    expect(query).not.toHaveProperty("note");
+    expect(navigator.index.value).toBe(1);
+    expect(navigator.hasPrev.value).toBe(true);
+    expect(navigator.hasNext.value).toBe(true);
+  });
+
   it("un Next explícito en el borde espera el prefetch en background en vez de no hacer nada", async () => {
     // 3 filas cacheadas (ids 1,2,3) de 5 totales: faltan 2 en la página 2.
     httpMock
-      .mockResolvedValueOnce(
-        pageResponse([{ id: 1 }, { id: 2 }, { id: 3 }], 5),
-      )
+      .mockResolvedValueOnce(pageResponse([{ id: 1 }, { id: 2 }, { id: 3 }], 5))
       .mockResolvedValueOnce(pageResponse([{ id: 4 }, { id: 5 }], 5));
 
     const currentId = ref<number | null>(null);
-    const navigator = useRecordNavigator(computed(() => currentId.value), {
-      overlay: true,
-    });
+    const navigator = useRecordNavigator(
+      computed(() => currentId.value),
+      {
+        overlay: true,
+      },
+    );
 
     await navigator.ensureLoaded({}, 1);
     currentId.value = 2; // index 1 de 3: a 2 del final → entra la condición de maybePrefetch
