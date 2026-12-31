@@ -150,3 +150,15 @@ const errorMessage = computed(() =>
   padding: 10px 14px 16px;
 }
 </style>
+
+<style>
+/* Panel lateral (~480 px): las bandas de las tarjetas pasan a otra fila en vez de sobresalir. */
+.ficha[data-mode="panel"] .cardh {
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.ficha[data-mode="panel"] .cardh-edit {
+  flex: 0 0 auto;
+  max-width: 100%;
+}
+</style>

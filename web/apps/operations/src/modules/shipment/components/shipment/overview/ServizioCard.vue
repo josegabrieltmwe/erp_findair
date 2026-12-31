@@ -935,6 +935,7 @@ watchEffect(() => {
   display: flex;
   align-items: center;
   width: 100%;
+  min-width: 0;
   padding: 10px 8px;
   border: 0;
   background: transparent;
@@ -1013,7 +1014,7 @@ watchEffect(() => {
    width (it hosts the print / documents actions). */
 .srv-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   column-gap: 4px;
 }
 .srv-grid > .srv-row + .srv-row {
