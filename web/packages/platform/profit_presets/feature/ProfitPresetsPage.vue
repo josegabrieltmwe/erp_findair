@@ -35,30 +35,20 @@
 
       <template #default>
         <v-card variant="outlined">
-          <v-table density="compact" class="pp-table cm-table-zebra">
-            <thead>
-              <tr>
-                <th style="width:90px">{{ t('profit_presets.tipo') }}</th>
-                <th>{{ t('profit_presets.nome') }}</th>
-                <th class="text-center" style="width:90px">{{ t('profit_presets.base') }}</th>
-                <th class="text-center" style="width:100px" :title="t('profit_presets.usage_hint')">{{ t('profit_presets.usage') }}</th>
-                <th class="text-center" style="width:120px">{{ t('common.actions') }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="row in rows" :key="row.id">
-                <td>{{ tipoLabel(row.tipo) }}</td>
-                <td><b>{{ row.nome }}</b></td>
-                <td class="text-center">
-                  <v-icon v-if="row.base === 'S'" :icon="mdiCheckCircle" color="success" size="18" />
-                </td>
-                <td class="text-center">{{ row.usage_count }}</td>
-                <td class="text-center">
-                  <CmRowActions :actions="rowActions(row)" />
-                </td>
-              </tr>
-            </tbody>
-          </v-table>
+          <ListingDataView
+            :source="listSource"
+            :headers="headers"
+            :selected="[]"
+            :sort-key-map="{}"
+            mode="paginated"
+            :selectable="false"
+          >
+            <template #[`cell.c0`]="{ item }">{{ tipoLabel(r(item).tipo) }}</template>
+            <template #[`cell.c1`]="{ item }"><b>{{ r(item).nome }}</b></template>
+            <template #[`cell.c2`]="{ item }"><v-icon v-if="r(item).base === 'S'" :icon="mdiCheckCircle" color="success" size="18" /></template>
+            <template #[`cell.c3`]="{ item }">{{ r(item).usage_count }}</template>
+            <template #[`cell.c4`]="{ item }"><CmRowActions :actions="rowActions(r(item))" /></template>
+          </ListingDataView>
           <div class="d-flex align-center justify-end pa-2">
             <span class="text-caption">{{ t('profit_presets.total', { n: rows.length }) }}</span>
           </div>
@@ -195,9 +185,12 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted, watch } from 'vue';
+import { ref, reactive, computed, onMounted, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { mdiPlus, mdiPencil, mdiDelete, mdiChartLine, mdiClose, mdiContentSave, mdiCheckCircle } from '@mdi/js';
+import ListingDataView from '../../listing/ListingDataView.vue';
+import { useClientSideListSource } from '../../listing/useClientSideListSource';
+import type { DataTableHeader } from '../../listing/types';
 import CmSectionHeader from '../../anagrafiche/components/CmSectionHeader.vue';
 import CmRowActions, { type RowAction } from '../../anagrafiche/components/CmRowActions.vue';
 import CmAsyncSection from '../../anagrafiche/components/CmAsyncSection.vue';
@@ -284,6 +277,19 @@ function openEdit(row: ProfitPreset) {
   tiers[9].kg = row.kg10; tiers[9].pr = row.pr10; tiers[9].mt = row.mt10 ?? 'P'; tiers[9].fx = row.fx10 ?? 0;
   marginCurrency.value = row.margin_currency ?? 'EUR';
   dialogOpen.value = true;
+}
+
+const listRows = computed(() => rows.value.map((x) => ({ ...x, id: Number(x.id) })));
+const listSource = useClientSideListSource(listRows, { loading, initialPerPage: 25 });
+const headers = computed<DataTableHeader[]>(() => [
+  { key: 'c0', title: t('profit_presets.tipo'), width: 90, sortable: false },
+  { key: 'c1', title: t('profit_presets.nome'), sortable: false },
+  { key: 'c2', title: t('profit_presets.base'), width: 90, align: 'center', sortable: false },
+  { key: 'c3', title: t('profit_presets.usage'), width: 100, align: 'center', sortable: false },
+  { key: 'c4', title: t('common.actions'), width: 120, align: 'center', sortable: false },
+]);
+function r(item: unknown): ProfitPreset {
+  return item as ProfitPreset;
 }
 
 function rowActions(row: ProfitPreset): RowAction[] {
