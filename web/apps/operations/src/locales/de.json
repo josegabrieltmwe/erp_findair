@@ -562,7 +562,8 @@
       "mawb": "MAWB",
       "hawb": "HAWB",
       "handler": "Handler",
-      "consolidation": "Konsolidierung"
+      "consolidation": "Konsolidierung",
+      "notes": "Notizen"
     }
   },
   "sections": {

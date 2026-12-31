@@ -115,16 +115,3 @@ onMounted(() => {
 });
 onBeforeUnmount(() => document.removeEventListener("keydown", onKey));
 </script>
-<style>
-/* Sin scoped: el contenido del v-dialog se teleporta fuera del componente. */
-.sdo-theme {
-  height: 94vh;
-  display: flex;
-  flex-direction: column;
-}
-.sdo-dialog {
-  max-height: 94vh;
-  border-radius: 12px;
-  overflow: hidden;
-}
-</style>

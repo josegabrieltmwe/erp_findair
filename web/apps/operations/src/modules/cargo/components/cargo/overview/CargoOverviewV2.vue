@@ -2,12 +2,12 @@
   <div class="cols" :style="{ '--p': String(ui.splitterPct) }">
     <div class="col">
       <CargoIndirizziCard />
-      <!-- Medidas (izq) y Accesorios (der) lado a lado: dos bloques compactos
-           que juntos aprovechan el ancho mejor que apilados. -->
+      <!-- Medidas y Notas (en pestañas) comparten fila con la misma altura; debajo, la fila de Extras. -->
       <div class="pair-row">
         <CargoMisureCard />
-        <CargoAccessoriCard />
+        <CargoNoteCard />
       </div>
+      <CargoAccessoriCard />
       <!-- Flags accesoriales del legacy (Pallet / Dang. goods / Dry Ice) +
            banner DGR/UNR. -->
       <CargoComplianceCard />
@@ -38,6 +38,7 @@ import Splitter from "@cargo/components/shell/Splitter.vue";
 import CargoIndirizziCard from "./CargoIndirizziCard.vue";
 import CargoMisureCard from "./CargoMisureCard.vue";
 import CargoAccessoriCard from "./CargoAccessoriCard.vue";
+import CargoNoteCard from "./CargoNoteCard.vue";
 import CargoComplianceCard from "../accessori/CargoAccessoriCard.vue";
 import CargoAzioniCard from "./CargoAzioniCard.vue";
 import CargoOfferCard from "./CargoOfferCard.vue";

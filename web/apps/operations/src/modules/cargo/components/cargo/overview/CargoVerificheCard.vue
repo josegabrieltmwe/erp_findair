@@ -28,18 +28,6 @@
           :title="t('cargo.verifiche.archived')"
           :value="archiviLabel"
         />
-        <InfoRow
-          v-if="noteOperative"
-          icon="mdi-note-outline"
-          :title="t('cargo.verifiche.operational_notes')"
-          :subtitle="noteOperative"
-        />
-        <InfoRow
-          v-if="noteXdest"
-          icon="mdi-note-outline"
-          :title="t('cargo.verifiche.recipient_notes')"
-          :subtitle="noteXdest"
-        />
       </div>
     </details>
   </div>
