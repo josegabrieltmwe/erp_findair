@@ -573,8 +573,13 @@
         "tab_pickup": "Pickup",
         "tab_cargo": "Cargo",
         "tab_delivery": "Delivery",
-        "tab_back": "Back to cargo"
-      }
+        "tab_back": "Back to cargo",
+        "strip_flight": "Flight"
+      },
+      "intervene": "Act",
+      "intervene_chat": "Chat",
+      "intervene_client_offer": "Client offer",
+      "intervene_carriers": "Request rates"
     },
     "legs": {
       "label": "Legs created",

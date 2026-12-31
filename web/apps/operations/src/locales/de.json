@@ -573,8 +573,13 @@
         "tab_pickup": "Abholung",
         "tab_cargo": "Cargo",
         "tab_delivery": "Zustellung",
-        "tab_back": "Zurück zum Cargo"
-      }
+        "tab_back": "Zurück zum Cargo",
+        "strip_flight": "Flug"
+      },
+      "intervene": "Eingreifen",
+      "intervene_chat": "Chat",
+      "intervene_client_offer": "Kundenangebot",
+      "intervene_carriers": "Raten anfragen"
     },
     "legs": {
       "label": "Erstellte Teilstrecken",

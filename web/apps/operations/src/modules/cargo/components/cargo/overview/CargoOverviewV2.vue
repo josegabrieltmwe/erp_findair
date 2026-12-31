@@ -1,27 +1,31 @@
 <template>
-  <div class="cols" :style="{ '--p': String(ui.splitterPct) }">
-    <div class="col">
-      <CargoIndirizziCard />
-      <!-- Medidas y Notas (en pestañas) comparten fila con la misma altura; debajo, la fila de Extras. -->
-      <div class="pair-row">
-        <CargoMisureCard />
-        <CargoNoteCard />
+  <div>
+    <CargoServiceStrip />
+    <div class="cols" :style="{ '--p': String(ui.splitterPct) }">
+      <div class="col">
+        <CargoIndirizziCard />
+        <!-- Medidas y Notas (en pestañas) comparten fila con la misma altura; debajo, la fila de Extras. -->
+        <div class="pair-row">
+          <CargoMisureCard />
+          <CargoNoteCard />
+        </div>
+        <CargoAccessoriCard />
+        <CargoAzioniCard />
       </div>
-      <CargoAccessoriCard />
-      <CargoAzioniCard />
-    </div>
-    <Splitter />
-    <div class="col">
-      <CargoVoliCard />
-      <CargoOfferCard />
-      <CargoCostiCard />
-      <!-- CargoOffersSummaryCard eliminada: la cotización (RFQ a vettori +
+      <Splitter />
+      <div class="col">
+        <CargoVoliCard />
+        <CargoOfferCard />
+        <CargoCostiCard />
+        <CargoIntervenirCard />
+        <!-- CargoOffersSummaryCard eliminada: la cotización (RFQ a vettori +
            oferta al cliente) es COMUNICACIÓN y vive ahora en el menú
            `CargoQuoteMenu` de la barra superior, junto a chat/documentos.
            La card gastaba una franja del Overview para dos cifras y dos
            accesos que el propio modal ya repetía. -->
-      <CargoRelationsCard />
-      <CargoVerificheCard />
+        <CargoRelationsCard />
+        <CargoVerificheCard />
+      </div>
     </div>
   </div>
 </template>
@@ -29,6 +33,8 @@
 <script setup lang="ts">
 import { useUiStore } from "@cargo/stores/ui.store";
 import Splitter from "@cargo/components/shell/Splitter.vue";
+import CargoServiceStrip from "./CargoServiceStrip.vue";
+import CargoIntervenirCard from "./CargoIntervenirCard.vue";
 import CargoIndirizziCard from "./CargoIndirizziCard.vue";
 import CargoMisureCard from "./CargoMisureCard.vue";
 import CargoAccessoriCard from "./CargoAccessoriCard.vue";
