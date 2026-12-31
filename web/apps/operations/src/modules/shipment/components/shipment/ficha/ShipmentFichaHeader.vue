@@ -1,5 +1,9 @@
 <template>
-  <div class="fh" data-testid="ficha-header">
+  <div
+    class="fh"
+    :class="{ 'fh--panel': mode === 'panel' }"
+    data-testid="ficha-header"
+  >
     <!-- Línea 1: identidad. Anterior / siguiente (modal) o volver (página), número, cliente, operaciones y cerrar. -->
     <div class="fh-l1">
       <div v-if="mode === 'modal' && navigator" class="fh-nav">
@@ -46,10 +50,16 @@
         <v-icon icon="mdi-pencil-outline" size="14" class="fh-client-edit" />
       </button>
 
+      <FichaRouteStrip
+        :from="routeFrom"
+        :to="routeTo"
+        :progress="routeProgress"
+      />
+
       <v-spacer />
 
       <ShipmentOperationsMenu />
-      <template v-if="mode === 'modal'">
+      <template v-if="mode !== 'page'">
         <v-btn
           :href="fullPageHref"
           target="_blank"
@@ -86,9 +96,6 @@
         >
           {{ subtitle || t("shipment.header.set_dates") }}
         </button>
-        <span v-if="routeLabel" class="fh-route" data-testid="ficha-route">
-          <v-icon icon="mdi-map-marker-path" size="14" />{{ routeLabel }}
-        </span>
         <span v-if="courier" class="fh-chip" data-testid="ficha-courier">{{
           courier
         }}</span>
@@ -139,6 +146,9 @@ import { storeToRefs } from "pinia";
 import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
 import SelfRegisteredBadge from "@shared/listing/SelfRegisteredBadge.vue";
+import FichaRouteStrip from "@shared/detail/FichaRouteStrip.vue";
+import { countryFlagEmoji } from "@shipment/utils/country";
+import { useShipmentLifecycle } from "@shipment/composables/useShipmentLifecycle";
 import type { ContactRecipient } from "@shared/detail/ContactMenu.vue";
 import { useShipmentStore } from "@shipment/stores/shipment.store";
 import { useUiStore } from "@shipment/stores/ui.store";
@@ -152,7 +162,7 @@ import ConsolidataProjectChip from "@/modules/consolidata/components/Consolidata
 import CargoParentChip from "@shipment/components/shipment/relations/CargoParentChip.vue";
 
 const props = defineProps<{
-  mode: "modal" | "page";
+  mode: "modal" | "page" | "panel";
   /** Solo en el modal: la cohorte del listado para anterior / siguiente. */
   navigator?: ReturnType<typeof useRecordNavigator>;
   viewId?: number | null;
@@ -172,10 +182,24 @@ const sameRecord = computed<boolean>(
 );
 
 /** Ruta resumida «Roma → Madrid», con lo que traen las direcciones de la ficha. */
-const routeLabel = computed<string>(() => {
-  const o = (pickup.value as Record<string, unknown> | null)?.city;
-  const d = (destination.value as Record<string, unknown> | null)?.city;
-  return o || d ? `${o ? String(o) : "—"} → ${d ? String(d) : "—"}` : "";
+function routeEnd(a: Record<string, unknown> | null): string {
+  const city = a?.city ? String(a.city) : "";
+  if (!city) return "";
+  const flag = countryFlagEmoji(a?.id_paese_iso as string | undefined);
+  return flag ? `${flag} ${city}` : city;
+}
+const routeFrom = computed<string>(() =>
+  routeEnd(pickup.value as Record<string, unknown> | null),
+);
+const routeTo = computed<string>(() =>
+  routeEnd(destination.value as Record<string, unknown> | null),
+);
+/** Avance del ciclo de vida: pasos hechos sobre los que hay. */
+const { segments } = useShipmentLifecycle();
+const routeProgress = computed<number>(() => {
+  const n = segments.value.length;
+  if (n < 2) return 0;
+  return segments.value.filter((x) => x === "done").length / (n - 1);
 });
 /** Courier asignado (si lo hay). */
 const courier = computed<string>(() => {
@@ -367,13 +391,6 @@ const fullPageHref = computed(() => {
 .fh-sub:hover {
   color: rgb(var(--v-theme-primary));
 }
-.fh-route {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 12.5px;
-  color: rgb(var(--v-theme-on-surface-variant));
-}
 .fh-chip {
   display: inline-flex;
   align-items: center;
@@ -404,5 +421,16 @@ const fullPageHref = computed(() => {
 }
 .fh-icon:hover {
   color: rgb(var(--v-theme-primary));
+}
+/* Panel lateral (~480 px): las dos líneas se parten en filas en vez de desbordar. */
+.fh--panel .fh-l1,
+.fh--panel .fh-l2,
+.fh--panel .fh-ctx,
+.fh--panel .fh-actions {
+  flex-wrap: wrap;
+}
+.fh--panel .fh-client {
+  flex: 1 1 140px;
+  min-width: 0;
 }
 </style>
