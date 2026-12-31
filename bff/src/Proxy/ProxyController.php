@@ -99,6 +99,14 @@ final class ProxyController
             }
             [$body, $contentType] = $upload;
             $request = $request->withHeader('Content-Type', $contentType);
+        } elseif ($grant === null && $body === '' && $this->isMultipartForm($request)) {
+            // Subida con sesión de usuario: PHP ya consumió el cuerpo (php://input queda vacío) y lo entrega troceado.
+            $form = $this->rebuildForm($request, $route->maxBody, $requestId);
+            if ($form instanceof ResponseInterface) {
+                return $form;
+            }
+            [$body, $contentType] = $form;
+            $request = $request->withHeader('Content-Type', $contentType);
         } elseif ($grant !== null && $body !== '') {
             // Sesión de OTP: el navegador no decide a qué recurso accede. El API ya lee id y otp solo de la query, pero aquí se
             // quitan también del cuerpo JSON (defensa en profundidad) y solo se admite JSON.
@@ -402,6 +410,83 @@ final class ProxyController
         ]]);
 
         return [(string) $multipart, 'multipart/form-data; boundary=' . $multipart->getBoundary()];
+    }
+
+    private function isMultipartForm(Request $request): bool
+    {
+        return $request->getMethod() === 'POST' && str_starts_with(strtolower($request->getHeaderLine('Content-Type')), 'multipart/form-data');
+    }
+
+    /**
+     * Vuelve a montar un formulario con todos sus campos y ficheros. El límite de la ruta se aplica a lo que llega (PHP no
+     * deja medir el cuerpo original): el contenido, y la longitud declarada si PHP descartó todo por `post_max_size`.
+     *
+     * @return array{0: string, 1: string}|ResponseInterface cuerpo y Content-Type, o el rechazo
+     */
+    private function rebuildForm(Request $request, int $max, string $requestId): array|ResponseInterface
+    {
+        $tooLarge = ProblemDetails::response(413, 'payload_too_large', 'Cuerpo demasiado grande', null, $requestId);
+        $fields = $request->getParsedBody();
+        $parts = [];
+        $size = 0;
+        foreach ($this->flatten(is_array($fields) ? $fields : []) as $name => $value) {
+            if (!is_scalar($value) && $value !== null) {
+                continue;
+            }
+            $size += strlen((string) $value);
+            $parts[] = ['name' => $name, 'contents' => (string) $value];
+        }
+        foreach ($this->flatten($request->getUploadedFiles()) as $name => $file) {
+            if (!$file instanceof \Psr\Http\Message\UploadedFileInterface || $file->getError() === UPLOAD_ERR_NO_FILE) {
+                continue;
+            }
+            if ($file->getError() === UPLOAD_ERR_INI_SIZE || $file->getError() === UPLOAD_ERR_FORM_SIZE) {
+                return $tooLarge;
+            }
+            if ($file->getError() !== UPLOAD_ERR_OK) {
+                return ProblemDetails::response(400, 'invalid_upload', 'Subida no válida', null, $requestId);
+            }
+            $size += $file->getSize() ?? 0;
+            if ($size > $max) {
+                return $tooLarge;
+            }
+            $parts[] = [
+                'name' => $name,
+                'contents' => $file->getStream(),
+                'filename' => $file->getClientFilename() ?? 'file',
+                'headers' => ['Content-Type' => $file->getClientMediaType() ?? 'application/octet-stream'],
+            ];
+        }
+        if ($size > $max || ($parts === [] && (int) $request->getHeaderLine('Content-Length') > $max)) {
+            return $tooLarge;
+        }
+        if ($parts === []) {
+            return ProblemDetails::response(400, 'invalid_upload', 'Subida no válida', 'El formulario llegó vacío.', $requestId);
+        }
+        $multipart = new \GuzzleHttp\Psr7\MultipartStream($parts);
+
+        return [(string) $multipart, 'multipart/form-data; boundary=' . $multipart->getBoundary()];
+    }
+
+    /**
+     * `['tags' => ['a', 'b']]` → `['tags[0]' => 'a', 'tags[1]' => 'b']`, como los nombres de un formulario.
+     *
+     * @param array<array-key, mixed> $values
+     * @return array<string, mixed>
+     */
+    private function flatten(array $values, string $prefix = ''): array
+    {
+        $flat = [];
+        foreach ($values as $key => $value) {
+            $name = $prefix === '' ? (string) $key : "{$prefix}[{$key}]";
+            if (is_array($value)) {
+                $flat += $this->flatten($value, $name);
+            } else {
+                $flat[$name] = $value;
+            }
+        }
+
+        return $flat;
     }
 
     /** Cuerpo JSON de una sesión de OTP sin las claves que identifican el recurso; null si no es un objeto JSON. */
