@@ -8,12 +8,6 @@
         <CargoNoteCard />
       </div>
       <CargoAccessoriCard />
-      <!-- Flags accesoriales del legacy (Pallet / Dang. goods / Dry Ice) +
-           banner DGR/UNR. -->
-      <CargoComplianceCard />
-      <!-- CustomsIstruzioniCard eliminada: era un RESUMEN read-only (sdoganam
-           E/I, dazi) redundante con el modal de Aduanas (CargoCustomsBox), que
-           ya es editable y accesible desde la card de Accesorios. -->
       <CargoAzioniCard />
     </div>
     <Splitter />
@@ -39,7 +33,6 @@ import CargoIndirizziCard from "./CargoIndirizziCard.vue";
 import CargoMisureCard from "./CargoMisureCard.vue";
 import CargoAccessoriCard from "./CargoAccessoriCard.vue";
 import CargoNoteCard from "./CargoNoteCard.vue";
-import CargoComplianceCard from "../accessori/CargoAccessoriCard.vue";
 import CargoAzioniCard from "./CargoAzioniCard.vue";
 import CargoOfferCard from "./CargoOfferCard.vue";
 import CargoVoliCard from "./CargoVoliCard.vue";

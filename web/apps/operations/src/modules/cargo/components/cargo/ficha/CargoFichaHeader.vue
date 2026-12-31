@@ -89,28 +89,9 @@
         <CargoMiniStatusBar @click="ui.openModal('stato')" />
       </div>
       <div class="fh-actions">
-        <CargoPrintMenu />
         <CargoQuoteMenu />
+        <CargoPrintMenu />
         <CargoLegButtons />
-        <button
-          type="button"
-          class="topbar-iconbtn"
-          :title="chatButtonTitle"
-          data-testid="cargo-ficha-chat"
-          @click="ui.openChat()"
-        >
-          <v-icon icon="mdi-chat-outline" size="18" />
-          <span v-if="chat.hasUnread" class="topbar-iconbtn-dot" />
-        </button>
-        <button
-          type="button"
-          class="topbar-iconbtn"
-          :title="t('cargo.azioni.partner_visibility')"
-          @click="ui.openModal('partners')"
-        >
-          <v-icon icon="mdi-account-multiple-outline" size="18" />
-          <span v-if="hasSharedPartners" class="topbar-iconbtn-dot" />
-        </button>
       </div>
     </div>
   </div>
@@ -126,7 +107,6 @@ import { cleanAirport } from "@cargo/utils/airport";
 import { cargoDateLabel } from "@cargo/composables/cargoDates";
 import { useCargoStore } from "@cargo/stores/cargo.store";
 import { useUiStore } from "@cargo/stores/ui.store";
-import { useChatStore } from "@cargo/stores/chat.store";
 import type { useRecordNavigator } from "@cargo/composables/useRecordNavigator";
 import CargoOperationsMenu from "./CargoOperationsMenu.vue";
 import CargoPrintMenu from "@cargo/components/cargo/CargoPrintMenu.vue";
@@ -146,7 +126,6 @@ defineEmits<{ (e: "close"): void; (e: "back"): void }>();
 
 const { t, locale } = useI18n();
 const ui = useUiStore();
-const chat = useChatStore();
 const route = useRoute();
 const router = useRouter();
 const {
@@ -189,16 +168,6 @@ const routeLabel = computed<string>(() => {
     cleanAirport(cargo.value?.terminal_dest) ||
     cleanAirport(destination.value?.dhl_airport);
   return o || d ? `${o || "—"} → ${d || "—"}` : "";
-});
-const hasSharedPartners = computed<boolean>(() =>
-  [cargo.value?.id_partner_show1, cargo.value?.id_partner_show2].some(
-    (x) => x && String(x) !== "0",
-  ),
-);
-const chatButtonTitle = computed<string>(() => {
-  if (!chat.hasUnread) return t("cargo.header.chat");
-  const total = chat.counter?.total ?? 0;
-  return t("cargo.header.chat_new", { n: total }, total);
 });
 const fullPageHref = computed(() => {
   if (!props.viewId) return undefined;

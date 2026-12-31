@@ -41,7 +41,7 @@
         @click="ui.openModal('flights')"
       />
       <v-list-item
-        prepend-icon="mdi-file-airplane-outline"
+        prepend-icon="mdi-text-box-outline"
         :title="t('platform.ops.mawb')"
         @click="ui.openModal('mawb')"
       />

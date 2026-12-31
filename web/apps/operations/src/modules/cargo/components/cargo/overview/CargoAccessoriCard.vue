@@ -28,6 +28,9 @@
         @click="ui.openModal('customs')"
       />
     </div>
+
+    <!-- Interruptores de cumplimiento (hielo seco, mercancía peligrosa, palé) y declaración DGR, en la misma tarjeta. -->
+    <CargoCompliance embedded class="extras-compliance" />
   </section>
 </template>
 
@@ -38,6 +41,7 @@ import { formatAmount } from "@shared/utils/format";
 import { storeToRefs } from "pinia";
 import { useCargoStore } from "@cargo/stores/cargo.store";
 import { useUiStore } from "@cargo/stores/ui.store";
+import CargoCompliance from "../accessori/CargoAccessoriCard.vue";
 import CardHeader from "@cargo/components/shell/CardHeader.vue";
 import InfoRow from "@cargo/components/shell/InfoRow.vue";
 
@@ -97,6 +101,11 @@ const customsSubtitle = computed<string>(() => {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 6px;
+}
+.extras-compliance {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(var(--v-border-color), 0.12);
 }
 .accessori-grid__full {
   grid-column: 1 / -1;
