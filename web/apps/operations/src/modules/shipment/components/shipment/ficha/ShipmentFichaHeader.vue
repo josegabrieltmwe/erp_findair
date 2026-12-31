@@ -1,43 +1,78 @@
 <template>
   <div class="fh" data-testid="ficha-header">
-    <!-- Modal: anterior / siguiente sobre el listado. Página: volver al listado. -->
-    <div v-if="mode === 'modal' && navigator" class="fh-nav">
+    <!-- Línea 1: identidad. Anterior / siguiente (modal) o volver (página), número, cliente, operaciones y cerrar. -->
+    <div class="fh-l1">
+      <div v-if="mode === 'modal' && navigator" class="fh-nav">
+        <v-btn
+          icon="mdi-chevron-left"
+          size="small"
+          variant="text"
+          :disabled="!navigator.hasPrev.value"
+          :title="t('shipment.overlay.prev')"
+          @click="navigator.goPrev()"
+        />
+        <span class="fh-pos">
+          <template v-if="navigator.index.value >= 0">
+            {{ navigator.index.value + 1 }} /
+            {{ navigator.total.value || navigator.cached.value }}
+          </template>
+        </span>
+        <v-btn
+          icon="mdi-chevron-right"
+          size="small"
+          variant="text"
+          :disabled="!navigator.hasNext.value"
+          :title="t('shipment.overlay.next')"
+          @click="navigator.goNext()"
+        />
+      </div>
       <v-btn
-        icon="mdi-chevron-left"
+        v-else-if="mode === 'page'"
         size="small"
         variant="text"
-        :disabled="!navigator.hasPrev.value"
-        :title="t('shipment.overlay.prev')"
-        @click="navigator.goPrev()"
-      />
-      <span class="fh-pos">
-        <template v-if="navigator.index.value >= 0">
-          {{ navigator.index.value + 1 }} /
-          {{ navigator.total.value || navigator.cached.value }}
-        </template>
-      </span>
-      <v-btn
-        icon="mdi-chevron-right"
-        size="small"
-        variant="text"
-        :disabled="!navigator.hasNext.value"
-        :title="t('shipment.overlay.next')"
-        @click="navigator.goNext()"
-      />
-    </div>
-    <v-btn
-      v-else-if="mode === 'page'"
-      size="small"
-      variant="text"
-      prepend-icon="mdi-chevron-left"
-      data-testid="ficha-back"
-      @click="$emit('back')"
-    >
-      {{ t("platform.records.back_to_list") }}
-    </v-btn>
+        prepend-icon="mdi-chevron-left"
+        data-testid="ficha-back"
+        @click="$emit('back')"
+      >
+        {{ t("platform.records.back_to_list") }}
+      </v-btn>
 
-    <div class="fh-id">
       <div class="fh-num">#{{ shipment?.id ?? viewId ?? "—" }}</div>
+
+      <button class="fh-client" type="button" @click="ui.openModal('cliente')">
+        <SelfRegisteredBadge :mark="shipment?.self_registration" />
+        <span class="fh-client-name" :title="clientName">{{ clientName }}</span>
+        <span class="fh-client-sub">{{ clientSubtitle }}</span>
+        <v-icon icon="mdi-pencil-outline" size="14" class="fh-client-edit" />
+      </button>
+
+      <v-spacer />
+
+      <ShipmentOperationsMenu />
+      <template v-if="mode === 'modal'">
+        <v-btn
+          :href="fullPageHref"
+          target="_blank"
+          rel="noopener"
+          variant="text"
+          size="small"
+          icon="mdi-open-in-new"
+          :title="t('shipment.overlay.open_full_page')"
+          data-testid="ficha-open-page"
+        />
+        <v-btn
+          variant="text"
+          size="small"
+          icon="mdi-close"
+          :title="t('shipment.overlay.close')"
+          data-testid="ficha-close"
+          @click="$emit('close')"
+        />
+      </template>
+    </div>
+
+    <!-- Línea 2: contexto a la izquierda; siguiente paso y comunicación a la derecha. -->
+    <div class="fh-l2">
       <button
         type="button"
         class="fh-sub"
@@ -50,69 +85,50 @@
       >
         {{ subtitle || t("shipment.header.set_dates") }}
       </button>
-    </div>
-
-    <button class="fh-client" type="button" @click="ui.openModal('cliente')">
-      <v-icon icon="mdi-account-outline" size="18" />
-      <SelfRegisteredBadge :mark="shipment?.self_registration" />
-      <span class="fh-client-txt">
-        <span class="fh-client-name" :title="clientName">{{ clientName }}</span>
-        <span class="fh-client-sub">{{ clientSubtitle }}</span>
+      <span v-if="routeLabel" class="fh-route" data-testid="ficha-route">
+        <v-icon icon="mdi-map-marker-path" size="14" />{{ routeLabel }}
       </span>
-    </button>
+      <span v-if="courier" class="fh-chip" data-testid="ficha-courier">{{
+        courier
+      }}</span>
+      <MiniStatusBar @click="ui.openModal('stato')" />
+      <ShipmentOwnerChip v-if="sameRecord" />
+      <ConsolidataProjectChip v-if="sameRecord" :shipment-id="store.id" />
+      <CargoParentChip v-if="sameRecord" placement="header" />
+      <button
+        v-if="notesCount > 0"
+        type="button"
+        class="fh-chip fh-chip--note"
+        data-testid="ficha-notes-chip"
+        :title="t('shipment.cards.note.title')"
+        @click="goToNotes"
+      >
+        <v-icon icon="mdi-note-text-outline" size="13" />{{
+          t("platform.ops.notes_chip", { n: notesCount })
+        }}
+      </button>
 
-    <MiniStatusBar @click="ui.openModal('stato')" />
+      <v-spacer />
 
-    <v-spacer />
-
-    <ShipmentNextStep />
-    <ShipmentCommunicationMenu :recipients="contactRecipients" />
-
-    <button
-      type="button"
-      class="fh-icon"
-      :title="t('shipment.layout.tracking_events')"
-      @click="ui.openTracking()"
-    >
-      <v-icon icon="mdi-truck-fast" size="18" />
-    </button>
-    <button
-      type="button"
-      class="fh-icon"
-      :title="t('shipment.layout.documents')"
-      @click="ui.openDoc()"
-    >
-      <v-icon icon="mdi-file-document-multiple-outline" size="18" />
-    </button>
-    <button
-      type="button"
-      class="fh-icon"
-      :title="t('shipment.layout.audit_trail')"
-      @click="ui.openAudit()"
-    >
-      <v-icon icon="mdi-history" size="18" />
-    </button>
-
-    <template v-if="mode === 'modal'">
-      <v-btn
-        :href="fullPageHref"
-        target="_blank"
-        rel="noopener"
-        variant="text"
-        size="small"
-        icon="mdi-open-in-new"
-        :title="t('shipment.overlay.open_full_page')"
-        data-testid="ficha-open-page"
-      />
-      <v-btn
-        variant="text"
-        size="small"
-        icon="mdi-close"
-        :title="t('shipment.overlay.close')"
-        data-testid="ficha-close"
-        @click="$emit('close')"
-      />
-    </template>
+      <ShipmentNextStep />
+      <ShipmentCommunicationMenu :recipients="contactRecipients" />
+      <button
+        type="button"
+        class="fh-icon"
+        :title="t('shipment.layout.documents')"
+        @click="ui.openDoc()"
+      >
+        <v-icon icon="mdi-file-document-multiple-outline" size="18" />
+      </button>
+      <button
+        type="button"
+        class="fh-icon"
+        :title="t('shipment.layout.tracking_events')"
+        @click="ui.openTracking()"
+      >
+        <v-icon icon="mdi-truck-fast" size="18" />
+      </button>
+    </div>
   </div>
 </template>
 
@@ -129,6 +145,10 @@ import type { useRecordNavigator } from "@shipment/composables/useRecordNavigato
 import MiniStatusBar from "@shipment/components/shell/MiniStatusBar.vue";
 import ShipmentNextStep from "@shipment/components/shell/ShipmentNextStep.vue";
 import ShipmentCommunicationMenu from "./ShipmentCommunicationMenu.vue";
+import ShipmentOperationsMenu from "./ShipmentOperationsMenu.vue";
+import ShipmentOwnerChip from "@shipment/components/shipment/owner/ShipmentOwnerChip.vue";
+import ConsolidataProjectChip from "@/modules/consolidata/components/ConsolidataProjectChip.vue";
+import CargoParentChip from "@shipment/components/shipment/relations/CargoParentChip.vue";
 
 const props = defineProps<{
   mode: "modal" | "page";
@@ -144,6 +164,37 @@ const route = useRoute();
 const ui = useUiStore();
 const store = useShipmentStore();
 const { shipment, pickup, destination } = storeToRefs(store);
+
+/** El store aún puede tener el registro anterior mientras carga el pedido: no se pintan sus chips. */
+const sameRecord = computed<boolean>(
+  () => props.viewId == null || Number(shipment.value?.id) === props.viewId,
+);
+
+/** Ruta resumida «Roma → Madrid», con lo que traen las direcciones de la ficha. */
+const routeLabel = computed<string>(() => {
+  const o = (pickup.value as Record<string, unknown> | null)?.city;
+  const d = (destination.value as Record<string, unknown> | null)?.city;
+  return o || d ? `${o ? String(o) : "—"} → ${d ? String(d) : "—"}` : "";
+});
+/** Courier asignado (si lo hay). */
+const courier = computed<string>(() => {
+  const s = shipment.value as Record<string, unknown> | null;
+  return String(
+    s?.fornitore_descr ?? s?.id_fornitore_nome ?? s?.id_fornitore_label ?? "",
+  );
+});
+/** Notas con contenido (courier, interna, destino): se avisa en la cabecera para que no pasen desapercibidas. */
+const notesCount = computed<number>(() => {
+  const s = shipment.value as Record<string, unknown> | null;
+  return ["note", "note_operative", "note_x_destin"].filter(
+    (k) => String(s?.[k] ?? "").trim() !== "",
+  ).length;
+});
+function goToNotes(): void {
+  document
+    .querySelector("[data-notes-card]")
+    ?.scrollIntoView({ behavior: "smooth", block: "center" });
+}
 
 const clientName = computed<string>(
   () =>
@@ -217,13 +268,20 @@ const fullPageHref = computed(() => {
 
 <style scoped>
 .fh {
+  background: rgb(var(--v-theme-surface));
+  border-bottom: 1px solid rgba(var(--v-border-color), 0.12);
+}
+.fh-l1,
+.fh-l2 {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px 12px;
+  gap: 6px 10px;
   padding: 8px 14px;
-  border-bottom: 1px solid rgba(var(--v-border-color), 0.12);
-  background: rgb(var(--v-theme-surface));
+}
+.fh-l2 {
+  padding-top: 0;
+  padding-bottom: 10px;
 }
 .fh-nav {
   display: flex;
@@ -237,15 +295,47 @@ const fullPageHref = computed(() => {
   font-feature-settings: "tnum";
   color: rgb(var(--v-theme-on-surface-variant));
 }
-.fh-id {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.2;
-}
 .fh-num {
-  font-size: 18px;
+  font-size: 19px;
   font-weight: 600;
   font-feature-settings: "tnum";
+}
+.fh-client {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  max-width: 560px;
+  padding: 2px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.fh-client:hover {
+  background: rgba(var(--v-theme-primary), 0.08);
+}
+.fh-client-name {
+  font-size: 17px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fh-client-sub {
+  font-size: 12px;
+  color: rgb(var(--v-theme-on-surface-variant));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fh-client-edit {
+  opacity: 0;
+  align-self: center;
+}
+.fh-client:hover .fh-client-edit {
+  opacity: 0.7;
 }
 .fh-sub {
   appearance: none;
@@ -253,45 +343,36 @@ const fullPageHref = computed(() => {
   background: transparent;
   padding: 0;
   font: inherit;
-  font-size: 12px;
-  text-align: left;
+  font-size: 12.5px;
   color: rgb(var(--v-theme-on-surface-variant));
   cursor: pointer;
 }
 .fh-sub:hover {
   color: rgb(var(--v-theme-primary));
 }
-.fh-client {
+.fh-route {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  max-width: 260px;
-  padding: 4px 10px;
+  gap: 4px;
+  font-size: 12.5px;
+  color: rgb(var(--v-theme-on-surface-variant));
+}
+.fh-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 10px;
   border: 1px solid rgba(var(--v-border-color), 0.16);
-  border-radius: 8px;
+  border-radius: 999px;
   background: transparent;
   font: inherit;
-  text-align: left;
+  font-size: 12px;
+}
+.fh-chip--note {
+  background: rgba(var(--v-theme-warning), 0.16);
+  border-color: transparent;
+  color: rgb(var(--v-theme-on-surface));
   cursor: pointer;
-}
-.fh-client-txt {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  line-height: 1.2;
-}
-.fh-client-name {
-  font-weight: 500;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.fh-client-sub {
-  font-size: 11px;
-  color: rgb(var(--v-theme-on-surface-variant));
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .fh-icon {
   width: 34px;

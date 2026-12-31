@@ -1,11 +1,27 @@
 <template>
-  <section class="card-tmwe">
+  <section class="card-tmwe extras" data-testid="extras-card">
     <CardHeader
-      icon="mdi-cash-multiple"
-      :title="t('shipment.cards.addebiti.title')"
+      icon="mdi-tag-multiple-outline"
+      :title="t('platform.ops.extras')"
     />
 
-    <div class="add-grid">
+    <!-- Cinco bloques iguales: lo que se añade al servicio base (seguro, aduana, contrareembolso, proforma
+         y suplementos). Antes vivían en dos tarjetas desparejas. -->
+    <div class="xgrid">
+      <InfoRow
+        icon="mdi-shield-check-outline"
+        :title="t('shipment.cards.accessori.insurance')"
+        :value="insValue"
+        clickable
+        @click="ui.openModal('insurance')"
+      />
+      <InfoRow
+        icon="mdi-file-document-outline"
+        :title="t('shipment.cards.accessori.customs')"
+        :value="customsValue"
+        clickable
+        @click="ui.openModal('customs')"
+      />
       <InfoRow
         icon="mdi-currency-eur"
         :title="t('shipment.cards.accessori.cod')"
@@ -20,17 +36,15 @@
         clickable
         @click="ui.openModal('proforma')"
       />
+      <InfoRow
+        icon="mdi-tag-plus-outline"
+        :title="t('shipment.cards.accessori.supplements')"
+        :value="supplementsLabel"
+        :subtitle="supplementsSubtitle"
+        clickable
+        @click="ui.openModal('supplements')"
+      />
     </div>
-
-    <!-- Suplementos a ancho completo: lleva subtítulo (nombres activos). -->
-    <InfoRow
-      icon="mdi-tag-plus-outline"
-      :title="t('shipment.cards.accessori.supplements')"
-      :value="supplementsLabel"
-      :subtitle="supplementsSubtitle"
-      clickable
-      @click="ui.openModal('supplements')"
-    />
 
     <!-- Banner UNR: solo se revela cuando hay un suplemento DGR/relacionado
          activo que amerita el número UN. NO reemplaza el flag DGR; ofrece la
@@ -92,6 +106,22 @@ function resolveCurrency(resolvedField: string, rawField: string): string {
   if (raw && !/^\d+$/.test(String(raw))) return String(raw);
   return "EUR";
 }
+
+const insImp = computed<number>(() => Number(get("assicuraz_imp") ?? 0));
+const insValue = computed<string>(() =>
+  insImp.value > 0
+    ? formatEur(
+        insImp.value,
+        resolveCurrency("assic_valuta", "id_valuta_assic"),
+      )
+    : "—",
+);
+const customsValue = computed<string>(() => {
+  const v = Number(get("dogana_imp") ?? 0);
+  return v > 0
+    ? formatEur(v, resolveCurrency("dogana_valuta", "id_valuta_dogana"))
+    : "—";
+});
 
 const codImp = computed<number>(() => Number(get("contras_imp") ?? 0));
 const codCurrency = computed<string>(() =>
@@ -160,19 +190,13 @@ const formatEur = formatMoney;
 </script>
 
 <style scoped lang="scss">
-/* COD / proforma packed 2×2: short values sit next to their label instead of
-   floating across a full-width row. */
-.add-grid {
+/* Bloques de igual ancho que se reparten la fila; en una tarjeta estrecha pasan a dos por fila y luego a uno. */
+.xgrid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  column-gap: 4px;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 4px 8px;
 }
-.card-tmwe {
+.extras {
   container-type: inline-size;
-}
-@container (max-width: 440px) {
-  .add-grid {
-    grid-template-columns: 1fr;
-  }
 }
 </style>

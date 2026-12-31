@@ -1,5 +1,5 @@
 <template>
-  <section class="card-tmwe card-tmwe--alt">
+  <section class="card-tmwe card-tmwe--alt" data-notes-card>
     <CardHeader
       icon="mdi-note-text-outline"
       :title="t('shipment.cards.note.title')"
@@ -19,48 +19,51 @@
       </template>
     </CardHeader>
 
-    <div class="notes">
+    <!-- Una pestaña por nota. La que tiene contenido se tiñe y lleva un punto, así no pasa desapercibida. -->
+    <div
+      class="ntabs"
+      role="tablist"
+      :aria-label="t('shipment.cards.note.title')"
+    >
       <button
-        v-for="n in noteFields"
+        v-for="(n, i) in noteFields"
         :key="n.key"
         type="button"
-        class="note-row"
-        :class="{ 'note-row--editing': editing === n.key }"
-        @click="startEdit(n.key)"
+        role="tab"
+        class="ntab"
+        :class="[
+          `ntab--k${i + 1}`,
+          { 'ntab--has': !!n.binding.local, 'ntab--on': active === n.key },
+        ]"
+        :aria-selected="active === n.key"
+        :data-testid="`note-tab-${n.key}`"
+        @click="active = n.key"
       >
-        <span class="note-dot" :class="{ 'note-dot--on': !!n.binding.local }" />
-        <span class="note-body">
-          <span class="note-label">{{ n.label }}</span>
-          <!-- Inline editor when this row is active; otherwise a clamped preview. -->
-          <v-textarea
-            v-if="editing === n.key"
-            ref="editor"
-            v-model="n.binding.local"
-            :rows="2"
-            auto-grow
-            density="compact"
-            variant="outlined"
-            hide-details
-            class="note-edit"
-            :readonly="isReadonly"
-            @click.stop
-            @blur="commitEdit(n.binding)"
-            @keydown.esc="editing = null"
-          />
-          <span v-else-if="n.binding.local" class="note-preview">{{
-            n.binding.local
-          }}</span>
-          <!-- Vacio es vacio (estandar de mascaras, regla 5): sin «No notes»; la fila conserva su alto y se edita
-               con un clic igual que con texto. -->
-          <span v-else class="note-empty" aria-hidden="true" />
-        </span>
+        <span class="ntab-dot" />{{ n.label }}
       </button>
+    </div>
+    <div class="npane" role="tabpanel">
+      <v-textarea
+        v-for="n in noteFields.filter((f) => f.key === active)"
+        :key="n.key"
+        v-model="n.binding.local"
+        :rows="4"
+        auto-grow
+        density="compact"
+        variant="plain"
+        hide-details
+        class="note-edit"
+        :readonly="isReadonly"
+        :placeholder="isReadonly ? '' : t('platform.ops.note_placeholder')"
+        :data-testid="`note-edit-${n.key}`"
+        @blur="n.binding.commit()"
+      />
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, ref } from "vue";
+import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { storeToRefs } from "pinia";
 import { useShipmentStore } from "@shipment/stores/shipment.store";
@@ -108,88 +111,75 @@ const filledCount = computed(
   () => noteFields.value.filter((n) => !!n.binding.local).length,
 );
 
-const editing = ref<string | null>(null);
-const editor = ref<HTMLElement[] | null>(null);
-
-async function startEdit(key: string): Promise<void> {
-  if (isReadonly.value) return;
-  editing.value = key;
-  await nextTick();
-  // Focus the freshly mounted textarea.
-  const el = editor.value?.[0] as unknown as { focus?: () => void } | undefined;
-  el?.focus?.();
-}
-
-async function commitEdit(binding: {
-  commit: () => Promise<void>;
-}): Promise<void> {
-  await binding.commit();
-  editing.value = null;
-}
+const active = ref<string>("note");
 </script>
 
 <style scoped>
-.notes {
+.ntabs {
   display: flex;
-  flex-direction: column;
+  gap: 4px;
+  border-bottom: 1px solid rgba(var(--v-border-color), 0.12);
 }
-.note-row {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  width: 100%;
-  text-align: left;
-  padding: 8px 0;
+.ntab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 0;
+  border-bottom: 2px solid transparent;
   background: none;
-  border: none;
-  cursor: text;
+  font: inherit;
+  font-size: 12.5px;
+  color: rgba(var(--v-theme-on-surface), 0.6);
+  cursor: pointer;
+  min-width: 0;
 }
-/* Sin línea separadora interna entre filas de nota (cards sin bordes internos,
-   paridad visual con el detalle de cargo). */
-.note-row--editing {
-  cursor: default;
+.ntab:hover {
+  color: rgb(var(--v-theme-on-surface));
 }
-.note-dot {
-  flex: 0 0 auto;
-  width: 8px;
-  height: 8px;
-  margin-top: 5px;
+.ntab--on {
+  color: rgb(var(--v-theme-on-surface));
+  border-bottom-color: rgba(var(--v-theme-on-surface), 0.4);
+}
+.ntab-dot {
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
-  background: rgba(var(--v-theme-on-surface), 0.22);
+  background: rgba(var(--v-theme-on-surface), 0.2);
 }
-.note-dot--on {
+/* Con contenido: cada nota con su color. */
+.ntab--has {
+  color: rgb(var(--v-theme-on-surface));
+  font-weight: 600;
+}
+.ntab--has.ntab--k1 .ntab-dot {
+  background: rgb(var(--v-theme-warning));
+}
+.ntab--has.ntab--k2 .ntab-dot {
   background: rgb(var(--v-theme-primary));
 }
-.note-body {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  flex: 1 1 auto;
+.ntab--has.ntab--k3 .ntab-dot {
+  background: rgb(var(--v-theme-success));
 }
-.note-label {
-  font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.3px;
-  color: rgba(var(--v-theme-on-surface), 0.6);
+.ntab--has.ntab--k1 {
+  background: rgba(var(--v-theme-warning), 0.14);
 }
-.note-preview {
+.ntab--has.ntab--k2 {
+  background: rgba(var(--v-theme-primary), 0.12);
+}
+.ntab--has.ntab--k3 {
+  background: rgba(var(--v-theme-success), 0.12);
+}
+.ntab--has.ntab--on {
+  border-bottom-color: currentColor;
+}
+.npane {
+  padding-top: 6px;
+  min-height: 96px;
+}
+.note-edit :deep(textarea) {
   font-size: 13px;
-  line-height: 1.35;
-  color: rgb(var(--v-theme-on-surface));
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  white-space: pre-wrap;
-  word-break: break-word;
-}
-.note-empty {
-  display: block;
-  min-height: calc(13px * 1.35);
-}
-.note-edit {
-  margin-top: 4px;
+  line-height: 1.4;
 }
 .note-badge {
   font-size: 11px;

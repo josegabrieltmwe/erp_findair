@@ -2,16 +2,12 @@
   <div class="cols" :style="{ '--p': String(ui.splitterPct) }">
     <div class="col">
       <IndirizziCard />
-      <!-- Medidas (izq) y Accesorios (der) lado a lado: dos bloques compactos
-           que juntos aprovechan el ancho mejor que apilados. Paridad con el
-           overview de cargo (CargoOverviewV2 .pair-row). -->
+      <!-- Medidas y Notas comparten fila con la misma altura; debajo, una sola fila de Extras. -->
       <div class="pair-row">
         <MetricsCard />
-        <AccessoriCard />
+        <NoteCard />
       </div>
-      <!-- COD, factura proforma y suplementos en card independiente. -->
-      <AddebitiCard />
-      <NoteCard />
+      <ExtrasCard />
       <MetadatiCard />
     </div>
     <Splitter />
@@ -29,8 +25,7 @@ import { useUiStore } from "@shipment/stores/ui.store";
 import Splitter from "@shipment/components/shell/Splitter.vue";
 import IndirizziCard from "./IndirizziCard.vue";
 import MetricsCard from "./MetricsCard.vue";
-import AccessoriCard from "./AccessoriCard.vue";
-import AddebitiCard from "./AddebitiCard.vue";
+import ExtrasCard from "./ExtrasCard.vue";
 import NoteCard from "./NoteCard.vue";
 import MetadatiCard from "./MetadatiCard.vue";
 import ServizioCard from "./ServizioCard.vue";

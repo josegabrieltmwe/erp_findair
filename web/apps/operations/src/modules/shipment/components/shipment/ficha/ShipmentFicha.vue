@@ -14,12 +14,6 @@
       @back="$emit('back')"
     />
 
-    <div v-if="store.shipment && sameRecord" class="ficha-ctx">
-      <ShipmentOwnerChip />
-      <ConsolidataProjectChip :shipment-id="store.id" />
-      <CargoParentChip placement="header" />
-    </div>
-
     <div class="ficha-body">
       <DetailLoadState
         v-if="store.error && !store.shipment"
@@ -72,9 +66,6 @@ import { useChatRealtime } from "@shipment/composables/useChatRealtime";
 import { usePricingRecalc } from "@shipment/composables/usePricingRecalc";
 import ShipmentFichaHeader from "./ShipmentFichaHeader.vue";
 import ShipmentOverviewV2 from "@shipment/components/shipment/overview/ShipmentOverviewV2.vue";
-import ShipmentOwnerChip from "@shipment/components/shipment/owner/ShipmentOwnerChip.vue";
-import ConsolidataProjectChip from "@/modules/consolidata/components/ConsolidataProjectChip.vue";
-import CargoParentChip from "@shipment/components/shipment/relations/CargoParentChip.vue";
 import DocumentsDrawer from "@shipment/components/shipment/drawers/DocumentsDrawer.vue";
 import ChatDrawer from "@shipment/components/shipment/drawers/ChatDrawer.vue";
 import ShipmentAuditDrawer from "@shipment/components/shipment/audit/ShipmentAuditDrawer.vue";
@@ -157,15 +148,6 @@ const errorMessage = computed(() =>
   height: 100%;
   background: rgb(var(--v-theme-background));
   color: rgb(var(--v-theme-on-background));
-}
-.ficha-ctx {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 8px;
-  padding: 6px 14px 0;
-}
-.ficha-ctx:empty {
-  display: none;
 }
 .ficha-body {
   flex: 1 1 auto;

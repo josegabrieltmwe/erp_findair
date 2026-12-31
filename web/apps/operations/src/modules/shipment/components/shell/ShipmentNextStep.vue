@@ -22,11 +22,12 @@
  * seguir el tracking (drawer), facturar (nueva factura de la SPA de facturación). Nada se hace a escondidas:
  * salvo «controlar», que es un cambio de un campo, el botón solo lleva a la acción con su propia confirmación.
  */
-import { computed, nextTick, ref } from "vue";
+import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { storeToRefs } from "pinia";
 import { useShipmentStore } from "@shipment/stores/shipment.store";
 import { useUiStore } from "@shipment/stores/ui.store";
+import { useShipmentCommandsStore } from "@shipment/stores/shipment_commands.store";
 import { useToastStore } from "@shipment/stores/toast.store";
 import { useShipmentState } from "@shipment/composables/useShipmentState";
 import {
@@ -38,6 +39,7 @@ import { shipmentBillUrl } from "@shipment/utils/billUrl";
 const { t } = useI18n();
 const store = useShipmentStore();
 const ui = useUiStore();
+const commands = useShipmentCommandsStore();
 const toasts = useToastStore();
 const { shipment } = storeToRefs(store);
 const { readonly } = useShipmentState(shipment);
@@ -59,17 +61,6 @@ const ICONS: Record<ShipmentNextStep, string> = {
 };
 const meta = computed(() => ({ icon: ICONS[step.value] }));
 
-/** Abre el menú de documentos de la tarjeta Servicio, donde viven generar AWB y etiquetas. */
-async function openAwbMenu(): Promise<void> {
-  await nextTick();
-  const btn = document.querySelector<HTMLElement>(
-    '[data-testid="awb-docs-btn"]',
-  );
-  if (!btn) return;
-  btn.scrollIntoView({ behavior: "smooth", block: "center" });
-  btn.click();
-}
-
 async function run(): Promise<void> {
   switch (step.value) {
     case "check": {
@@ -83,8 +74,10 @@ async function run(): Promise<void> {
       return;
     }
     case "generate_awb":
+      await commands.run("awb_generate");
+      return;
     case "print_label":
-      await openAwbMenu();
+      await commands.run("label_print");
       return;
     case "track":
       ui.openTracking();
