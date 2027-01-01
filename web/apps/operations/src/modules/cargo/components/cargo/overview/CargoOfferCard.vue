@@ -1,7 +1,9 @@
 <template>
   <!-- Oferta al cliente a la vista (solo personal y partners). Las acciones son las del menú de cotización. -->
   <v-card v-if="visible" border rounded="lg" data-testid="cargo-offer-card">
-    <v-card-title class="d-flex align-center text-subtitle-2 px-4 py-3">
+    <v-card-title
+      class="d-flex align-center flex-wrap ga-1 text-subtitle-2 px-4 py-2"
+    >
       <v-icon icon="mdi-tag-outline" size="18" class="me-2" />
       {{ t("cargo.offer_card.title") }}
       <v-chip
@@ -17,20 +19,9 @@
       <span class="font-weight-bold" data-testid="cargo-offer-price">{{
         price
       }}</span>
-    </v-card-title>
-    <v-card-text class="px-4 pb-3 pt-0">
-      <v-alert
-        v-if="rateMissing"
-        type="warning"
-        variant="tonal"
-        density="compact"
-        class="mb-3"
-        data-testid="cargo-offer-rate-warning"
-        >{{ t("cargo.offer_card.rate_warning") }}</v-alert
-      >
-      <div class="d-flex flex-wrap ga-2">
+      <div class="d-flex flex-wrap ga-2 ms-3">
         <v-btn
-          size="small"
+          size="x-small"
           color="primary"
           prepend-icon="mdi-email-arrow-right-outline"
           data-testid="cargo-offer-send"
@@ -38,7 +29,7 @@
           >{{ t("cargo.offer_card.send") }}</v-btn
         >
         <v-btn
-          size="small"
+          size="x-small"
           variant="tonal"
           color="success"
           prepend-icon="mdi-check"
@@ -48,7 +39,7 @@
           >{{ t("cargo.offer_card.accept") }}</v-btn
         >
         <v-btn
-          size="small"
+          size="x-small"
           variant="tonal"
           color="error"
           prepend-icon="mdi-close"
@@ -58,6 +49,17 @@
           >{{ t("cargo.offer_card.reject") }}</v-btn
         >
       </div>
+    </v-card-title>
+    <v-card-text v-if="rateMissing" class="px-4 pb-3 pt-0">
+      <v-alert
+        v-if="rateMissing"
+        type="warning"
+        variant="tonal"
+        density="compact"
+        class="mb-3"
+        data-testid="cargo-offer-rate-warning"
+        >{{ t("cargo.offer_card.rate_warning") }}</v-alert
+      >
     </v-card-text>
 
     <v-dialog
