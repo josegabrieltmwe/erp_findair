@@ -354,9 +354,6 @@ const activeCount = computed(
     clientSupplements.value.filter((s) => s.attivo === "S" && !s.supplierOnly)
       .length,
 );
-const dirty = computed(
-  () => JSON.stringify(localList.value) !== initialSnapshot.value,
-);
 
 /**
  * Toggling a supplement persists immediately — there is no Save button.

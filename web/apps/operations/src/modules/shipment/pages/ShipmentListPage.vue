@@ -520,7 +520,6 @@ import {
   setCopilotSelection,
   useCopilotRefresh,
 } from "@shared/platform/copilotDock";
-import { detailHref as spaDetailHref } from "@shared/platform/navTargets";
 import EmptyState from "@shared/ui/EmptyState.vue";
 import { computed, onBeforeUnmount, onDeactivated, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
@@ -1733,28 +1732,6 @@ function setDrawerOpen(open: boolean): void {
   const query = { ...route.query };
   delete query.view;
   void router.replace({ query });
-}
-
-/** URL absoluta del detalle Vue moderno (para "abrir en nueva pestaña"),
- *  preservando el filtro actual del listado en la query para que el
- *  RecordNavigator reconstruya el mismo cohorte también en la pestaña nueva. */
-function detailHref(id: string | number): string {
-  const qs = new URLSearchParams(
-    Object.entries(route.query).flatMap(([k, v]) =>
-      v == null
-        ? []
-        : Array.isArray(v)
-          ? v.map((x) => [k, String(x)])
-          : [[k, String(v)]],
-    ),
-  ).toString();
-  // "Abrir en nueva pestaña": dentro de operations el detalle es una ruta hash
-  // (#/shipment/:id). La URL vieja /shipment/:id ahora redirige al listado, así
-  // que apuntamos directamente a la ruta de operations con el filtro en la query.
-  // Delegar en detailHref en vez de rearmar la URL aquí: el prefijo de la SPA
-  // (hoy /ops, antes /operations#) vive en navTargets, y tenerlo duplicado en
-  // cada listado es lo que dejó estos enlaces apuntando al esquema viejo.
-  return spaDetailHref("shipment", id, qs);
 }
 
 /** Abre el listado de postfacturación (réplica de la vista legacy faddebit2). */

@@ -85,21 +85,21 @@ export const shipmentService = {
     });
   },
 
-  setArchiviata(id: number, value: "S" | "N"): Promise<SetFlagResult> {
+  setArchiviata(id: number, _value: "S" | "N"): Promise<SetFlagResult> {
     return http<SetFlagResult>("/api_shipment_archive", {
       method: "POST",
       body: { id: [id] }, // el backend solo marca (S); `value` no existe en el contrato
     });
   },
 
-  setControllata(id: number, value: "S" | "N" | "O"): Promise<SetFlagResult> {
+  setControllata(id: number, _value: "S" | "N" | "O"): Promise<SetFlagResult> {
     return http<SetFlagResult>("/api_shipment_review", {
       method: "POST",
       body: { id: [id] }, // el backend solo marca (S); `value` no existe en el contrato
     });
   },
 
-  setPrivate(id: number, value: "S" | "N"): Promise<SetFlagResult> {
+  setPrivate(id: number, _value: "S" | "N"): Promise<SetFlagResult> {
     return http<SetFlagResult>("/api_shipment_private", {
       method: "POST",
       body: { id: [id] }, // el backend solo marca (S); `value` no existe en el contrato

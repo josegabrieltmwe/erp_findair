@@ -17,8 +17,6 @@ import {
   openFlightSearchStream,
   normalizeRate,
   rateKey,
-  providerOf,
-  kindOf,
   type NormalizedRate,
   type FlightSearchParams as FSParams,
   type FlightSearchProgress,

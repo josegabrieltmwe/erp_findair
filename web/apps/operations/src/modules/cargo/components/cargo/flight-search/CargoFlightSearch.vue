@@ -650,8 +650,6 @@ const {
   minDate,
   dateError,
   progressPercent,
-  realtimeCount,
-  publishedCount,
   airlineStatuses,
   airlineSummary,
   airlineDetailOpen,
