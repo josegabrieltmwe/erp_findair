@@ -288,7 +288,14 @@
       "cancel_skipped": "{done} annullate; {skipped} non si possono annullare (ad es. fatturate, con prenotazione attiva, o con AWB emesso)"
     },
     "cargo": {
-      "offer_state": {"to_quote": "Da quotare", "quoting": "In quotazione", "viewed": "Visionata", "sent": "Inviata", "accepted": "Accettata", "rejected": "Rifiutata"},
+      "offer_state": {
+        "to_quote": "Da quotare",
+        "quoting": "In quotazione",
+        "viewed": "Visionata",
+        "sent": "Inviata",
+        "accepted": "Accettata",
+        "rejected": "Rifiutata"
+      },
       "title": "Spedizioni cargo",
       "title_back": "Spedizioni cargo — torna su",
       "empty_title": "Nessuna spedizione cargo",
@@ -1059,7 +1066,8 @@
       "mawb_master": "MAWB (Master)",
       "hawb_house": "HAWB (House)",
       "leg": "Tratta {index} · {num}",
-      "consolidation": "Consolidamento"
+      "consolidation": "Consolidamento",
+      "assign": "Assegna"
     },
     "money": {
       "title": "Flussi monetari",
@@ -2192,7 +2200,8 @@
       "download": "Scarica"
     },
     "volo": {
-      "title": "Volo e vettore"
+      "title": "Volo e vettore",
+      "menu": "Altre opzioni del volo"
     },
     "booking": {
       "cancel": "Annulla booking",
