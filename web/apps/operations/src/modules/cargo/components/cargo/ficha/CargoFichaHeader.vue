@@ -180,7 +180,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, defineAsyncComponent } from "vue";
+import { computed, defineAsyncComponent, provide } from "vue";
 import { useI18n } from "vue-i18n";
 import { storeToRefs } from "pinia";
 import { useRoute, useRouter } from "vue-router";
@@ -192,6 +192,7 @@ import { useCargoLifecycle } from "@cargo/composables/useCargoLifecycle";
 import { cargoDateLabel } from "@cargo/composables/cargoDates";
 import { useCargoStore } from "@cargo/stores/cargo.store";
 import { useShipmentStore } from "@shipment/stores/shipment.store";
+import { HOST_CARGO_ID } from "@shipment/components/shipment/relations/cargoParent";
 import { useUiStore } from "@cargo/stores/ui.store";
 import type { useRecordNavigator } from "@cargo/composables/useRecordNavigator";
 import TerminalAddressDialog from "@cargo/components/cargo/TerminalAddressDialog.vue";
@@ -239,6 +240,11 @@ const {
 } = storeToRefs(useCargoStore());
 
 const shipmentStore = useShipmentStore();
+// La barra del tramo vive en esta cabecera: no necesita el chip que enlaza con el cargo que ya se está viendo.
+provide(
+  HOST_CARGO_ID,
+  computed(() => Number(cargo.value?.id) || 0),
+);
 const panels = useLegPanelsStore();
 /** Fecha de envío del tramo abierto (dd/mm/aaaa), cuando ya cargó. */
 const legDate = computed<string>(() => {
