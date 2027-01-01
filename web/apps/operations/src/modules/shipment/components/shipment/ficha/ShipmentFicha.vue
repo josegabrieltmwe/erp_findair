@@ -7,6 +7,7 @@
   -->
   <div class="shipment-v2 ficha" :data-theme="ui.v2Theme" :data-mode="mode">
     <ShipmentFichaHeader
+      v-if="!headless"
       :mode="mode"
       :navigator="navigator"
       :view-id="viewId"
@@ -79,6 +80,8 @@ const props = defineProps<{
   /** Id que se quiere ver: mientras el store aún tiene el registro anterior no se pinta su contenido. */
   viewId: number | null;
   navigator?: ReturnType<typeof useRecordNavigator>;
+  /** Sin cabecera propia: la pinta quien la aloja (la ficha del cargo con un tramo abierto). */
+  headless?: boolean;
 }>();
 const emit = defineEmits<{
   (e: "close"): void;

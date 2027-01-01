@@ -59,7 +59,20 @@
         :progress="routeProgress"
       />
 
-      <button type="button" class="fh-sub" @click="ui.openModal('flights')">
+      <span
+        v-if="panels.openRole && openLegId"
+        class="fh-legchip"
+        data-testid="cargo-leg-chip"
+        >{{ t(`platform.ops.cargo_step.tab_${panels.openRole}`) }} · #{{
+          openLegId
+        }}</span
+      >
+      <button
+        v-else
+        type="button"
+        class="fh-sub"
+        @click="ui.openModal('flights')"
+      >
         {{ subtitle || t("shipment.header.set_dates") }}
       </button>
 
@@ -80,7 +93,8 @@
           >{{ cargo.partner_mark.name }}</span
         >
 
-        <CargoOperationsMenu />
+        <ShipmentOperationsMenu v-if="panels.openRole" />
+        <CargoOperationsMenu v-else />
         <template v-if="mode !== 'page'">
           <v-btn
             :href="fullPageHref"
@@ -144,12 +158,19 @@
         @resolved="deliveryLeg.terminalPrompt.onResolved"
         @skip="deliveryLeg.terminalPrompt.onSkip"
       />
-      <div class="fh-badges">
+      <ShipmentLegBar
+        v-if="panels.openRole"
+        :view-id="openLegId"
+        with-date
+        class="fh-legbar"
+        data-testid="cargo-leg-bar"
+      />
+      <div v-if="!panels.openRole" class="fh-badges">
         <BookingStatusBadge />
         <RatePendingBadge />
         <CargoOwnerChip v-if="sameRecord" />
       </div>
-      <div class="fh-actions">
+      <div v-if="!panels.openRole" class="fh-actions">
         <CargoStatusMenu />
         <CargoNextStep />
         <CargoQuoteMenu />
@@ -160,7 +181,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, defineAsyncComponent } from "vue";
 import { useI18n } from "vue-i18n";
 import { storeToRefs } from "pinia";
 import { useRoute, useRouter } from "vue-router";
@@ -176,6 +197,16 @@ import type { useRecordNavigator } from "@cargo/composables/useRecordNavigator";
 import TerminalAddressDialog from "@cargo/components/cargo/TerminalAddressDialog.vue";
 import { useCargoLegCreate } from "@cargo/composables/useCargoLegCreate";
 import CargoOperationsMenu from "./CargoOperationsMenu.vue";
+
+// Con un tramo abierto la cabecera muestra las acciones de ESA expedición (estado, siguiente paso, comunicación,
+// operaciones): no entran en el bundle de la ficha hasta que se abre un tramo.
+const ShipmentLegBar = defineAsyncComponent(
+  () => import("@shipment/components/shipment/ficha/ShipmentLegBar.vue"),
+);
+const ShipmentOperationsMenu = defineAsyncComponent(
+  () =>
+    import("@shipment/components/shipment/ficha/ShipmentOperationsMenu.vue"),
+);
 import CargoPrintMenu from "@cargo/components/cargo/CargoPrintMenu.vue";
 import CargoQuoteMenu from "@cargo/components/cargo/CargoQuoteMenu.vue";
 import CargoStatusMenu from "./CargoStatusMenu.vue";
@@ -208,6 +239,10 @@ const {
 } = storeToRefs(useCargoStore());
 
 const panels = useLegPanelsStore();
+/** Id de la expedición del tramo abierto (recogida o entrega), o null en la pestaña Cargo. */
+const openLegId = computed<number | null>(() =>
+  panels.openRole ? legShipmentId(cargo.value, panels.openRole) : null,
+);
 interface LegTab {
   role: CargoLegRole | null;
   label: string;
@@ -520,6 +555,21 @@ const fullPageHref = computed(() => {
 }
 .fh-tab--add:hover:not(:disabled) {
   background: rgba(var(--v-theme-primary), 0.08);
+}
+.fh-legchip {
+  flex: 0 0 auto;
+  padding: 1px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: rgba(var(--v-theme-primary), 0.12);
+  color: rgb(var(--v-theme-primary));
+  white-space: nowrap;
+}
+.fh-legbar {
+  flex: 1 1 auto;
+  min-width: 0;
+  justify-content: flex-end;
 }
 .fh-tab--on {
   color: rgb(var(--v-theme-primary));
