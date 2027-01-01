@@ -62,47 +62,46 @@
       <button type="button" class="fh-sub" @click="ui.openModal('flights')">
         {{ subtitle || t("shipment.header.set_dates") }}
       </button>
-      <BookingStatusBadge />
-      <RatePendingBadge />
-      <CargoOwnerChip v-if="sameRecord" />
 
       <v-spacer />
-      <img
-        v-if="cargo?.partner_mark?.logo"
-        class="fh-logo"
-        :src="cargo.partner_mark.logo"
-        :alt="cargo.partner_mark.name"
-        :title="cargo.partner_mark.name"
-        data-testid="ficha-partner-logo"
-      />
-      <span
-        v-else-if="cargo?.partner_mark?.name"
-        class="fh-chip"
-        data-testid="ficha-partner-name"
-        >{{ cargo.partner_mark.name }}</span
-      >
+      <div class="fh-end">
+        <img
+          v-if="cargo?.partner_mark?.logo"
+          class="fh-logo"
+          :src="cargo.partner_mark.logo"
+          :alt="cargo.partner_mark.name"
+          :title="cargo.partner_mark.name"
+          data-testid="ficha-partner-logo"
+        />
+        <span
+          v-else-if="cargo?.partner_mark?.name"
+          class="fh-chip"
+          data-testid="ficha-partner-name"
+          >{{ cargo.partner_mark.name }}</span
+        >
 
-      <CargoOperationsMenu />
-      <template v-if="mode !== 'page'">
-        <v-btn
-          :href="fullPageHref"
-          target="_blank"
-          rel="noopener"
-          variant="text"
-          size="small"
-          icon="mdi-open-in-new"
-          :title="t('cargo.overlay.open_full_page')"
-          data-testid="cargo-ficha-open-page"
-        />
-        <v-btn
-          variant="text"
-          size="small"
-          icon="mdi-close"
-          :title="t('cargo.overlay.close')"
-          data-testid="cargo-ficha-close"
-          @click="$emit('close')"
-        />
-      </template>
+        <CargoOperationsMenu />
+        <template v-if="mode !== 'page'">
+          <v-btn
+            :href="fullPageHref"
+            target="_blank"
+            rel="noopener"
+            variant="text"
+            size="small"
+            icon="mdi-open-in-new"
+            :title="t('cargo.overlay.open_full_page')"
+            data-testid="cargo-ficha-open-page"
+          />
+          <v-btn
+            variant="text"
+            size="small"
+            icon="mdi-close"
+            :title="t('cargo.overlay.close')"
+            data-testid="cargo-ficha-close"
+            @click="$emit('close')"
+          />
+        </template>
+      </div>
     </div>
 
     <!-- Línea 2: pestañas de tramos (con su estado) a la izquierda; estado, siguiente paso, comunicación e impresión a la derecha. -->
@@ -114,21 +113,41 @@
           type="button"
           role="tab"
           class="fh-tab"
-          :class="{ 'fh-tab--on': panels.openRole === tab.role }"
+          :class="{
+            'fh-tab--on': panels.openRole === tab.role,
+            'fh-tab--add': tab.add,
+          }"
           :aria-selected="panels.openRole === tab.role"
           :disabled="tab.disabled"
           :title="tab.title"
           :data-testid="`cargo-tab-${tab.role ?? 'cargo'}`"
-          @click="tab.role ? panels.open(tab.role) : panels.close()"
+          @click="onTab(tab)"
         >
-          <span
-            class="fh-dot"
-            :class="
-              tab.exists || tab.role === null ? 'fh-dot--ok' : 'fh-dot--missing'
-            "
+          <v-icon
+            v-if="tab.add"
+            :icon="tab.busy ? 'mdi-loading mdi-spin' : 'mdi-plus'"
+            size="14"
           />
+          <span v-else class="fh-dot fh-dot--ok" />
           {{ tab.label }}
         </button>
+      </div>
+      <TerminalAddressDialog
+        v-model="pickupLeg.terminalPrompt.show.value"
+        :info="pickupLeg.terminalPrompt.info.value"
+        @resolved="pickupLeg.terminalPrompt.onResolved"
+        @skip="pickupLeg.terminalPrompt.onSkip"
+      />
+      <TerminalAddressDialog
+        v-model="deliveryLeg.terminalPrompt.show.value"
+        :info="deliveryLeg.terminalPrompt.info.value"
+        @resolved="deliveryLeg.terminalPrompt.onResolved"
+        @skip="deliveryLeg.terminalPrompt.onSkip"
+      />
+      <div class="fh-badges">
+        <BookingStatusBadge />
+        <RatePendingBadge />
+        <CargoOwnerChip v-if="sameRecord" />
       </div>
       <div class="fh-actions">
         <CargoStatusMenu />
@@ -154,6 +173,8 @@ import { cargoDateLabel } from "@cargo/composables/cargoDates";
 import { useCargoStore } from "@cargo/stores/cargo.store";
 import { useUiStore } from "@cargo/stores/ui.store";
 import type { useRecordNavigator } from "@cargo/composables/useRecordNavigator";
+import TerminalAddressDialog from "@cargo/components/cargo/TerminalAddressDialog.vue";
+import { useCargoLegCreate } from "@cargo/composables/useCargoLegCreate";
 import CargoOperationsMenu from "./CargoOperationsMenu.vue";
 import CargoPrintMenu from "@cargo/components/cargo/CargoPrintMenu.vue";
 import CargoQuoteMenu from "@cargo/components/cargo/CargoQuoteMenu.vue";
@@ -190,39 +211,62 @@ const panels = useLegPanelsStore();
 interface LegTab {
   role: CargoLegRole | null;
   label: string;
-  icon: string;
-  exists: boolean;
+  /** Tramo sin expedición: la pestaña es un botón «+ Recogida» que la crea. */
+  add: boolean;
+  busy: boolean;
   disabled: boolean;
   title: string;
 }
-/** Recogida · Cargo · Entrega. Un tramo sin expedición creada se ve apagado y no se puede abrir. */
+const pickupLeg = useCargoLegCreate("pickup");
+const deliveryLeg = useCargoLegCreate("delivery");
+/** Recogida · Cargo · Entrega. Un tramo sin expedición se ofrece como «+ Recogida» / «+ Entrega» para crearlo. */
 const legTabs = computed<LegTab[]>(() => {
-  const leg = (role: CargoLegRole, icon: string): LegTab => {
+  const leg = (
+    role: CargoLegRole,
+    creator: ReturnType<typeof useCargoLegCreate>,
+  ): LegTab => {
     const exists = !!legShipmentId(cargo.value, role);
+    const blocked = creator.airportMissingKey.value;
     return {
       role,
       label: t(`platform.ops.cargo_step.tab_${role}`),
-      icon,
-      exists,
-      disabled: !exists,
+      add: !exists,
+      busy: creator.creating.value,
+      disabled: !exists && (creator.creating.value || !!blocked),
       title: exists
         ? t(`cargo.legs.show_${role}`)
-        : t(`cargo.legs.none_${role}`),
+        : blocked
+          ? (t(blocked) as string)
+          : (t(creator.createLabelKey.value) as string),
     };
   };
   return [
-    leg("pickup", "mdi-arrow-up-right"),
+    leg("pickup", pickupLeg),
     {
       role: null,
       label: t("platform.ops.cargo_step.tab_cargo"),
-      icon: "mdi-airplane",
-      exists: false,
+      add: false,
+      busy: false,
       disabled: false,
       title: "",
     },
-    leg("delivery", "mdi-arrow-down-right"),
+    leg("delivery", deliveryLeg),
   ];
 });
+
+/** Abre el tramo; si no existe, lo crea (tras confirmar) y lo abre. */
+async function onTab(tab: LegTab): Promise<void> {
+  if (!tab.role) {
+    panels.close();
+    return;
+  }
+  if (!tab.add) {
+    panels.open(tab.role);
+    return;
+  }
+  const id = await (tab.role === "pickup" ? pickupLeg : deliveryLeg).create();
+  if (id > 0) panels.open(tab.role);
+}
 
 const sameRecord = computed<boolean>(
   () => props.viewId == null || Number(cargo.value?.id) === props.viewId,
@@ -322,7 +366,28 @@ const fullPageHref = computed(() => {
   padding-bottom: 0;
   justify-content: space-between;
 }
+/* Fila 1 nunca se parte: a la derecha el grupo logo + menús; el cliente cede y se corta con «…». */
+.fh-l1 {
+  flex-wrap: nowrap;
+  flex: 0 0 auto;
+  padding: 8px 14px 0;
+}
+.fh-end {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+.fh-badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 auto;
+  min-width: 0;
+  flex-wrap: wrap;
+}
 .fh-nav {
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
   gap: 2px;
@@ -342,6 +407,8 @@ const fullPageHref = computed(() => {
   font-feature-settings: "tnum";
 }
 .fh-client {
+  min-width: 0;
+  flex: 0 1 auto;
   display: inline-flex;
   align-items: baseline;
   gap: 8px;
@@ -379,6 +446,8 @@ const fullPageHref = computed(() => {
   opacity: 0.7;
 }
 .fh-sub {
+  flex: 0 0 auto;
+  white-space: nowrap;
   appearance: none;
   border: 0;
   background: transparent;
@@ -392,7 +461,9 @@ const fullPageHref = computed(() => {
   color: rgb(var(--v-theme-primary));
 }
 /* Panel lateral (~480 px): las dos líneas se parten en filas en vez de desbordar. */
-.fh--panel .fh-l1,
+.fh--panel .fh-l1 {
+  flex-wrap: wrap;
+}
 .fh--panel .fh-l2,
 .fh--panel .fh-ctx,
 .fh--panel .fh-actions {
@@ -438,6 +509,17 @@ const fullPageHref = computed(() => {
 .fh-tab:disabled {
   opacity: 0.45;
   cursor: not-allowed;
+}
+/* Tramo sin crear: pestaña discontinua «+ Recogida» que lo crea. */
+.fh-tab--add {
+  border: 1px dashed rgba(var(--v-theme-on-surface), 0.3);
+  border-radius: 8px;
+  margin: 3px 2px;
+  padding: 3px 10px;
+  color: rgb(var(--v-theme-primary));
+}
+.fh-tab--add:hover:not(:disabled) {
+  background: rgba(var(--v-theme-primary), 0.08);
 }
 .fh-tab--on {
   color: rgb(var(--v-theme-primary));

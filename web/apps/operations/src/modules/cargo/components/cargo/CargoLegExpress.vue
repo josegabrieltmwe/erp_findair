@@ -42,137 +42,33 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
-import { storeToRefs } from "pinia";
-import { useCargoStore } from "@cargo/stores/cargo.store";
 import TerminalAddressDialog from "@cargo/components/cargo/TerminalAddressDialog.vue";
-import { useTerminalAddressPrompt } from "@cargo/composables/useTerminalAddressPrompt";
-import {
-  airportRequiredKey,
-  missingAirportSides,
-} from "@cargo/utils/airportRequired";
-import { useToastStore } from "@cargo/stores/toast.store";
-import { useConfirm } from "@shared/anagrafiche/composables/useConfirm";
-import {
-  linkedExpressService,
-  type LinkedExpressTpc,
-} from "@cargo/services/linked_express.service";
+import { useCargoLegCreate } from "@cargo/composables/useCargoLegCreate";
 import { detailHref } from "@shared/platform/navTargets";
 
 const props = defineProps<{ role: "pickup" | "delivery" | "handler" }>();
 
 const { t } = useI18n();
-const store = useCargoStore();
-const toasts = useToastStore();
-const confirmDialog = useConfirm();
-const terminalPrompt = useTerminalAddressPrompt();
-const { cargo } = storeToRefs(store);
-
-const ROLE = {
-  pickup: {
-    field: "id_spediz_part",
-    tpc: "P" as LinkedExpressTpc,
-    open: "cargo.linked.pickup_express",
-    create: "cargo.linked.create_pickup",
-  },
-  delivery: {
-    field: "id_spediz_dest",
-    tpc: "D" as LinkedExpressTpc,
-    open: "cargo.linked.delivery_express",
-    create: "cargo.linked.create_delivery",
-  },
-  handler: {
-    field: "id_spediz_handl",
-    tpc: "H" as LinkedExpressTpc,
-    open: "cargo.linked.handler_express",
-    create: "cargo.linked.create_handler",
-  },
-} as const;
-
-const cfg = computed(() => ROLE[props.role]);
-const legId = computed<number>(() => {
-  const v = (cargo.value as Record<string, unknown> | null)?.[cfg.value.field];
-  const n = Number(v ?? 0);
-  return Number.isFinite(n) ? n : 0;
-});
-const openLabelKey = computed(() => cfg.value.open);
-const createLabelKey = computed(() => cfg.value.create);
-
-const creating = ref(false);
-
-/** Sin el aeropuerto que este tramo necesita no se puede crear (el API también lo rechaza: AIRPORT_REQUIRED). */
-const airportMissingKey = computed(() =>
-  airportRequiredKey(
-    missingAirportSides(
-      cargo.value as Record<string, unknown> | null,
-      cfg.value.tpc,
-    ),
-  ),
-);
+const {
+  legId,
+  creating,
+  airportMissingKey,
+  openLabelKey,
+  createLabelKey,
+  terminalPrompt,
+  create,
+} = useCargoLegCreate(props.role);
 
 /** Abre el detalle de la expedición express en una NUEVA pestaña. */
 function openInNewTab(id: number): void {
   window.open(detailHref("shipment", id), "_blank", "noopener");
 }
 
+/** Crea la express y abre la nueva en pestaña nueva. */
 async function createLeg(): Promise<void> {
-  const cargoId = Number(cargo.value?.id ?? store.id ?? 0);
-  if (!cargoId || creating.value) return;
-  // Crear una express es una acción con efecto (nueva expedición + enlace en
-  // el cargo): se confirma antes del POST.
-  const ok = await confirmDialog.ask({
-    title: t(createLabelKey.value) as string,
-    message: t("cargo.linked.create_confirm", {
-      role: t(`cargo.linked.role_name_${props.role}`),
-    }) as string,
-    confirmLabel: t("cargo.linked.create_confirm_ok") as string,
-  });
-  if (!ok) return;
-  creating.value = true;
-  try {
-    let res = await linkedExpressService.createFromCargo(
-      cargoId,
-      cfg.value.tpc,
-    );
-    // El terminal no tiene dirección de entrega: se ofrece proponerla (IA) o seguir sin ella.
-    if (res.terminal_missing) {
-      const choice = await terminalPrompt.ask(res.terminal_missing);
-      if (choice === "cancel") return;
-      res = await linkedExpressService.createFromCargo(cargoId, cfg.value.tpc, {
-        allowMissingTerminalAddress: choice === "skip",
-      });
-    }
-    if (res.success && res.shipment_id > 0) {
-      toasts.push(
-        "success",
-        t("cargo.linked.created", { id: res.shipment_id }) as string,
-      );
-      // Abre la nueva expedición en pestaña nueva.
-      openInNewTab(res.shipment_id);
-      // Refresca el cargo para que aparezca el enlace (id_spediz_*).
-      await store.load(cargoId);
-    } else {
-      // No se muestra el `message` del API (llega en italiano).
-      toasts.push(
-        "error",
-        t(
-          res.error_code === "AIRPORT_REQUIRED"
-            ? (airportRequiredKey(
-                missingAirportSides(
-                  cargo.value as Record<string, unknown> | null,
-                  cfg.value.tpc,
-                ),
-              ) ?? "cargo.linked.create_error")
-            : "cargo.linked.create_error",
-        ) as string,
-      );
-    }
-  } catch {
-    toasts.push("error", t("cargo.linked.create_error") as string);
-  } finally {
-    creating.value = false;
-  }
+  const id = await create();
+  if (id > 0) openInNewTab(id);
 }
 </script>
 

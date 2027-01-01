@@ -22,7 +22,6 @@
           :sub2="pickupSub2"
           @click="ui.openModal('pickup')"
         />
-        <CargoLegExpress role="pickup" />
       </div>
 
       <div class="indirizzi-cell">
@@ -34,7 +33,6 @@
           :sub2="destSub2"
           @click="ui.openModal('dest')"
         />
-        <CargoLegExpress role="delivery" />
       </div>
 
       <!-- Agenzia y handler son direcciones igual que presa/destino (misma tabla
