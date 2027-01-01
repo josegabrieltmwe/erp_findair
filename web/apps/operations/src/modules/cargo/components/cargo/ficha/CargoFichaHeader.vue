@@ -169,8 +169,8 @@
         <CargoOwnerChip v-if="sameRecord" />
       </div>
       <div v-if="!panels.openRole" class="fh-actions">
-        <CargoStatusMenu />
         <CargoNextStep />
+        <CargoStatusMenu />
         <CargoQuoteMenu />
         <CargoPrintMenu />
         <CargoOperationsMenu />
