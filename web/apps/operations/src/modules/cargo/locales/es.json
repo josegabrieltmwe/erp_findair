@@ -2221,7 +2221,8 @@
       "fatture": "Facturas",
       "fatt_client": "Factura cliente",
       "fatt_client_post": "Factura cliente (post)",
-      "fatt_supplier": "Factura proveedor"
+      "fatt_supplier": "Factura proveedor",
+      "crm": "CRM"
     },
     "margin_explain": {
       "title": "Cómo se calcula el margen",

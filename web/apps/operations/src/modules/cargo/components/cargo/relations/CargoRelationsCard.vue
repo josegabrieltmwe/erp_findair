@@ -1,115 +1,111 @@
 <template>
-  <section class="card-tmwe">
-    <CardHeader icon="mdi-link-variant" :title="t('cargo.relations.title')" />
-    <div>
-      <v-skeleton-loader v-if="loading" type="list-item-three-line" />
-      <template v-else-if="data">
-        <div class="rel-block">
-          <div class="rel-block__label">
-            <v-icon icon="mdi-account-cog-outline" size="14" /> CRM
-          </div>
-          <div
-            v-if="data.crm && data.crm_allowed !== false"
-            class="rel-block__value"
-          >
-            <button
-              type="button"
-              class="rel-link"
-              data-testid="crm-open"
-              @click="openCrm(data.crm.id)"
-            >
-              {{ crmStatusLabel(data.crm.stato_pratica) }}
-              <v-chip
-                v-if="crmItems.length > 1"
-                size="x-small"
-                variant="tonal"
-                >{{ crmItems.length }}</v-chip
-              >
-            </button>
-          </div>
-          <!-- Sin pratica: crear (find-or-create, paridad legacy). -->
-          <button
-            v-else-if="data.crm_allowed !== false"
-            type="button"
-            class="rel-create"
-            data-testid="crm-create"
-            :disabled="crmBusy"
-            @click="createCrm"
-          >
-            <v-icon
-              :icon="crmBusy ? 'mdi-loading' : 'mdi-plus-circle-outline'"
-              :class="{ 'rel-spin': crmBusy }"
-              size="14"
-            />
-            {{ t("cargo.relations.create_crm") }}
-          </button>
-          <div v-else class="rel-unavailable" data-testid="crm-unavailable">
-            <v-icon icon="mdi-information-outline" size="14" />
-            {{ t("crm.context.unavailable_cargo") }}
-          </div>
-        </div>
+  <!--
+    Relaciones en UNA fila de chips (antes tres bloques apilados de ~220 px): el caso CRM, las facturas y, solo si existen,
+    las retenciones en almacén. «Generar factura» no se repite aquí: está en el menú ⋯ de la cabecera (sección Economía).
+  -->
+  <section class="card-tmwe rel" data-testid="cargo-relations">
+    <v-icon icon="mdi-link-variant" size="16" class="rel-ico" />
+    <span class="rel-title">{{ t("cargo.relations.title") }}</span>
+    <v-skeleton-loader v-if="loading" type="chip" class="rel-skel" />
+    <template v-else-if="data">
+      <v-chip
+        v-if="data.crm && data.crm_allowed !== false"
+        size="small"
+        variant="tonal"
+        color="primary"
+        prepend-icon="mdi-account-cog-outline"
+        data-testid="crm-open"
+        @click="openCrm(data.crm.id)"
+      >
+        {{ t("cargo.relations.crm") }} ·
+        {{ crmStatusLabel(data.crm.stato_pratica) }}
+        <span v-if="crmItems.length > 1" class="ms-1"
+          >({{ crmItems.length }})</span
+        >
+      </v-chip>
+      <!-- Sin pratica: crear (find-or-create, paridad legacy). -->
+      <v-chip
+        v-else-if="data.crm_allowed !== false"
+        size="small"
+        variant="outlined"
+        color="primary"
+        :prepend-icon="
+          crmBusy ? 'mdi-loading mdi-spin' : 'mdi-plus-circle-outline'
+        "
+        :disabled="crmBusy"
+        data-testid="crm-create"
+        @click="createCrm"
+      >
+        {{ t("cargo.relations.crm") }} · {{ t("cargo.relations.create_crm") }}
+      </v-chip>
+      <span v-else class="rel-unavailable" data-testid="crm-unavailable">
+        <v-icon icon="mdi-information-outline" size="14" />
+        {{ t("crm.context.unavailable_cargo") }}
+      </span>
 
-        <div class="rel-block">
-          <div class="rel-block__label">
-            <v-icon icon="mdi-warehouse" size="14" />
-            {{ t("cargo.relations.giacenze") }}
-            <v-chip
-              v-if="data.giacenze.length"
-              size="x-small"
-              variant="tonal"
-              class="ms-1"
-              >{{ data.giacenze.length }}</v-chip
-            >
-          </div>
-          <ul v-if="data.giacenze.length" class="rel-list">
-            <li v-for="g in data.giacenze" :key="g.id">
-              <a :href="g.legacy_url" target="_blank" rel="noopener"
-                >{{ g.code || t("cargo.relations.giac_item", { id: g.id }) }}
-                <span v-if="g.quantity > 0">({{ g.quantity }})</span></a
-              >
-            </li>
-          </ul>
-          <!-- Las giacenze (retenciones en almacén) son un concepto COURIER;
-               no hay giacenze de cargo aéreo (0 en BD). Solo se muestran si por
-               algún motivo existiesen; no se ofrece crearlas desde el cargo. -->
-          <div v-else class="rel-block__value rel-block__value--empty">—</div>
-        </div>
-
-        <div class="rel-block">
-          <div class="rel-block__label">
-            <v-icon icon="mdi-file-document-outline" size="14" />
-            {{ t("cargo.relations.fatture") }}
-            <v-chip size="x-small" variant="tonal" class="ms-1">{{
-              data.fatture.length
-            }}</v-chip>
-          </div>
-          <ul v-if="data.fatture.length" class="rel-list">
-            <li v-for="f in data.fatture" :key="`${f.kind}-${f.id}`">
-              <a :href="f.legacy_url" target="_blank" rel="noopener">{{
-                fatturaLabel(f)
-              }}</a>
-            </li>
-          </ul>
-          <!-- Genera fattura de ESTE cargo (paridad legacy fattsw3): abre la SPA
-               invoicing con el cliente preseleccionado y restringida a este cargo.
-               Visible hasta que esté totalmente facturado. -->
-          <a
-            v-if="canBill"
-            :href="billUrl"
+      <!-- Facturas: con alguna, un menú con sus enlaces; sin ninguna, un chip apagado con el 0. -->
+      <v-menu v-if="data.fatture.length" location="bottom start">
+        <template #activator="{ props: menuProps }">
+          <v-chip
+            v-bind="menuProps"
+            size="small"
+            variant="tonal"
+            prepend-icon="mdi-file-document-outline"
+            append-icon="mdi-chevron-down"
+            data-testid="rel-invoices"
+          >
+            {{ t("cargo.relations.fatture") }} · {{ data.fatture.length }}
+          </v-chip>
+        </template>
+        <v-list density="compact" min-width="240">
+          <v-list-item
+            v-for="f in data.fatture"
+            :key="`${f.kind}-${f.id}`"
+            :href="f.legacy_url"
             target="_blank"
             rel="noopener"
-            class="rel-bill"
+            :title="fatturaLabel(f)"
+          />
+        </v-list>
+      </v-menu>
+      <v-chip
+        v-else
+        size="small"
+        variant="outlined"
+        prepend-icon="mdi-file-document-outline"
+        class="rel-off"
+        data-testid="rel-invoices"
+      >
+        {{ t("cargo.relations.fatture") }} · 0
+      </v-chip>
+
+      <!-- Las giacenze (retenciones en almacén) son un concepto COURIER; no hay giacenze de cargo aéreo (0 en BD).
+           Solo se muestran si por algún motivo existiesen. -->
+      <v-menu v-if="data.giacenze.length" location="bottom start">
+        <template #activator="{ props: menuProps }">
+          <v-chip
+            v-bind="menuProps"
+            size="small"
+            variant="tonal"
+            prepend-icon="mdi-warehouse"
+            append-icon="mdi-chevron-down"
+            data-testid="rel-stock"
           >
-            <v-icon
-              icon="mdi-receipt-text-plus-outline"
-              size="14"
-              class="me-1"
-            />
-            {{ t("cargo.relations.generate_invoice") }}
-          </a>
-        </div>
-      </template>
-    </div>
+            {{ t("cargo.relations.giacenze") }} · {{ data.giacenze.length }}
+          </v-chip>
+        </template>
+        <v-list density="compact" min-width="200">
+          <v-list-item
+            v-for="g in data.giacenze"
+            :key="g.id"
+            :href="g.legacy_url"
+            target="_blank"
+            rel="noopener"
+            :title="`${g.code || t('cargo.relations.giac_item', { id: g.id })}${g.quantity > 0 ? ` (${g.quantity})` : ''}`"
+          />
+        </v-list>
+      </v-menu>
+    </template>
   </section>
   <CrmContextDialog
     v-if="data"
@@ -130,7 +126,6 @@ import { ref, computed, onMounted, watch } from "vue";
 import { storeToRefs } from "pinia";
 import { useCargoStore } from "@cargo/stores/cargo.store";
 import { useToastStore } from "@cargo/stores/toast.store";
-import CardHeader from "@cargo/components/shell/CardHeader.vue";
 import {
   cargoRelationsService,
   type CargoRelations,
@@ -146,7 +141,7 @@ const { t, locale } = useI18n();
 
 const toasts = useToastStore();
 const cargo = useCargoStore();
-const { id, cargo: cargoData } = storeToRefs(cargo);
+const { id } = storeToRefs(cargo);
 const data = ref<CargoRelations | null>(null);
 const loading = ref(false);
 const crmDialogOpen = ref(false);
@@ -254,30 +249,6 @@ function fatturaLabel(f: FatturaPointer): string {
   return `${kind}${num}${amt}`;
 }
 
-function field<T = string>(name: string): T | undefined {
-  return (cargoData.value as unknown as Record<string, T> | null)?.[name];
-}
-
-// Genera fattura (legacy fattsw3): visible hasta que el cargo esté totalmente
-// facturado (id_fattura_a==0 OR id_fattura_a2==0).
-const canBill = computed<boolean>(() => {
-  const a1 = Number(field<string | number>("id_fattura_a") ?? 0);
-  const a2 = Number(field<string | number>("id_fattura_a2") ?? 0);
-  return a1 === 0 || a2 === 0;
-});
-const billUrl = computed<string>(() => {
-  // Ruta de la SPA (router en "/"), no del BFF (ver CostiCard.vue de shipment).
-  const client = Number(field<string | number>("id_cliente") ?? 0);
-  const shipId = Number(id.value ?? 0);
-  const qs = new URLSearchParams({ new: "1" });
-  if (client > 0) qs.set("client", String(client));
-  if (shipId > 0) {
-    qs.set("shipment", String(shipId));
-    qs.set("tipo", "cargo");
-  }
-  return `/invoicing?${qs.toString()}`;
-});
-
 async function load(): Promise<void> {
   if (!id.value) return;
   loading.value = true;
@@ -292,100 +263,36 @@ watch(id, load);
 </script>
 
 <style scoped>
-.rel-block {
-  margin-bottom: 10px;
-}
-.rel-block__label {
-  font-size: 11px;
-  opacity: 0.7;
+.rel {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 4px;
+  gap: 6px 8px;
+  padding-top: 8px;
+  padding-bottom: 8px;
 }
-.rel-block__value {
-  font-size: 13px;
-  margin-top: 2px;
+.rel-ico {
+  opacity: 0.6;
 }
-.rel-block__value--empty {
-  opacity: 0.4;
+.rel-title {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: rgb(var(--v-theme-on-surface-variant));
+  margin-right: 4px;
 }
-.rel-list {
-  font-size: 12px;
-  margin: 4px 0 0 0;
-  padding-left: 16px;
+.rel-off {
+  opacity: 0.6;
 }
-.rel-list li {
-  line-height: 1.4;
-}
-a {
-  color: rgb(var(--v-theme-primary));
-  text-decoration: none;
-}
-a:hover {
-  text-decoration: underline;
-}
-.rel-link {
-  appearance: none;
-  border: 0;
-  padding: 0;
-  background: transparent;
-  color: rgb(var(--v-theme-primary));
-  font: inherit;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.rel-link:hover {
-  text-decoration: underline;
-}
-.rel-link:focus-visible {
-  outline: 2px solid rgb(var(--v-theme-primary));
-  outline-offset: 3px;
-  border-radius: 2px;
+.rel-skel {
+  min-width: 90px;
 }
 .rel-unavailable {
-  margin-top: 3px;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 5px;
   color: rgba(var(--v-theme-on-surface), 0.55);
   font-size: 12px;
-}
-.rel-bill {
-  display: inline-flex;
-  align-items: center;
-  font-size: 12px;
-  margin-top: 6px;
-}
-/* Botón crear (pratica/giacenza) cuando no existe. */
-.rel-create {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  margin-top: 4px;
-  padding: 4px 10px;
-  font-size: 12px;
-  font-weight: 600;
-  border-radius: 8px;
-  color: rgb(var(--v-theme-primary));
-  background: rgba(var(--v-theme-primary), 0.1);
-  cursor: pointer;
-  transition: background-color 0.12s ease;
-}
-.rel-create:hover:not(:disabled) {
-  background: rgba(var(--v-theme-primary), 0.18);
-}
-.rel-create:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-.rel-spin {
-  animation: rel-spin 0.8s linear infinite;
-}
-@keyframes rel-spin {
-  to {
-    transform: rotate(360deg);
-  }
 }
 </style>

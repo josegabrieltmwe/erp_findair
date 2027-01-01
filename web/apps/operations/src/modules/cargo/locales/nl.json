@@ -2221,7 +2221,8 @@
       "fatture": "Facturen",
       "fatt_client": "Klantfactuur",
       "fatt_client_post": "Klantfactuur (achteraf)",
-      "fatt_supplier": "Leveranciersfactuur"
+      "fatt_supplier": "Leveranciersfactuur",
+      "crm": "CRM"
     },
     "margin_explain": {
       "title": "Hoe de marge wordt berekend",

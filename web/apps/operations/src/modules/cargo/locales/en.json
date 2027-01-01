@@ -2221,7 +2221,8 @@
       "fatture": "Invoices",
       "fatt_client": "Client invoice",
       "fatt_client_post": "Client invoice (post)",
-      "fatt_supplier": "Supplier invoice"
+      "fatt_supplier": "Supplier invoice",
+      "crm": "CRM"
     },
     "margin_explain": {
       "title": "How the margin is calculated",
