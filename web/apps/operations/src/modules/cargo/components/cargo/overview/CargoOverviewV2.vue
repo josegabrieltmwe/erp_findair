@@ -9,13 +9,13 @@
           <CargoNoteCard />
         </div>
         <CargoAccessoriCard />
-        <CargoAzioniCard />
       </div>
       <Splitter />
       <div class="col">
         <CargoVoliCard />
         <CargoOfferCard />
         <CargoCostiCard />
+        <CargoAzioniCard />
         <!-- CargoOffersSummaryCard eliminada: la cotización (RFQ a vettori +
            oferta al cliente) es COMUNICACIÓN y vive ahora en el menú
            `CargoQuoteMenu` de la barra superior, junto a chat/documentos.

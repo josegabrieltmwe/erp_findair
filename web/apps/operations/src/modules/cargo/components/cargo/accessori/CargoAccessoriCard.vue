@@ -24,40 +24,39 @@
       </template>
     </CardHeader>
 
-    <div class="acc-grid">
-      <div v-for="f in flagList" :key="f.key" class="acc-row">
-        <v-switch
-          :model-value="isOn(f.key)"
-          density="compact"
-          color="primary"
-          hide-details
-          inset
-          :disabled="cargo.saving"
-          @update:model-value="(v: boolean | null) => toggle(f.key, !!v)"
-        />
-        <div>
-          <div class="acc-row__label">{{ f.label }}</div>
-          <div class="acc-row__hint">{{ f.hint }}</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Declaración DGR estructurada (número UN, clase, PG, régimen LQ/EQ) —
-         paridad legacy: botón siempre disponible. Persiste en spedizioni_dgr
-         (is_cargo='S') vía DgrDeclarationDialog, aparte del flag booleano. -->
-    <div class="acc-dgr">
-      <v-btn
+    <!-- Hielo seco, mercancía peligrosa y palé como chips conmutables (la pista sale al pasar el ratón), y el DGR en la misma fila. -->
+    <div class="acc-chips" data-testid="acc-chips">
+      <v-chip
+        v-for="f in flagList"
+        :key="f.key"
+        size="small"
+        :variant="isOn(f.key) ? 'flat' : 'outlined'"
+        :color="isOn(f.key) ? 'primary' : undefined"
+        :prepend-icon="isOn(f.key) ? 'mdi-check' : undefined"
+        :disabled="cargo.saving"
+        :title="f.hint"
+        :data-testid="`acc-${f.key}`"
+        role="switch"
+        :aria-checked="isOn(f.key)"
+        @click="toggle(f.key, !isOn(f.key))"
+      >
+        {{ f.label }}
+      </v-chip>
+      <!-- Declaración DGR estructurada (número UN, clase, PG, régimen LQ/EQ) — paridad legacy: siempre disponible.
+           Persiste en spedizioni_dgr (is_cargo='S') vía DgrDeclarationDialog, aparte del flag booleano. -->
+      <v-chip
         size="small"
         variant="tonal"
         :color="dgrPending ? 'warning' : undefined"
         prepend-icon="mdi-hazard-lights"
+        data-testid="acc-dgr"
         @click="ui.openModal('dgr')"
       >
         {{ t("cargo.acccompliance.declare_dgr") }}
-      </v-btn>
-      <span v-if="dgrPending" class="acc-dgr__hint">
-        {{ t("shipment.dgr.banner") }}
-      </span>
+      </v-chip>
+    </div>
+    <div v-if="dgrPending" class="acc-dgr__hint">
+      {{ t("shipment.dgr.banner") }}
     </div>
   </component>
 </template>
@@ -156,36 +155,14 @@ async function toggle(key: AccFlag, on: boolean): Promise<void> {
 </script>
 
 <style scoped>
-.acc-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 8px 16px;
-}
-.acc-row {
+.acc-chips {
   display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.acc-row__label {
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1.2;
-}
-.acc-row__hint {
-  font-size: 11px;
-  opacity: 0.65;
-  line-height: 1.2;
-}
-.acc-dgr {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 12px;
-  padding-top: 10px;
-  border-top: 1px solid
-    rgba(var(--v-border-color), calc(var(--v-border-opacity) * 0.6));
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
 }
 .acc-dgr__hint {
+  margin-top: 4px;
   font-size: 11.5px;
   color: rgb(var(--v-theme-warning));
 }
