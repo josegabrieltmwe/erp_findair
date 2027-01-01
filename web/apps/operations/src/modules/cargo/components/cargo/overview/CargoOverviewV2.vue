@@ -1,6 +1,5 @@
 <template>
   <div>
-    <CargoServiceStrip />
     <div class="cols" :style="{ '--p': String(ui.splitterPct) }">
       <div class="col">
         <CargoIndirizziCard />
@@ -17,7 +16,6 @@
         <CargoVoliCard />
         <CargoOfferCard />
         <CargoCostiCard />
-        <CargoIntervenirCard />
         <!-- CargoOffersSummaryCard eliminada: la cotización (RFQ a vettori +
            oferta al cliente) es COMUNICACIÓN y vive ahora en el menú
            `CargoQuoteMenu` de la barra superior, junto a chat/documentos.
@@ -33,8 +31,6 @@
 <script setup lang="ts">
 import { useUiStore } from "@cargo/stores/ui.store";
 import Splitter from "@cargo/components/shell/Splitter.vue";
-import CargoServiceStrip from "./CargoServiceStrip.vue";
-import CargoIntervenirCard from "./CargoIntervenirCard.vue";
 import CargoIndirizziCard from "./CargoIndirizziCard.vue";
 import CargoMisureCard from "./CargoMisureCard.vue";
 import CargoAccessoriCard from "./CargoAccessoriCard.vue";

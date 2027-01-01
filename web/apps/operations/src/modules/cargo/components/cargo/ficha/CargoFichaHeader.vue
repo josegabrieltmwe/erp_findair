@@ -46,6 +46,27 @@
           cargo?.id ?? viewId ?? "—"
         }}
       </div>
+      <button class="fh-client" type="button" @click="ui.openModal('cliente')">
+        <SelfRegisteredBadge :mark="cargo?.self_registration" />
+        <span class="fh-client-name" :title="clientName">{{ clientName }}</span>
+        <span class="fh-client-sub">{{ clientSubtitle }}</span>
+        <v-icon icon="mdi-pencil-outline" size="14" class="fh-client-edit" />
+      </button>
+
+      <FichaRouteStrip
+        :from="routeFrom"
+        :to="routeTo"
+        :progress="routeProgress"
+      />
+
+      <button type="button" class="fh-sub" @click="ui.openModal('flights')">
+        {{ subtitle || t("shipment.header.set_dates") }}
+      </button>
+      <BookingStatusBadge />
+      <RatePendingBadge />
+      <CargoOwnerChip v-if="sameRecord" />
+
+      <v-spacer />
       <img
         v-if="cargo?.partner_mark?.logo"
         class="fh-logo"
@@ -61,20 +82,6 @@
         >{{ cargo.partner_mark.name }}</span
       >
 
-      <button class="fh-client" type="button" @click="ui.openModal('cliente')">
-        <SelfRegisteredBadge :mark="cargo?.self_registration" />
-        <span class="fh-client-name" :title="clientName">{{ clientName }}</span>
-        <span class="fh-client-sub">{{ clientSubtitle }}</span>
-        <v-icon icon="mdi-pencil-outline" size="14" class="fh-client-edit" />
-      </button>
-
-      <FichaRouteStrip
-        :from="routeFrom"
-        :to="routeTo"
-        :progress="routeProgress"
-      />
-
-      <v-spacer />
       <CargoOperationsMenu />
       <template v-if="mode !== 'page'">
         <v-btn
@@ -98,48 +105,37 @@
       </template>
     </div>
 
-    <!-- Línea 2: contexto a la izquierda; comunicación, impresión y consulta a la derecha. -->
+    <!-- Línea 2: pestañas de tramos (con su estado) a la izquierda; estado, siguiente paso, comunicación e impresión a la derecha. -->
     <div class="fh-l2">
-      <div class="fh-ctx">
-        <button type="button" class="fh-sub" @click="ui.openModal('flights')">
-          {{ subtitle || t("shipment.header.set_dates") }}
+      <div class="fh-tabs" role="tablist" data-testid="cargo-leg-tabs">
+        <button
+          v-for="tab in legTabs"
+          :key="tab.role ?? 'cargo'"
+          type="button"
+          role="tab"
+          class="fh-tab"
+          :class="{ 'fh-tab--on': panels.openRole === tab.role }"
+          :aria-selected="panels.openRole === tab.role"
+          :disabled="tab.disabled"
+          :title="tab.title"
+          :data-testid="`cargo-tab-${tab.role ?? 'cargo'}`"
+          @click="tab.role ? panels.open(tab.role) : panels.close()"
+        >
+          <span
+            class="fh-dot"
+            :class="
+              tab.exists || tab.role === null ? 'fh-dot--ok' : 'fh-dot--missing'
+            "
+          />
+          {{ tab.label }}
         </button>
-        <BookingStatusBadge />
-        <RatePendingBadge />
-        <CargoOwnerChip v-if="sameRecord" />
-        <CargoStatusMenu />
       </div>
       <div class="fh-actions">
+        <CargoStatusMenu />
         <CargoNextStep />
         <CargoQuoteMenu />
         <CargoPrintMenu />
       </div>
-    </div>
-
-    <!-- Pestañas de tramos: la recogida y la entrega son la ficha de su expedición dentro del propio cargo. -->
-    <div class="fh-tabs" role="tablist" data-testid="cargo-leg-tabs">
-      <button
-        v-for="tab in legTabs"
-        :key="tab.role ?? 'cargo'"
-        type="button"
-        role="tab"
-        class="fh-tab"
-        :class="{ 'fh-tab--on': panels.openRole === tab.role }"
-        :aria-selected="panels.openRole === tab.role"
-        :disabled="tab.disabled"
-        :title="tab.title"
-        :data-testid="`cargo-tab-${tab.role ?? 'cargo'}`"
-        @click="tab.role ? panels.open(tab.role) : panels.close()"
-      >
-        <v-icon :icon="tab.icon" size="15" />
-        {{ tab.label }}
-        <v-icon
-          v-if="tab.exists"
-          icon="mdi-check-circle"
-          size="13"
-          class="fh-tab-ok"
-        />
-      </button>
     </div>
   </div>
 </template>
@@ -244,7 +240,7 @@ const clientSubtitle = computed<string>(() => {
   if (paese) parts.push(paese);
   const rif = cargo.value?.RIF_cliente || cargo.value?.rif_cliente;
   if (rif) parts.push(t("cargo.header.ref", { ref: rif }));
-  return [t("cargo.header.client"), ...parts].join(" · ");
+  return parts.join(" · ");
 });
 const subtitle = computed<string>(() => {
   const date = cargo.value?.data_sped0 || cargo.value?.data_sped1;
@@ -323,7 +319,8 @@ const fullPageHref = computed(() => {
 }
 .fh-l2 {
   padding-top: 0;
-  padding-bottom: 10px;
+  padding-bottom: 0;
+  justify-content: space-between;
 }
 .fh-nav {
   display: flex;
@@ -408,8 +405,19 @@ const fullPageHref = computed(() => {
 .fh-tabs {
   display: flex;
   gap: 2px;
-  padding: 0 14px;
-  border-top: 1px solid rgb(var(--v-border-color), 0.12);
+  flex: 0 1 auto;
+}
+.fh-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(var(--v-theme-on-surface), 0.25);
+}
+.fh-dot--ok {
+  background: rgb(var(--v-theme-success));
+}
+.fh-dot--missing {
+  background: rgb(var(--v-theme-warning));
 }
 .fh-tab {
   display: inline-flex;
@@ -435,9 +443,6 @@ const fullPageHref = computed(() => {
   color: rgb(var(--v-theme-primary));
   border-bottom-color: rgb(var(--v-theme-primary));
   font-weight: 600;
-}
-.fh-tab-ok {
-  color: rgb(var(--v-theme-success));
 }
 .fh-logo {
   height: 22px;
