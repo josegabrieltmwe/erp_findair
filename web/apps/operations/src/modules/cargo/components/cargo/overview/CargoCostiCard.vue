@@ -80,40 +80,7 @@
     </details>
 
     <div class="cost-actions">
-      <!-- Post-fatturazione (legacy pfattz box): only relevant once a first
-           invoice exists. Holds carico_extra + postfatt_txt. -->
-      <v-btn
-        v-if="showPostInvoice"
-        size="small"
-        variant="tonal"
-        color="warning"
-        prepend-icon="mdi-receipt-text-edit-outline"
-        @click="ui.openModal('post_invoice')"
-      >
-        {{ t("cargo.costi.post_invoice") }}
-      </v-btn>
-      <!-- Facturar este cargo (paridad legacy fattsw3): hasta que esté totalmente facturado. -->
-      <v-btn
-        v-if="canBill"
-        size="small"
-        variant="tonal"
-        color="primary"
-        prepend-icon="mdi-receipt-text-plus-outline"
-        :href="billUrl"
-        target="_blank"
-        rel="noopener"
-        data-testid="cargo-bill"
-      >
-        {{ t("cargo.relations.generate_invoice") }}
-      </v-btn>
-      <v-btn
-        size="small"
-        variant="tonal"
-        prepend-icon="mdi-calculator"
-        @click="ui.openModal('pricing_breakdown')"
-      >
-        {{ t("cargo.costi.pricing_details") }}
-      </v-btn>
+      <!-- Facturar, detalle de precios y post-factura viven en el menú ⋯ de la cabecera (sección Economía). -->
       <!-- Cómo se llega al precio y al %, no sólo cuánto suma cada línea. -->
       <v-btn
         size="small"
@@ -146,40 +113,12 @@ const explainOpen = ref(false);
 
 const { t, locale } = useI18n();
 const store = useCargoStore();
-const { cargo, id } = storeToRefs(store);
+const { cargo } = storeToRefs(store);
 const ui = useUiStore();
 
 const currency = computed<string>(
   () => (cargo.value?.id_valuta_cliente as string | undefined) || "EUR",
 );
-
-// Post-invoice flow applies once a first client invoice is issued, or when a
-// post-invoice extra/note already exists (so it stays reachable to edit/clear).
-const showPostInvoice = computed<boolean>(
-  () =>
-    Number(cargo.value?.id_fattura_a ?? 0) > 0 ||
-    Number(cargo.value?.id_fattura_a2 ?? 0) > 0 ||
-    Number(cargo.value?.carico_extra ?? 0) > 0 ||
-    (cargo.value?.postfatt_txt ?? "") !== "",
-);
-
-const canBill = computed<boolean>(
-  () =>
-    Number(cargo.value?.id_fattura_a ?? 0) === 0 ||
-    Number(cargo.value?.id_fattura_a2 ?? 0) === 0,
-);
-/** Ruta de la SPA (no del BFF): nueva factura con el cliente y este cargo ya elegidos. */
-const billUrl = computed<string>(() => {
-  const client = Number(cargo.value?.id_cliente ?? 0);
-  const shipId = Number(id.value ?? 0);
-  const qs = new URLSearchParams({ new: "1" });
-  if (client > 0) qs.set("client", String(client));
-  if (shipId > 0) {
-    qs.set("shipment", String(shipId));
-    qs.set("tipo", "cargo");
-  }
-  return `/invoicing?${qs.toString()}`;
-});
 
 function n(v: unknown): number {
   const x = Number(v ?? 0);

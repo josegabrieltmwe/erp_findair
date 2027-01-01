@@ -583,7 +583,10 @@
       "intervene": "Act",
       "intervene_chat": "Chat",
       "intervene_client_offer": "Client offer",
-      "intervene_carriers": "Request rates"
+      "intervene_carriers": "Request rates",
+      "note_add": "Add a note",
+      "note_edit": "Edit note: {n}",
+      "economy": "Economy"
     },
     "legs": {
       "label": "Legs created",

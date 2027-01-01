@@ -583,7 +583,10 @@
       "intervene": "Intervieni",
       "intervene_chat": "Chat",
       "intervene_client_offer": "Offerta al cliente",
-      "intervene_carriers": "Richiedi tariffe"
+      "intervene_carriers": "Richiedi tariffe",
+      "note_add": "Aggiungi nota",
+      "note_edit": "Modifica nota: {n}",
+      "economy": "Economia"
     },
     "legs": {
       "label": "Tratte create",

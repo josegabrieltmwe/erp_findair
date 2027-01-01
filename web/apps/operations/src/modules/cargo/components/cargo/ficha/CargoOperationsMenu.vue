@@ -78,6 +78,29 @@
           />
 
           <v-divider class="my-1" />
+          <v-list-subheader>{{ t("platform.ops.economy") }}</v-list-subheader>
+          <v-list-item
+            prepend-icon="mdi-receipt-text-plus-outline"
+            :title="t('cargo.relations.generate_invoice')"
+            :href="canBill ? billUrl : undefined"
+            target="_blank"
+            rel="noopener"
+            :disabled="!canBill"
+            data-testid="cargo-bill"
+          />
+          <v-list-item
+            prepend-icon="mdi-calculator"
+            :title="t('cargo.costi.pricing_details')"
+            @click="ui.openModal('pricing_breakdown')"
+          />
+          <v-list-item
+            v-if="showPostInvoice"
+            prepend-icon="mdi-receipt-text-edit-outline"
+            :title="t('cargo.costi.post_invoice')"
+            @click="ui.openModal('post_invoice')"
+          />
+
+          <v-divider class="my-1" />
           <v-list-subheader>{{ t("platform.ops.verify") }}</v-list-subheader>
           <v-list-item
             prepend-icon="mdi-check-decagram-outline"
@@ -112,10 +135,12 @@ import { useRouter } from "vue-router";
 import { storeToRefs } from "pinia";
 import { useCargoStore } from "@cargo/stores/cargo.store";
 import { useUiStore } from "@cargo/stores/ui.store";
+import { useCargoBilling } from "@cargo/composables/useCargoBilling";
 
 const { t } = useI18n();
 const router = useRouter();
 const ui = useUiStore();
+const { canBill, billUrl, showPostInvoice } = useCargoBilling();
 const { cargo } = storeToRefs(useCargoStore());
 
 /** «✓ fecha» si el cargo ya se entregó, «No entregado» si no. */

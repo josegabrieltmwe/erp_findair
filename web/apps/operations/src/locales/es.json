@@ -583,7 +583,10 @@
       "intervene": "Intervenir",
       "intervene_chat": "Chat",
       "intervene_client_offer": "Oferta al cliente",
-      "intervene_carriers": "Pedir tarifas"
+      "intervene_carriers": "Pedir tarifas",
+      "note_add": "Añadir nota",
+      "note_edit": "Editar nota: {n}",
+      "economy": "Economía"
     },
     "legs": {
       "label": "Tramos creados",
