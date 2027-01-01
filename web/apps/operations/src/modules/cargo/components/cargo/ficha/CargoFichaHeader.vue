@@ -93,8 +93,6 @@
           >{{ cargo.partner_mark.name }}</span
         >
 
-        <ShipmentOperationsMenu v-if="panels.openRole" />
-        <CargoOperationsMenu v-else />
         <template v-if="mode !== 'page'">
           <v-btn
             :href="fullPageHref"
@@ -161,6 +159,7 @@
       <ShipmentLegBar
         v-if="panels.openRole"
         :view-id="openLegId"
+        with-ops
         class="fh-legbar"
         data-testid="cargo-leg-bar"
       />
@@ -174,6 +173,7 @@
         <CargoNextStep />
         <CargoQuoteMenu />
         <CargoPrintMenu />
+        <CargoOperationsMenu />
       </div>
     </div>
   </div>
@@ -203,10 +203,6 @@ import CargoOperationsMenu from "./CargoOperationsMenu.vue";
 // operaciones): no entran en el bundle de la ficha hasta que se abre un tramo.
 const ShipmentLegBar = defineAsyncComponent(
   () => import("@shipment/components/shipment/ficha/ShipmentLegBar.vue"),
-);
-const ShipmentOperationsMenu = defineAsyncComponent(
-  () =>
-    import("@shipment/components/shipment/ficha/ShipmentOperationsMenu.vue"),
 );
 import CargoPrintMenu from "@cargo/components/cargo/CargoPrintMenu.vue";
 import CargoQuoteMenu from "@cargo/components/cargo/CargoQuoteMenu.vue";
