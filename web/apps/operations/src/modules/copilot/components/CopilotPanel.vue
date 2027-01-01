@@ -117,6 +117,7 @@
 </template>
 
 <script setup lang="ts">
+import { COCKPIT_QUEUES } from "@/modules/cockpit/catalog";
 import { HOME_QUEUES, homeQueuesEnabled } from "@/modules/home/queue/queue_catalog";
 import { computed, nextTick, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
@@ -229,6 +230,12 @@ const suggestions = computed(() => [
   t("copilot.suggestions.contact"),
 ]);
 
+/** Las colas que la pantalla actual sabe abrir: las del cockpit si estamos en él; si no, las de «Hoy». */
+function screenQueues(): string[] {
+  if (route.name === "cockpit") return COCKPIT_QUEUES.map((q) => q.key);
+  return homeQueuesEnabled() ? Object.keys(HOME_QUEUES) : [];
+}
+
 /** Context for the backend: UI language, current SPA route (of the query, only the open queue) and queues. */
 function chatContext() {
   if (!props.sendContext) return { locale: locale.value, router };
@@ -236,7 +243,7 @@ function chatContext() {
   return {
     locale: locale.value,
     currentRoute: typeof route.query.cola === "string" ? `${route.path}?cola=${route.query.cola}` : route.path,
-    queues: homeQueuesEnabled() ? Object.keys(HOME_QUEUES) : [],
+    queues: screenQueues(),
     queueRows: typeof route.query.cola === "string" ? copilotQueueRows.value : [],
     selectedIds: selection.route === route.name ? selection.ids : [],
     router,

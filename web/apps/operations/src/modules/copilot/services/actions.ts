@@ -7,6 +7,7 @@
  * Unknown routes, missing/invalid ids and unexpected query keys are dropped: the LLM cannot drive
  * arbitrary navigation.
  */
+import { cockpitQueue } from "@/modules/cockpit/catalog";
 import type { RouteLocationRaw } from "vue-router";
 import type { CopilotAction } from "../types";
 import {
@@ -130,6 +131,7 @@ export function dialogRequest(
 export function resolveAction(
   action: CopilotAction,
   now: Date = new Date(),
+  onCockpit = false,
 ): RouteLocationRaw | null {
   if (action.type === "open_dialog") {
     if (action.dialog === "new_pickup") {
@@ -145,9 +147,10 @@ export function resolveAction(
   // Cola de «Hoy»: solo el parámetro `cola`, con forma de identificador.
   if (name === "home") {
     const cola = record(action.query).cola;
-    return typeof cola === "string" && /^[A-Za-z0-9_]{1,40}$/.test(cola)
-      ? { name, query: { cola } }
-      : null;
+    if (typeof cola !== "string" || !/^[A-Za-z0-9_]{1,40}$/.test(cola)) return null;
+    // Quien está en el cockpit abre la cola allí, no en «Hoy».
+    const queue = onCockpit ? cockpitQueue(cola) : undefined;
+    return queue ? { name: "cockpit", query: { area: queue.area, cola } } : { name, query: { cola } };
   }
   if (
     typeof name !== "string" ||
@@ -184,6 +187,7 @@ export function resolveAction(
 export interface ActionRouter {
   push(to: RouteLocationRaw): Promise<unknown> | unknown;
   hasRoute(name: string): boolean;
+  currentRoute?: { value: { name?: unknown } };
 }
 
 export interface RunActionsOptions {
@@ -208,7 +212,7 @@ export function runActions(
     if (ids.length) copilotSelectRequest.value = ids.slice(0, 50);
   }
   for (const action of actions) {
-    const to = resolveAction(action, options.now);
+    const to = resolveAction(action, options.now, router.currentRoute?.value.name === "cockpit");
     if (to === null) continue;
     const name = (to as { name?: string }).name;
     if (typeof name !== "string" || !router.hasRoute(name)) continue;
