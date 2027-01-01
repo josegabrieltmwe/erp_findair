@@ -65,7 +65,7 @@
         data-testid="cargo-leg-chip"
         >{{ t(`platform.ops.cargo_step.tab_${panels.openRole}`) }} · #{{
           openLegId
-        }}</span
+        }}<template v-if="legDate"> · {{ legDate }}</template></span
       >
       <button
         v-else
@@ -161,7 +161,6 @@
       <ShipmentLegBar
         v-if="panels.openRole"
         :view-id="openLegId"
-        with-date
         class="fh-legbar"
         data-testid="cargo-leg-bar"
       />
@@ -192,6 +191,7 @@ import { countryFlagEmoji, iataFlagEmoji } from "@cargo/utils/country";
 import { useCargoLifecycle } from "@cargo/composables/useCargoLifecycle";
 import { cargoDateLabel } from "@cargo/composables/cargoDates";
 import { useCargoStore } from "@cargo/stores/cargo.store";
+import { useShipmentStore } from "@shipment/stores/shipment.store";
 import { useUiStore } from "@cargo/stores/ui.store";
 import type { useRecordNavigator } from "@cargo/composables/useRecordNavigator";
 import TerminalAddressDialog from "@cargo/components/cargo/TerminalAddressDialog.vue";
@@ -238,7 +238,21 @@ const {
   clientName: clientNameRef,
 } = storeToRefs(useCargoStore());
 
+const shipmentStore = useShipmentStore();
 const panels = useLegPanelsStore();
+/** Fecha de envío del tramo abierto (dd/mm/aaaa), cuando ya cargó. */
+const legDate = computed<string>(() => {
+  const s = shipmentStore.shipment as {
+    id?: number | string;
+    data_sped0?: string;
+    data_sped1?: string;
+  } | null;
+  if (!s || Number(s.id) !== openLegId.value) return "";
+  const m = (s.data_sped0 || s.data_sped1 || "").match(
+    /^(\d{4})-(\d{2})-(\d{2})/,
+  );
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : "";
+});
 /** Id de la expedición del tramo abierto (recogida o entrega), o null en la pestaña Cargo. */
 const openLegId = computed<number | null>(() =>
   panels.openRole ? legShipmentId(cargo.value, panels.openRole) : null,
@@ -570,6 +584,10 @@ const fullPageHref = computed(() => {
   flex: 1 1 auto;
   min-width: 0;
   justify-content: flex-end;
+}
+/* En esta fila las acciones del tramo comparten ancho con las pestañas: el contexto cede en vez de forzar una línea. */
+.fh-legbar :deep(.fh-ctx) {
+  flex: 0 1 auto;
 }
 .fh-tab--on {
   color: rgb(var(--v-theme-primary));
