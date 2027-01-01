@@ -8,38 +8,35 @@
       @edit="ui.openModal('costi')"
     />
 
-    <div class="stat-grid">
-      <KpiStat
-        icon="mdi-cash-multiple"
-        :caption="t('cargo.costi.charge')"
-        :value="caricoTotal"
-        :unit="currency"
-        @click="ui.openModal('costi')"
-      />
-      <KpiStat
-        icon="mdi-receipt"
-        :caption="t('cargo.costi.flight_cost')"
-        :value="costoVoloLabel"
-        :unit="currency"
-        @click="ui.openModal('costi')"
-      />
-      <!--
-        El margen abre su propia explicación, no el modal de edición: es el
-        KPI sobre el que más se pregunta "¿de dónde sale este número?", y el
-        mismo envío puede mostrar dos porcentajes distintos según la pantalla.
-      -->
-      <KpiStat
-        icon="mdi-trending-up"
-        :caption="t('cargo.costi.margin')"
-        :value="marginLabel"
-        :variant="marginVariant"
+    <!-- Tres cifras en una sola banda: venta, coste del vuelo y margen (este abre su explicación). -->
+    <div class="eco" data-testid="cargo-economy">
+      <button type="button" class="eco-cell" @click="ui.openModal('costi')">
+        <span class="eco-cap">{{ t("cargo.costi.charge") }}</span>
+        <span class="eco-val"
+          >{{ caricoTotal }} <small>{{ currency }}</small></span
+        >
+      </button>
+      <button type="button" class="eco-cell" @click="ui.openModal('costi')">
+        <span class="eco-cap">{{ t("cargo.costi.flight_cost") }}</span>
+        <span class="eco-val"
+          >{{ costoVoloLabel }} <small>{{ currency }}</small></span
+        >
+      </button>
+      <button
+        type="button"
+        class="eco-cell"
+        :class="`eco-cell--${marginVariant}`"
+        :title="t('cargo.margin_explain.button')"
+        data-testid="cargo-margin"
         @click="explainOpen = true"
-      />
+      >
+        <span class="eco-cap">{{ t("cargo.costi.margin") }}</span>
+        <span class="eco-val">{{ marginLabel }}</span>
+      </button>
     </div>
 
-    <!-- Beneficio del vuelo (antes una tarjeta aparte): previsto frente a real, en una línea. -->
+    <!-- Beneficio previsto frente a real en una línea, con el desglose de cargas a un clic. -->
     <div class="profit-line" data-testid="cargo-profit-line">
-      <span class="profit-line__label">{{ t("cargo.profit.title") }}</span>
       <span class="profit-line__item">
         {{ t("cargo.profit.forecast") }}
         <b :class="signClass(utilePrevisto)">{{ fmt(utilePrevisto) }}</b>
@@ -53,43 +50,47 @@
         </template>
         <small v-else>{{ t("cargo.profit.not_booked") }}</small>
       </span>
-    </div>
-
-    <details class="cost-breakdown">
-      <summary class="text-caption text-medium-emphasis">
-        {{ t("cargo.costi.loads_detail") }}
-      </summary>
-      <div class="cb-rows">
-        <div class="cb-row">
-          <span>{{ t("cargo.costi.export") }}</span>
-          <span>{{ fmt(cargo?.carico_export) }}</span>
-        </div>
-        <div class="cb-row">
-          <span>{{ t("cargo.costi.import") }}</span>
-          <span>{{ fmt(cargo?.carico_import) }}</span>
-        </div>
-        <div class="cb-row">
-          <span>{{ t("cargo.costi.flight") }}</span>
-          <span>{{ fmt(cargo?.carico_volo) }}</span>
-        </div>
-        <div v-if="Number(cargo?.carico_extra ?? 0) > 0" class="cb-row">
-          <span>{{ t("cargo.costi.extra") }}</span>
-          <span>{{ fmt(cargo?.carico_extra) }}</span>
-        </div>
-      </div>
-    </details>
-
-    <div class="cost-actions">
-      <!-- Facturar, detalle de precios y post-factura viven en el menú ⋯ de la cabecera (sección Economía). -->
-      <!-- Cómo se llega al precio y al %, no sólo cuánto suma cada línea. -->
+      <v-spacer />
+      <v-menu location="bottom end" :close-on-content-click="false">
+        <template #activator="{ props: menuProps }">
+          <v-btn
+            v-bind="menuProps"
+            size="x-small"
+            variant="text"
+            append-icon="mdi-chevron-down"
+            data-testid="cargo-loads-btn"
+            >{{ t("cargo.costi.loads_detail") }}</v-btn
+          >
+        </template>
+        <v-card min-width="240" class="pa-3">
+          <div class="cb-rows">
+            <div class="cb-row">
+              <span>{{ t("cargo.costi.export") }}</span>
+              <span>{{ fmt(cargo?.carico_export) }}</span>
+            </div>
+            <div class="cb-row">
+              <span>{{ t("cargo.costi.import") }}</span>
+              <span>{{ fmt(cargo?.carico_import) }}</span>
+            </div>
+            <div class="cb-row">
+              <span>{{ t("cargo.costi.flight") }}</span>
+              <span>{{ fmt(cargo?.carico_volo) }}</span>
+            </div>
+            <div v-if="Number(cargo?.carico_extra ?? 0) > 0" class="cb-row">
+              <span>{{ t("cargo.costi.extra") }}</span>
+              <span>{{ fmt(cargo?.carico_extra) }}</span>
+            </div>
+          </div>
+        </v-card>
+      </v-menu>
       <v-btn
-        size="small"
+        size="x-small"
         variant="text"
-        prepend-icon="mdi-help-circle-outline"
+        icon="mdi-help-circle-outline"
+        :title="t('cargo.margin_explain.button')"
+        :aria-label="t('cargo.margin_explain.button')"
         @click="explainOpen = true"
-      >
-        {{ t("cargo.margin_explain.button") }}
-      </v-btn>
+      />
     </div>
 
     <MarginExplainDialog v-model="explainOpen" />
@@ -104,7 +105,6 @@ import { storeToRefs } from "pinia";
 import { useCargoStore } from "@cargo/stores/cargo.store";
 import { useUiStore } from "@cargo/stores/ui.store";
 import CardHeader from "@cargo/components/shell/CardHeader.vue";
-import KpiStat from "@cargo/components/shell/KpiStat.vue";
 import MarginExplainDialog from "@cargo/components/cargo/pricing/MarginExplainDialog.vue";
 
 /** Diálogo "de dónde sale este %". Local a la tarjeta: no es un modal de la
@@ -192,27 +192,61 @@ const marginVariant = computed<"default" | "success" | "warning" | "error">(
 </script>
 
 <style scoped lang="scss">
-.stat-grid {
+.eco {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
+}
+.eco-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: rgba(var(--v-theme-on-surface), 0.04);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  min-width: 0;
+}
+.eco-cell:hover {
+  background: rgba(var(--v-theme-on-surface), 0.08);
+}
+.eco-cap {
+  font-size: 10.5px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: rgb(var(--v-theme-on-surface-variant));
+}
+.eco-val {
+  font-size: 17px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.eco-val small {
+  font-size: 11px;
+  font-weight: 400;
+  opacity: 0.6;
+}
+.eco-cell--success .eco-val {
+  color: rgb(var(--v-theme-success));
+}
+.eco-cell--warning .eco-val {
+  color: rgb(var(--v-theme-warning));
+}
+.eco-cell--error .eco-val {
+  color: rgb(var(--v-theme-error));
 }
 .profit-line {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 16px;
-  margin-top: 8px;
-  padding: 6px 8px;
-  border-radius: 8px;
-  background: rgba(var(--v-theme-on-surface), 0.04);
+  align-items: center;
+  gap: 2px 14px;
+  margin-top: 6px;
+  padding: 0 2px;
   font-size: 12px;
-}
-.profit-line__label {
-  font-size: 11px;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  opacity: 0.6;
 }
 .profit-line__item b {
   margin: 0 4px;
@@ -228,27 +262,16 @@ const marginVariant = computed<"default" | "success" | "warning" | "error">(
 .is-neg {
   color: rgb(var(--v-theme-error));
 }
-.cost-breakdown {
-  margin-top: 8px;
-  padding: 4px 8px;
-}
 .cb-rows {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  margin-top: 6px;
   font-size: 12px;
 }
 .cb-row {
   display: flex;
   justify-content: space-between;
+  gap: 16px;
   padding: 2px 0;
-}
-.cost-actions {
-  padding: 8px 12px 4px;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 6px;
 }
 </style>
