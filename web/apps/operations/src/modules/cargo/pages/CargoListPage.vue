@@ -243,7 +243,9 @@
             <!-- Filtra por `id_cliente` (indexado), no por el nombre vía
                  `search`. Paridad con el listado courier. -->
             <div class="client-cell__name">
-              <SelfRegisteredBadge :mark="(item as CargoListRow).self_registration" />
+              <SelfRegisteredBadge
+                :mark="(item as CargoListRow).self_registration"
+              />
               <button
                 v-if="(item as CargoListRow).cliente"
                 type="button"

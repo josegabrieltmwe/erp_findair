@@ -13,6 +13,18 @@ export default [
     rules: {
       "vue/multi-word-component-names": "off",
       "@typescript-eslint/no-explicit-any": "warn",
+      // Sintaxis de Vuetify para las tablas: <template #cell.id="{ item }"> (el punto no es un modificador de Vue).
+      "vue/valid-v-slot": ["error", { allowModifiers: true }],
+      // Desestructurar para descartar claves (`const { page, ...rest } = x`) o prefijarlas con «_» es un idioma válido.
+      "@typescript-eslint/no-unused-vars": [
+        "error",
+        {
+          ignoreRestSiblings: true,
+          argsIgnorePattern: "^_",
+          varsIgnorePattern: "^_",
+          caughtErrorsIgnorePattern: "^_",
+        },
+      ],
     },
   },
 ];
