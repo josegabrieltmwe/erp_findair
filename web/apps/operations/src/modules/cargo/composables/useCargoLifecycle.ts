@@ -105,7 +105,6 @@ export function useCargoLifecycle(): {
     const handlerDataCons = (c.handler_data_cons as string | undefined) || null;
     const idFatturaA = Number(c.id_fattura_a ?? 0);
 
-    const creataDone = true;
     const flying = !isEmpty(dataVoloPartenza);
     const landed = !isEmpty(dataVoloArrivo);
     const delivered = !isEmpty(consegnaData) || !isEmpty(handlerDataCons);

@@ -31,14 +31,14 @@
           <div class="cm-ea-row">
             <span class="cm-ea-id">#{{ item.raw.__id }}</span>
             <span class="cm-ea-name">{{
-              formatPrimary(item.raw as unknown as T)
+              primaryOf(item.raw as unknown as T)
             }}</span>
           </div>
           <div
-            v-if="formatSecondary(item.raw as unknown as T)"
+            v-if="secondaryOf(item.raw as unknown as T)"
             class="cm-ea-meta"
           >
-            {{ formatSecondary(item.raw as unknown as T) }}
+            {{ secondaryOf(item.raw as unknown as T) }}
           </div>
         </v-list-item>
       </slot>
@@ -174,11 +174,11 @@ function getId(row: T): IdValue {
   return (row as unknown as { id: IdValue }).id;
 }
 
-function formatPrimary(row: T): string {
+function primaryOf(row: T): string {
   return props.formatPrimary(row);
 }
 
-function formatSecondary(row: T): string | undefined {
+function secondaryOf(row: T): string | undefined {
   return props.formatSecondary ? props.formatSecondary(row) : undefined;
 }
 
@@ -191,7 +191,7 @@ function decorate(rows: T[]): DecoratedItem[] {
       // Texto que v-autocomplete muestra en el CAMPO una vez seleccionado:
       // solo el nombre. El #id se muestra en las filas del dropdown (plantilla
       // #item) y como hint bajo el campo (selectedHint).
-      __display: formatPrimary(r),
+      __display: primaryOf(r),
     };
   });
 }

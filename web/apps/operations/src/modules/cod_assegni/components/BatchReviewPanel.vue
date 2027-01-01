@@ -440,7 +440,8 @@ const tickedConfirmable = computed(() =>
 
 function toggleTick(id: number): void {
   const next = new Set(ticked.value);
-  next.has(id) ? next.delete(id) : next.add(id);
+  if (next.has(id)) next.delete(id);
+  else next.add(id);
   ticked.value = next;
 }
 
@@ -453,7 +454,8 @@ function toggleAll(): void {
 
 function toggleSuggestions(id: number): void {
   const next = new Set(expandedSuggestions.value);
-  next.has(id) ? next.delete(id) : next.add(id);
+  if (next.has(id)) next.delete(id);
+  else next.add(id);
   expandedSuggestions.value = next;
 }
 

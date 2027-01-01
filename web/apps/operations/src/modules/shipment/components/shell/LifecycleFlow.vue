@@ -1,7 +1,7 @@
 <template>
   <div class="lifecycle-flow">
     <div
-      v-for="(step, i) in steps"
+      v-for="step in steps"
       :key="step.key"
       class="lifecycle-step"
       :class="step.state"

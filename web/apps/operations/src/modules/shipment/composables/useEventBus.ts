@@ -1,5 +1,3 @@
-import { ref } from "vue";
-
 /**
  * Tiny global event bus used to bridge the sticky action bar (in AppShell)
  * with the dialogs/handlers mounted in ShipmentDetailPage. Vue 3 has no

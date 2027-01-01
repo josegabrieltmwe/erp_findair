@@ -6,9 +6,7 @@ import type {
   CargoPackage,
 } from "./cargo.types";
 
-export interface LoadCargoOptions {
-  /** future: relations (packages/charges/awb...) controlled by the unified endpoint */
-}
+export type LoadCargoOptions = Record<string, unknown>;
 
 export const cargoService = {
   /** unified_cargo_shipment GET — full payload of a cargo shipment. */

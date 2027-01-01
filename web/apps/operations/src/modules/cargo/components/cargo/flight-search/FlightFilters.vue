@@ -341,7 +341,6 @@ import type { ActiveFilter } from "@shared/listing/types";
 import { computed, ref, watch } from "vue";
 import type {
   NormalizedRate,
-  FlightRateSource,
   FlightRateProvider,
   FlightRateKind,
   FlightFiltersModel,
@@ -384,28 +383,6 @@ const availableCarriers = computed<string[]>(() => {
   return Array.from(set).sort();
 });
 
-// Kept: some callers still filter by raw feed, and the legacy `sources`
-// model field is still honoured downstream.
-const sourceOptions = computed(() => [
-  {
-    title: t("cargo.flight.src_wc_quote"),
-    value: "realtime" as FlightRateSource,
-  },
-  {
-    title: t("cargo.flight.src_wc_rates"),
-    value: "published" as FlightRateSource,
-  },
-  { title: t("cargo.flight.src_klm_rates"), value: "klm" as FlightRateSource },
-  {
-    title: t("cargo.flight.src_klm_quote"),
-    value: "klm_quote" as FlightRateSource,
-  },
-  {
-    title: t("cargo.flight.src_express"),
-    value: "express" as FlightRateSource,
-  },
-]);
-
 // WHO: the carrier system behind the rate.
 /**
  * Proveedores DERIVADOS de los resultados, no una lista fija.
@@ -446,10 +423,6 @@ const stopsOptions = computed(() => [
   { title: t("cargo.flight.stops_max1"), value: 1 },
   { title: t("cargo.flight.stops_max2"), value: 2 },
 ]);
-
-const hasRealtime = computed(() =>
-  props.rates.some((r) => r.source === "realtime"),
-);
 
 const availableProducts = computed<string[]>(() => {
   const set = new Set<string>();
@@ -550,26 +523,6 @@ const activeFilterCount = computed<number>(() => {
   n += m.selectableOnly ? 1 : 0;
   n += m.minMarginPct !== null && m.minMarginPct !== undefined ? 1 : 0;
   return n;
-});
-
-const hasActiveFilters = computed(() => {
-  const m = props.modelValue;
-  return (
-    m.carriers.length > 0 ||
-    m.sources.length > 0 ||
-    m.directOnly ||
-    m.maxStops !== null ||
-    m.priceRange !== null ||
-    m.maxTransitHours !== null ||
-    m.promotionalOnly ||
-    m.validNow ||
-    m.products.length > 0 ||
-    m.serviceTypes.length > 0 ||
-    (m.providers?.length ?? 0) > 0 ||
-    (m.kinds?.length ?? 0) > 0 ||
-    m.selectableOnly === true ||
-    (m.minMarginPct !== null && m.minMarginPct !== undefined)
-  );
 });
 
 function resetAll(): void {
