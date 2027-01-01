@@ -2221,7 +2221,8 @@
       "fatture": "Fatture",
       "fatt_client": "Fattura cliente",
       "fatt_client_post": "Fattura cliente (post)",
-      "fatt_supplier": "Fattura fornitore"
+      "fatt_supplier": "Fattura fornitore",
+      "crm": "CRM"
     },
     "margin_explain": {
       "title": "Come si calcola il margine",

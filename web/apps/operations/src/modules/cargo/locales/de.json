@@ -2221,7 +2221,8 @@
       "fatture": "Rechnungen",
       "fatt_client": "Kundenrechnung",
       "fatt_client_post": "Kundenrechnung (nachträglich)",
-      "fatt_supplier": "Lieferantenrechnung"
+      "fatt_supplier": "Lieferantenrechnung",
+      "crm": "CRM"
     },
     "margin_explain": {
       "title": "Wie die Marge berechnet wird",
