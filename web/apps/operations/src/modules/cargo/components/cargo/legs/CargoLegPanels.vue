@@ -11,6 +11,7 @@
   >
     <ShipmentFicha
       mode="panel"
+      headless
       :view-id="legId(panels.openRole)"
       @close="panels.close()"
       @retry="loadLeg"

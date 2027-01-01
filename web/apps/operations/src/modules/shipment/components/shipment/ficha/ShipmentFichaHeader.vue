@@ -109,50 +109,8 @@
       </div>
     </div>
 
-    <!-- Línea 2: contexto a la izquierda; siguiente paso y comunicación a la derecha. -->
-    <div class="fh-l2">
-      <div class="fh-ctx">
-        <span v-if="courier" class="fh-chip" data-testid="ficha-courier">{{
-          courier
-        }}</span>
-        <MiniStatusBar @click="ui.openModal('stato')" />
-        <ShipmentOwnerChip v-if="sameRecord" />
-        <ConsolidataProjectChip v-if="sameRecord" :shipment-id="store.id" />
-        <CargoParentChip v-if="sameRecord" placement="header" />
-        <button
-          v-if="notesCount > 0"
-          type="button"
-          class="fh-chip fh-chip--note"
-          data-testid="ficha-notes-chip"
-          :title="t('shipment.cards.note.title')"
-          @click="goToNotes"
-        >
-          <v-icon icon="mdi-note-text-outline" size="13" />{{
-            t("platform.ops.notes_chip", { n: notesCount })
-          }}
-        </button>
-      </div>
-      <div class="fh-actions">
-        <ShipmentNextStep />
-        <ShipmentCommunicationMenu :recipients="contactRecipients" />
-        <button
-          type="button"
-          class="fh-icon"
-          :title="t('shipment.layout.documents')"
-          @click="ui.openDoc()"
-        >
-          <v-icon icon="mdi-file-document-multiple-outline" size="18" />
-        </button>
-        <button
-          type="button"
-          class="fh-icon"
-          :title="t('shipment.layout.tracking_events')"
-          @click="ui.openTracking()"
-        >
-          <v-icon icon="mdi-truck-fast" size="18" />
-        </button>
-      </div>
-    </div>
+    <!-- Línea 2: contexto, siguiente paso y comunicación (la misma barra que usa la ficha del cargo para su tramo abierto). -->
+    <ShipmentLegBar :view-id="viewId ?? null" class="fh-l2" />
   </div>
 </template>
 
@@ -165,17 +123,11 @@ import SelfRegisteredBadge from "@shared/listing/SelfRegisteredBadge.vue";
 import FichaRouteStrip from "@shared/detail/FichaRouteStrip.vue";
 import { countryFlagEmoji } from "@shipment/utils/country";
 import { useShipmentLifecycle } from "@shipment/composables/useShipmentLifecycle";
-import type { ContactRecipient } from "@shared/detail/ContactMenu.vue";
 import { useShipmentStore } from "@shipment/stores/shipment.store";
 import { useUiStore } from "@shipment/stores/ui.store";
 import type { useRecordNavigator } from "@shipment/composables/useRecordNavigator";
-import MiniStatusBar from "@shipment/components/shell/MiniStatusBar.vue";
-import ShipmentNextStep from "@shipment/components/shell/ShipmentNextStep.vue";
-import ShipmentCommunicationMenu from "./ShipmentCommunicationMenu.vue";
 import ShipmentOperationsMenu from "./ShipmentOperationsMenu.vue";
-import ShipmentOwnerChip from "@shipment/components/shipment/owner/ShipmentOwnerChip.vue";
-import ConsolidataProjectChip from "@/modules/consolidata/components/ConsolidataProjectChip.vue";
-import CargoParentChip from "@shipment/components/shipment/relations/CargoParentChip.vue";
+import ShipmentLegBar from "./ShipmentLegBar.vue";
 
 const props = defineProps<{
   mode: "modal" | "page" | "panel";
@@ -191,11 +143,6 @@ const route = useRoute();
 const ui = useUiStore();
 const store = useShipmentStore();
 const { shipment, pickup, destination } = storeToRefs(store);
-
-/** El store aún puede tener el registro anterior mientras carga el pedido: no se pintan sus chips. */
-const sameRecord = computed<boolean>(
-  () => props.viewId == null || Number(shipment.value?.id) === props.viewId,
-);
 
 /** Ruta resumida «Roma → Madrid», con lo que traen las direcciones de la ficha. */
 /** «🇮🇹 Roma»: ciudad y bandera de la dirección; si el envío no trae `origin_address`/`destination_address`, de los campos planos. */
@@ -234,26 +181,6 @@ const routeProgress = computed<number>(() => {
   if (n < 2) return 0;
   return segments.value.filter((x) => x === "done").length / (n - 1);
 });
-/** Courier asignado (si lo hay). */
-const courier = computed<string>(() => {
-  const s = shipment.value as Record<string, unknown> | null;
-  return String(
-    s?.fornitore_descr ?? s?.id_fornitore_nome ?? s?.id_fornitore_label ?? "",
-  );
-});
-/** Notas con contenido (courier, interna, destino): se avisa en la cabecera para que no pasen desapercibidas. */
-const notesCount = computed<number>(() => {
-  const s = shipment.value as Record<string, unknown> | null;
-  return ["note", "note_operative", "note_x_destin"].filter(
-    (k) => String(s?.[k] ?? "").trim() !== "",
-  ).length;
-});
-function goToNotes(): void {
-  document
-    .querySelector("[data-notes-card]")
-    ?.scrollIntoView({ behavior: "smooth", block: "center" });
-}
-
 const clientName = computed<string>(
   () =>
     (shipment.value?.cliente as string | undefined) ||
@@ -282,33 +209,6 @@ const subtitle = computed<string>(() => {
     ? t("shipment.header.shipped_on", { date: `${m[3]}/${m[2]}/${m[1]}` })
     : "";
 });
-
-/** Destinatario y remitente, con el teléfono y el e-mail de su dirección. */
-function recipientOf(
-  key: string,
-  label: string,
-  a: Record<string, unknown> | null | undefined,
-): ContactRecipient {
-  return {
-    key,
-    label,
-    subtitle: String(a?.name ?? a?.nome ?? ""),
-    phone: String(a?.tel || a?.cell || ""),
-    email: String(a?.email ?? a?.mail ?? ""),
-  };
-}
-const contactRecipients = computed<ContactRecipient[]>(() => [
-  recipientOf(
-    "dest",
-    t("platform.contact.recipient"),
-    destination.value as Record<string, unknown> | null,
-  ),
-  recipientOf(
-    "pick",
-    t("platform.contact.sender"),
-    pickup.value as Record<string, unknown> | null,
-  ),
-]);
 
 /** Ficha en página en blanco, sin el `view` que mantiene abierto el modal. */
 const fullPageHref = computed(() => {
