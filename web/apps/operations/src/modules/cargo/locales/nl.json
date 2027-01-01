@@ -288,7 +288,14 @@
       "cancel_skipped": "{done} geannuleerd; {skipped} kunnen niet worden geannuleerd (bijv. gefactureerd, met actieve boeking, of met uitgegeven AWB)"
     },
     "cargo": {
-      "offer_state": {"to_quote": "Te offreren", "quoting": "In offerte", "viewed": "Bekeken", "sent": "Verzonden", "accepted": "Geaccepteerd", "rejected": "Geweigerd"},
+      "offer_state": {
+        "to_quote": "Te offreren",
+        "quoting": "In offerte",
+        "viewed": "Bekeken",
+        "sent": "Verzonden",
+        "accepted": "Geaccepteerd",
+        "rejected": "Geweigerd"
+      },
       "title": "Cargozendingen",
       "title_back": "Cargozendingen — terug naar boven",
       "empty_title": "Geen cargozendingen",
@@ -1059,7 +1066,8 @@
       "mawb_master": "MAWB (Master)",
       "hawb_house": "HAWB (House)",
       "leg": "Segment {index} · {num}",
-      "consolidation": "Consolidatie"
+      "consolidation": "Consolidatie",
+      "assign": "Toewijzen"
     },
     "money": {
       "title": "Geldstromen",
@@ -2192,7 +2200,8 @@
       "download": "Downloaden"
     },
     "volo": {
-      "title": "Vlucht & vervoerder"
+      "title": "Vlucht & vervoerder",
+      "menu": "Meer vluchtopties"
     },
     "booking": {
       "cancel": "Boeking annuleren",

@@ -288,7 +288,14 @@
       "cancel_skipped": "{done} cancelled; {skipped} cannot be cancelled (e.g. invoiced, with an active booking, or AWB issued)"
     },
     "cargo": {
-      "offer_state": {"to_quote": "To quote", "quoting": "Quoting", "viewed": "Viewed", "sent": "Sent", "accepted": "Accepted", "rejected": "Rejected"},
+      "offer_state": {
+        "to_quote": "To quote",
+        "quoting": "Quoting",
+        "viewed": "Viewed",
+        "sent": "Sent",
+        "accepted": "Accepted",
+        "rejected": "Rejected"
+      },
       "title": "Cargo shipments",
       "title_back": "Cargo shipments — back to top",
       "empty_title": "No cargo shipments",
@@ -1059,7 +1066,8 @@
       "mawb_master": "MAWB (Master)",
       "hawb_house": "HAWB (House)",
       "leg": "Leg {index} · {num}",
-      "consolidation": "Consolidation"
+      "consolidation": "Consolidation",
+      "assign": "Assign"
     },
     "money": {
       "title": "Money flows",
@@ -2192,7 +2200,8 @@
       "download": "Download"
     },
     "volo": {
-      "title": "Flight & carrier"
+      "title": "Flight & carrier",
+      "menu": "More flight options"
     },
     "booking": {
       "cancel": "Cancel booking",

@@ -288,7 +288,14 @@
       "cancel_skipped": "{done} storniert; {skipped} können nicht storniert werden (z. B. fakturiert, mit aktiver Buchung, oder mit ausgestellter AWB)"
     },
     "cargo": {
-      "offer_state": {"to_quote": "Zu kalkulieren", "quoting": "In Kalkulation", "viewed": "Angesehen", "sent": "Gesendet", "accepted": "Angenommen", "rejected": "Abgelehnt"},
+      "offer_state": {
+        "to_quote": "Zu kalkulieren",
+        "quoting": "In Kalkulation",
+        "viewed": "Angesehen",
+        "sent": "Gesendet",
+        "accepted": "Angenommen",
+        "rejected": "Abgelehnt"
+      },
       "title": "Cargo-Sendungen",
       "title_back": "Cargo-Sendungen — nach oben",
       "empty_title": "Keine Cargo-Sendungen",
@@ -1059,7 +1066,8 @@
       "mawb_master": "MAWB (Master)",
       "hawb_house": "HAWB (House)",
       "leg": "Abschnitt {index} · {num}",
-      "consolidation": "Konsolidierung"
+      "consolidation": "Konsolidierung",
+      "assign": "Zuweisen"
     },
     "money": {
       "title": "Geldflüsse",
@@ -2192,7 +2200,8 @@
       "download": "Herunterladen"
     },
     "volo": {
-      "title": "Flug & Frachtführer"
+      "title": "Flug & Frachtführer",
+      "menu": "Weitere Flugoptionen"
     },
     "booking": {
       "cancel": "Buchung stornieren",

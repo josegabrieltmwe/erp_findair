@@ -14,36 +14,41 @@
            se pinta sin vuelo asignado, esta es su UNICA entrada cuando hay
            vuelo. -->
       <template #actions>
-        <v-btn
-          icon="mdi-tune-variant"
-          variant="text"
-          size="x-small"
-          density="comfortable"
-          :title="t('cargo.modal.servizio')"
-          @click="ui.openModal('servizio')"
-        />
-        <v-btn
-          icon="mdi-airplane-edit"
-          variant="text"
-          size="x-small"
-          density="comfortable"
-          :title="t('cargo.voli.manual_entry')"
-          @click="ui.openModal('flight_legs_manual')"
-        />
-        <v-btn
-          icon="mdi-pencil-outline"
-          variant="text"
-          size="x-small"
-          density="comfortable"
-          :title="t('cargo.voli.edit_flights')"
-          @click="ui.openModal('flights')"
-        />
-        <!-- SIN boton de «quitar vuelo» aqui: lo pinta CargoFlightManagerCard
-             (el ✕ rojo de la barra de acciones del vuelo), que es donde esta
-             el vuelo del que se habla. Eran dos botones rojos para la misma
-             intencion —este borraba ademas los tramos manuales, y esa era toda
-             la diferencia—, asi que los tramos pasaron a ser una casilla del
-             dialogo y el boton sobrante se fue. -->
+        <v-menu location="bottom end" offset="4">
+          <template #activator="{ props: menuProps }">
+            <v-btn
+              v-bind="menuProps"
+              icon="mdi-dots-horizontal"
+              variant="text"
+              size="x-small"
+              density="comfortable"
+              :title="t('cargo.volo.menu')"
+              :aria-label="t('cargo.volo.menu')"
+              data-testid="cargo-flight-menu-btn"
+            />
+          </template>
+          <v-list
+            density="compact"
+            min-width="240"
+            data-testid="cargo-flight-menu"
+          >
+            <v-list-item
+              prepend-icon="mdi-tune-variant"
+              :title="t('cargo.modal.servizio')"
+              @click="ui.openModal('servizio')"
+            />
+            <v-list-item
+              prepend-icon="mdi-pencil-outline"
+              :title="t('cargo.voli.edit_flights')"
+              @click="ui.openModal('flights')"
+            />
+            <v-list-item
+              prepend-icon="mdi-airplane-edit"
+              :title="t('cargo.voli.manual_entry')"
+              @click="ui.openModal('flight_legs_manual')"
+            />
+          </v-list>
+        </v-menu>
       </template>
     </CardHeader>
 
@@ -57,7 +62,7 @@
          Sin vuelo NO sobra: es el acceso al modal `servizio` para elegir
          transportista a mano, que es justo lo que el manager no ofrece. -->
     <InfoRow
-      v-if="!flightMgr.rate && !flightMgr.hasActiveBooking"
+      v-if="!flightMgr.rate && !flightMgr.hasActiveBooking && hasCarrier"
       icon="mdi-airplane"
       :title="t('cargo.servizio.carrier')"
       :subtitle="vettoreSubtitle"
@@ -108,55 +113,40 @@
       es justo la redundancia que esta fusion elimina.
     -->
     <CargoFlightLegList v-if="legs.length" />
-    <div v-else class="od-grid">
-      <InfoRow
-        icon="mdi-airplane-takeoff"
-        :title="t('cargo.servizio.origin')"
-        :subtitle="originSubtitle"
-        :value="originLabel"
-        clickable
-        @click="ui.openModal('servizio')"
-      />
-      <InfoRow
-        icon="mdi-airplane-landing"
-        :title="t('cargo.servizio.destination')"
-        :subtitle="destSubtitle"
-        :value="destLabel"
-        clickable
-        @click="ui.openModal('servizio')"
-      />
-    </div>
 
     <!-- ─── Air-waybill editors — everything is managed from the overview
          via modals (no separate page tab): MAWB form, HAWB list and the
          cargo consolidation panel each open their own modal. ─── -->
     <v-divider class="my-2" />
-    <div class="d-flex flex-wrap ga-2 px-1 pb-1">
-      <v-btn
+    <div class="d-flex flex-wrap ga-2 px-1 pb-1" data-testid="cargo-docs-chips">
+      <v-chip
+        :color="mawb ? 'primary' : 'warning'"
+        :variant="mawb ? 'tonal' : 'outlined'"
         size="small"
-        variant="tonal"
-        color="primary"
         prepend-icon="mdi-file-document-outline"
+        data-testid="cargo-chip-mawb"
         @click="ui.openModal('mawb')"
       >
-        {{ t("cargo.voli.mawb_master") }}
-      </v-btn>
-      <v-btn
-        size="small"
+        {{ t("cargo.voli.mawb_master") }} · {{ mawb || t("cargo.voli.assign") }}
+      </v-chip>
+      <v-chip
         variant="tonal"
+        size="small"
         prepend-icon="mdi-file-multiple-outline"
+        data-testid="cargo-chip-hawb"
         @click="ui.openModal('hawb_list')"
       >
         {{ t("cargo.voli.hawb_house") }}
-      </v-btn>
-      <v-btn
-        size="small"
+      </v-chip>
+      <v-chip
         variant="tonal"
+        size="small"
         prepend-icon="mdi-set-merge"
+        data-testid="cargo-chip-consolidation"
         @click="ui.openModal('consolidation')"
       >
         {{ t("cargo.voli.consolidation") }}
-      </v-btn>
+      </v-chip>
     </div>
   </section>
 </template>
@@ -174,13 +164,11 @@ import InfoRow from "@cargo/components/shell/InfoRow.vue";
 import AirlineLogo from "@cargo/components/cargo/AirlineLogo.vue";
 import CargoFlightLegList from "@cargo/components/cargo/CargoFlightLegList.vue";
 import CargoFlightManagerCard from "@cargo/components/cargo/flight-manager/CargoFlightManagerCard.vue";
-import { countryFlagEmoji, iataFlagEmoji } from "@cargo/utils/country";
 import { stripCarrierMarkup } from "@cargo/utils/carrierName";
-import { cleanAirport } from "@cargo/utils/airport";
 
 const { t } = useI18n();
 const store = useCargoStore();
-const { cargo, pickup, destination } = storeToRefs(store);
+const { cargo } = storeToRefs(store);
 const ui = useUiStore();
 // Solo para decidir si la fila «Vettore» sobra: cuando el manager tiene rate o
 // reserva activa, ya es el que muestra la aerolinea. Misma instancia que monta
@@ -197,6 +185,10 @@ const airlineLogo = computed<string>(() =>
   (cargo.value?.vettore_sigla ?? "").trim(),
 );
 
+/** MAWB asignado (número del AWB del proveedor), o vacío. */
+const mawb = computed<string>(() => String(cargo.value?.AWB_forn ?? "").trim());
+const hasCarrier = computed<boolean>(() => vettoreLabel.value !== "—");
+
 const vettoreLabel = computed<string>(() => {
   const nome = stripCarrierMarkup(cargo.value?.vettore_nome);
   return nome || cargo.value?.vettore_sigla || "—";
@@ -206,32 +198,6 @@ const vettoreSubtitle = computed<string>(() => {
   return tipo
     ? t("cargo.servizio.type_x", { type: tipo })
     : t("cargo.servizio.click_to_choose");
-});
-
-const originLabel = computed<string>(() => {
-  const iata =
-    cleanAirport(cargo.value?.terminal_part) ||
-    cleanAirport(pickup.value?.dhl_airport);
-  if (!iata) return "—";
-  const flag =
-    iataFlagEmoji(iata) || countryFlagEmoji(pickup.value?.id_paese_iso);
-  return flag ? `${flag} ${iata}` : iata;
-});
-const originSubtitle = computed<string>(() => {
-  return pickup.value?.citta || pickup.value?.id_paese_iso || "";
-});
-
-const destLabel = computed<string>(() => {
-  const iata =
-    cleanAirport(cargo.value?.terminal_dest) ||
-    cleanAirport(destination.value?.dhl_airport);
-  if (!iata) return "—";
-  const flag =
-    iataFlagEmoji(iata) || countryFlagEmoji(destination.value?.id_paese_iso);
-  return flag ? `${flag} ${iata}` : iata;
-});
-const destSubtitle = computed<string>(() => {
-  return destination.value?.citta || destination.value?.id_paese_iso || "";
 });
 
 /**
@@ -283,21 +249,3 @@ function formatDate(d: string | undefined): string {
   return `${m[3]}/${m[2]}`;
 }
 </script>
-
-<style scoped lang="scss">
-/* Origen | Destino en dos columnas — solo se pintan cuando NO hay tramos.
-   En columna angosta cae a apilado. */
-.od-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
-}
-.od-grid > * {
-  min-width: 0;
-}
-@media (max-width: 640px) {
-  .od-grid {
-    grid-template-columns: 1fr;
-  }
-}
-</style>
