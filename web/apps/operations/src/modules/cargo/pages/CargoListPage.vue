@@ -506,7 +506,7 @@
             color="error"
             size="x-small"
             variant="flat"
-            class="me-1 filterable"
+            class="me-1"
             prepend-icon="mdi-email-alert-outline"
             @click.stop="filterPendingOffers"
           >
