@@ -11,7 +11,6 @@
           <NoteCard />
         </div>
         <ExtrasCard />
-        <MetadatiCard />
       </div>
       <Splitter />
       <div class="col">
@@ -34,7 +33,6 @@ import IndirizziCard from "./IndirizziCard.vue";
 import MetricsCard from "./MetricsCard.vue";
 import ExtrasCard from "./ExtrasCard.vue";
 import NoteCard from "./NoteCard.vue";
-import MetadatiCard from "./MetadatiCard.vue";
 import ServizioCard from "./ServizioCard.vue";
 import CostiCard from "./CostiCard.vue";
 import VerificheCard from "./VerificheCard.vue";

@@ -649,6 +649,9 @@
         "not_cancelled": "De zending kon niet worden geannuleerd: annuleer haar handmatig."
       },
       "metadati": {
+        "chip": "Metadata · {n}",
+        "chip_awb": "Retour-AWB {awb}",
+        "chip_cheques": "{n} COD-cheques",
         "title": "Metadata",
         "empty": "Geen metadata vastgelegd",
         "awb_reso_hint": "Retour-AWB gemeld door TNT-tracking",

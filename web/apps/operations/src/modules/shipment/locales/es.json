@@ -649,6 +649,9 @@
         "not_cancelled": "El envío no se ha podido anular: anúlalo a mano."
       },
       "metadati": {
+        "chip": "Metadatos · {n}",
+        "chip_awb": "AWB retorno {awb}",
+        "chip_cheques": "{n} cheques COD",
         "title": "Metadatos",
         "empty": "Sin metadatos registrados",
         "awb_reso_hint": "AWB de retorno informado por el tracking de TNT",

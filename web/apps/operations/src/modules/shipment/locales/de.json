@@ -649,6 +649,9 @@
         "not_cancelled": "Die Sendung konnte nicht storniert werden: bitte manuell stornieren."
       },
       "metadati": {
+        "chip": "Metadaten · {n}",
+        "chip_awb": "Rücksendungs-AWB {awb}",
+        "chip_cheques": "{n} COD-Schecks",
         "title": "Metadaten",
         "empty": "Keine Metadaten erfasst",
         "awb_reso_hint": "Rücksende-AWB aus dem TNT-Tracking",

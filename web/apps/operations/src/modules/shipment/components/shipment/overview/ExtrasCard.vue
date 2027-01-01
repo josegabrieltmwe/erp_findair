@@ -45,6 +45,7 @@
         @click="ui.openModal('supplements')"
       />
     </div>
+    <MetadatiCard />
 
     <!-- Banner UNR: solo se revela cuando hay un suplemento DGR/relacionado
          activo que amerita el número UN. NO reemplaza el flag DGR; ofrece la
@@ -83,6 +84,7 @@ import { useUiStore } from "@shipment/stores/ui.store";
 import { formatMoney } from "@shipment/utils/currency";
 import CardHeader from "@shipment/components/shell/CardHeader.vue";
 import InfoRow from "@shipment/components/shell/InfoRow.vue";
+import MetadatiCard from "./MetadatiCard.vue";
 
 const { t } = useI18n();
 const store = useShipmentStore();
