@@ -649,6 +649,9 @@
         "not_cancelled": "The shipment could not be cancelled: cancel it manually."
       },
       "metadati": {
+        "chip": "Metadata · {n}",
+        "chip_awb": "Return AWB {awb}",
+        "chip_cheques": "{n} COD cheques",
         "title": "Metadata",
         "empty": "No metadata recorded",
         "awb_reso_hint": "Return AWB reported by TNT tracking",

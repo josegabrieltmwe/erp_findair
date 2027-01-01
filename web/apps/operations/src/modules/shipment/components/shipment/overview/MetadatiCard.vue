@@ -1,179 +1,204 @@
 <template>
-  <!-- Rendered when there is at least one business-relevant metadatum OR the
-       user can add one (i.e. once the shipment is loaded). -->
-  <section
-    v-if="
-      rows.length > 0 ||
-      assegni.length > 0 ||
-      editableRows.length > 0 ||
-      canEdit
-    "
-    class="card-tmwe"
+  <!-- Chip «Metadatos · N» (resaltado si hay AWB de retorno o cheques COD); el contenido vive en un modal. -->
+  <button
+    type="button"
+    class="meta-chip"
+    :class="{ 'meta-chip--hot': highlightText !== '' }"
+    data-testid="metadati-chip"
+    :title="t('shipment.cards.metadati.title')"
+    @click="open = true"
   >
-    <CardHeader
-      icon="mdi-tag-text-outline"
-      :title="t('shipment.cards.metadati.title')"
-    >
-      <template v-if="canEdit" #actions>
-        <button
-          type="button"
-          class="metadati-add-btn"
-          :title="t('shipment.cards.metadati.add_key')"
+    <v-icon icon="mdi-tag-text-outline" size="14" />
+    <span>{{ chipLabel }}</span>
+  </button>
+
+  <v-dialog v-model="open" max-width="520">
+    <v-card rounded="lg" data-testid="metadati-dialog">
+      <v-card-title class="d-flex align-center text-subtitle-2">
+        <v-icon icon="mdi-tag-text-outline" size="18" class="me-2" />
+        {{ t("shipment.cards.metadati.title") }}
+        <v-spacer />
+        <v-btn
+          v-if="canEdit"
+          size="small"
+          variant="text"
+          prepend-icon="mdi-plus"
+          data-testid="metadati-add"
           @click="openAdd"
         >
-          <v-icon icon="mdi-plus" size="14" />
-        </button>
-      </template>
-    </CardHeader>
-
-    <!-- Simple scalar rows (awb_reso_tnt, …) — read-only, curated by SPECS -->
-    <InfoRow
-      v-for="row in rows"
-      :key="row.key"
-      :icon="row.icon"
-      :title="row.label"
-      :subtitle="row.hint"
-      :value="row.value"
-      :class="{ 'metadati-row--highlight': row.highlight }"
-    />
-
-    <!-- Editable user-facing scalar metadata (everything not in SPECS/HIDDEN) -->
-    <div v-for="er in editableRows" :key="er.key" class="metadati-editable-row">
-      <div class="metadati-editable-row__main">
-        <div class="metadati-editable-row__key">{{ er.key }}</div>
-        <div class="metadati-editable-row__value">{{ er.value }}</div>
-      </div>
-      <div class="metadati-editable-row__actions">
-        <button
-          type="button"
-          class="metadati-icon-btn"
-          :title="t('shipment.cards.metadati.edit')"
-          @click="openEdit(er.key, er.value)"
+          {{ t("shipment.cards.metadati.add_key") }}
+        </v-btn>
+        <v-btn
+          size="small"
+          variant="text"
+          icon="mdi-close"
+          :title="t('common.close')"
+          @click="open = false"
+        />
+      </v-card-title>
+      <v-card-text>
+        <div
+          v-if="!rows.length && !editableRows.length && !assegni.length"
+          class="text-medium-emphasis text-body-2"
         >
-          <v-icon icon="mdi-pencil-outline" size="14" />
-        </button>
-        <button
-          type="button"
-          class="metadati-icon-btn"
-          :title="t('shipment.cards.metadati.delete')"
-          @click="confirmDelete(er.key)"
-        >
-          <v-icon icon="mdi-delete-outline" size="14" />
-        </button>
-      </div>
-    </div>
-
-    <!-- COD cheques (spedizioni_meta.assegni[]) — one line per cheque -->
-    <template v-if="assegni.length > 0">
-      <div class="metadati-subhead">
-        <v-icon icon="mdi-cash-multiple" size="16" class="me-1" />
-        {{ t("shipment.cards.metadati.assegni_title") }}
-      </div>
-      <div v-for="(a, i) in assegni" :key="`assegno-${i}`" class="assegno-line">
+          {{ t("shipment.cards.metadati.empty") }}
+        </div>
+        <!-- Simple scalar rows (awb_reso_tnt, …) — read-only, curated by SPECS -->
         <InfoRow
-          icon="mdi-checkbook"
-          :title="
-            a.importo + (a.valuta && a.valuta !== 'EUR' ? ' ' + a.valuta : ' €')
-          "
-          :subtitle="a.subtitle"
-          :value="a.numero"
+          v-for="row in rows"
+          :key="row.key"
+          :icon="row.icon"
+          :title="row.label"
+          :subtitle="row.hint"
+          :value="row.value"
+          :class="{ 'metadati-row--highlight': row.highlight }"
         />
 
-        <!-- Only when the sheet is actually there: the button is the answer to
-             "what does the paper say?", so it must never open an empty viewer. -->
-        <button
-          v-if="captureFor(a.numero)"
-          type="button"
-          class="assegno-photo"
-          :title="t('shipment.cards.metadati.assegni_photo')"
-          @click="viewing = captureFor(a.numero)"
+        <!-- Editable user-facing scalar metadata (everything not in SPECS/HIDDEN) -->
+        <div
+          v-for="er in editableRows"
+          :key="er.key"
+          class="metadati-editable-row"
         >
-          <v-icon icon="mdi-image-outline" size="16" />
-        </button>
-      </div>
-    </template>
+          <div class="metadati-editable-row__main">
+            <div class="metadati-editable-row__key">{{ er.key }}</div>
+            <div class="metadati-editable-row__value">{{ er.value }}</div>
+          </div>
+          <div class="metadati-editable-row__actions">
+            <button
+              type="button"
+              class="metadati-icon-btn"
+              :title="t('shipment.cards.metadati.edit')"
+              @click="openEdit(er.key, er.value)"
+            >
+              <v-icon icon="mdi-pencil-outline" size="14" />
+            </button>
+            <button
+              type="button"
+              class="metadati-icon-btn"
+              :title="t('shipment.cards.metadati.delete')"
+              @click="confirmDelete(er.key)"
+            >
+              <v-icon icon="mdi-delete-outline" size="14" />
+            </button>
+          </div>
+        </div>
 
-    <!-- Capture sheet viewer -->
-    <v-dialog v-model="viewerOpen" max-width="900">
-      <v-card rounded="lg">
-        <v-card-title class="text-subtitle-2 d-flex align-center">
-          <v-icon icon="mdi-image-outline" size="18" class="me-2" />
-          {{ t("shipment.cards.metadati.assegni_photo") }}
-          <span v-if="viewing" class="text-caption text-medium-emphasis ms-2">
-            {{ viewing.numero_assegno }}
-          </span>
-          <v-spacer />
-          <!-- Opening in a tab is how you zoom into a photographed sheet; the
-               dialog caps at 900px and cheque numbers are small. -->
-          <v-btn
-            v-if="viewingUrl"
-            :href="viewingUrl"
-            target="_blank"
-            rel="noopener"
-            variant="text"
-            size="small"
-            icon="mdi-open-in-new"
-          />
-        </v-card-title>
-        <v-card-text class="pa-2">
-          <v-img :src="viewingUrl" max-height="70vh" contain>
-            <template #placeholder>
-              <div class="d-flex align-center justify-center fill-height">
-                <v-progress-circular indeterminate size="28" />
-              </div>
-            </template>
-          </v-img>
-        </v-card-text>
-      </v-card>
-    </v-dialog>
-
-    <!-- Add / edit dialog -->
-    <v-dialog v-model="dialogOpen" max-width="420">
-      <v-card rounded="lg">
-        <v-card-title class="text-subtitle-2">
-          {{
-            editingKey
-              ? t("shipment.cards.metadati.edit")
-              : t("shipment.cards.metadati.add_key")
-          }}
-        </v-card-title>
-        <v-card-text>
-          <v-text-field
-            v-model="formKey"
-            :label="t('shipment.cards.metadati.key')"
-            :disabled="!!editingKey"
-            density="compact"
-            variant="outlined"
-            hide-details="auto"
-            class="mb-3"
-          />
-          <v-text-field
-            v-model="formValue"
-            :label="t('shipment.cards.metadati.value')"
-            density="compact"
-            variant="outlined"
-            hide-details="auto"
-          />
-        </v-card-text>
-        <v-card-actions>
-          <v-spacer />
-          <v-btn size="small" variant="text" @click="dialogOpen = false">
-            {{ t("common.cancel") }}
-          </v-btn>
-          <v-btn
-            size="small"
-            color="primary"
-            variant="flat"
-            :loading="saving"
-            :disabled="!formKey"
-            @click="save"
+        <!-- COD cheques (spedizioni_meta.assegni[]) — one line per cheque -->
+        <template v-if="assegni.length > 0">
+          <div class="metadati-subhead">
+            <v-icon icon="mdi-cash-multiple" size="16" class="me-1" />
+            {{ t("shipment.cards.metadati.assegni_title") }}
+          </div>
+          <div
+            v-for="(a, i) in assegni"
+            :key="`assegno-${i}`"
+            class="assegno-line"
           >
-            {{ t("common.save") }}
-          </v-btn>
-        </v-card-actions>
-      </v-card>
-    </v-dialog>
-  </section>
+            <InfoRow
+              icon="mdi-checkbook"
+              :title="chequeAmount(a)"
+              :subtitle="a.subtitle"
+              :value="a.numero"
+            />
+
+            <!-- Only when the sheet is actually there: the button is the answer to
+             "what does the paper say?", so it must never open an empty viewer. -->
+            <button
+              v-if="captureFor(a.numero)"
+              type="button"
+              class="assegno-photo"
+              :title="t('shipment.cards.metadati.assegni_photo')"
+              @click="viewing = captureFor(a.numero)"
+            >
+              <v-icon icon="mdi-image-outline" size="16" />
+            </button>
+          </div>
+        </template>
+      </v-card-text>
+    </v-card>
+  </v-dialog>
+
+  <!-- Capture sheet viewer -->
+  <v-dialog v-model="viewerOpen" max-width="900">
+    <v-card rounded="lg">
+      <v-card-title class="text-subtitle-2 d-flex align-center">
+        <v-icon icon="mdi-image-outline" size="18" class="me-2" />
+        {{ t("shipment.cards.metadati.assegni_photo") }}
+        <span v-if="viewing" class="text-caption text-medium-emphasis ms-2">
+          {{ viewing.numero_assegno }}
+        </span>
+        <v-spacer />
+        <!-- Opening in a tab is how you zoom into a photographed sheet; the
+               dialog caps at 900px and cheque numbers are small. -->
+        <v-btn
+          v-if="viewingUrl"
+          :href="viewingUrl"
+          target="_blank"
+          rel="noopener"
+          variant="text"
+          size="small"
+          icon="mdi-open-in-new"
+        />
+      </v-card-title>
+      <v-card-text class="pa-2">
+        <v-img :src="viewingUrl" max-height="70vh" contain>
+          <template #placeholder>
+            <div class="d-flex align-center justify-center fill-height">
+              <v-progress-circular indeterminate size="28" />
+            </div>
+          </template>
+        </v-img>
+      </v-card-text>
+    </v-card>
+  </v-dialog>
+
+  <!-- Add / edit dialog -->
+  <v-dialog v-model="dialogOpen" max-width="420">
+    <v-card rounded="lg">
+      <v-card-title class="text-subtitle-2">
+        {{
+          editingKey
+            ? t("shipment.cards.metadati.edit")
+            : t("shipment.cards.metadati.add_key")
+        }}
+      </v-card-title>
+      <v-card-text>
+        <v-text-field
+          v-model="formKey"
+          :label="t('shipment.cards.metadati.key')"
+          :disabled="!!editingKey"
+          density="compact"
+          variant="outlined"
+          hide-details="auto"
+          class="mb-3"
+        />
+        <v-text-field
+          v-model="formValue"
+          :label="t('shipment.cards.metadati.value')"
+          density="compact"
+          variant="outlined"
+          hide-details="auto"
+        />
+      </v-card-text>
+      <v-card-actions>
+        <v-spacer />
+        <v-btn size="small" variant="text" @click="dialogOpen = false">
+          {{ t("common.cancel") }}
+        </v-btn>
+        <v-btn
+          size="small"
+          color="primary"
+          variant="flat"
+          :loading="saving"
+          :disabled="!formKey"
+          @click="save"
+        >
+          {{ t("common.save") }}
+        </v-btn>
+      </v-card-actions>
+    </v-card>
+  </v-dialog>
 </template>
 
 <script setup lang="ts">
@@ -181,7 +206,6 @@ import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { storeToRefs } from "pinia";
 import { useShipmentStore } from "@shipment/stores/shipment.store";
-import CardHeader from "@shipment/components/shell/CardHeader.vue";
 import InfoRow from "@shipment/components/shell/InfoRow.vue";
 import { metadataService } from "@shipment/services/metadata.service";
 import {
@@ -374,6 +398,30 @@ const editableRows = computed<EditableRow[]>(() => {
 
 const canEdit = computed(() => Boolean(store.id));
 
+const open = ref(false);
+
+function chequeAmount(a: { importo: string; valuta: string }): string {
+  return a.importo + (a.valuta && a.valuta !== "EUR" ? " " + a.valuta : " €");
+}
+
+/** Texto del chip cuando hay algo operativo que no debe quedar escondido: AWB de retorno o cheques COD. */
+const highlightText = computed<string>(() => {
+  const awb = rows.value.find((r) => r.key === "awb_reso_tnt");
+  if (awb) return t("shipment.cards.metadati.chip_awb", { awb: awb.value });
+  if (assegni.value.length)
+    return t("shipment.cards.metadati.chip_cheques", {
+      n: assegni.value.length,
+    });
+  return "";
+});
+const chipLabel = computed<string>(
+  () =>
+    highlightText.value ||
+    t("shipment.cards.metadati.chip", {
+      n: rows.value.length + editableRows.value.length + assegni.value.length,
+    }),
+);
+
 /** COD cheques cast to this shipment (spedizioni_meta.assegni[]). */
 interface AssegnoView {
   numero: string;
@@ -474,6 +522,28 @@ async function confirmDelete(key: string): Promise<void> {
 </script>
 
 <style scoped>
+.meta-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 8px;
+  padding: 2px 10px;
+  border: 1px solid rgba(var(--v-border-color), 0.16);
+  border-radius: 999px;
+  background: transparent;
+  font: inherit;
+  font-size: 12px;
+  color: rgb(var(--v-theme-on-surface-variant));
+  cursor: pointer;
+}
+.meta-chip:hover {
+  background: rgba(var(--v-theme-on-surface), 0.06);
+}
+.meta-chip--hot {
+  background: rgba(var(--v-theme-warning), 0.16);
+  border-color: transparent;
+  color: rgb(var(--v-theme-on-surface));
+}
 .metadati-row--highlight {
   background: rgba(var(--v-theme-primary, 25, 118, 210), 0.06);
   border-radius: 6px;
