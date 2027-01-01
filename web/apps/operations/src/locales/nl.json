@@ -583,7 +583,10 @@
       "intervene": "Ingrijpen",
       "intervene_chat": "Chat",
       "intervene_client_offer": "Klantofferte",
-      "intervene_carriers": "Tarieven opvragen"
+      "intervene_carriers": "Tarieven opvragen",
+      "note_add": "Notitie toevoegen",
+      "note_edit": "Notitie bewerken: {n}",
+      "economy": "Economie"
     },
     "legs": {
       "label": "Aangemaakte trajecten",

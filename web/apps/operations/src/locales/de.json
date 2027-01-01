@@ -583,7 +583,10 @@
       "intervene": "Eingreifen",
       "intervene_chat": "Chat",
       "intervene_client_offer": "Kundenangebot",
-      "intervene_carriers": "Raten anfragen"
+      "intervene_carriers": "Raten anfragen",
+      "note_add": "Notiz hinzufügen",
+      "note_edit": "Notiz bearbeiten: {n}",
+      "economy": "Finanzen"
     },
     "legs": {
       "label": "Erstellte Teilstrecken",
