@@ -42,21 +42,6 @@
       </div>
 
       <div class="fh-num">#{{ shipment?.id ?? viewId ?? "—" }}</div>
-      <img
-        v-if="shipment?.partner_mark?.logo"
-        class="fh-logo"
-        :src="shipment.partner_mark.logo"
-        :alt="shipment.partner_mark.name"
-        :title="shipment.partner_mark.name"
-        data-testid="ficha-partner-logo"
-      />
-      <span
-        v-else-if="shipment?.partner_mark?.name"
-        class="fh-chip"
-        data-testid="ficha-partner-name"
-        >{{ shipment.partner_mark.name }}</span
-      >
-
       <button class="fh-client" type="button" @click="ui.openModal('cliente')">
         <SelfRegisteredBadge :mark="shipment?.self_registration" />
         <span class="fh-client-name" :title="clientName">{{ clientName }}</span>
@@ -70,46 +55,63 @@
         :progress="routeProgress"
       />
 
-      <v-spacer />
+      <button
+        type="button"
+        class="fh-sub"
+        :title="
+          subtitle
+            ? t('shipment.header.edit_dates')
+            : t('shipment.header.set_dates_title')
+        "
+        @click="ui.openModal('dates')"
+      >
+        {{ subtitle || t("shipment.header.set_dates") }}
+      </button>
 
-      <ShipmentOperationsMenu />
-      <template v-if="mode !== 'page'">
-        <v-btn
-          :href="fullPageHref"
-          target="_blank"
-          rel="noopener"
-          variant="text"
-          size="small"
-          icon="mdi-open-in-new"
-          :title="t('shipment.overlay.open_full_page')"
-          data-testid="ficha-open-page"
+      <v-spacer />
+      <div class="fh-end">
+        <img
+          v-if="shipment?.partner_mark?.logo"
+          class="fh-logo"
+          :src="shipment.partner_mark.logo"
+          :alt="shipment.partner_mark.name"
+          :title="shipment.partner_mark.name"
+          data-testid="ficha-partner-logo"
         />
-        <v-btn
-          variant="text"
-          size="small"
-          icon="mdi-close"
-          :title="t('shipment.overlay.close')"
-          data-testid="ficha-close"
-          @click="$emit('close')"
-        />
-      </template>
+        <span
+          v-else-if="shipment?.partner_mark?.name"
+          class="fh-chip"
+          data-testid="ficha-partner-name"
+          >{{ shipment.partner_mark.name }}</span
+        >
+
+        <ShipmentOperationsMenu />
+        <template v-if="mode !== 'page'">
+          <v-btn
+            :href="fullPageHref"
+            target="_blank"
+            rel="noopener"
+            variant="text"
+            size="small"
+            icon="mdi-open-in-new"
+            :title="t('shipment.overlay.open_full_page')"
+            data-testid="ficha-open-page"
+          />
+          <v-btn
+            variant="text"
+            size="small"
+            icon="mdi-close"
+            :title="t('shipment.overlay.close')"
+            data-testid="ficha-close"
+            @click="$emit('close')"
+          />
+        </template>
+      </div>
     </div>
 
     <!-- Línea 2: contexto a la izquierda; siguiente paso y comunicación a la derecha. -->
     <div class="fh-l2">
       <div class="fh-ctx">
-        <button
-          type="button"
-          class="fh-sub"
-          :title="
-            subtitle
-              ? t('shipment.header.edit_dates')
-              : t('shipment.header.set_dates_title')
-          "
-          @click="ui.openModal('dates')"
-        >
-          {{ subtitle || t("shipment.header.set_dates") }}
-        </button>
         <span v-if="courier" class="fh-chip" data-testid="ficha-courier">{{
           courier
         }}</span>
@@ -353,7 +355,18 @@ const fullPageHref = computed(() => {
 }
 .fh-l2 {
   padding-top: 0;
-  padding-bottom: 10px;
+  padding-bottom: 8px;
+}
+/* Fila 1 nunca se parte: a la derecha el grupo logo + menús; el cliente cede y se corta con «…». */
+.fh-l1 {
+  flex-wrap: nowrap;
+  padding-bottom: 2px;
+}
+.fh-end {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
 }
 .fh-nav {
   display: flex;
@@ -373,6 +386,8 @@ const fullPageHref = computed(() => {
   font-feature-settings: "tnum";
 }
 .fh-client {
+  min-width: 0;
+  flex: 0 1 auto;
   display: inline-flex;
   align-items: baseline;
   gap: 8px;
@@ -410,6 +425,8 @@ const fullPageHref = computed(() => {
   opacity: 0.7;
 }
 .fh-sub {
+  flex: 0 0 auto;
+  white-space: nowrap;
   appearance: none;
   border: 0;
   background: transparent;
@@ -454,7 +471,9 @@ const fullPageHref = computed(() => {
   color: rgb(var(--v-theme-primary));
 }
 /* Panel lateral (~480 px): las dos líneas se parten en filas en vez de desbordar. */
-.fh--panel .fh-l1,
+.fh--panel .fh-l1 {
+  flex-wrap: wrap;
+}
 .fh--panel .fh-l2,
 .fh--panel .fh-ctx,
 .fh--panel .fh-actions {
