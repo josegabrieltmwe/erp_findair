@@ -43,22 +43,35 @@
     <div class="fh-actions">
       <ShipmentNextStep />
       <ShipmentCommunicationMenu :recipients="contactRecipients" />
-      <button
-        type="button"
-        class="fh-icon"
-        :title="t('shipment.layout.documents')"
-        @click="ui.openDoc()"
-      >
-        <v-icon icon="mdi-file-document-multiple-outline" size="18" />
-      </button>
-      <button
-        type="button"
-        class="fh-icon"
-        :title="t('shipment.layout.tracking_events')"
-        @click="ui.openTracking()"
-      >
-        <v-icon icon="mdi-truck-fast" size="18" />
-      </button>
+      <!-- Documentos y tracking juntos: un solo botón. -->
+      <v-menu location="bottom end" offset="4">
+        <template #activator="{ props: menuProps }">
+          <button
+            v-bind="menuProps"
+            type="button"
+            class="fh-icon"
+            :title="t('shipment.layout.documents')"
+            :aria-label="t('shipment.layout.documents')"
+            data-testid="ficha-docs-menu"
+          >
+            <v-icon icon="mdi-file-document-multiple-outline" size="18" />
+          </button>
+        </template>
+        <v-list density="compact">
+          <v-list-item
+            prepend-icon="mdi-file-document-multiple-outline"
+            :title="t('shipment.layout.documents')"
+            @click="ui.openDoc()"
+          />
+          <v-list-item
+            prepend-icon="mdi-truck-fast"
+            :title="t('shipment.layout.tracking_events')"
+            @click="ui.openTracking()"
+          />
+        </v-list>
+      </v-menu>
+      <!-- Última posición fija de la barra: «⋯ Más operaciones». -->
+      <ShipmentOperationsMenu v-if="withOps" />
     </div>
   </div>
 </template>
@@ -73,6 +86,7 @@ import { useUiStore } from "@shipment/stores/ui.store";
 import MiniStatusBar from "@shipment/components/shell/MiniStatusBar.vue";
 import ShipmentNextStep from "@shipment/components/shell/ShipmentNextStep.vue";
 import ShipmentCommunicationMenu from "./ShipmentCommunicationMenu.vue";
+import ShipmentOperationsMenu from "./ShipmentOperationsMenu.vue";
 import ShipmentOwnerChip from "@shipment/components/shipment/owner/ShipmentOwnerChip.vue";
 import ConsolidataProjectChip from "@/modules/consolidata/components/ConsolidataProjectChip.vue";
 import CargoParentChip from "@shipment/components/shipment/relations/CargoParentChip.vue";
@@ -81,6 +95,8 @@ const props = defineProps<{
   viewId?: number | null;
   /** Muestra también la fecha de envío (editable): la cabecera del courier ya la lleva en su fila 1. */
   withDate?: boolean;
+  /** Añade al final de las acciones el menú «⋯ Más operaciones» (todas las acciones en una sola zona). */
+  withOps?: boolean;
 }>();
 
 const { t } = useI18n();

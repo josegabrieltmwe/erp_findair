@@ -84,8 +84,6 @@
           data-testid="ficha-partner-name"
           >{{ shipment.partner_mark.name }}</span
         >
-
-        <ShipmentOperationsMenu />
         <template v-if="mode !== 'page'">
           <v-btn
             :href="fullPageHref"
@@ -110,7 +108,7 @@
     </div>
 
     <!-- Línea 2: contexto, siguiente paso y comunicación (la misma barra que usa la ficha del cargo para su tramo abierto). -->
-    <ShipmentLegBar :view-id="viewId ?? null" class="fh-l2" />
+    <ShipmentLegBar :view-id="viewId ?? null" with-ops class="fh-l2" />
   </div>
 </template>
 
@@ -126,7 +124,6 @@ import { useShipmentLifecycle } from "@shipment/composables/useShipmentLifecycle
 import { useShipmentStore } from "@shipment/stores/shipment.store";
 import { useUiStore } from "@shipment/stores/ui.store";
 import type { useRecordNavigator } from "@shipment/composables/useRecordNavigator";
-import ShipmentOperationsMenu from "./ShipmentOperationsMenu.vue";
 import ShipmentLegBar from "./ShipmentLegBar.vue";
 
 const props = defineProps<{
