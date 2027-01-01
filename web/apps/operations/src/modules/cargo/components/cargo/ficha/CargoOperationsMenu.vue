@@ -12,91 +12,95 @@
         data-testid="cargo-ops-menu-btn"
       />
     </template>
-    <v-list density="compact" min-width="300" data-testid="cargo-ops-menu">
-      <v-list-subheader>{{ t("platform.ops.client") }}</v-list-subheader>
-      <v-list-item
-        prepend-icon="mdi-domain"
-        :title="t('platform.ops.open_client')"
-        :disabled="!clientId"
-        @click="openClient"
-      />
-      <v-list-item
-        prepend-icon="mdi-airplane"
-        :title="t('platform.ops.client_cargos')"
-        :disabled="!clientId"
-        @click="clientCargos"
-      />
-      <v-list-item
-        prepend-icon="mdi-receipt-text-outline"
-        :title="t('platform.ops.client_invoices')"
-        :disabled="!clientId"
-        @click="clientInvoices"
-      />
+    <v-list density="compact" data-testid="cargo-ops-menu">
+      <div class="ops-cols">
+        <div class="ops-col">
+          <v-list-subheader>{{ t("platform.ops.client") }}</v-list-subheader>
+          <v-list-item
+            prepend-icon="mdi-domain"
+            :title="t('platform.ops.open_client')"
+            :disabled="!clientId"
+            @click="openClient"
+          />
+          <v-list-item
+            prepend-icon="mdi-airplane"
+            :title="t('platform.ops.client_cargos')"
+            :disabled="!clientId"
+            @click="clientCargos"
+          />
+          <v-list-item
+            prepend-icon="mdi-receipt-text-outline"
+            :title="t('platform.ops.client_invoices')"
+            :disabled="!clientId"
+            @click="clientInvoices"
+          />
 
-      <v-divider class="my-1" />
-      <v-list-subheader>{{ t("platform.ops.flight") }}</v-list-subheader>
-      <v-list-item
-        prepend-icon="mdi-airplane-takeoff"
-        :title="t('platform.ops.flights')"
-        @click="ui.openModal('flights')"
-      />
-      <v-list-item
-        prepend-icon="mdi-text-box-outline"
-        :title="t('platform.ops.mawb')"
-        @click="ui.openModal('mawb')"
-      />
-      <v-list-item
-        prepend-icon="mdi-file-multiple-outline"
-        :title="t('platform.ops.hawb')"
-        @click="ui.openModal('hawb_list')"
-      />
-      <v-list-item
-        prepend-icon="mdi-account-hard-hat-outline"
-        :title="t('platform.ops.handler')"
-        @click="ui.openModal('handler')"
-      />
-      <v-list-item
-        prepend-icon="mdi-call-merge"
-        :title="t('platform.ops.consolidation')"
-        @click="ui.openModal('consolidation')"
-      />
+          <v-divider class="my-1" />
+          <v-list-subheader>{{ t("platform.ops.flight") }}</v-list-subheader>
+          <v-list-item
+            prepend-icon="mdi-airplane-takeoff"
+            :title="t('platform.ops.flights')"
+            @click="ui.openModal('flights')"
+          />
+          <v-list-item
+            prepend-icon="mdi-text-box-outline"
+            :title="t('platform.ops.mawb')"
+            @click="ui.openModal('mawb')"
+          />
+          <v-list-item
+            prepend-icon="mdi-file-multiple-outline"
+            :title="t('platform.ops.hawb')"
+            @click="ui.openModal('hawb_list')"
+          />
+          <v-list-item
+            prepend-icon="mdi-account-hard-hat-outline"
+            :title="t('platform.ops.handler')"
+            @click="ui.openModal('handler')"
+          />
+          <v-list-item
+            prepend-icon="mdi-call-merge"
+            :title="t('platform.ops.consolidation')"
+            @click="ui.openModal('consolidation')"
+          />
+        </div>
+        <div class="ops-col">
+          <v-list-subheader>{{ t("platform.ops.documents") }}</v-list-subheader>
+          <v-list-item
+            prepend-icon="mdi-file-document-multiple-outline"
+            :title="t('cargo.azioni.documents')"
+            @click="ui.openDoc()"
+          />
+          <v-list-item
+            prepend-icon="mdi-package-down"
+            :title="t('cargo.azioni.delivery')"
+            :subtitle="deliverySubtitle"
+            @click="ui.openModal('delivery')"
+          />
 
-      <v-divider class="my-1" />
-      <v-list-subheader>{{ t("platform.ops.documents") }}</v-list-subheader>
-      <v-list-item
-        prepend-icon="mdi-file-document-multiple-outline"
-        :title="t('cargo.azioni.documents')"
-        @click="ui.openDoc()"
-      />
-      <v-list-item
-        prepend-icon="mdi-package-down"
-        :title="t('cargo.azioni.delivery')"
-        :subtitle="deliverySubtitle"
-        @click="ui.openModal('delivery')"
-      />
+          <v-divider class="my-1" />
+          <v-list-subheader>{{ t("platform.ops.verify") }}</v-list-subheader>
+          <v-list-item
+            prepend-icon="mdi-check-decagram-outline"
+            :title="t('cargo.azioni.validate_before_ldv')"
+            @click="ui.openModal('validate_ldv')"
+          />
+          <v-list-item
+            prepend-icon="mdi-history"
+            :title="t('cargo.audit.title')"
+            @click="ui.openAudit()"
+          />
 
-      <v-divider class="my-1" />
-      <v-list-subheader>{{ t("platform.ops.verify") }}</v-list-subheader>
-      <v-list-item
-        prepend-icon="mdi-check-decagram-outline"
-        :title="t('cargo.azioni.validate_before_ldv')"
-        @click="ui.openModal('validate_ldv')"
-      />
-      <v-list-item
-        prepend-icon="mdi-history"
-        :title="t('cargo.audit.title')"
-        @click="ui.openAudit()"
-      />
-
-      <v-divider class="my-1" />
-      <v-list-subheader>{{ t("platform.ops.fix") }}</v-list-subheader>
-      <v-list-item
-        prepend-icon="mdi-cancel"
-        :title="t('cargo.azioni.cancel_cargo')"
-        :subtitle="t('cargo.azioni.soft_delete')"
-        base-color="error"
-        @click="ui.openModal('cancel_cargo')"
-      />
+          <v-divider class="my-1" />
+          <v-list-subheader>{{ t("platform.ops.fix") }}</v-list-subheader>
+          <v-list-item
+            prepend-icon="mdi-cancel"
+            :title="t('cargo.azioni.cancel_cargo')"
+            :subtitle="t('cargo.azioni.soft_delete')"
+            base-color="error"
+            @click="ui.openModal('cancel_cargo')"
+          />
+        </div>
+      </div>
     </v-list>
   </v-menu>
 </template>
@@ -146,3 +150,25 @@ function clientInvoices(): void {
   });
 }
 </script>
+
+<style scoped>
+/* Dos columnas: el menú es largo y en una sola se sale de la pantalla. En ventanas estrechas vuelve a una. */
+.ops-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(260px, 1fr));
+  width: min(600px, 94vw);
+}
+.ops-col + .ops-col {
+  border-left: 1px solid rgb(var(--v-theme-on-surface), 0.08);
+}
+@media (max-width: 640px) {
+  .ops-cols {
+    grid-template-columns: 1fr;
+    width: min(320px, 94vw);
+  }
+  .ops-col + .ops-col {
+    border-left: 0;
+    border-top: 1px solid rgb(var(--v-theme-on-surface), 0.08);
+  }
+}
+</style>
