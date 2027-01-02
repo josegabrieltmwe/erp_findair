@@ -103,7 +103,7 @@ import ContactMenu, {
   type ContactRecipient,
 } from "@shared/detail/ContactMenu.vue";
 import { useUiStore } from "@shipment/stores/ui.store";
-import { useChatStore } from "@shipment/stores/chat.store";
+import { useRecordChatUnread } from "@shared/detail/useRecordChatUnread";
 import { useShipmentStore } from "@shipment/stores/shipment.store";
 import {
   useShipmentCommandsStore,
@@ -114,14 +114,15 @@ defineProps<{ recipients: ContactRecipient[] }>();
 
 const { t } = useI18n();
 const ui = useUiStore();
-const chat = useChatStore();
 const commands = useShipmentCommandsStore();
 const state = commands.state;
 
-const unread = computed<number>(() =>
-  chat.hasUnread ? Number(chat.counter?.total ?? 1) || 1 : 0,
-);
 const shipmentStore = useShipmentStore();
+/** Mensajes sin leer de ESTA expedición (no el contador global del chat). */
+const unread = useRecordChatUnread(
+  computed<number | null>(() => Number(shipmentStore.shipment?.id) || null),
+  "express",
+);
 /** Hay partners con visibilidad sobre la expedición (id_partner_show1/2 informados). */
 const sharedPartners = computed<boolean>(() => {
   const s = shipmentStore.shipment as unknown as Record<string, unknown> | null;
