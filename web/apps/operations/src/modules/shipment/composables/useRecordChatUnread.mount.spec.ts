@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { defineComponent, h, ref, nextTick } from "vue";
+import { defineComponent, h, ref, nextTick, type Ref } from "vue";
 import { mount, flushPromises } from "@vue/test-utils";
 import { createPinia, setActivePinia } from "pinia";
 
@@ -13,7 +13,7 @@ vi.mock("@shared/services/chat.service", () => ({
 
 import { useRecordChatUnread } from "@shared/detail/useRecordChatUnread";
 
-function host(id: ReturnType<typeof ref<number | null>>) {
+function host(id: Ref<number | null>) {
   let unread!: { value: number };
   const C = defineComponent({
     setup() {
