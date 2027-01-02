@@ -2411,11 +2411,12 @@
       "offer": "Offer"
     },
     "presa_stato": {
-      "new": "New",
-      "in_progress": "In progress",
-      "finished": "Finished",
-      "cancelled": "Cancelled",
-      "transferred": "Transferred"
+      "to_request": "To be booked",
+      "waiting": "Awaiting confirmation",
+      "failed": "Failed",
+      "confirmed": "Confirmed",
+      "collected": "Collected",
+      "fixed": "Fixed pickup"
     },
     "stato_giac": {
       "has_any": "Has any",

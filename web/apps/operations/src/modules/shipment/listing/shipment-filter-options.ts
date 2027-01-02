@@ -24,11 +24,12 @@ export const CONSEGNA_FIRMA_OPTIONS: readonly FilterOptionDef[] = [
 ];
 
 export const PRESA_STATO_OPTIONS: readonly FilterOptionDef[] = [
-  { value: "N", key: "enums.presa_stato.new" },
-  { value: "W", key: "enums.presa_stato.in_progress" },
-  { value: "F", key: "enums.presa_stato.finished" },
-  { value: "C", key: "enums.presa_stato.cancelled" },
-  { value: "T", key: "enums.presa_stato.transferred" },
+  { value: "N", key: "enums.presa_stato.to_request" },
+  { value: "W", key: "enums.presa_stato.waiting" },
+  { value: "F", key: "enums.presa_stato.failed" },
+  { value: "C", key: "enums.presa_stato.confirmed" },
+  { value: "E", key: "enums.presa_stato.collected" },
+  { value: "T", key: "enums.presa_stato.fixed" },
 ];
 
 export const ARCHIVIATA_OPTIONS: readonly FilterOptionDef[] = [

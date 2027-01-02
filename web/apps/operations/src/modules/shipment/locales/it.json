@@ -2411,11 +2411,12 @@
       "offer": "Offerta"
     },
     "presa_stato": {
-      "new": "Nuova",
-      "in_progress": "In corso",
-      "finished": "Conclusa",
-      "cancelled": "Annullata",
-      "transferred": "Trasferita"
+      "to_request": "Da prenotare",
+      "waiting": "In attesa di conferma",
+      "failed": "Fallita",
+      "confirmed": "Confermata",
+      "collected": "Colli ritirati",
+      "fixed": "Ritiro fisso"
     },
     "stato_giac": {
       "has_any": "Presente",

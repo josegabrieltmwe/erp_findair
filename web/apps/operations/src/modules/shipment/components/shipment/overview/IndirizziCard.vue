@@ -5,18 +5,20 @@
       :title="t('shipment.cards.indirizzi.title')"
     >
       <template #actions>
-        <!-- Pickup scheduling moved out of a full row into a header button with
-             an icon + label so it's clear what it opens; tinted when a pickup
-             window/status is set. -->
+        <!-- Botón de la recogida: el color dice su estado (gris sin solicitar, azul esperando,
+             verde confirmada, rojo fallida) y abre la programación. -->
         <button
           type="button"
           class="pickup-trigger"
-          :class="{ 'pickup-trigger--active': hasPickupSchedule }"
-          :title="t('shipment.cards.indirizzi.pickup_schedule')"
+          :class="`pickup-trigger--${pickupStatus}`"
+          :title="pickupTriggerTitle"
+          :aria-label="pickupTriggerTitle"
+          data-testid="pickup-trigger"
           @click="ui.openModal('pickup_schedule')"
         >
           <v-icon icon="mdi-clock-time-eight-outline" size="14" />
           <span>{{ t("shipment.cards.indirizzi.pickup_short") }}</span>
+          <span v-if="pickupNumber" class="pickup-trigger__num">{{ pickupNumber }}</span>
         </button>
       </template>
     </CardHeader>
@@ -74,6 +76,7 @@ import CardHeader from "@shipment/components/shell/CardHeader.vue";
 import AddressRow from "@shipment/components/shell/AddressRow.vue";
 import CargoParentChip from "@shipment/components/shipment/relations/CargoParentChip.vue";
 import { countryFlagEmoji, iataFlagEmoji } from "@shipment/utils/country";
+import { pickupState } from "@shipment/utils/pickupState";
 
 const { t } = useI18n();
 const store = useShipmentStore();
@@ -167,8 +170,21 @@ const pickupScheduleSubtitle = computed<string>(() => {
   return parts.join(" · ");
 });
 
+const pickupNumber = computed(() => String(shipment.value?.presa_numero ?? "").trim());
+const pickupStatus = computed(() =>
+  pickupState(shipment.value?.presa_stato, shipment.value?.presa_numero),
+);
+const pickupTriggerTitle = computed(() => {
+  const action = t("shipment.cards.indirizzi.pickup_schedule");
+  if (pickupStatus.value === "none") return action;
+  // Con número pero sin estado de confirmación (courier sin integración) se anuncia como confirmada.
+  const code = String(shipment.value?.presa_stato ?? "");
+  const shown = pickupStatus.value === "confirmed" && !["C", "E", "T"].includes(code) ? "C" : code;
+  return `${t(`shipment.pickup.stato_options.${shown}`)} · ${action}`;
+});
+
 // A pickup is "scheduled" when there's a real time window or a pickup number —
-// drives whether the header icon is tinted and the chip is shown.
+// drives whether the chip under the sender is shown.
 const hasPickupSchedule = computed<boolean>(
   () => pickupScheduleValue.value !== "—",
 );
@@ -191,7 +207,7 @@ const hasPickupSchedule = computed<boolean>(
 }
 
 /* Header pickup-schedule trigger: icon + label so the action reads clearly;
-   tinted when a window/status is set. */
+   the tint follows the pickup state. */
 .pickup-trigger {
   display: inline-flex;
   align-items: center;
@@ -210,16 +226,34 @@ const hasPickupSchedule = computed<boolean>(
     background 0.12s,
     color 0.12s;
 }
-.pickup-trigger:hover {
+.pickup-trigger--none:hover {
   background: rgba(var(--v-theme-on-surface), 0.06);
   color: rgba(var(--v-theme-on-surface), 0.8);
 }
-.pickup-trigger--active {
+.pickup-trigger--requested {
   color: rgb(var(--v-theme-primary));
-  background: rgba(var(--v-theme-primary), 0.08);
+  background: rgba(var(--v-theme-primary), 0.1);
 }
-.pickup-trigger--active:hover {
-  background: rgba(var(--v-theme-primary), 0.15);
+.pickup-trigger--confirmed {
+  color: rgb(var(--v-theme-success));
+  background: rgba(var(--v-theme-success), 0.12);
+}
+.pickup-trigger--failed {
+  color: rgb(var(--v-theme-error));
+  background: rgba(var(--v-theme-error), 0.12);
+}
+.pickup-trigger--requested:hover {
+  background: rgba(var(--v-theme-primary), 0.18);
+}
+.pickup-trigger--confirmed:hover {
+  background: rgba(var(--v-theme-success), 0.2);
+}
+.pickup-trigger--failed:hover {
+  background: rgba(var(--v-theme-error), 0.2);
+}
+.pickup-trigger__num {
+  font-feature-settings: "tnum";
+  text-transform: none;
 }
 
 /* Pickup window chip under the sender — replaces the old full-width row. */

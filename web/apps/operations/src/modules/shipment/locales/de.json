@@ -2411,11 +2411,12 @@
       "offer": "Angebot"
     },
     "presa_stato": {
-      "new": "Neu",
-      "in_progress": "In Bearbeitung",
-      "finished": "Abgeschlossen",
-      "cancelled": "Storniert",
-      "transferred": "Übertragen"
+      "to_request": "Noch zu buchen",
+      "waiting": "Bestätigung ausstehend",
+      "failed": "Fehlgeschlagen",
+      "confirmed": "Bestätigt",
+      "collected": "Abgeholt",
+      "fixed": "Feste Abholung"
     },
     "stato_giac": {
       "has_any": "Hat",
