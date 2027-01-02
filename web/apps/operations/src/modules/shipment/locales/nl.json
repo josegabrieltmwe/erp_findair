@@ -2411,11 +2411,12 @@
       "offer": "Offerte"
     },
     "presa_stato": {
-      "new": "Nieuw",
-      "in_progress": "Bezig",
-      "finished": "Voltooid",
-      "cancelled": "Geannuleerd",
-      "transferred": "Overgedragen"
+      "to_request": "Nog te boeken",
+      "waiting": "Wacht op bevestiging",
+      "failed": "Mislukt",
+      "confirmed": "Bevestigd",
+      "collected": "Opgehaald",
+      "fixed": "Vaste ophaling"
     },
     "stato_giac": {
       "has_any": "Heeft opslag",

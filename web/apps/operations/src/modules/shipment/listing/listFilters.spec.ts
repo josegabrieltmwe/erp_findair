@@ -79,7 +79,7 @@ describe("chips de filtro con el texto de la opción", () => {
       "T(enums.controllata.offer)",
     );
     expect(filterOptionLabel(SHIPMENT_FILTER_OPTIONS.presa_stato, "W", t)).toBe(
-      "T(enums.presa_stato.in_progress)",
+      "T(enums.presa_stato.waiting)",
     );
     expect(filterOptionLabel(CARGO_FILTER_OPTIONS.gestione, "F", t)).toBe("T(enums.gestione.quoting)");
   });

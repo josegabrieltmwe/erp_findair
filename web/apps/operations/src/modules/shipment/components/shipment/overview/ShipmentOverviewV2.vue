@@ -1,7 +1,5 @@
 <template>
   <div>
-    <!-- Dentro de un cargo los tramos ya son pestañas de su cabecera: la banda Recogida·Courier·Entrega sobra. -->
-    <ShipmentServiceStrip v-if="!hostCargoId" />
     <div class="cols" :style="{ '--p': String(ui.splitterPct) }">
       <div class="col">
         <IndirizziCard />
@@ -24,11 +22,8 @@
 </template>
 
 <script setup lang="ts">
-import { inject, ref } from "vue";
 import { useUiStore } from "@shipment/stores/ui.store";
-import { HOST_CARGO_ID } from "../relations/cargoParent";
 import Splitter from "@shipment/components/shell/Splitter.vue";
-import ShipmentServiceStrip from "./ShipmentServiceStrip.vue";
 import IndirizziCard from "./IndirizziCard.vue";
 import MetricsCard from "./MetricsCard.vue";
 import ExtrasCard from "./ExtrasCard.vue";
@@ -37,8 +32,6 @@ import ServizioCard from "./ServizioCard.vue";
 import CostiCard from "./CostiCard.vue";
 import VerificheCard from "./VerificheCard.vue";
 import ShipmentRelationsCard from "../relations/ShipmentRelationsCard.vue";
-
-const hostCargoId = inject(HOST_CARGO_ID, ref(0));
 
 /**
  * Overview panel v2 — 2 column grid with a resizable splitter between

@@ -538,7 +538,10 @@ import { codChipColor } from "../../cod_assegni/reconciliation.logic";
 import { createKpiCounter } from "@shared/listing/kpiCounter";
 import { useListEntry } from "@shared/listing/useListEntry";
 import { filterOptionLabel } from "@shared/listing/filterOptions";
-import { SHIPMENT_FILTER_OPTIONS } from "@shipment/listing/shipment-filter-options";
+import {
+  PRESA_STATO_OPTIONS,
+  SHIPMENT_FILTER_OPTIONS,
+} from "@shipment/listing/shipment-filter-options";
 import {
   useShipmentListStore,
   parseShipmentListQuery,
@@ -855,18 +858,9 @@ function rowNotes(row: ShipmentListRow): string {
   return [row.note, row.note_operative].filter(Boolean).join(" · ");
 }
 
-const PICKUP_STATE_KEYS: Record<string, string> = {
-  N: "new",
-  W: "in_progress",
-  F: "finished",
-  C: "cancelled",
-  T: "transferred",
-};
 function pickupSummary(row: ShipmentListRow): string {
-  const state = PICKUP_STATE_KEYS[row.pickup?.stato ?? ""];
-  return [state ? t(`enums.presa_stato.${state}`) : "", row.pickup?.numero]
-    .filter(Boolean)
-    .join(" · ");
+  const key = PRESA_STATO_OPTIONS.find((o) => o.value === row.pickup?.stato)?.key;
+  return [key ? t(key) : "", row.pickup?.numero].filter(Boolean).join(" · ");
 }
 
 const activeWorkView = computed(() =>
