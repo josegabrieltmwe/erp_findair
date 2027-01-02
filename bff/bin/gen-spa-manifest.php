@@ -106,6 +106,8 @@ $timeouts = [
     'post.api_invoice_generate' => 280, // un lote de 10 clientes tarda ~1 min; margen bajo el límite de 300 s de Apache/FPM
     // Crear la revisión de precios clasifica todos los envíos del periodo.
     'post.api_invoice_price_check' => 90,
+    // composition=1 y live=1 consultan al proveedor en vivo (Agora: hasta ~50 s visto); con 15 s daba 504.
+    'get.api_shipment_pricing_breakdown' => 90,
 ];
 
 $routes = [];

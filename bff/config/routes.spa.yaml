@@ -5909,6 +5909,8 @@ routes:
     upstream:
       action: api_shipment_pricing_breakdown
       forward_query: '*'
+    limits:
+      timeout: 90
   -
     id: post.api_shipment_private
     method: POST
