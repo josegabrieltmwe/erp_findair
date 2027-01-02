@@ -12,6 +12,58 @@ import {
 } from "@shipment/labels/labelUrls";
 import { printPdfFromUrl } from "@shipment/labels/printPdf";
 
+/**
+ * El API responde `LABEL_PENDING` (HTTP 200, success:false) cuando la etiqueta aún no está en disco y acaba de
+ * encolar su pintado en segundo plano (tarda unos 5-10 s). Se reintenta solo, pero NUNCA sin límite:
+ * `attempts` peticiones en total, separadas `delayMs` (8 × 4 s ≈ 28 s de espera como máximo). Si al agotarlo sigue
+ * pendiente se devuelve esa última respuesta y el llamador muestra el aviso de siempre.
+ */
+export const LABEL_RETRY = { attempts: 8, delayMs: 4000 } as const;
+
+/** ¿La respuesta de `get_label_courier_shipment` es «todavía generándose»? */
+export function isLabelPending(r: {
+  success?: boolean;
+  errors?: unknown;
+}): boolean {
+  const e = r.errors;
+  return (
+    r.success === false &&
+    !!e &&
+    typeof e === "object" &&
+    !Array.isArray(e) &&
+    (e as { code?: unknown }).code === "LABEL_PENDING"
+  );
+}
+
+/**
+ * Repite `fn` mientras `pending(respuesta)` sea verdadero, como mucho `attempts` veces en total y esperando
+ * `delayMs` entre una y otra. `shouldStop` corta la espera (p. ej. el usuario cerró el diálogo).
+ * `sleep` es inyectable para las pruebas.
+ */
+export async function retryWhilePending<T>(
+  fn: () => Promise<T>,
+  pending: (r: T) => boolean,
+  opts: {
+    attempts?: number;
+    delayMs?: number;
+    shouldStop?: () => boolean;
+    sleep?: (ms: number) => Promise<void>;
+  } = {},
+): Promise<T> {
+  const attempts = Math.max(1, opts.attempts ?? LABEL_RETRY.attempts);
+  const delayMs = opts.delayMs ?? LABEL_RETRY.delayMs;
+  const sleep =
+    opts.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
+  let r = await fn();
+  for (let i = 1; i < attempts && pending(r); i++) {
+    if (opts.shouldStop?.()) break;
+    await sleep(delayMs);
+    if (opts.shouldStop?.()) break;
+    r = await fn();
+  }
+  return r;
+}
+
 /** Acciones de fichero de etiqueta que el BFF sirve como binario (bff/config/routes.bff.yaml). */
 const LABEL_FILE_ACTIONS = [
   "get_label_file",
@@ -114,6 +166,15 @@ export function useCourierLabels(shipmentId: () => number, awb: () => string) {
   const successLabels = ref<CourierLabelItem[]>([]);
   const generatedTracking = ref<string | null>(null);
 
+  /** Lista de etiquetas del courier; si aún se están generando, reintenta con límite (ver LABEL_RETRY). */
+  function fetchLabels(sid: number, shouldStop?: () => boolean) {
+    return retryWhilePending(
+      () => labelsService.getCourierLabels(sid),
+      isLabelPending,
+      { shouldStop },
+    );
+  }
+
   /** Base path for ajax endpoints (same source the cargo link uses). */
   function basePath(): string {
     return (
@@ -161,7 +222,7 @@ export function useCourierLabels(shipmentId: () => number, awb: () => string) {
     }
     printing.value = true;
     try {
-      const r = await labelsService.getCourierLabels(sid);
+      const r = await fetchLabels(sid);
       if (!r.success) {
         toasts.push("error", courierLabelError(r, t));
         return;
@@ -215,7 +276,7 @@ export function useCourierLabels(shipmentId: () => number, awb: () => string) {
     error.value = null;
     list.value = [];
     try {
-      const r = await labelsService.getCourierLabels(sid);
+      const r = await fetchLabels(sid, () => !dialogOpen.value);
       if (!r.success) {
         error.value = courierLabelError(r, t);
         return;
@@ -234,7 +295,7 @@ export function useCourierLabels(shipmentId: () => number, awb: () => string) {
     successLoading.value = true;
     successLabels.value = [];
     try {
-      const r = await labelsService.getCourierLabels(sid);
+      const r = await fetchLabels(sid, () => !successOpen.value);
       if (r.success) {
         successLabels.value = (r.labels ?? []).filter(
           (it) => it.is_label && it.url,
