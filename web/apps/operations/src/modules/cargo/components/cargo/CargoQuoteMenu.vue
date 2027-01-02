@@ -26,10 +26,10 @@
         {{ t("platform.comm.menu") }}
         <!-- Rojo: respuestas de aerolínea sin revisar o mensajes nuevos. Verde: solo hay solicitudes sin contestar. -->
         <span
-          v-if="toReviewCount || hasPending || chat.hasUnread"
+          v-if="toReviewCount || hasPending || chatUnread > 0"
           class="topbar-iconbtn-dot"
           :style="
-            toReviewCount || chat.hasUnread
+            toReviewCount || chatUnread > 0
               ? { background: 'rgb(var(--v-theme-error))' }
               : undefined
           "
@@ -42,19 +42,15 @@
       <v-list-item
         prepend-icon="mdi-chat-outline"
         :title="
-          chat.hasUnread
-            ? t(
-                'cargo.header.chat_new',
-                { n: chat.counter?.total ?? 1 },
-                chat.counter?.total ?? 1,
-              )
+          chatUnread > 0
+            ? t('cargo.header.chat_new', { n: chatUnread }, chatUnread)
             : t('cargo.header.chat')
         "
         data-testid="comm-chat"
         @click="ui.openChat()"
       >
-        <template v-if="chat.hasUnread" #append>
-          <v-badge :content="chat.counter?.total ?? 1" color="error" inline />
+        <template v-if="chatUnread > 0" #append>
+          <v-badge :content="chatUnread" color="error" inline />
         </template>
       </v-list-item>
       <v-list-item
@@ -151,7 +147,7 @@ import { storeToRefs } from "pinia";
 import { useRoute } from "vue-router";
 import { useUiStore } from "@cargo/stores/ui.store";
 import { useCargoStore } from "@cargo/stores/cargo.store";
-import { useChatStore } from "@cargo/stores/chat.store";
+import { useRecordChatUnread } from "@shared/detail/useRecordChatUnread";
 import { useCargoOffersStore } from "@cargo/stores/cargo_offers.store";
 import {
   offerNeedsReview,
@@ -162,7 +158,6 @@ const { t, locale } = useI18n();
 const ui = useUiStore();
 const store = useCargoOffersStore();
 const cargoStore = useCargoStore();
-const chat = useChatStore();
 const { cargo } = storeToRefs(cargoStore);
 /** Hay partners con visibilidad sobre el cargo (id_partner_show1/2 informados). */
 const sharedPartners = computed<boolean>(() =>
@@ -176,6 +171,12 @@ const id = computed(() =>
   cargoStore.id
     ? String(cargoStore.id)
     : (route.params.id as string | undefined),
+);
+
+/** Mensajes sin leer de ESTE cargo (no el contador global del chat). */
+const chatUnread = useRecordChatUnread(
+  computed<number | null>(() => Number(cargoStore.id) || null),
+  "cargo",
 );
 
 function hasReply(o: CargoOffer): boolean {
