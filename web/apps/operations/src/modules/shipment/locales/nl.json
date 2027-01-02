@@ -521,7 +521,6 @@
         "dest": "Aankomst · ontvanger",
         "pickup_schedule": "Ophaalplanning",
         "not_set": "— niet ingesteld —",
-        "presa_num": "Ophalen #{n}",
         "stato": "Status {s}",
         "fissa": "Vast",
         "fornitore": "Leverancier",

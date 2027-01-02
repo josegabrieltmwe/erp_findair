@@ -154,8 +154,6 @@ const pickupScheduleValue = computed<string>(() => {
   const dalle = normaliseTime(s.presa_dalle);
   const alle = normaliseTime(s.presa_alle);
   if (dalle || alle) return `${dalle || "..."} → ${alle || "..."}`;
-  if (s.presa_numero)
-    return t("shipment.cards.indirizzi.presa_num", { n: s.presa_numero });
   return "—";
 });
 const pickupScheduleSubtitle = computed<string>(() => {
@@ -183,8 +181,7 @@ const pickupTriggerTitle = computed(() => {
   return `${t(`shipment.pickup.stato_options.${shown}`)} · ${action}`;
 });
 
-// A pickup is "scheduled" when there's a real time window or a pickup number —
-// drives whether the chip under the sender is shown.
+// The chip under the sender shows only a real time window; the number lives in the header button.
 const hasPickupSchedule = computed<boolean>(
   () => pickupScheduleValue.value !== "—",
 );
