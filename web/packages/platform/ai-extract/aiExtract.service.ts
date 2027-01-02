@@ -12,6 +12,7 @@
  * confirmar el contrato real en sandbox (fase C2 del plan) antes de dar esta pieza por probada**.
  */
 import { http } from "../anagrafiche/services/http";
+import { awaitQueued } from "../async/awaitQueued";
 import { withPollRetry } from "../services/pollRetry";
 
 export type AiExtractMode = "express" | "cargo";
@@ -103,10 +104,8 @@ interface AiExtractState {
 /** Mismo orden de magnitud que el chat (COPILOT_ASYNC), pero más corto: aquí no hay conversación que seguir. */
 // El API da 6-10 min a una extracción (se encola aunque el worker de IA se esté reiniciando): la ventana de sondeo
 // cubre el plazo mínimo (330 s + 30 s) con margen; si el API la da por caducada responde `expired` antes.
+const TIMEOUT_MESSAGE = "La extracción no terminó a tiempo.";
 const POLL = { maxDurationMs: 6.5 * 60_000, defaultPollMs: 1000, minPollMs: 300 };
-
-const sleep = (ms: number) =>
-  new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === "object" && v !== null && !Array.isArray(v);
@@ -210,33 +209,39 @@ function abortError(): Error {
 }
 
 async function awaitExtraction(queued: AiExtractQueued, signal?: AbortSignal): Promise<unknown> {
-  const started = Date.now();
-  let wait = queued.poll_after_ms ?? POLL.defaultPollMs;
-  while (Date.now() - started < POLL.maxDurationMs) {
-    if (signal?.aborted) throw abortError();
-    await sleep(Math.max(POLL.minPollMs, wait));
-    if (signal?.aborted) throw abortError();
+  // Cada respuesta va como `{data}` para que awaitQueued no confunda el resultado con otra espera.
+  type Step = { data?: unknown; result?: unknown };
+  const waiting = (request_id: number, ms?: number): Step => ({
+    data: { status: "waiting", request_id, poll_after_ms: Math.max(POLL.minPollMs, ms ?? POLL.defaultPollMs) },
+  });
+  const poll = async (request_id: number): Promise<Step> => {
     const st = await withPollRetry(
       () =>
         http<AiExtractState>("/api_ai_extract_status", {
           method: "GET",
-          query: { request_id: queued.request_id },
+          query: { request_id },
           signal,
           ...({ inlineErrors: true } as Record<string, unknown>),
         }),
       signal,
     );
-    if (st.status === "done") return st.result;
+    if (st.status === "done") return { data: null, result: st.result };
     // tmwe_api responde "waiting" mientras la extracción sigue en curso ("running" se acepta por compatibilidad).
     if (st.status !== "waiting" && st.status !== "running") {
-      throw new AiExtractError(
-        st.error?.message ?? "La extracción no terminó correctamente.",
-        "unavailable",
-      );
+      throw new AiExtractError(st.error?.message ?? "La extracción no terminó correctamente.", "unavailable");
     }
-    wait = st.poll_after_ms ?? POLL.defaultPollMs;
-  }
-  throw new AiExtractError("La extracción no terminó a tiempo.", "unavailable");
+    return waiting(request_id, st.poll_after_ms);
+  };
+  const last = await awaitQueued<Step>(waiting(queued.request_id, queued.poll_after_ms), poll, POLL.maxDurationMs, {
+    signal,
+    // Una extracción no se cancela en el API: solo se deja de esperar.
+    cancel: () => Promise.resolve(),
+    timeoutMessage: TIMEOUT_MESSAGE,
+  }).catch((e: unknown) => {
+    if (e instanceof Error && e.message === TIMEOUT_MESSAGE) throw new AiExtractError(e.message, "unavailable");
+    throw e;
+  });
+  return last.result;
 }
 
 /** Envía la petición, sondea si el API la encola y devuelve el cuerpo final (sin interpretarlo). */

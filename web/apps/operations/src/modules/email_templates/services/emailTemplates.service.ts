@@ -1,3 +1,4 @@
+import { awaitQueued } from "@shared/async/awaitQueued";
 import { http } from "@shared/anagrafiche/services/http";
 
 /**
@@ -163,20 +164,6 @@ const ASSIST = "/api_modelli_assist_web";
 const ASSIST_STATE = "/api_modelli_assist_state";
 /** Plazo de la sugerencia asíncrona (el API la da por vencida a los 120 s). */
 const ASSIST_MAX_WAIT_MS = 130_000;
-
-interface AssistQueued {
-  status: "waiting";
-  request_id: number;
-  poll_after_ms?: number;
-}
-
-function isAssistQueued(d: unknown): d is AssistQueued {
-  const r = d as Partial<AssistQueued> | null;
-  return !!r && r.status === "waiting" && typeof r.request_id === "number";
-}
-
-const sleep = (ms: number) =>
-  new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 interface RawWrite {
   success?: boolean;
@@ -394,20 +381,17 @@ export const emailTemplatesService = {
         : undefined,
       async: true,
     };
-    let raw = await http<RawWrite>(ASSIST, { method: "POST", body });
-    assertOk(raw, "No se pudo obtener la sugerencia");
-    const started = Date.now();
-    while (isAssistQueued(objOf<unknown>(raw))) {
-      const queued = objOf<AssistQueued>(raw);
-      if (Date.now() - started > ASSIST_MAX_WAIT_MS)
-        throw new Error("La IA no respondió a tiempo");
-      await sleep(Math.max(500, queued.poll_after_ms ?? 1000));
-      raw = await http<RawWrite>(ASSIST_STATE, {
-        method: "GET",
-        query: { request_id: queued.request_id },
-      });
-      assertOk(raw, "No se pudo obtener la sugerencia");
-    }
+    const ask = async (request: Promise<RawWrite>): Promise<RawWrite> => {
+      const answer = await request;
+      assertOk(answer, "No se pudo obtener la sugerencia");
+      return answer;
+    };
+    const raw = await awaitQueued<RawWrite>(
+      await ask(http<RawWrite>(ASSIST, { method: "POST", body })),
+      (request_id) => ask(http<RawWrite>(ASSIST_STATE, { method: "GET", query: { request_id } })),
+      ASSIST_MAX_WAIT_MS,
+      { timeoutMessage: "La IA no respondió a tiempo" },
+    );
     return objOf<AssistResult>(raw);
   },
 };

@@ -29,6 +29,8 @@ export interface AwaitQueuedOptions {
   cancel?: (requestId: number) => Promise<unknown>;
   /** Cada vez que se consulta y sigue en curso (para mostrar que se espera). */
   onWaiting?: (requestId: number) => void;
+  /** Mensaje del error al agotar la espera. */
+  timeoutMessage?: string;
 }
 
 function abortError(): Error {
@@ -50,7 +52,7 @@ export async function awaitQueued<T>(
       await (opts.cancel ?? cancelAsyncRequest)(q.request_id).catch(() => undefined);
       throw abortError();
     }
-    if (Date.now() - started > maxWaitMs) throw new Error("The operation did not finish in time");
+    if (Date.now() - started > maxWaitMs) throw new Error(opts.timeoutMessage ?? "The operation did not finish in time");
     opts.onWaiting?.(q.request_id);
     await sleep(Math.max(500, q.poll_after_ms ?? 1000));
     if (opts.signal?.aborted) {
