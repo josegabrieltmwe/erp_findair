@@ -11,6 +11,7 @@
  * split into `client_supplements` / `supplier_supplements` so the UI
  * can render them under the "Carico" tab when relevant.
  */
+import { awaitQueued } from "@shared/async/awaitQueued";
 import { http } from "./http";
 
 export interface ShipmentPricingLine {
@@ -212,14 +213,29 @@ export const shipmentPricingService = {
       query: { shipment_id },
     });
   },
-  /** Recalculates the price step by step; separate call because it can be slow. */
+  /**
+   * Recalculates the price step by step; separate call because it can be slow. When a supplier has to quote live the
+   * API queues it (202 {request_id}) and this waits for the result; `signal` stops waiting and cancels it.
+   */
   async composition(
     shipment_id: number,
     lang: string,
+    signal?: AbortSignal,
   ): Promise<ShipmentPriceComposition | null> {
-    const res = await http<ShipmentPricingBreakdown>(
-      "/api_shipment_pricing_breakdown",
-      { query: { shipment_id, composition: 1, lang: lang.toUpperCase() } },
+    type Answer = { composition?: ShipmentPriceComposition | null };
+    const get = (query: Record<string, string | number>) =>
+      http<Answer>("/api_shipment_pricing_breakdown", { query });
+    const first = await get({
+      shipment_id,
+      composition: 1,
+      lang: lang.toUpperCase(),
+      async: 1,
+    });
+    const res = await awaitQueued<Answer>(
+      first,
+      (request_id) => get({ shipment_id, request_id }),
+      200_000,
+      { signal },
     );
     return res.composition ?? null;
   },

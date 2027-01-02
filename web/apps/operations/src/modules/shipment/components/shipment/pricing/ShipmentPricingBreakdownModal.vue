@@ -280,7 +280,7 @@
 
 <script setup lang="ts">
 import EmptyState from "@shared/ui/EmptyState.vue";
-import { computed, ref, watch } from "vue";
+import { computed, ref, watch, onBeforeUnmount } from "vue";
 import { useI18n } from "vue-i18n";
 import { storeToRefs } from "pinia";
 import { useUiStore } from "@shipment/stores/ui.store";
@@ -329,7 +329,13 @@ async function load(): Promise<void> {
   }
 }
 
+// Leaving the modal or the shipment stops the wait and cancels the queued calculation.
+let compositionAbort: AbortController | null = null;
+onBeforeUnmount(() => compositionAbort?.abort());
+
 async function loadComposition(): Promise<void> {
+  compositionAbort?.abort();
+  const abort = (compositionAbort = new AbortController());
   const shipmentId = Number(id.value);
   composition.value = null;
   compositionError.value = false;
@@ -339,13 +345,14 @@ async function loadComposition(): Promise<void> {
     const result = await shipmentPricingService.composition(
       shipmentId,
       locale.value,
+      abort.signal,
     );
     // A slow answer for a shipment the user already left is discarded.
     if (shipmentId === Number(id.value)) composition.value = result;
   } catch {
-    compositionError.value = true;
+    if (!abort.signal.aborted) compositionError.value = true;
   } finally {
-    compositionLoading.value = false;
+    if (abort === compositionAbort) compositionLoading.value = false;
   }
 }
 
@@ -356,6 +363,8 @@ watch(
       tab.value = "composizione";
       void load();
       void loadComposition();
+    } else {
+      compositionAbort?.abort();
     }
   },
 );
