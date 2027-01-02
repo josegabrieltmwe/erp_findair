@@ -521,7 +521,6 @@
         "dest": "Arrivo · destinatario",
         "pickup_schedule": "Programmazione presa",
         "not_set": "— non impostato —",
-        "presa_num": "Presa #{n}",
         "stato": "Stato {s}",
         "fissa": "Fissa",
         "fornitore": "Fornitore",

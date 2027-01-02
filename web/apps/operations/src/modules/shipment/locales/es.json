@@ -521,7 +521,6 @@
         "dest": "Llegada · destinatario",
         "pickup_schedule": "Programacion de recogida",
         "not_set": "— no establecido —",
-        "presa_num": "Recogida #{n}",
         "stato": "Estado {s}",
         "fissa": "Fija",
         "fornitore": "Proveedor",

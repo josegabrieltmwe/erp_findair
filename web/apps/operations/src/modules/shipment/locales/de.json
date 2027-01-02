@@ -521,7 +521,6 @@
         "dest": "Ankunft · Empfänger",
         "pickup_schedule": "Abholplanung",
         "not_set": "— nicht festgelegt —",
-        "presa_num": "Abholung #{n}",
         "stato": "Status {s}",
         "fissa": "Fest",
         "fornitore": "Lieferant",

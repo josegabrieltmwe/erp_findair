@@ -521,7 +521,6 @@
         "dest": "Arrival · recipient",
         "pickup_schedule": "Pickup scheduling",
         "not_set": "— not set —",
-        "presa_num": "Pickup #{n}",
         "stato": "Status {s}",
         "fissa": "Fixed",
         "fornitore": "Supplier",
